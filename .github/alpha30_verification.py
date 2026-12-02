@@ -114,7 +114,6 @@ for name, check in checks.items():
     if name in ("python", "before", "focused"):
         check["failures"] = [s.split(" - ")[0].removeprefix("FAILED ") for s in data.splitlines() if s.startswith("FAILED ")]
 result["checks"] = checks
-result["python_tail"] = (logs / "python.txt").read_text()[-5000:]
 (logs / "summary.json").write_text(json.dumps(result, indent=2))
 print("NEXORA_GATE " + json.dumps(result), flush=True)
 with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:

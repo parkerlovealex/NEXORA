@@ -2,7 +2,7 @@
   "finding": "C03",
   "parent": "62144f70a5ed72e5559273711f9c50c209b4a179",
   "files": {
-    "tools/refresh_devices.py": "4ac91b2e029acca98af09e51f2765df90ae984c5",
+    "tools/refresh_devices.py": "04441971406bd890a1d94afb22e97783c90155c4",
     "tests/test_refresh_pipeline.py": "73c3b4c3c9e8142e5db1e2ba38ed2e32b20475ea"
   },
   "tests": [

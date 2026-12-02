@@ -164,7 +164,9 @@ def ai_normalize(raw_text, source_url=None):
         "For every field, provide its verbatim supporting quote in evidence. Use display.w, display.h, "
         "display.dpr, and builds.<osVersion> keys for nested facts. Every firmware quote must show "
         "its OS and build together. The id may be the slug of the quoted model. "
-        "Omit the entire row when any fact lacks evidence. Return JSON only.\\n\\n" + captured
+        "Omit the entire row when any fact lacks evidence. Return JSON only.\
+\
+" + captured
     )
     body = json.dumps({
         "model": "llama-3.3-70b",
@@ -240,7 +242,8 @@ def main():
         meta["dataVersion"] = new_dv
         meta["updatedAt"] = today
         write_catalog(data)
-        print("Changes:", *changes, sep="\n - ")
+        print("Changes:", *changes, sep="
+ - ")
     else:
         print("No changes")
 
@@ -250,16 +253,36 @@ def main():
         print(note)
 
     with open(SUMMARY, "w", encoding="utf-8") as f:
-        f.write("## Device data refresh\n\n")
+        f.write("## Device data refresh
+
+")
         if changes:
-            f.write("\n".join(f"- {c}" for c in changes) + "\n")
-            f.write(f"\nNew dataVersion: {meta.get('dataVersion')}\n")
+            f.write("
+".join(f"- {c}" for c in changes) + "
+")
+            f.write(f"
+New dataVersion: {meta.get('dataVersion')}
+")
         else:
-            f.write("No data changes this run.\n")
+            f.write("No data changes this run.
+")
         if archived:
-            f.write("\n" + "\n".join(f"- {a}" for a in archived) + "\n")
+            f.write("
+" + "
+".join(f"- {a}" for a in archived) + "
+")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())\n\ndef write_catalog(data):\n    """Write the canonical web catalog to every runtime asset."""\n    targets = (DEVICES, "web/devices.json") if DEVICES != CANONICAL else TARGETS\n    for target in dict.fromkeys(targets):\n        path = Path(target)\n        path.parent.mkdir(parents=True, exist_ok=True)\n        with path.open("w", encoding="utf-8") as f:\n            json.dump(data, f, indent=1, ensure_ascii=False)\n
+    sys.exit(main())
+
+def write_catalog(data):
+    """Write the canonical web catalog to every runtime asset."""
+    targets = (DEVICES, "web/devices.json") if DEVICES != CANONICAL else TARGETS
+    for target in dict.fromkeys(targets):
+        path = Path(target)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("w", encoding="utf-8") as f:
+            json.dump(data, f, indent=1, ensure_ascii=False)
+
