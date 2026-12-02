@@ -1,17 +1,17 @@
 {
-  "finding": "A34",
-  "parent": "9f3daf5fabb0a445bccbda45b8e217b1cc5d4fef",
+  "finding": "C02",
+  "parent": "5acd89c2ac913a6b163982891fc88de919a7f28b",
   "files": {
-    "backend/app.py": "ecc1610f3159e8b0a0229f4a78e4e624c3d57ec3",
-    "tests/test_catalog_seed.py": "e22d31d3305e7d02cfd862e1034247d05589275d"
+    "app/src/main/assets/devices.json": "df93eb3c22c33b25e4aaee1cd64f070fdd20a623",
+    "tests/test_catalog_sync.py": "8af8293df94aa269f91eb2714ed9579d133ba295"
   },
   "tests": [
-    "tests/test_catalog_seed.py"
+    "tests/test_catalog_sync.py"
   ],
   "focus": {
     "kind": "python",
     "selectors": [
-      "tests/test_catalog_seed.py::test_redeploy_refreshes_seed_rows_but_preserves_admin_data"
+      "tests/test_catalog_sync.py::test_bundled_catalog_matches_published_web_asset"
     ]
   }
 }
