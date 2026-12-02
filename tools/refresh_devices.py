@@ -30,6 +30,7 @@ else:
     from catalog_evidence import checked_device_quotes
 
 CANONICAL = "web/devices.json"
+DEVICES = CANONICAL
 TARGETS = ("app/src/main/assets/devices.json", "web/devices.json")
 SUMMARY = "refresh-summary.md"
 HISTORY_DIR = "data/history"
@@ -199,7 +200,7 @@ def ai_normalize(raw_text, source_url=None):
 
 def main():
     changes = []
-    with open(CANONICAL, encoding="utf-8") as f:
+    with open(DEVICES, encoding="utf-8") as f:
         data = json.load(f)
     meta = data.setdefault("meta", {})
 
@@ -261,4 +262,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())\n\ndef write_catalog(data):\n    """Write the canonical web catalog to every runtime asset."""\n    for target in TARGETS:\n        path = Path(target)\n        path.parent.mkdir(parents=True, exist_ok=True)\n        with path.open("w", encoding="utf-8") as f:\n            json.dump(data, f, indent=1, ensure_ascii=False)\n
+    sys.exit(main())\n\ndef write_catalog(data):\n    """Write the canonical web catalog to every runtime asset."""\n    targets = (DEVICES, "web/devices.json") if DEVICES != CANONICAL else TARGETS\n    for target in dict.fromkeys(targets):\n        path = Path(target)\n        path.parent.mkdir(parents=True, exist_ok=True)\n        with path.open("w", encoding="utf-8") as f:\n            json.dump(data, f, indent=1, ensure_ascii=False)\n

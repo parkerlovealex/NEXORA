@@ -2,8 +2,8 @@
   "finding": "C03",
   "parent": "62144f70a5ed72e5559273711f9c50c209b4a179",
   "files": {
-    "tools/refresh_devices.py": "bbb92f984f4670bdb9007f1cb71d9f75b4f85d0c",
-    "tests/test_refresh_pipeline.py": "7e21768b19d6a8e7463fb335af653eda7313bdc2"
+    "tools/refresh_devices.py": "4ac91b2e029acca98af09e51f2765df90ae984c5",
+    "tests/test_refresh_pipeline.py": "73c3b4c3c9e8142e5db1e2ba38ed2e32b20475ea"
   },
   "tests": [
     "tests/test_refresh_pipeline.py"
@@ -11,7 +11,7 @@
   "focus": {
     "kind": "python",
     "selectors": [
-      "tests/test_refresh_pipeline.py::test_refresh_reads_web_catalog_and_writes_both_assets"
+      "tests/test_refresh_pipeline.py::test_refresh_uses_web_as_default_source_and_mirrors_runtime_assets"
     ]
   }
 }
