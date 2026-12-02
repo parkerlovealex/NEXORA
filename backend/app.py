@@ -39,7 +39,7 @@ try:
     load_dotenv(ROOT / ".env")
 except ImportError:
     pass
-DEFAULT_DATA = ROOT / "app" / "src" / "main" / "assets" / "devices.json"
+DEFAULT_DATA = ROOT / "web" / "devices.json"
 DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{ROOT / 'nexora-dev.db'}")
 CONNECT_ARGS = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
 engine = create_engine(DATABASE_URL, connect_args=CONNECT_ARGS, pool_pre_ping=True)
@@ -181,7 +181,7 @@ def get_db() -> Generator[Session, None, None]:
 def read_seed() -> dict:
     path = Path(os.getenv("NEXORA_DATA_FILE", str(DEFAULT_DATA)))
     if not path.exists():
-        path = ROOT / "web" / "devices.json"
+        path = DEFAULT_DATA
     with path.open(encoding="utf-8") as f:
         return json.load(f)
 
