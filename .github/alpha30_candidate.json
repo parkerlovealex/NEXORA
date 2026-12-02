@@ -1,0 +1,17 @@
+{
+  "finding": "C01",
+  "parent": "e8f9a80954e9b35703831e2e91f8ecf33c710f5b",
+  "files": {
+    "backend/app.py": "f9a23adb90989725cff4452d5cccd426a2282bf8",
+    "tests/test_catalog_seed.py": "c08bec4af1fa926fe030af803c99f6b0360933b5"
+  },
+  "tests": [
+    "tests/test_catalog_seed.py"
+  ],
+  "focus": {
+    "kind": "python",
+    "selectors": [
+      "tests/test_catalog_seed.py::test_fresh_api_serves_published_devices_and_browser_defaults"
+    ]
+  }
+}
