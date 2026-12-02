@@ -29,7 +29,8 @@ if __package__:
 else:
     from catalog_evidence import checked_device_quotes
 
-DEVICES = "app/src/main/assets/devices.json"
+CANONICAL = "web/devices.json"
+TARGETS = ("app/src/main/assets/devices.json", "web/devices.json")
 SUMMARY = "refresh-summary.md"
 HISTORY_DIR = "data/history"
 HISTORY_INDEX = "data/history/index.json"
@@ -198,7 +199,7 @@ def ai_normalize(raw_text, source_url=None):
 
 def main():
     changes = []
-    with open(DEVICES, encoding="utf-8") as f:
+    with open(CANONICAL, encoding="utf-8") as f:
         data = json.load(f)
     meta = data.setdefault("meta", {})
 
@@ -237,11 +238,7 @@ def main():
             new_dv = today.replace("-", ".") + ".1"
         meta["dataVersion"] = new_dv
         meta["updatedAt"] = today
-        with open(DEVICES, "w", encoding="utf-8") as f:
-            json.dump(data, f, indent=1, ensure_ascii=False)
-        # Keep the website's bundled fallback copy in sync (same file, two readers).
-        with open("web/devices.json", "w", encoding="utf-8") as f:
-            json.dump(data, f, indent=1, ensure_ascii=False)
+        write_catalog(data)
         print("Changes:", *changes, sep="\n - ")
     else:
         print("No changes")
@@ -264,4 +261,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main())\n\ndef write_catalog(data):\n    """Write the canonical web catalog to every runtime asset."""\n    for target in TARGETS:\n        path = Path(target)\n        path.parent.mkdir(parents=True, exist_ok=True)\n        with path.open("w", encoding="utf-8") as f:\n            json.dump(data, f, indent=1, ensure_ascii=False)\n
