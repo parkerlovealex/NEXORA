@@ -3,7 +3,7 @@
   "parent": "9f3daf5fabb0a445bccbda45b8e217b1cc5d4fef",
   "files": {
     "backend/app.py": "ecc1610f3159e8b0a0229f4a78e4e624c3d57ec3",
-    "tests/test_catalog_seed.py": "67d2c1d34229770de5a5923b5bb18dd2a6fb0010"
+    "tests/test_catalog_seed.py": "e22d31d3305e7d02cfd862e1034247d05589275d"
   },
   "tests": [
     "tests/test_catalog_seed.py"
