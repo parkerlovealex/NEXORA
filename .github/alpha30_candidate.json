@@ -1,9 +1,9 @@
 {
-  "finding": "C01",
-  "parent": "e8f9a80954e9b35703831e2e91f8ecf33c710f5b",
+  "finding": "A34",
+  "parent": "9f3daf5fabb0a445bccbda45b8e217b1cc5d4fef",
   "files": {
-    "backend/app.py": "f9a23adb90989725cff4452d5cccd426a2282bf8",
-    "tests/test_catalog_seed.py": "c08bec4af1fa926fe030af803c99f6b0360933b5"
+    "backend/app.py": "ecc1610f3159e8b0a0229f4a78e4e624c3d57ec3",
+    "tests/test_catalog_seed.py": "67d2c1d34229770de5a5923b5bb18dd2a6fb0010"
   },
   "tests": [
     "tests/test_catalog_seed.py"
@@ -11,7 +11,7 @@
   "focus": {
     "kind": "python",
     "selectors": [
-      "tests/test_catalog_seed.py::test_fresh_api_serves_published_devices_and_browser_defaults"
+      "tests/test_catalog_seed.py::test_redeploy_refreshes_seed_rows_but_preserves_admin_data"
     ]
   }
 }
