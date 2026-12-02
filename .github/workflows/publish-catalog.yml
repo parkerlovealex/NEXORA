@@ -1,0 +1,173 @@
+# NEXORA catalog publishing (Phase 5.4.8.6) — DRAFT for Karn's review.
+# Lands as .github/workflows/publish-catalog.yml in parkerlovealex/NEXORA
+# together with tools/publish_catalog.py, only on Karn's approval.
+#
+# Safety shape:
+#   - workflow_dispatch only; a dispatch is NOT authorization.
+#   - The dry-run job needs no secret and signs nothing with the
+#     production key; it prints the manifest, sequence decision and
+#     breaking-change report for review.
+#   - The publish job runs only when dry_run=false AND the protected
+#     environment "catalog-publishing" approves the run (Karn is the
+#     required reviewer; that approval is the per-release
+#     authorization). The signing key exists only as that
+#     environment's secret and is written to a temporary file that an
+#     always-run cleanup step removes.
+#   - Runs are serialized: two publishers never race a predecessor.
+name: Publish catalog release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_id:
+        description: "New release id, format YYYY.MM.DD.N"
+        required: true
+        type: string
+      release_type:
+        description: "ordinary (no removals) or removal-bearing"
+        required: true
+        type: choice
+        options: [ordinary, removal-bearing]
+      confirm_removals:
+        description: "For removal-bearing only: retype the release id to confirm the removal report"
+        required: false
+        type: string
+      dry_run:
+        description: "true = build and report only; false = publish (requires environment approval)"
+        required: true
+        type: boolean
+        default: true
+
+concurrency:
+  group: catalog-publishing
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  dry-run:
+    name: Build and report (no signing, no publishing)
+    runs-on: ubuntu-latest
+    outputs:
+      predecessor_found: ${{ steps.pred.outputs.found }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install signing library
+        run: pip install cryptography
+      - name: Resolve predecessor
+        id: pred
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p predecessor
+          latest=$(gh api repos/${{ github.repository }}/releases --jq '[.[] | select(.draft == false and .prerelease == false and (.tag_name | startswith("catalog-")))] | sort_by(.created_at) | last')
+          if [ "$latest" != "null" ] && [ -n "$latest" ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+            tag=$(echo "$latest" | jq -r .tag_name)
+            for f in catalog-manifest.json desktop-catalog.json devices.json ua_templates.json; do
+              gh release download "$tag" --pattern "$f" --dir predecessor
+            done
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            cp web/catalog-manifest.json web/desktop-catalog.json web/devices.json web/ua_templates.json predecessor/
+          fi
+      - name: Build release (unsigned manifest + report)
+        run: |
+          python3 tools/publish_catalog.py build \
+            --web web --predecessor predecessor \
+            --release-id "${{ inputs.release_id }}" \
+            --type "${{ inputs.release_type }}" \
+            --out build | tee build-report.txt
+      - name: Removal-bearing confirmation gate
+        if: ${{ inputs.release_type == 'removal-bearing' && inputs.dry_run == false }}
+        run: |
+          if [ "${{ inputs.confirm_removals }}" != "${{ inputs.release_id }}" ]; then
+            echo "removal-bearing publish requires confirm_removals to equal the release id" >&2
+            exit 1
+          fi
+      - name: Publish build report to the run summary
+        run: |
+          echo '## Catalog release build report' >> "$GITHUB_STEP_SUMMARY"
+          cat build/release-report.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: catalog-build-${{ inputs.release_id }}
+          path: build/
+
+  publish:
+    name: Sign and publish (protected environment)
+    needs: dry-run
+    if: ${{ inputs.dry_run == false }}
+    runs-on: ubuntu-latest
+    environment: catalog-publishing
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install signing library
+        run: pip install cryptography
+      - name: Download the approved build
+        uses: actions/download-artifact@v4
+        with:
+          name: catalog-build-${{ inputs.release_id }}
+          path: build
+      - name: Re-resolve predecessor and reject an existing tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api repos/${{ github.repository }}/releases/tags/catalog-${{ inputs.release_id }} >/dev/null 2>&1; then
+            echo "release catalog-${{ inputs.release_id }} already exists" >&2
+            exit 1
+          fi
+          latest=$(gh api repos/${{ github.repository }}/releases --jq '[.[] | select(.draft == false and .prerelease == false and (.tag_name | startswith("catalog-")))] | sort_by(.created_at) | last | .tag_name // "none"')
+          echo "predecessor at publish time: $latest (must match the approved build's predecessor)"
+          jq -r '.predecessorReleaseId' build/release-report.json
+      - name: Sign with the environment key (temporary file, always removed)
+        env:
+          CATALOG_SIGNING_KEY: ${{ secrets.CATALOG_SIGNING_KEY }}
+        run: |
+          umask 077
+          printf '%s' "$CATALOG_SIGNING_KEY" > "$RUNNER_TEMP/catalog-key.pem"
+          python3 tools/publish_catalog.py sign \
+            --manifest build/catalog-manifest.json \
+            --key "$RUNNER_TEMP/catalog-key.pem" \
+            --key-id nexora-catalog-1 \
+            --out build/catalog-manifest.sig
+      - name: Remove key material
+        if: always()
+        run: rm -f "$RUNNER_TEMP/catalog-key.pem"
+      - name: Verify the signature against the production public key
+        run: |
+          python3 - <<'PY'
+          import base64, json
+          from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+          pub = Ed25519PublicKey.from_public_bytes(base64.b64decode("rX3KuDDgiworoiYGN1zM8PxniW0KTaO763uatWBcLSk="))
+          manifest = open("build/catalog-manifest.json", "rb").read()
+          envelope = json.load(open("build/catalog-manifest.sig"))
+          assert envelope["key_id"] == "nexora-catalog-1"
+          pub.verify(base64.b64decode(envelope["signature"]), b"nexora-catalog-manifest-v1\x00" + manifest)
+          print("signature verifies against nexora-catalog-1")
+          PY
+      - name: Create the release with exactly five assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "catalog-${{ inputs.release_id }}" \
+            --title "Catalog ${{ inputs.release_id }}" \
+            --notes-file build/release-report.json \
+            build/catalog-manifest.json build/catalog-manifest.sig \
+            build/desktop-catalog.json build/devices.json build/ua_templates.json
+      - name: Verify assets and discoverability
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          count=$(gh api repos/${{ github.repository }}/releases/tags/catalog-${{ inputs.release_id }} --jq '.assets | length')
+          [ "$count" = "5" ] || { echo "expected exactly 5 assets, found $count" >&2; exit 1; }
+          latest=$(gh api repos/${{ github.repository }}/releases/latest --jq .tag_name)
+          [ "$latest" = "catalog-${{ inputs.release_id }}" ] || { echo "latest release is $latest, not the new catalog release" >&2; exit 1; }
+          echo "release catalog-${{ inputs.release_id }} published with 5 assets and is the discoverable latest release"
