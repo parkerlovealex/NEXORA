@@ -187,15 +187,68 @@ def read_seed() -> dict:
 
 
 def seed_database(db: Session) -> None:
-    if not db.scalar(select(func.count()).select_from(Device)):
-        data = read_seed()
-        for platform in ("android", "ios_emulation"):
-            for row in data.get(platform, []):
-                db.add(Device(id=row["id"], platform=platform, brand=row.get("brand", "Unknown"), model=row.get("model", row["id"]), record=row, source_status="legacy"))
+    data = read_seed()
+    desired = {
+        (platform, row["id"]): row
+        for platform in ("android", "ios_emulation")
+        for row in data.get(platform, [])
+    }
+    existing = db.scalars(select(Device)).all()
+    if not existing:
+        for (platform, device_id), record in desired.items():
+            db.add(Device(
+                id=device_id,
+                platform=platform,
+                brand=record.get("brand", "Unknown"),
+                model=record.get("model", device_id),
+                record=record,
+                source_status="legacy",
+            ))
     else:
-        data = read_seed()
-    if db.get(MetaRecord, 1) is None:
-        db.add(MetaRecord(id=1, payload=data.get("meta", {})))
+        existing_keys = set()
+        for row in existing:
+            key = (row.platform, row.id)
+            if row.source_status in {"legacy", "seeded"}:
+                replacement = desired.get(key)
+                if replacement is None:
+                    db.delete(row)
+                    continue
+                row.brand = replacement.get("brand", "Unknown")
+                row.model = replacement.get("model", row.id)
+                row.record = replacement
+                row.source_url = replacement.get("source_url")
+            existing_keys.add(key)
+        for key, record in desired.items():
+            if key not in existing_keys:
+                platform, device_id = key
+                db.add(Device(
+                    id=device_id,
+                    platform=platform,
+                    brand=record.get("brand", "Unknown"),
+                    model=record.get("model", device_id),
+                    record=record,
+                    source_status="legacy",
+                    source_url=record.get("source_url"),
+                ))
+
+    seeded_meta = dict(data.get("meta", {}))
+    meta_row = db.get(MetaRecord, 1)
+    if meta_row is None:
+        db.add(MetaRecord(id=1, payload=seeded_meta))
+    else:
+        admin_actions = {"device_created", "device_updated", "device_deleted", "app_version_updated", "proposal_approved"}
+        has_admin_writes = db.scalar(
+            select(func.count()).select_from(AuditLog).where(AuditLog.action.in_(admin_actions))
+        ) or 0
+        current = dict(meta_row.payload or {})
+        if not has_admin_writes:
+            meta_row.payload = seeded_meta
+        else:
+            for key in ("schemaVersion", "dataVersion", "updatedAt", "source", "browserVersions"):
+                if key in seeded_meta:
+                    current[key] = seeded_meta[key]
+            meta_row.payload = current
+        meta_row.updated_at = utcnow()
     if not db.scalar(select(func.count()).select_from(Source)):
         sources = [
             ("chrome-version-history", "Chrome Version History API", "browser", "https://versionhistory.googleapis.com/v1/chrome/platforms/android/channels/stable/versions?pageSize=1", True),
