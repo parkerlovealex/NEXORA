@@ -1,7 +1,10 @@
 import json
 from pathlib import Path
 
-from tools import refresh_devices
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import refresh_devices
 
 
 def test_refresh_writes_canonical_catalog_to_both_runtime_assets(tmp_path, monkeypatch):

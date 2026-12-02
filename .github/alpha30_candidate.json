@@ -3,7 +3,7 @@
   "parent": "62144f70a5ed72e5559273711f9c50c209b4a179",
   "files": {
     "tools/refresh_devices.py": "bbb92f984f4670bdb9007f1cb71d9f75b4f85d0c",
-    "tests/test_refresh_pipeline.py": "98e2eae2293c3ded96de78eb7c7e43fe7f669a54"
+    "tests/test_refresh_pipeline.py": "923f99f6185f2354f7c2cecffbc2c30d859edaa0"
   },
   "tests": [
     "tests/test_refresh_pipeline.py"
