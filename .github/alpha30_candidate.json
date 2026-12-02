@@ -3,7 +3,7 @@
   "parent": "62144f70a5ed72e5559273711f9c50c209b4a179",
   "files": {
     "tools/refresh_devices.py": "bbb92f984f4670bdb9007f1cb71d9f75b4f85d0c",
-    "tests/test_refresh_pipeline.py": "923f99f6185f2354f7c2cecffbc2c30d859edaa0"
+    "tests/test_refresh_pipeline.py": "7e21768b19d6a8e7463fb335af653eda7313bdc2"
   },
   "tests": [
     "tests/test_refresh_pipeline.py"
@@ -11,7 +11,7 @@
   "focus": {
     "kind": "python",
     "selectors": [
-      "tests/test_refresh_pipeline.py::test_refresh_writes_canonical_catalog_to_both_runtime_assets"
+      "tests/test_refresh_pipeline.py::test_refresh_reads_web_catalog_and_writes_both_assets"
     ]
   }
 }
