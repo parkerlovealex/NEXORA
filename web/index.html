@@ -3,18 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#101316">
-  <meta name="description" content="Generate Android, iOS, browser and verified in-app User-Agent batches with NEXORA.">
-  <title>NEXORA — User-Agent Generator</title>
+  <meta name="theme-color" content="#0a1018">
+  <meta name="description" content="Generate Android, iOS, Windows, macOS and Linux User-Agent profiles with NEXORA User-Agent Studio.">
+  <title>NEXORA — User-Agent Studio</title>
   <link rel="preconnect" href="https://cdn.simpleicons.org" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=20261126-11">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css?v=20261204-ux1">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='1' y='1' width='38' height='38' rx='10' fill='%23202b28' stroke='%23657b73'/%3E%3Ctext x='20' y='27' text-anchor='middle' font-family='Arial' font-weight='bold' font-size='22' fill='%23c4ddd4'%3EN%3C/text%3E%3C/svg%3E">
 </head>
 <body>
 <div class="app-shell">
   <aside class="sidebar" id="sidebar">
     <div class="brand">
-      <div class="brand-mark"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12,2 C7,2 4,6 4,10 L4,21 L7,19 L9.5,21 L12,19 L14.5,21 L17,19 L20,21 L20,10 C20,6 17,2 12,2 Z M7.7,10 a1.3,1.3 0 1,0 2.6,0 a1.3,1.3 0 1,0 -2.6,0 Z M13.7,10 a1.3,1.3 0 1,0 2.6,0 a1.3,1.3 0 1,0 -2.6,0 Z"/></svg></div>
+      <div class="brand-mark"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12,2 C7,2 4,6 4,10 L4,21 L7,19 L9.5,21 L12,19 L14.5,21 L17,19 L20,21 L20,10 C20,6 17,2 12,2 Z M7.7,10 a1.3,1.3 0 1,0 2.6,0 a1.3,1.3 0 1,0 2.6,0 a1.3,1.3 0 1,0 -2.6,0 Z"/></svg></div>
       <div class="brand-copy"><strong>NEXORA</strong><small>NEXT / USER-AGENT STUDIO</small></div>
     </div>
     <div class="workspace-switcher">
@@ -24,20 +27,17 @@
     </div>
     <nav class="nav" aria-label="Main navigation">
       <div class="nav-label">GENERATION</div>
-      <button class="nav-item active" data-view="generator"><span class="nav-icon">✳</span>User-Agent Studio</button>
-      <button class="nav-item" data-view="analyser"><span class="nav-icon">⌕</span>UA Analyser</button>
-      <button class="nav-item" data-view="track"><span class="nav-icon">▦</span>UA Track</button>
-      <button class="nav-item" data-view="versions"><span class="nav-icon">↗</span>Latest Versions</button>
-      <button class="nav-item admin-only hidden" data-view="devices"><span class="nav-icon">▯</span>Device Catalog</button>
-      <button class="nav-item admin-only hidden" data-view="applications"><span class="nav-icon">▣</span>App Versions</button>
+      <button class="nav-item active" data-view="generator"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8m0-12.8L5.6 18.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>User-Agent Studio</button>
+      <button class="nav-item admin-only hidden" data-view="devices"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 18.5h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>Device Catalog</button>
+      <button class="nav-item admin-only hidden" data-view="applications"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7 8h10M7 12h6M7 16h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>App Versions</button>
       <div class="nav-label admin-nav-label admin-only hidden">SYSTEM ADMIN</div>
-      <button class="nav-item admin-only hidden" data-view="overview"><span class="nav-icon">◫</span>System Overview</button>
-      <button class="nav-item admin-only hidden" data-view="compatibility"><span class="nav-icon">⌘</span>Compatibility</button>
-      <button class="nav-item admin-only hidden" data-view="automation"><span class="nav-icon">↻</span>Sources & Automation</button>
-      <button class="nav-item admin-only hidden" data-view="review"><span class="nav-icon">☷</span>Review Queue <span class="nav-count hidden" id="reviewCount">0</span></button>
-      <button class="nav-item admin-only hidden" data-view="assistant"><span class="nav-icon">✳</span>AI Assistant <span class="nav-pill">AI</span></button>
-      <button class="nav-item admin-only hidden" data-view="audit"><span class="nav-icon">◷</span>Audit Log</button>
-      <button class="nav-item admin-only hidden" data-view="settings"><span class="nav-icon">⚙</span>System Settings</button>
+      <button class="nav-item admin-only hidden" data-view="overview"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 9h18M9 9v12" stroke="currentColor" stroke-width="1.7"/></svg></span>System Overview</button>
+      <button class="nav-item admin-only hidden" data-view="compatibility"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6V5a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v14a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Compatibility</button>
+      <button class="nav-item admin-only hidden" data-view="automation"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Sources & Automation</button>
+      <button class="nav-item admin-only hidden" data-view="review"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>Review Queue <span class="nav-count hidden" id="reviewCount">0</span></button>
+      <button class="nav-item admin-only hidden" data-view="assistant"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8m0-12.8L5.6 18.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>AI Assistant <span class="nav-pill">AI</span></button>
+      <button class="nav-item admin-only hidden" data-view="audit"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>Audit Log</button>
+      <button class="nav-item admin-only hidden" data-view="settings"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 0 0-1.8.1l-.2.1h-3.4l-.1-.2a1.7 1.7 0 0 0-1.5-1l-.2-.1-2.9 1.7-.1-.2a1.7 1.7 0 0 0-1.8-.4l-.2.1-2.9-1.7.1-.2a1.7 1.7 0 0 0-.1-1.8l-.1-.2v-3.4l.2-.1a1.7 1.7 0 0 0 1-1.5l.1-.2-1.7-2.9.2-.1a1.7 1.7 0 0 0 .4-1.8l-.1-.2 1.7-2.9.2.1a1.7 1.7 0 0 0 1.8-.1l.2-.1h3.4l.1.2a1.7 1.7 0 0 0 1.5 1l.2.1 2.9-1.7.1.2a1.7 1.7 0 0 0 1.8.4l.2-.1 2.9 1.7-.1.2a1.7 1.7 0 0 0 .1 1.8l.1.2v3.4l-.2.1a1.7 1.7 0 0 0-1 1.5Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></span>System Settings</button>
     </nav>
     <div class="sidebar-bottom">
       <div class="api-health"><span class="health-dot" id="healthDot"></span><span><strong id="healthText">Checking API</strong><small id="healthSub">Connecting to data service</small></span></div>
@@ -49,14 +49,20 @@
   <main class="main-column">
     <header class="topbar">
       <div class="topbar-left">
-        <button class="icon-button mobile-menu" id="mobileMenu" aria-label="Open administrator navigation">☰</button>
+        <button class="icon-button mobile-menu" id="mobileMenu" aria-label="Open navigation">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
         <a class="topbar-brand" href="./" aria-label="NEXORA User-Agent Studio home">
-          <span class="topbar-brand-mark"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12,2 C7,2 4,6 4,10 L4,21 L7,19 L9.5,21 L12,19 L14.5,21 L17,19 L20,21 L20,10 C20,6 17,2 12,2 Z M7.7,10 a1.3,1.3 0 1,0 2.6,0 a1.3,1.3 0 1,0 -2.6,0 Z M13.7,10 a1.3,1.3 0 1,0 2.6,0 a1.3,1.3 0 1,0 -2.6,0 Z"/></svg></span>
+          <span class="topbar-brand-mark"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12,2 C7,2 4,6 4,10 L4,21 L7,19 L9.5,21 L12,19 L14.5,21 L17,19 L20,21 L20,10 C20,6 17,2 12,2 Z M7.7,10 a1.3,1.3 0 1,0 2.6,0 a1.3,1.3 0 1,0 2.6,0 a1.3,1.3 0 1,0 -2.6,0 Z"/></svg></span>
           <span><strong>NEXORA</strong><small>USER-AGENT STUDIO</small></span>
         </a>
         <div class="breadcrumbs"><span>NEXORA</span><b>/</b><strong id="breadcrumbCurrent">User-Agent Studio</strong></div>
       </div>
       <div class="topbar-actions">
+        <button class="icon-button theme-toggle" id="themeToggle" type="button" aria-label="Switch to light theme" aria-pressed="false" title="Toggle theme">
+          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8 8.7 8.7 0 1 0 20.2 15.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
         <div class="catalog-status topbar-status">
           <span class="status-dot" id="catalogStatusDot"></span>
           <span><strong id="uaCatalogVersion">Connecting catalog</strong><small id="uaDeviceMeta">59 device records expected</small></span>
@@ -117,179 +123,187 @@
         <footer class="page-footer"><span>© NEXORA NEXT</span><span>Public compatibility data · Admin changes are audited</span><a href="./generator-legacy.html" class="legacy-link">Previous generator ↗</a></footer>
       </section>
 
-      <section class="view active" id="view-generator">
-        <div class="ua-workspace" id="uaGenerator">
-          <div class="ua-tabs" role="tablist" aria-label="Generator type">
-            <button type="button" class="ua-tab" data-generator-tab="desktop" role="tab" aria-selected="false">Desktop</button>
-            <button type="button" class="ua-tab active" data-generator-tab="mobile" role="tab" aria-selected="true">Mobile</button>
-            <button type="button" class="ua-tab" data-generator-tab="social" role="tab" aria-selected="false">Social</button>
-          </div>
-          <div class="analyser-link-row"><button class="text-button" type="button" data-go="versions">Latest Versions <span>→</span></button><button class="text-button" type="button" data-go="track">UA Track <span>→</span></button><button class="text-button" type="button" data-go="analyser">Analyse an existing UA <span>→</span></button></div>
-          <div class="ua-config-column">
-            <section class="ua-card">
-              <div class="ua-section-head">
-                <div class="ua-section-title"><span class="ua-step">01</span><div><h2>Platform & batch</h2><p>Choose one platform or combine mobile and desktop batches.</p></div></div>
-                <span class="step-note">MAX 500</span>
-              </div>
-              <div class="platform-switch" role="group" aria-label="Platform selection">
-                <button type="button" class="platform-mode active" data-platform-mode="android"><img src="https://cdn.simpleicons.org/android/3DDC84" alt="" loading="lazy"><span>Android</span></button>
-                <button type="button" class="platform-mode" data-platform-mode="ios"><img src="https://cdn.simpleicons.org/apple/FFFFFF" alt="" loading="lazy"><span>iOS</span></button>
-                <button type="button" class="platform-mode" data-platform-mode="mixed"><span class="dual-platform-icons"><img src="https://cdn.simpleicons.org/android/3DDC84" alt=""><img src="https://cdn.simpleicons.org/apple/FFFFFF" alt=""></span><span>Both</span></button>
-                <button type="button" class="platform-mode" data-platform-mode="windows"><img src="https://cdn.simpleicons.org/windows/0078D4" alt="" loading="lazy"><span>Windows</span></button>
-                <button type="button" class="platform-mode" data-platform-mode="macos"><img src="https://cdn.simpleicons.org/apple/FFFFFF" alt="" loading="lazy"><span>macOS</span></button>
-                <button type="button" class="platform-mode" data-platform-mode="desktop"><span class="dual-platform-icons"><img src="https://cdn.simpleicons.org/windows/0078D4" alt=""><img src="https://cdn.simpleicons.org/apple/FFFFFF" alt=""></span><span>Desktop</span></button>
-                <button type="button" class="platform-mode" data-platform-mode="all"><span class="dual-platform-icons"><img src="https://cdn.simpleicons.org/android/3DDC84" alt=""><img src="https://cdn.simpleicons.org/windows/0078D4" alt=""></span><span>All</span></button>
-              </div>
-              <div class="ua-platform-grid">
-                <article class="ua-platform-card android-card" data-platform-card="android">
-                  <div class="platform-card-head"><span class="platform-symbol android-symbol"><img src="https://cdn.simpleicons.org/android/3DDC84" alt="Android"></span><span class="platform-name">ANDROID</span><span class="platform-live">CATALOG</span></div>
-                  <div class="qty-control"><button type="button" data-qty-step="android" data-step="-1" aria-label="Decrease Android quantity">−</button><input id="uaAndroidQty" type="number" min="0" max="500" value="10" inputmode="numeric" aria-label="Android quantity"><button type="button" data-qty-step="android" data-step="1" aria-label="Increase Android quantity">+</button></div>
-                  <input class="qty-range" id="uaAndroidRange" type="range" min="0" max="500" value="10" aria-label="Android batch size">
-                  <small>Android device records</small>
-                </article>
-                <article class="ua-platform-card ios-card hidden" data-platform-card="ios">
-                  <div class="platform-card-head"><span class="platform-symbol ios-symbol"><img src="https://cdn.simpleicons.org/apple/FFFFFF" alt="Apple"></span><span class="platform-name">APPLE / iOS</span><span class="platform-live">REFERENCE</span></div>
-                  <div class="qty-control"><button type="button" data-qty-step="ios" data-step="-1" aria-label="Decrease iOS quantity">−</button><input id="uaIosQty" type="number" min="0" max="500" value="0" inputmode="numeric" aria-label="iOS quantity"><button type="button" data-qty-step="ios" data-step="1" aria-label="Increase iOS quantity">+</button></div>
-                  <input class="qty-range" id="uaIosRange" type="range" min="0" max="500" value="0" aria-label="iOS batch size">
-                  <small>iPhone/iOS reference records</small>
-                </article>
-                <article class="ua-platform-card windows-card hidden" data-platform-card="windows">
-                  <div class="platform-card-head"><span class="platform-symbol windows-symbol"><img src="https://cdn.simpleicons.org/windows/0078D4" alt="Windows"></span><span class="platform-name">WINDOWS DESKTOP</span><span class="platform-live">OS CATALOG</span></div>
-                  <div class="qty-control"><button type="button" data-qty-step="windows" data-step="-1" aria-label="Decrease Windows quantity">−</button><input id="uaWindowsQty" type="number" min="0" max="500" value="0" inputmode="numeric" aria-label="Windows quantity"><button type="button" data-qty-step="windows" data-step="1" aria-label="Increase Windows quantity">+</button></div>
-                  <input class="qty-range" id="uaWindowsRange" type="range" min="0" max="500" value="0" aria-label="Windows batch size">
-                  <small>Windows 11 and Windows 10 releases</small>
-                </article>
-                <article class="ua-platform-card macos-card hidden" data-platform-card="macos">
-                  <div class="platform-card-head"><span class="platform-symbol macos-symbol"><img src="https://cdn.simpleicons.org/apple/FFFFFF" alt="macOS"></span><span class="platform-name">macOS DESKTOP</span><span class="platform-live">OS CATALOG</span></div>
-                  <div class="qty-control"><button type="button" data-qty-step="macos" data-step="-1" aria-label="Decrease macOS quantity">−</button><input id="uaMacosQty" type="number" min="0" max="500" value="0" inputmode="numeric" aria-label="macOS quantity"><button type="button" data-qty-step="macos" data-step="1" aria-label="Increase macOS quantity">+</button></div>
-                  <input class="qty-range" id="uaMacosRange" type="range" min="0" max="500" value="0" aria-label="macOS batch size">
-                  <small>Latest 10 macOS major releases</small>
-                </article>
-              </div>
-              <div class="batch-presets"><span>QUICK BATCH</span><div>
-                <button type="button" data-batch-preset="10" class="active">10</button><button type="button" data-batch-preset="25">25</button><button type="button" data-batch-preset="50">50</button><button type="button" data-batch-preset="100">100</button><button type="button" data-batch-preset="250">250</button><button type="button" data-batch-preset="500">500</button>
-              </div></div>
-              <div class="ua-total-row"><div><span class="total-label">TOTAL</span><strong id="uaTotal">10</strong><span class="total-unit">User-Agents</span></div><span id="uaBatchSummary">10 Android · 0 iOS</span></div>
-              <p class="batch-limit-note" id="batchLimitNote">One batch can contain up to 500 records.</p>
-            </section>
-
-            <section class="ua-card" id="uaMobileDeviceCard">
-              <div class="ua-section-head"><div class="ua-section-title"><span class="ua-step">02</span><div><h2>Mobile device selection</h2><p>Randomize, balance or choose exact Android/iPhone models.</p></div></div></div>
-              <div class="distribution-grid" role="radiogroup" aria-label="Device distribution">
-                <label class="distribution-option selected"><input type="radio" name="uaDistribution" value="random" checked><span class="distribution-icon">↝</span><strong>Random</strong><small>Use all eligible models</small></label>
-                <label class="distribution-option"><input type="radio" name="uaDistribution" value="specific"><span class="distribution-icon">⌕</span><strong>Selected</strong><small>Choose exact devices</small></label>
-                <label class="distribution-option"><input type="radio" name="uaDistribution" value="balanced"><span class="distribution-icon">⇄</span><strong>Balanced</strong><small>Spread evenly</small></label>
-                <label class="distribution-option"><input type="radio" name="uaDistribution" value="custom"><span class="distribution-icon">≡</span><strong>Custom</strong><small>Set each quantity</small></label>
-              </div>
-              <div class="ua-device-picker hidden" id="uaDevicePicker">
-                <div class="device-picker-head"><div><strong>Choose devices</strong><small id="uaSelectedCount">0 selected</small></div><div class="device-picker-actions"><button type="button" data-device-action="select-visible">Select visible</button><button type="button" data-device-action="clear-visible">Clear</button></div></div>
-                <div class="device-search"><span>⌕</span><input id="uaDeviceSearch" placeholder="Search model or brand…" autocomplete="off"></div>
-                <div class="device-platform-tabs">
-                  <button type="button" class="device-tab active" data-device-tab="android"><img src="https://cdn.simpleicons.org/android/3DDC84" alt=""> Android <span id="uaAndroidDeviceCount">0</span></button>
-                  <button type="button" class="device-tab" data-device-tab="ios"><img src="https://cdn.simpleicons.org/apple/FFFFFF" alt=""> iOS <span id="uaIosDeviceCount">0</span></button>
-                </div>
-                <div id="uaAndroidDeviceList" class="ua-device-list"></div><div id="uaIosDeviceList" class="ua-device-list hidden"></div>
-                <p class="field-hint" id="uaDistributionHint">Select the models you want included.</p>
-              </div>
-              <div class="ua-os-grid">
-                <div class="field"><label for="uaAndroidOs">ANDROID VERSION</label><select class="form-control" id="uaAndroidOs"><option value="latest">Latest per device</option><option value="random">Random supported</option></select></div>
-                <div class="field"><label for="uaIosOs">iOS VERSION</label><select class="form-control" id="uaIosOs"><option value="latest">Latest per device</option><option value="random">Random supported</option></select></div>
-              </div>
-            </section>
-
-            <section class="ua-card hidden" id="uaDesktopOsCard">
-              <div class="ua-section-head"><div class="ua-section-title"><span class="ua-step">02B</span><div><h2>Desktop OS releases</h2><p>Choose a Windows or macOS release for the output metadata.</p></div></div></div>
-              <div class="ua-os-grid desktop-os-grid">
-                <div class="field" id="uaWindowsOsField"><label for="uaWindowsOs">WINDOWS RELEASE</label><select class="form-control" id="uaWindowsOs"><option value="latest">Latest Windows release</option><option value="random">Random Windows release</option></select></div>
-                <div class="field" id="uaMacosOsField"><label for="uaMacosOs">macOS RELEASE</label><select class="form-control" id="uaMacosOs"><option value="latest">Latest macOS release</option><option value="random">Random macOS release</option></select></div>
-              </div>
-              <p class="field-hint desktop-os-note">Windows 10/11 and modern macOS releases use frozen platform tokens in standard browser User-Agents. The selected OS release/build is recorded separately; it is not inserted as a made-up token.</p>
-            </section>
-
-            <section class="ua-card">
-              <div class="ua-section-head"><div class="ua-section-title"><span class="ua-step">03</span><div><h2>Browser & apps</h2><p>Choose browser engines. Add app UAs only when wanted.</p></div></div></div>
-              <div class="browser-platform-block">
-                <div class="browser-platform-title"><span class="mini-platform android-mini"><img src="https://cdn.simpleicons.org/android/3DDC84" alt=""></span><strong>Android browsers</strong><small>Choose one or more</small></div>
-                <div class="browser-choice-grid">
-                  <label class="browser-choice"><input type="checkbox" data-browser="chrome" data-platform="android" checked><span class="browser-logo"><img src="https://cdn.simpleicons.org/googlechrome/4285F4" alt="Chrome"></span><span><b>Chrome</b><small id="chromeCatalogVersion">Database version</small></span></label>
-                  <label class="browser-choice"><input type="checkbox" data-browser="firefox" data-platform="android"><span class="browser-logo"><img src="https://cdn.simpleicons.org/firefoxbrowser/FF7139" alt="Firefox"></span><span><b>Firefox</b><small>Version list</small></span></label>
-                  <label class="browser-choice"><input type="checkbox" data-browser="edge" data-platform="android"><span class="browser-logo"><img src="./icons/microsoftedge.svg" alt="Edge" onerror="this.remove()"></span><span><b>Edge</b><small>Version list</small></span></label>
-                  <label class="browser-choice"><input type="checkbox" data-browser="opera" data-platform="android"><span class="browser-logo"><img src="https://cdn.simpleicons.org/opera/FF1B2D" alt="Opera"></span><span><b>Opera</b><small>Version list</small></span></label>
-                  <label class="browser-choice"><input type="checkbox" data-browser="webview" data-platform="android"><span class="browser-logo"><img src="https://cdn.simpleicons.org/googlechrome/4285F4" alt="WebView"></span><span><b>Android WebView</b><small>Chrome engine</small></span></label>
-                </div>
-              </div>
-              <div class="browser-platform-block">
-                <div class="browser-platform-title"><span class="mini-platform ios-mini"><img src="https://cdn.simpleicons.org/apple/FFFFFF" alt=""></span><strong>iOS browsers</strong><small>WebKit-based</small></div>
-                <div class="browser-choice-grid">
-                  <label class="browser-choice"><input type="checkbox" data-browser="safari" data-platform="ios" checked><span class="browser-logo"><img src="https://cdn.simpleicons.org/safari/0A84FF" alt="Safari"></span><span><b>Safari</b><small>Version list</small></span></label>
-                  <label class="browser-choice"><input type="checkbox" data-browser="chrome" data-platform="ios"><span class="browser-logo"><img src="https://cdn.simpleicons.org/googlechrome/4285F4" alt="Chrome"></span><span><b>Chrome</b><small>Version list</small></span></label>
-                  <label class="browser-choice"><input type="checkbox" data-browser="firefox" data-platform="ios"><span class="browser-logo"><img src="https://cdn.simpleicons.org/firefoxbrowser/FF7139" alt="Firefox"></span><span><b>Firefox</b><small>Version list</small></span></label>
-                  <label class="browser-choice"><input type="checkbox" data-browser="edge" data-platform="ios"><span class="browser-logo"><img src="./icons/microsoftedge.svg" alt="Edge" onerror="this.remove()"></span><span><b>Edge</b><small>Version list</small></span></label>
-                </div>
-              </div>
-              <div class="browser-platform-block" data-desktop-browser-platform="windows">
-                <div class="browser-platform-title"><span class="mini-platform windows-mini"><img src="https://cdn.simpleicons.org/windows/0078D4" alt=""></span><strong>Windows browsers</strong><small>Latest 5 stable releases per browser</small></div>
-                <div class="browser-choice-grid">
-                  <label class="browser-choice"><input type="checkbox" data-browser="chrome" data-platform="windows" checked><span class="browser-logo"><img src="https://cdn.simpleicons.org/googlechrome/4285F4" alt="Chrome"></span><span><b>Chrome</b><small>Stable · 5 releases</small></span></label>
-                  <label class="browser-choice"><input type="checkbox" data-browser="firefox" data-platform="windows"><span class="browser-logo"><img src="https://cdn.simpleicons.org/firefoxbrowser/FF7139" alt="Firefox"></span><span><b>Firefox</b><small>Stable · 5 releases</small></span></label>
-                  <label class="browser-choice"><input type="checkbox" data-browser="edge" data-platform="windows"><span class="browser-logo"><img src="./icons/microsoftedge.svg" alt="Edge" onerror="this.remove()"></span><span><b>Edge</b><small>Stable · 5 releases</small></span></label>
-                  <label class="browser-choice"><input type="checkbox" data-browser="opera" data-platform="windows"><span class="browser-logo"><img src="https://cdn.simpleicons.org/opera/FF1B2D" alt="Opera"></span><span><b>Opera</b><small>Stable · 5 releases</small></span></label>
-                </div>
-              </div>
-              <div class="browser-platform-block" data-desktop-browser-platform="macos">
-                <div class="browser-platform-title"><span class="mini-platform macos-mini"><img src="https://cdn.simpleicons.org/apple/FFFFFF" alt=""></span><strong>macOS browsers</strong><small>Latest 5 stable releases per browser</small></div>
-                <div class="browser-choice-grid">
-                  <label class="browser-choice"><input type="checkbox" data-browser="chrome" data-platform="macos"><span class="browser-logo"><img src="https://cdn.simpleicons.org/googlechrome/4285F4" alt="Chrome"></span><span><b>Chrome</b><small>Stable · 5 releases</small></span></label>
-                  <label class="browser-choice"><input type="checkbox" data-browser="firefox" data-platform="macos"><span class="browser-logo"><img src="https://cdn.simpleicons.org/firefoxbrowser/FF7139" alt="Firefox"></span><span><b>Firefox</b><small>Stable · 5 releases</small></span></label>
-                  <label class="browser-choice"><input type="checkbox" data-browser="edge" data-platform="macos"><span class="browser-logo"><img src="./icons/microsoftedge.svg" alt="Edge" onerror="this.remove()"></span><span><b>Edge</b><small>Stable · 5 releases</small></span></label>
-                  <label class="browser-choice"><input type="checkbox" data-browser="opera" data-platform="macos"><span class="browser-logo"><img src="https://cdn.simpleicons.org/opera/FF1B2D" alt="Opera"></span><span><b>Opera</b><small>Stable · 5 releases</small></span></label>
-                  <label class="browser-choice"><input type="checkbox" data-browser="safari" data-platform="macos" checked><span class="browser-logo"><img src="https://cdn.simpleicons.org/safari/0A84FF" alt="Safari"></span><span><b>Safari</b><small>Stable · 5 releases</small></span></label>
-                </div>
-              </div>
-              <div class="version-chips-block">
-                <div class="version-chips-head"><strong>Version chips</strong><small>Tap a version to pin it for that browser. Latest uses the catalog default.</small></div>
-                <div id="uaVersionChips" class="version-chips"></div>
-              </div>
-              <label class="include-apps-toggle" id="uaIncludeAppsToggle"><span class="include-apps-copy"><strong>Include in-app User-Agents</strong><small>Facebook, Instagram and other app formats</small></span><input id="uaIncludeApps" type="checkbox"><i></i></label>
-              <div class="in-app-panel hidden" id="uaInAppPanel">
-                <div class="app-template-toolbar"><span id="uaTemplateSummary">Checking app template catalog…</span><input id="uaAppSearch" class="form-control" placeholder="Search apps…" autocomplete="off"></div>
-                <div class="app-template-grid" id="uaAppGrid"></div>
-              </div>
-            </section>
-
-            <details class="ua-card advanced-card">
-              <summary><span class="ua-step">04</span><span><strong>Advanced options</strong><small>Browser versions · country · language · output</small></span><b class="advanced-chevron">+</b></summary>
-              <div class="advanced-content">
-                <div class="advanced-block">
-                  <div class="advanced-block-title">Browser versions</div>
-                  <div class="field version-mode-field"><label for="uaVersionMode">VERSION MODE</label><select id="uaVersionMode" class="form-control"><option value="latest">Latest version (default)</option><option value="random5">Random · last 5 versions</option></select></div>
-                  <div class="advanced-version-grid">
-                    <div class="field"><label for="uaChromeVersion">CHROME ANDROID</label><input id="uaChromeVersion" class="form-control" placeholder="From database" autocomplete="off"></div>
-                    <div class="field"><label for="uaChromiumEngineVersion">CHROMIUM ENGINE</label><input id="uaChromiumEngineVersion" class="form-control" placeholder="From Chrome catalog"></div>
-                    <div class="field"><label for="uaSafariVersion">SAFARI iOS</label><input id="uaSafariVersion" class="form-control" placeholder="Pick or enter exact version" autocomplete="off"></div>
-                    <div class="field"><label for="uaChromeIosVersion">CHROME iOS</label><input id="uaChromeIosVersion" class="form-control" placeholder="Pick or enter exact version" autocomplete="off"></div>
-                    <div class="field"><label for="uaFirefoxAndroidVersion">FIREFOX ANDROID</label><input id="uaFirefoxAndroidVersion" class="form-control" placeholder="Pick or enter exact version" autocomplete="off"></div>
-                    <div class="field"><label for="uaFirefoxIosVersion">FIREFOX iOS</label><input id="uaFirefoxIosVersion" class="form-control" placeholder="Pick or enter exact version" autocomplete="off"></div>
-                    <div class="field"><label for="uaEdgeAndroidVersion">EDGE ANDROID</label><input id="uaEdgeAndroidVersion" class="form-control" placeholder="Pick or enter exact version" autocomplete="off"></div>
-                    <div class="field"><label for="uaEdgeIosVersion">EDGE iOS</label><input id="uaEdgeIosVersion" class="form-control" placeholder="Pick or enter exact version" autocomplete="off"></div>
-                    <div class="field"><label for="uaOperaVersion">OPERA ANDROID</label><input id="uaOperaVersion" class="form-control" placeholder="Pick or enter exact version" autocomplete="off"></div>
-                    <div class="field"><label for="uaChromeWindowsVersion">CHROME WINDOWS</label><input id="uaChromeWindowsVersion" class="form-control" placeholder="Desktop UA token version" autocomplete="off"></div>
-                    <div class="field"><label for="uaFirefoxWindowsVersion">FIREFOX WINDOWS</label><input id="uaFirefoxWindowsVersion" class="form-control" placeholder="Pick stable release" autocomplete="off"></div>
-                    <div class="field"><label for="uaEdgeWindowsVersion">EDGE WINDOWS</label><input id="uaEdgeWindowsVersion" class="form-control" placeholder="Desktop UA token version" autocomplete="off"></div>
-                    <div class="field"><label for="uaOperaWindowsVersion">OPERA WINDOWS</label><input id="uaOperaWindowsVersion" class="form-control" placeholder="Desktop UA token version" autocomplete="off"></div>
-                    <div class="field"><label for="uaChromeMacosVersion">CHROME macOS</label><input id="uaChromeMacosVersion" class="form-control" placeholder="Desktop UA token version" autocomplete="off"></div>
-                    <div class="field"><label for="uaFirefoxMacosVersion">FIREFOX macOS</label><input id="uaFirefoxMacosVersion" class="form-control" placeholder="Pick stable release" autocomplete="off"></div>
-                    <div class="field"><label for="uaEdgeMacosVersion">EDGE macOS</label><input id="uaEdgeMacosVersion" class="form-control" placeholder="Desktop UA token version" autocomplete="off"></div>
-                    <div class="field"><label for="uaOperaMacosVersion">OPERA macOS</label><input id="uaOperaMacosVersion" class="form-control" placeholder="Desktop UA token version" autocomplete="off"></div>
-                    <div class="field"><label for="uaSafariMacosVersion">SAFARI macOS</label><input id="uaSafariMacosVersion" class="form-control" placeholder="Pick stable release" autocomplete="off"></div>
-                  </div>
-                  <p class="field-hint">Pick a version from each field's list, enter an exact token, or use Random mode to vary each result across the last 5 stable releases. Chromium-family desktop tokens are reduced to major.0.0.0.</p>
-                </div>
-                <div class="advanced-block">
-                  <div class="advanced-block-title">Locale</div>
-                  <div class="locale-grid">
-                    <div class="field"><label>COUNTRY / MARKET</label><div class="country-picker" id="uaCountryPicker"><button type="button" class="form-control country-picker-button" id="uaCountryButton" aria-haspopup="listbox" aria-expanded="false"></button><div class="country-picker-panel hidden" id="uaCountryPanel"><input type="text" class="form-control" id="uaCountrySearch" placeholder="Search countries…" autocomplete="off"><div class="country-picker-list" id="uaCountryList" role="listbox"></div></div><select class="hidden" id="uaCountry" aria-hidden="true"><option value="">All countries</option></select></div><p class="field-hint" id="uaLocaleSummary"></p></div>
-                    <div class="field"><label for="uaLanguage">LANGUAGE / ACCEPT-LANGUAGE</label><select class="form-control" id="uaLanguage"><option value="auto">Automatic from country</option>
+      <section class="view active" id="view-generator"><div class="studio-heading">
+<div class="studio-heading-copy">
+<div class="eyebrow">NEXORA / USER-AGENT STUDIO</div>
+<h1>Build your browser identity.</h1>
+<p>Configure real-world device and browser profiles, then generate clean test data.</p>
+</div>
+<div class="studio-heading-meta">
+<span class="studio-live"><i></i> <span id="uaStudioStatus">CATALOG CONNECTING</span></span>
+<span class="studio-limit">MAX 500 / BATCH</span>
+</div>
+</div><div class="ua-workspace" id="uaGenerator"><div class="ua-config-column"><section class="ua-card">
+<div class="ua-section-head">
+<div class="ua-section-title"><span class="ua-step">01</span><div><h2>Choose your environment</h2><p>Pick one platform or combine device and desktop profiles.</p></div></div>
+<span class="step-note">UP TO 500</span>
+</div>
+<div aria-label="Platform selection" class="platform-switch" role="group"><button aria-pressed="true" class="platform-mode active" data-platform-mode="android" type="button"><img alt="" loading="lazy" src="https://cdn.simpleicons.org/android/3DDC84"/><span>Android</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="ios" type="button"><img alt="" loading="lazy" src="https://cdn.simpleicons.org/apple/FFFFFF"/><span>iOS</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="mixed" type="button"><span class="dual-platform-icons"><img alt="" loading="lazy" src="https://cdn.simpleicons.org/android/3DDC84"/><img alt="" loading="lazy" src="https://cdn.simpleicons.org/apple/FFFFFF"/></span><span>Both</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="windows" type="button"><img alt="" loading="lazy" src="https://cdn.simpleicons.org/windows/0078D4"/><span>Windows</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="macos" type="button"><img alt="" loading="lazy" src="https://cdn.simpleicons.org/apple/FFFFFF"/><span>macOS</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="linux" type="button"><img alt="" loading="lazy" src="https://cdn.simpleicons.org/linux/FCC624"/><span>Linux</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="desktop" type="button"><span class="dual-platform-icons"><img alt="" loading="lazy" src="https://cdn.simpleicons.org/windows/0078D4"/><img alt="" loading="lazy" src="https://cdn.simpleicons.org/apple/FFFFFF"/><img alt="" loading="lazy" src="https://cdn.simpleicons.org/linux/FCC624"/></span><span>Desktop</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="all" type="button"><span class="dual-platform-icons"><img alt="" loading="lazy" src="https://cdn.simpleicons.org/android/3DDC84"/><img alt="" loading="lazy" src="https://cdn.simpleicons.org/windows/0078D4"/><img alt="" loading="lazy" src="https://cdn.simpleicons.org/linux/FCC624"/></span><span>All</span></button></div>
+<div class="ua-platform-grid">
+<article class="ua-platform-card android-card" data-platform-card="android">
+<div class="platform-card-head"><span class="platform-symbol android-symbol"><img alt="Android" src="https://cdn.simpleicons.org/android/3DDC84"/></span><span class="platform-name">ANDROID</span><span class="platform-live">CATALOG</span></div>
+<div class="qty-control"><button aria-label="Decrease Android quantity" data-qty-step="android" data-step="-1" type="button">−</button><input aria-label="Android quantity" id="uaAndroidQty" inputmode="numeric" max="500" min="0" type="number" value="10"/><button aria-label="Increase Android quantity" data-qty-step="android" data-step="1" type="button">+</button></div>
+<input aria-label="Android batch size" class="qty-range" id="uaAndroidRange" max="500" min="0" type="range" value="10"/>
+<small>Android device records</small>
+</article>
+<article class="ua-platform-card ios-card hidden" data-platform-card="ios">
+<div class="platform-card-head"><span class="platform-symbol ios-symbol"><img alt="Apple" src="https://cdn.simpleicons.org/apple/FFFFFF"/></span><span class="platform-name">APPLE / iOS</span><span class="platform-live">REFERENCE</span></div>
+<div class="qty-control"><button aria-label="Decrease iOS quantity" data-qty-step="ios" data-step="-1" type="button">−</button><input aria-label="iOS quantity" id="uaIosQty" inputmode="numeric" max="500" min="0" type="number" value="0"/><button aria-label="Increase iOS quantity" data-qty-step="ios" data-step="1" type="button">+</button></div>
+<input aria-label="iOS batch size" class="qty-range" id="uaIosRange" max="500" min="0" type="range" value="0"/>
+<small>iPhone/iOS reference records</small>
+</article>
+<article class="ua-platform-card windows-card hidden" data-platform-card="windows">
+<div class="platform-card-head"><span class="platform-symbol windows-symbol"><img alt="Windows" src="https://cdn.simpleicons.org/windows/0078D4"/></span><span class="platform-name">WINDOWS DESKTOP</span><span class="platform-live">OS CATALOG</span></div>
+<div class="qty-control"><button aria-label="Decrease Windows quantity" data-qty-step="windows" data-step="-1" type="button">−</button><input aria-label="Windows quantity" id="uaWindowsQty" inputmode="numeric" max="500" min="0" type="number" value="0"/><button aria-label="Increase Windows quantity" data-qty-step="windows" data-step="1" type="button">+</button></div>
+<input aria-label="Windows batch size" class="qty-range" id="uaWindowsRange" max="500" min="0" type="range" value="0"/>
+<small>Windows 11 and Windows 10 releases</small>
+</article>
+<article class="ua-platform-card macos-card hidden" data-platform-card="macos">
+<div class="platform-card-head"><span class="platform-symbol macos-symbol"><img alt="macOS" src="https://cdn.simpleicons.org/apple/FFFFFF"/></span><span class="platform-name">macOS DESKTOP</span><span class="platform-live">OS CATALOG</span></div>
+<div class="qty-control"><button aria-label="Decrease macOS quantity" data-qty-step="macos" data-step="-1" type="button">−</button><input aria-label="macOS quantity" id="uaMacosQty" inputmode="numeric" max="500" min="0" type="number" value="0"/><button aria-label="Increase macOS quantity" data-qty-step="macos" data-step="1" type="button">+</button></div>
+<input aria-label="macOS batch size" class="qty-range" id="uaMacosRange" max="500" min="0" type="range" value="0"/>
+<small>Latest 10 macOS major releases</small>
+</article>
+<article class="ua-platform-card linux-card hidden" data-platform-card="linux"><div class="platform-card-head">
+<span class="platform-symbol linux-symbol"><img alt="Linux" src="https://cdn.simpleicons.org/linux/FCC624"/></span>
+<span class="platform-name">LINUX DESKTOP</span><span class="platform-live">GENERIC UA</span>
+</div>
+<div class="qty-control">
+<button aria-label="Decrease Linux quantity" data-qty-step="linux" data-step="-1" type="button">−</button>
+<input aria-label="Linux quantity" id="uaLinuxQty" inputmode="numeric" max="500" min="0" type="number" value="0"/>
+<button aria-label="Increase Linux quantity" data-qty-step="linux" data-step="1" type="button">+</button>
+</div>
+<input aria-label="Linux batch size" class="qty-range" id="uaLinuxRange" max="500" min="0" type="range" value="0"/>
+<small>Generic Linux x86_64 profiles</small></article></div>
+<div class="batch-presets"><span>QUICK BATCH</span><div>
+<button class="active" data-batch-preset="10" type="button">10</button><button data-batch-preset="25" type="button">25</button><button data-batch-preset="50" type="button">50</button><button data-batch-preset="100" type="button">100</button><button data-batch-preset="250" type="button">250</button><button data-batch-preset="500" type="button">500</button>
+</div></div>
+<div class="ua-total-row"><div><span class="total-label">TOTAL</span><strong id="uaTotal">10</strong><span class="total-unit">User-Agents</span></div><span id="uaBatchSummary">10 Android · 0 iOS · 0 Windows · 0 macOS · 0 Linux</span></div>
+<p class="batch-limit-note" id="batchLimitNote">One batch can contain up to 500 records.</p>
+</section><section class="ua-card device-os-card" id="uaMobileDeviceCard">
+<div class="ua-section-head"><div class="ua-section-title"><span class="ua-step">02</span><div><h2>Device &amp; operating system</h2><p>Use the full device catalog or choose exact phone models.</p></div></div></div>
+<div aria-label="Device distribution" class="distribution-grid" role="radiogroup">
+<label class="distribution-option selected"><input checked="" name="uaDistribution" type="radio" value="random"/><span class="distribution-icon">↝</span><strong>Random</strong><small>Use all eligible models</small></label>
+<label class="distribution-option"><input name="uaDistribution" type="radio" value="specific"/><span class="distribution-icon">⌕</span><strong>Selected</strong><small>Choose exact devices</small></label>
+<label class="distribution-option"><input name="uaDistribution" type="radio" value="balanced"/><span class="distribution-icon">⇄</span><strong>Balanced</strong><small>Spread evenly</small></label>
+<label class="distribution-option"><input name="uaDistribution" type="radio" value="custom"/><span class="distribution-icon">≡</span><strong>Custom</strong><small>Set each quantity</small></label>
+</div>
+<div class="ua-device-picker hidden" id="uaDevicePicker">
+<div class="device-picker-head"><div><strong>Choose devices</strong><small id="uaSelectedCount">0 selected</small></div><div class="device-picker-actions"><button data-device-action="select-visible" type="button">Select visible</button><button data-device-action="clear-visible" type="button">Clear</button></div></div>
+<div class="device-search"><span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><input autocomplete="off" id="uaDeviceSearch" placeholder="Search Samsung, Pixel, iPhone…"/></div>
+<div class="device-platform-tabs">
+<button class="device-tab active" data-device-tab="android" type="button"><img alt="" src="https://cdn.simpleicons.org/android/3DDC84"/> Android <span id="uaAndroidDeviceCount">0</span></button>
+<button class="device-tab" data-device-tab="ios" type="button"><img alt="" src="https://cdn.simpleicons.org/apple/FFFFFF"/> iOS <span id="uaIosDeviceCount">0</span></button>
+</div>
+<div class="ua-device-list" id="uaAndroidDeviceList"></div><div class="ua-device-list hidden" id="uaIosDeviceList"></div>
+<p class="field-hint" id="uaDistributionHint">Select the models you want included.</p>
+</div>
+<div class="ua-os-grid">
+<div class="field"><label for="uaAndroidOs">ANDROID VERSION</label><select class="form-control" id="uaAndroidOs"><option value="latest">Latest per device</option><option value="random">Random supported</option></select></div>
+<div class="field"><label for="uaIosOs">iOS VERSION</label><select class="form-control" id="uaIosOs"><option value="latest">Latest per device</option><option value="random">Random supported</option></select></div>
+</div>
+</section><section class="ua-card desktop-os-card hidden" id="uaDesktopOsCard">
+<div class="ua-section-head"><div class="ua-section-title"><span class="ua-step">02B</span><div><h2>Desktop releases</h2><p>Select the OS profile used in output metadata.</p></div></div></div>
+<div class="ua-os-grid desktop-os-grid">
+<div class="field" id="uaWindowsOsField"><label for="uaWindowsOs">WINDOWS RELEASE</label><select class="form-control" id="uaWindowsOs"><option value="latest">Latest Windows release</option><option value="random">Random Windows release</option></select></div>
+<div class="field" id="uaMacosOsField"><label for="uaMacosOs">macOS RELEASE</label><select class="form-control" id="uaMacosOs"><option value="latest">Latest macOS release</option><option value="random">Random macOS release</option></select></div>
+<div class="field" id="uaLinuxOsField">
+<label for="uaLinuxOs">LINUX FLAVOUR</label>
+<select class="form-control" id="uaLinuxOs">
+<option value="generic-linux">Generic Linux x86_64</option>
+<option value="ubuntu-24.04">Ubuntu 24.04 LTS</option>
+<option value="debian-13">Debian 13</option>
+<option value="fedora-43">Fedora 43</option>
+<option value="arch-linux">Arch Linux (rolling)</option>
+</select>
+</div></div>
+<p class="field-hint desktop-os-note">The chosen desktop release is retained as metadata. Standard browser User-Agent tokens are reduced and may not reveal the exact installed OS release.</p>
+</section><section class="ua-card">
+<div class="ua-section-head"><div class="ua-section-title"><span class="ua-step">03</span><div><h2>Browser selection</h2><p>Choose the browsers you want represented in your generated batch.</p></div></div></div>
+<div class="browser-platform-block" data-mobile-browser-platform="android">
+<div class="browser-platform-title"><span class="mini-platform android-mini"><img alt="" src="https://cdn.simpleicons.org/android/3DDC84"/></span><strong>Android browsers</strong><small>Choose one or more</small></div>
+<div class="browser-choice-grid">
+<label class="browser-choice"><input checked="" data-browser="chrome" data-platform="android" type="checkbox"/><span class="browser-logo"><img alt="Chrome" src="https://cdn.simpleicons.org/googlechrome/4285F4"/></span><span><b>Chrome</b><small id="chromeCatalogVersion">Database version</small></span></label>
+<label class="browser-choice"><input data-browser="firefox" data-platform="android" type="checkbox"/><span class="browser-logo"><img alt="Firefox" src="https://cdn.simpleicons.org/firefoxbrowser/FF7139"/></span><span><b>Firefox</b><small>Version list</small></span></label>
+<label class="browser-choice"><input data-browser="edge" data-platform="android" type="checkbox"/><span class="browser-logo"><img alt="Edge" onerror="this.remove()" src="./icons/microsoftedge.svg"/></span><span><b>Edge</b><small>Version list</small></span></label>
+<label class="browser-choice"><input data-browser="opera" data-platform="android" type="checkbox"/><span class="browser-logo"><img alt="Opera" src="https://cdn.simpleicons.org/opera/FF1B2D"/></span><span><b>Opera</b><small>Version list</small></span></label>
+<label class="browser-choice"><input data-browser="webview" data-platform="android" type="checkbox"/><span class="browser-logo"><img alt="WebView" src="https://cdn.simpleicons.org/googlechrome/4285F4"/></span><span><b>Android WebView</b><small>Chrome engine</small></span></label>
+</div>
+</div>
+<div class="browser-platform-block" data-mobile-browser-platform="ios">
+<div class="browser-platform-title"><span class="mini-platform ios-mini"><img alt="" src="https://cdn.simpleicons.org/apple/FFFFFF"/></span><strong>iOS browsers</strong><small>WebKit-based</small></div>
+<div class="browser-choice-grid">
+<label class="browser-choice"><input checked="" data-browser="safari" data-platform="ios" type="checkbox"/><span class="browser-logo"><img alt="Safari" src="https://cdn.simpleicons.org/safari/0A84FF"/></span><span><b>Safari</b><small>Version list</small></span></label>
+<label class="browser-choice"><input data-browser="chrome" data-platform="ios" type="checkbox"/><span class="browser-logo"><img alt="Chrome" src="https://cdn.simpleicons.org/googlechrome/4285F4"/></span><span><b>Chrome</b><small>Version list</small></span></label>
+<label class="browser-choice"><input data-browser="firefox" data-platform="ios" type="checkbox"/><span class="browser-logo"><img alt="Firefox" src="https://cdn.simpleicons.org/firefoxbrowser/FF7139"/></span><span><b>Firefox</b><small>Version list</small></span></label>
+<label class="browser-choice"><input data-browser="edge" data-platform="ios" type="checkbox"/><span class="browser-logo"><img alt="Edge" onerror="this.remove()" src="./icons/microsoftedge.svg"/></span><span><b>Edge</b><small>Version list</small></span></label>
+</div>
+</div>
+<div class="browser-platform-block" data-desktop-browser-platform="windows">
+<div class="browser-platform-title"><span class="mini-platform windows-mini"><img alt="" src="https://cdn.simpleicons.org/windows/0078D4"/></span><strong>Windows browsers</strong><small>Latest 5 stable releases per browser</small></div>
+<div class="browser-choice-grid">
+<label class="browser-choice"><input checked="" data-browser="chrome" data-platform="windows" type="checkbox"/><span class="browser-logo"><img alt="Chrome" src="https://cdn.simpleicons.org/googlechrome/4285F4"/></span><span><b>Chrome</b><small>Stable · 5 releases</small></span></label>
+<label class="browser-choice"><input data-browser="firefox" data-platform="windows" type="checkbox"/><span class="browser-logo"><img alt="Firefox" src="https://cdn.simpleicons.org/firefoxbrowser/FF7139"/></span><span><b>Firefox</b><small>Stable · 5 releases</small></span></label>
+<label class="browser-choice"><input data-browser="edge" data-platform="windows" type="checkbox"/><span class="browser-logo"><img alt="Edge" onerror="this.remove()" src="./icons/microsoftedge.svg"/></span><span><b>Edge</b><small>Stable · 5 releases</small></span></label>
+<label class="browser-choice"><input data-browser="opera" data-platform="windows" type="checkbox"/><span class="browser-logo"><img alt="Opera" src="https://cdn.simpleicons.org/opera/FF1B2D"/></span><span><b>Opera</b><small>Stable · 5 releases</small></span></label>
+</div>
+</div>
+<div class="browser-platform-block" data-desktop-browser-platform="macos">
+<div class="browser-platform-title"><span class="mini-platform macos-mini"><img alt="" src="https://cdn.simpleicons.org/apple/FFFFFF"/></span><strong>macOS browsers</strong><small>Latest 5 stable releases per browser</small></div>
+<div class="browser-choice-grid">
+<label class="browser-choice"><input data-browser="chrome" data-platform="macos" type="checkbox"/><span class="browser-logo"><img alt="Chrome" src="https://cdn.simpleicons.org/googlechrome/4285F4"/></span><span><b>Chrome</b><small>Stable · 5 releases</small></span></label>
+<label class="browser-choice"><input data-browser="firefox" data-platform="macos" type="checkbox"/><span class="browser-logo"><img alt="Firefox" src="https://cdn.simpleicons.org/firefoxbrowser/FF7139"/></span><span><b>Firefox</b><small>Stable · 5 releases</small></span></label>
+<label class="browser-choice"><input data-browser="edge" data-platform="macos" type="checkbox"/><span class="browser-logo"><img alt="Edge" onerror="this.remove()" src="./icons/microsoftedge.svg"/></span><span><b>Edge</b><small>Stable · 5 releases</small></span></label>
+<label class="browser-choice"><input data-browser="opera" data-platform="macos" type="checkbox"/><span class="browser-logo"><img alt="Opera" src="https://cdn.simpleicons.org/opera/FF1B2D"/></span><span><b>Opera</b><small>Stable · 5 releases</small></span></label>
+<label class="browser-choice"><input checked="" data-browser="safari" data-platform="macos" type="checkbox"/><span class="browser-logo"><img alt="Safari" src="https://cdn.simpleicons.org/safari/0A84FF"/></span><span><b>Safari</b><small>Stable · 5 releases</small></span></label>
+</div>
+</div>
+<label class="include-apps-toggle" id="uaIncludeAppsToggle"><span class="include-apps-copy"><strong>Include in-app User-Agents</strong><small>Facebook, Instagram and other app formats</small></span><input id="uaIncludeApps" type="checkbox"/><i></i></label>
+<div class="in-app-panel hidden" id="uaInAppPanel">
+<div class="app-template-toolbar"><span id="uaTemplateSummary">Checking app template catalog…</span><input autocomplete="off" class="form-control" id="uaAppSearch" placeholder="Search apps…"/></div>
+<div class="app-template-grid" id="uaAppGrid"></div>
+</div>
+<div class="browser-platform-block" data-desktop-browser-platform="linux">
+<div class="browser-platform-title"><span class="mini-platform windows-mini"><img alt="Linux" src="https://cdn.simpleicons.org/linux/FCC624"/></span><strong>Linux browsers</strong><small>Stable desktop release versions</small></div>
+<div class="browser-choice-grid">
+<label class="browser-choice"><input checked="checked" data-browser="chrome" data-platform="linux" type="checkbox"/><span class="browser-logo"><img alt="Chrome" src="https://cdn.simpleicons.org/googlechrome/4285F4"/></span><span><b>Chrome</b><small>Stable · 5 releases</small></span></label>
+<label class="browser-choice"><input data-browser="firefox" data-platform="linux" type="checkbox"/><span class="browser-logo"><img alt="Firefox" src="https://cdn.simpleicons.org/firefoxbrowser/FF7139"/></span><span><b>Firefox</b><small>Stable · 5 releases</small></span></label>
+<label class="browser-choice"><input data-browser="edge" data-platform="linux" type="checkbox"/><span class="browser-logo"><img alt="Edge" onerror="this.remove()" src="./icons/microsoftedge.svg"/></span><span><b>Edge</b><small>Stable · 5 releases</small></span></label>
+<label class="browser-choice"><input data-browser="opera" data-platform="linux" type="checkbox"/><span class="browser-logo"><img alt="Opera" src="https://cdn.simpleicons.org/opera/FF1B2D"/></span><span><b>Opera</b><small>Stable · 5 releases</small></span></label>
+</div>
+</div></section><details class="ua-card advanced-card">
+<summary><span class="ua-step">04</span><span><strong>Advanced options</strong><small>Browser versions · country · language · output</small></span><b class="advanced-chevron">+</b></summary>
+<div class="advanced-content">
+<div class="advanced-block">
+<div class="advanced-block-title">Browser versions</div>
+<div class="field version-mode-field"><label for="uaVersionMode">VERSION MODE</label><select class="form-control" id="uaVersionMode"><option value="latest">Latest version (default)</option><option value="random5">Random · last 5 versions</option></select></div>
+<div class="advanced-version-grid">
+<div class="field"><label for="uaChromeVersion">CHROME ANDROID</label><input autocomplete="off" class="form-control" id="uaChromeVersion" placeholder="From database"/></div>
+<div class="field"><label for="uaChromiumEngineVersion">CHROMIUM ENGINE</label><input class="form-control" id="uaChromiumEngineVersion" placeholder="From Chrome catalog"/></div>
+<div class="field"><label for="uaSafariVersion">SAFARI iOS</label><input autocomplete="off" class="form-control" id="uaSafariVersion" placeholder="Pick or enter exact version"/></div>
+<div class="field"><label for="uaChromeIosVersion">CHROME iOS</label><input autocomplete="off" class="form-control" id="uaChromeIosVersion" placeholder="Pick or enter exact version"/></div>
+<div class="field"><label for="uaFirefoxAndroidVersion">FIREFOX ANDROID</label><input autocomplete="off" class="form-control" id="uaFirefoxAndroidVersion" placeholder="Pick or enter exact version"/></div>
+<div class="field"><label for="uaFirefoxIosVersion">FIREFOX iOS</label><input autocomplete="off" class="form-control" id="uaFirefoxIosVersion" placeholder="Pick or enter exact version"/></div>
+<div class="field"><label for="uaEdgeAndroidVersion">EDGE ANDROID</label><input autocomplete="off" class="form-control" id="uaEdgeAndroidVersion" placeholder="Pick or enter exact version"/></div>
+<div class="field"><label for="uaEdgeIosVersion">EDGE iOS</label><input autocomplete="off" class="form-control" id="uaEdgeIosVersion" placeholder="Pick or enter exact version"/></div>
+<div class="field"><label for="uaOperaVersion">OPERA ANDROID</label><input autocomplete="off" class="form-control" id="uaOperaVersion" placeholder="Pick or enter exact version"/></div>
+<div class="field"><label for="uaChromeWindowsVersion">CHROME WINDOWS</label><input autocomplete="off" class="form-control" id="uaChromeWindowsVersion" placeholder="Desktop UA token version"/></div>
+<div class="field"><label for="uaFirefoxWindowsVersion">FIREFOX WINDOWS</label><input autocomplete="off" class="form-control" id="uaFirefoxWindowsVersion" placeholder="Pick stable release"/></div>
+<div class="field"><label for="uaEdgeWindowsVersion">EDGE WINDOWS</label><input autocomplete="off" class="form-control" id="uaEdgeWindowsVersion" placeholder="Desktop UA token version"/></div>
+<div class="field"><label for="uaOperaWindowsVersion">OPERA WINDOWS</label><input autocomplete="off" class="form-control" id="uaOperaWindowsVersion" placeholder="Desktop UA token version"/></div>
+<div class="field"><label for="uaChromeMacosVersion">CHROME macOS</label><input autocomplete="off" class="form-control" id="uaChromeMacosVersion" placeholder="Desktop UA token version"/></div>
+<div class="field"><label for="uaFirefoxMacosVersion">FIREFOX macOS</label><input autocomplete="off" class="form-control" id="uaFirefoxMacosVersion" placeholder="Pick stable release"/></div>
+<div class="field"><label for="uaEdgeMacosVersion">EDGE macOS</label><input autocomplete="off" class="form-control" id="uaEdgeMacosVersion" placeholder="Desktop UA token version"/></div>
+<div class="field"><label for="uaOperaMacosVersion">OPERA macOS</label><input autocomplete="off" class="form-control" id="uaOperaMacosVersion" placeholder="Desktop UA token version"/></div>
+<div class="field"><label for="uaSafariMacosVersion">SAFARI macOS</label><input autocomplete="off" class="form-control" id="uaSafariMacosVersion" placeholder="Pick stable release"/></div>
+<div class="field"><label for="uaChromeLinuxVersion">CHROME LINUX</label><input autocomplete="off" class="form-control" id="uaChromeLinuxVersion" placeholder="Stable Linux browser token"/></div><div class="field"><label for="uaFirefoxLinuxVersion">FIREFOX LINUX</label><input autocomplete="off" class="form-control" id="uaFirefoxLinuxVersion" placeholder="Stable Linux browser token"/></div><div class="field"><label for="uaEdgeLinuxVersion">EDGE LINUX</label><input autocomplete="off" class="form-control" id="uaEdgeLinuxVersion" placeholder="Stable Linux browser token"/></div><div class="field"><label for="uaOperaLinuxVersion">OPERA LINUX</label><input autocomplete="off" class="form-control" id="uaOperaLinuxVersion" placeholder="Stable Linux browser token"/></div></div>
+<p class="field-hint">Pick a version from each field's list, enter an exact token, or use Random mode to vary each result across the last 5 stable releases. Chromium-family desktop tokens are reduced to major.0.0.0.</p>
+</div>
+<div class="advanced-block">
+<div class="advanced-block-title">Locale</div>
+<div class="locale-grid">
+<div class="field"><label for="uaCountry">COUNTRY / MARKET</label><select class="form-control" id="uaCountry"><option value="">All countries</option></select></div>
+<div class="field"><label for="uaLanguage">LANGUAGE / ACCEPT-LANGUAGE</label><select class="form-control" id="uaLanguage"><option value="auto">Automatic from country</option>
 <option value="af-ZA">Afrikaans (South Africa) — af-ZA</option>
 <option value="sq-AL">Shqip / Albanian — sq-AL</option>
 <option value="am-ET">Amharic — am-ET</option>
@@ -438,79 +452,33 @@
 <option value="mg-MG">Malagasy — mg-MG</option>
 <option value="st-ZA">Sesotho — st-ZA</option>
 <option value="xh-ZA">Xhosa — xh-ZA</option></select></div>
-                  </div>
-                  <p class="field-hint">Locale is exported as Accept-Language metadata. It is not inserted into standard browser User-Agent strings.</p>
-                </div>
-                <div class="advanced-block output-options">
-                  <label class="toggle-line"><span><b>Remove duplicate strings</b><small>Return only unique User-Agent strings.</small></span><input id="uaDeduplicate" type="checkbox"><i></i></label>
-                  <label class="toggle-line"><span><b>Interface sounds</b><small>Subtle click and completion feedback.</small></span><input id="uaSound" type="checkbox"><i></i></label>
-                </div>
-              </div>
-            </details>
+</div>
+<p class="field-hint">Locale is exported as Accept-Language metadata. It is not inserted into standard browser User-Agent strings.</p>
+</div>
+<div class="advanced-block output-options">
+<label class="toggle-line"><span><b>Remove duplicate strings</b><small>Return only unique User-Agent strings.</small></span><input id="uaDeduplicate" type="checkbox"/><i></i></label>
+<label class="toggle-line"><span><b>Interface sounds</b><small>Subtle click and completion feedback.</small></span><input id="uaSound" type="checkbox"/><i></i></label>
+</div>
+</div>
+</details><div class="ua-generate-bar">
+<div><span class="eyebrow">BATCH READY</span><strong id="uaReadySummary">10 Android · 0 iOS</strong></div>
+<button class="button button-primary ua-generate-button" id="generateButton"><span>Generate <b id="generateButtonCount">10</b></span><span class="generate-arrow">↗</span></button>
+</div><p class="ua-disclaimer">Generated strings are compatibility templates. They do not change the real device, browser engine, hardware or network identity.</p></div><aside class="ua-results-column">
+<div class="ua-results-card">
+<div class="results-heading"><div><div class="eyebrow">OUTPUT</div><h2>Generated User-Agents</h2><p id="uaResultSubtitle">Your batch will appear here.</p></div><span class="results-spark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5 14.2 9.8 21.5 12l-7.3 2.2L12 21.5l-2.2-7.3L2.5 12l7.3-2.2L12 2.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M19 2v4M17 4h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span></div>
+<div class="results-summary"><div><span>TOTAL</span><strong id="uaResultTotal">0</strong></div><div><span>ANDROID</span><strong id="uaResultAndroid">0</strong></div><div><span>iOS</span><strong id="uaResultIos">0</strong></div><div><span>WINDOWS</span><strong id="uaResultWindows">0</strong></div><div><span>macOS</span><strong id="uaResultMacos">0</strong></div><div><span>LINUX</span><strong id="uaResultLinux">0</strong></div></div>
+<div class="result-filters"><button class="active" data-result-filter="all" type="button">All</button><button data-result-filter="android" type="button">Android</button><button data-result-filter="ios" type="button">iOS</button><button data-result-filter="windows" type="button">Windows</button><button data-result-filter="macos" type="button">macOS</button><button data-result-filter="apps" type="button">In-app</button><button data-result-filter="linux" type="button">Linux</button></div>
+<div class="ua-results-empty" id="generatorPreview"><div class="empty-orbit"><span>NX</span></div><strong>Ready when you are</strong><p>Choose a platform, device pool and browser, then generate your batch.</p></div>
+<div class="ua-results-list hidden" id="uaResultsList"></div>
+<div class="ua-result-actions hidden" id="exportActions">
+<button class="button button-primary copy-all-button" id="copyDataset">Copy all User-Agents</button>
+<div class="export-row"><select class="form-control" id="uaExportFormat"><option value="txt">TXT · one UA per line</option><option value="json">JSON · full metadata</option><option value="csv">CSV · spreadsheet</option></select><button class="button button-secondary" id="downloadDataset">Download</button></div>
+<button class="button button-quiet save-set-button" id="saveUaBatch">Save this set on this device</button>
+</div>
+<div class="saved-batches"><div class="saved-batches-head"><span>SAVED SETS</span><small id="savedBatchCount">0 saved</small></div><select class="form-control" id="uaSavedBatches"><option value="">No saved sets yet</option></select></div>
+</div>
+</aside></div></section>
 
-            <div class="ua-generate-bar">
-              <div><span class="eyebrow">BATCH READY</span><strong id="uaReadySummary">10 Android · 0 iOS</strong></div>
-              <button class="button button-primary ua-generate-button" id="generateButton"><span>Generate <b id="generateButtonCount">10</b></span><span class="generate-arrow">↗</span></button>
-            </div>
-            <p class="ua-disclaimer">Generated strings are compatibility templates. They do not change the real device, browser engine, hardware or network identity.</p>
-          </div>
-
-          <aside class="ua-results-column">
-            <div class="ua-results-card">
-              <div class="results-heading"><div><div class="eyebrow">OUTPUT</div><h2>Generated User-Agents</h2><p id="uaResultSubtitle">Your batch will appear here.</p></div><span class="results-spark">✳</span></div>
-              <div class="results-summary"><div><span>TOTAL</span><strong id="uaResultTotal">0</strong></div><div><span>ANDROID</span><strong id="uaResultAndroid">0</strong></div><div><span>iOS</span><strong id="uaResultIos">0</strong></div><div><span>WINDOWS</span><strong id="uaResultWindows">0</strong></div><div><span>macOS</span><strong id="uaResultMacos">0</strong></div></div>
-              <div class="result-filters"><button type="button" class="active" data-result-filter="all">All</button><button type="button" data-result-filter="android">Android</button><button type="button" data-result-filter="ios">iOS</button><button type="button" data-result-filter="windows">Windows</button><button type="button" data-result-filter="macos">macOS</button><button type="button" data-result-filter="apps">In-app</button></div>
-              <div class="ua-results-empty" id="generatorPreview"><div class="empty-orbit"><span>NX</span></div><strong>Ready when you are</strong><p>Choose a platform, device pool and browser, then generate your batch.</p></div>
-              <div class="ua-results-list hidden" id="uaResultsList"></div>
-              <div class="ua-result-actions hidden" id="exportActions">
-                <button class="button button-primary copy-all-button" id="copyDataset">Copy all User-Agents</button>
-                <div class="export-row"><select class="form-control" id="uaExportFormat"><option value="txt">TXT · one UA per line</option><option value="json">JSON · full metadata</option><option value="csv">CSV · spreadsheet</option></select><button class="button button-secondary" id="downloadDataset">Download</button></div>
-                <button class="button button-quiet save-set-button" id="saveUaBatch">Save this set on this device</button>
-              </div>
-              <div class="saved-batches"><div class="saved-batches-head"><span>SAVED SETS</span><small id="savedBatchCount">0 saved</small></div><select class="form-control" id="uaSavedBatches"><option value="">No saved sets yet</option></select></div>
-            </div>
-          </aside>
-        </div>
-        <div class="ua-card advanced-card" id="advancedBatchCard">
-          <div class="ua-section-head"><div class="ua-section-title"><span class="ua-step">AB</span><div><h2>Advanced Batch</h2><p>Compose a batch from up to 8 groups — each with its own platform, browsers or apps, version pins and quantity — then preview the exact result before it replaces your current output.</p></div></div><button class="button ghost" type="button" id="advToggle">Show</button></div>
-          <div id="advPanel" class="hidden">
-            <div class="adv-groups-head"><span id="advGroupCount">Batch groups 0 / 8</span><button class="button ghost" type="button" id="advAddGroup">Add group</button></div>
-            <div id="advGroups"></div>
-            <div id="advComposition" class="adv-composition"></div>
-            <div class="adv-actions"><button class="button button-secondary" type="button" id="advPreview">Preview batch</button><span id="advStatus" class="field-hint"></span></div>
-            <div id="advPreviewBox" class="hidden">
-              <div id="advPreviewSummary"></div>
-              <div class="adv-actions"><button class="button button-primary" type="button" id="advConfirm">Use this batch</button><button class="button ghost" type="button" id="advDiscard">Discard preview</button></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="view" id="view-versions">
-        <div class="ua-card versions-card">
-          <div class="ua-section-head"><div class="ua-section-title"><span class="ua-step">UA</span><div><h2>Latest Versions</h2><p>The newest browser and app versions carried by the published NEXORA catalog, with the catalog release each one comes from. This is latest-in-catalog, not a live vendor check.</p></div></div></div>
-          <div id="versionsBoard"></div>
-          <div class="analyser-actions"><button class="text-button" type="button" data-go="generator">← Back to generator</button></div>
-        </div>
-      </section>
-      <section class="view" id="view-track">
-        <div class="ua-card track-card">
-          <div class="ua-section-head"><div class="ua-section-title"><span class="ua-step">UA</span><div><h2>UA Track</h2><p>History of your saved User-Agent batches, stored only in this browser. Open a batch to copy, export or analyse its User-Agents.</p></div></div></div>
-          <div class="track-stats" id="trackStats"></div>
-          <div class="field"><label for="trackSearch">SEARCH SAVED USER-AGENTS</label><input id="trackSearch" class="form-control" type="text" placeholder="Search by name, device, browser, country or UA text…" autocomplete="off"></div>
-          <div id="trackList"></div>
-          <div id="trackDetail" class="hidden"></div>
-          <div class="analyser-actions"><button class="text-button" type="button" data-go="generator">← Back to generator</button></div>
-        </div>
-      </section>
-      <section class="view" id="view-analyser">
-        <div class="ua-card analyser-card">
-          <div class="ua-section-head"><div class="ua-section-title"><span class="ua-step">UA</span><div><h2>UA Analyser</h2><p>Paste any User-Agent string to see its parts. Parsing is descriptive: it reports what the string claims, not the engine actually installed.</p></div></div></div>
-          <div class="field"><label for="uaAnalyseInput">USER-AGENT STRING</label><textarea id="uaAnalyseInput" class="form-control" rows="4" placeholder="Mozilla/5.0 …"></textarea></div>
-          <div class="analyser-actions"><button class="button button-primary" id="uaAnalyseButton" type="button">Analyse</button><button class="button button-secondary" id="uaAnalyseSample" type="button">Try a sample</button><button class="text-button" type="button" data-go="generator">← Back to generator</button></div>
-          <div id="uaAnalyseResult" class="analyser-result hidden"></div>
-        </div>
-      </section>
       <section class="view admin-only hidden" id="view-devices">
         <div class="page-intro intro-row"><div><div class="eyebrow">WORKSPACE / DEVICE LIBRARY</div><h1>Device records</h1><p>Browse the shared catalog. Full editing is available to authorized administrators.</p></div><div class="intro-actions"><button class="button button-secondary" id="exportDevices">Export catalog</button><button class="button button-primary admin-only hidden" id="addDevice">+ Add device</button></div></div>
         <div class="panel table-panel">
@@ -596,6 +564,6 @@
 
 <div class="toast-region" id="toastRegion" aria-live="polite"></div>
 <script src="./config.js"></script>
-<script src="./app.js?v=20261126-11"></script>
+<script src="./app.js?v=20261204-ux1"></script>
 </body>
 </html>
