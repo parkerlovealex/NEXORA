@@ -471,3 +471,14 @@ The ChatGPT "NEXORA User-Agent Studio — Redesigned" package was audited and ap
 - Behaviour note: platform-mode quantity distribution was simplified by the redesign (e.g. Both always splits the total evenly; Desktop splits across Windows/macOS/Linux). Accepted as part of the redesign.
 - Test maintenance: `tests/desktop-ua-smoke.js` was updated for the redesign: it loads the `LINUX_OS_PRESETS` const into its vm context (the redesigned `buildBrowserUa` references it; in the browser the full file loads first, so this was a harness-only gap), stubs the Linux quantity elements, and its distribution assertions now encode the new 3-platform Desktop / 5-platform All splits. Suite passes.
 - Pack notes preserved as `reports/website-redesign-2026-12-04.md`. Cache token is the pack's fresh `20261204-ux1`. Verified functionally pre-publish in a local jsdom run: all five platform modes generate, Linux UAs carry the X11 token, in-app Facebook generates with the "Verified template" label and FBAV/588.0.0.42.55, zero JS errors.
+
+## Addendum — website v2.0 redesign applied (2026-12-05, Muse)
+
+The ChatGPT "User-Agent Studio v2.0" package was audited and applied on the owner's order ("Update with this"). Changed files ONLY: `web/index.html`, `web/app.js`, NEW `web/v2.css`, NEW `web/DESIGN.md`. **`styles.css` unchanged** (v2.css layers on top of it).
+
+- v2.0 = responsive-flow redesign ("Polar Signal" theme): desktop workbench (≥1200px, stepper + live summary), tablet split workspace (768–1199px), phone wizard (<768px, one step per screen). Loads IBM Plex Sans + JetBrains Mono from Google Fonts (new external dependency; graceful fallback).
+- **Data files were NOT touched.** The pack's bundled catalogs were STALE (devices .7 / templates .6 / older desktop catalog) versus live (devices 2026.11.28.1 / templates 2026.11.28.2 / newer desktop catalog) — excluded from the push. WARNING: this staging tree's `web/` data files are behind live; never push data files from staging without re-syncing from live first.
+- **Fix applied vs the pack:** the ghost brand mark was again replaced by an "N" letter — restored in both brand spots before publishing (third time; ChatGPT packs keep doing this — always check).
+- Test maintenance: `tests/desktop-ua-smoke.js` gained an `updateUaFlowSummary` stub for its vm quantity context (v2.0's extracted functions call it). Suite passes.
+- Verified pre-publish in jsdom against the LIVE catalogs (.28.1/.28.2): all five platform modes generate correctly, in-app Facebook = "Verified template" FBAV/588.0.0.42.55, theme toggle flips, phone-width (375px) load clean, zero JS errors.
+- Pack docs preserved: `reports/website-v2-changelog-2026-12-05.md`, `reports/website-v2-notes-2026-12-05.md`. Cache tokens: styles.css stays `20261204-ux1` (unchanged file), app.js + v2.css use `20261204-v2`.
