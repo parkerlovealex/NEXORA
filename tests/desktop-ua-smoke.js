@@ -128,6 +128,7 @@ const quantityContext = {
   $: id => elementMap.get(id) || null,
   document: fakeDocument,
   playUiSound: () => {},
+  updateUaFlowSummary: () => {},
   Math
 };
 vm.createContext(quantityContext);
