@@ -23,6 +23,9 @@ const BRAND_ICON_MAP = {
   chrome:["googlechrome","4285F4"], webview:["googlechrome","4285F4"],
   safari:["safari","0A84FF"], firefox:["firefoxbrowser","FF7139"],
   edge:["microsoftedge","0A84FF"], opera:["opera","FF1B2D"],
+  brave:["brave","FB542B"], vivaldi:["vivaldi","EF3939"],
+  duckduckgo:["duckduckgo","DE5833"], samsunginternet:["samsunginternet","1428A0"],
+  torbrowser:["torbrowser","7D4698"],
   facebook:["facebook","0866FF"], fb_lite:["facebook","0866FF"],
   instagram:["instagram","E4405F"], tiktok:["tiktok","FFFFFF"], x:["x","FFFFFF"],
   threads:["threads","FFFFFF"], linkedin:["linkedin","0A66C2"], pinterest:["pinterest","E60023"],
@@ -30,16 +33,18 @@ const BRAND_ICON_MAP = {
   telegram:["telegram","26A5E4"], messenger:["messenger","0866FF"],
   wechat:["wechat","07C160"], line:["line","06C755"], kik:["kik","82BC23"],
   discord:["discord","5865F2"], viber:["viber","7360F2"],
-  google:["google","4285F4"], xiaomi:["xiaomi","FF6900"],
+  google:["googlepixel","4285F4"], googlepixel:["googlepixel","4285F4"], samsung:["samsung","1428A0"],
+  xiaomi:["xiaomi","FF6900"], redmi:["xiaomi","FF6900"], poco:["xiaomi","FF6900"],
   motorola:["motorola","E60000"], oneplus:["oneplus","F5010C"], oppo:["oppo","00A862"],
-  vivo:["vivo","415FFF"], 
+  vivo:["vivo","415FFF"], realme:["realme","F9C700"], nothing:["nothing","FFFFFF"],
+  infinix:["infinix","00B6A5"], tecno:["tecno","00A3E0"], linux:["linux","FCC624"],
   honor:["honor","FFFFFF"], huawei:["huawei","FF0000"], sony:["sony","FFFFFF"], asus:["asus","00539B"]
 };
 const BRAND_ALIASES = {
-  "google pixel":"google", "samsung":"samsung", "apple":"apple", "xiaomi":"xiaomi",
+  "google pixel":"googlepixel", "pixel":"googlepixel", "samsung":"samsung", "apple":"apple", "xiaomi":"xiaomi",
   "redmi":"xiaomi", "poco":"xiaomi", "motorola":"motorola", "oneplus":"oneplus",
   "oppo":"oppo", "vivo":"vivo", "iqoo":"vivo", "realme":"realme", "nothing":"nothing",
-  "honor":"honor", "huawei":"huawei", "sony":"sony", "asus":"asus", "hmd":"google"
+  "infinix":"infinix", "tecno":"tecno", "honor":"honor", "huawei":"huawei", "sony":"sony", "asus":"asus", "hmd":"googlepixel"
 };
 function brandKey(value) {
   const key = String(value || "").toLowerCase();
@@ -122,31 +127,14 @@ function versions() { return meta().versions || {}; }
 function apps() { return meta().apps || {}; }
 function desktopPlatform(platform) { return state.desktopCatalog?.platforms?.[platform] || null; }
 function desktopOsVersions(platform) { return desktopPlatform(platform)?.osVersions || []; }
-function desktopBrowserEntries(platform, browser) { return desktopPlatform(platform)?.browsers?.[browser]?.versions || []; }
+function desktopBrowserEntries(platform, browser) {
+  const direct = desktopPlatform(platform)?.browsers?.[browser]?.versions || [];
+  if (direct.length) return direct;
+  // Stable desktop release trains are shared for Linux UA templates when no Linux-specific feed is published.
+  return platform === "linux" ? (desktopPlatform("windows")?.browsers?.[browser]?.versions || []) : [];
+}
 function desktopBrowserEntry(platform, browser, uaVersion) {
   return desktopBrowserEntries(platform, browser).find(entry => entry.uaVersion === uaVersion) || null;
-}
-
-// Engine compatibility (Phase 4.3a). The website has no browser engine, so
-// these are metadata lookups only: they report what the catalog knows about a
-// selection's engine, never a runtime verdict. Unknown stays unknown.
-const MOBILE_COMPAT_KEYS = {
-  android: { chrome: "chromeAndroid", firefox: "firefoxAndroid", edge: "edgeAndroid", opera: "operaAndroid", webview: "chromeAndroid" },
-  ios: { safari: "safariIos", chrome: "chromeIos", firefox: "firefoxIos", edge: "edgeIos" }
-};
-function engineCompatibilityFor(platform, browser, version) {
-  if (!version) return { status: "unknown", reason: "No browser version selected." };
-  if (platform === "windows" || platform === "macos") {
-    const entry = desktopBrowserEntry(platform, browser, version);
-    return entry?.engineCompatibility || { status: "unknown", reason: "No compatibility metadata for this catalog entry." };
-  }
-  const key = MOBILE_COMPAT_KEYS[platform]?.[browser];
-  const compat = key ? (meta().browserVersionCompatibility || {})[key]?.[version] : null;
-  return compat || { status: "unknown", reason: "No compatibility metadata for this catalog version." };
-}
-function templateEngineCompatibility(record) {
-  if (record?.engine) return { status: "known", ...record.engine };
-  return { status: "unknown", reason: "Engine compatibility is not established by the available evidence." };
 }
 
 function updateHealth() {
@@ -370,8 +358,6 @@ function setupUaGenerator() {
     country.innerHTML = UA_COUNTRIES.map(([code,name]) => `<option value="${esc(code)}">${esc(name)}</option>`).join("");
     country.dataset.ready = "1";
   }
-  renderCountryButton();
-  renderLocaleSummary();
   const chromeVersion = versions().chrome || "";
   if ($("uaChromeVersion") && !$("uaChromeVersion").value) $("uaChromeVersion").value = chromeVersion;
   const browserVersionLists = (meta().browserVersions) || {};
@@ -388,7 +374,11 @@ function setupUaGenerator() {
     uaFirefoxMacosVersion:{kind:"desktop",platform:"macos",browser:"firefox"},
     uaEdgeMacosVersion:{kind:"desktop",platform:"macos",browser:"edge"},
     uaOperaMacosVersion:{kind:"desktop",platform:"macos",browser:"opera"},
-    uaSafariMacosVersion:{kind:"desktop",platform:"macos",browser:"safari"}
+    uaSafariMacosVersion:{kind:"desktop",platform:"macos",browser:"safari"},
+    uaChromeLinuxVersion:{kind:"desktop",platform:"linux",browser:"chrome"},
+    uaFirefoxLinuxVersion:{kind:"desktop",platform:"linux",browser:"firefox"},
+    uaEdgeLinuxVersion:{kind:"desktop",platform:"linux",browser:"edge"},
+    uaOperaLinuxVersion:{kind:"desktop",platform:"linux",browser:"opera"}
   };
   for (const [inputId, spec] of Object.entries(datalistFor)) {
     const input = $(inputId);
@@ -405,7 +395,8 @@ function setupUaGenerator() {
   if ($("uaChromiumEngineVersion") && !$("uaChromiumEngineVersion").value) $("uaChromiumEngineVersion").value = chromeVersion;
   $("chromeCatalogVersion").textContent = chromeVersion ? `Catalog · ${chromeVersion}` : "Version not in catalog";
   $("uaCatalogVersion").textContent = `DATA ${meta().dataVersion || "LOCAL"}`;
-  $("uaDeviceMeta").textContent = `${platformDevices("android").length} Android · ${platformDevices("ios").length} iOS · 2 desktop platforms`;
+  $("uaDeviceMeta").textContent = `${platformDevices("android").length} Android · ${platformDevices("ios").length} iOS · 3 desktop platforms`;
+  if ($("uaStudioStatus")) $("uaStudioStatus").textContent = state.apiOnline ? "LIVE CATALOG" : "LOCAL CATALOG";
   setText("uaDataVersion", meta().dataVersion || "Unversioned");
   setText("uaDataDevices", allRecords().length);
   setText("uaDataApps", Object.keys(apps()).length);
@@ -514,7 +505,8 @@ function currentPlatformQuantities() {
     android: Math.max(0, Number($("uaAndroidQty")?.value) || 0),
     ios: Math.max(0, Number($("uaIosQty")?.value) || 0),
     windows: Math.max(0, Number($("uaWindowsQty")?.value) || 0),
-    macos: Math.max(0, Number($("uaMacosQty")?.value) || 0)
+    macos: Math.max(0, Number($("uaMacosQty")?.value) || 0),
+    linux: Math.max(0, Number($("uaLinuxQty")?.value) || 0)
   };
 }
 function updatePlatformCards() {
@@ -527,137 +519,79 @@ function updatePlatformCards() {
     const platform = card.dataset.platformCard;
     const show = state.platformMode === "all"
       || (state.platformMode === "mixed" && ["android","ios"].includes(platform))
-      || (state.platformMode === "desktop" && ["windows","macos"].includes(platform))
+      || (state.platformMode === "desktop" && ["windows","macos","linux"].includes(platform))
       || state.platformMode === platform;
     card.classList.toggle("hidden", !show);
   });
-  const hasMobile = qty.android > 0 || qty.ios > 0;
+  const hasAndroid = qty.android > 0;
+  const hasIos = qty.ios > 0;
+  const hasMobile = hasAndroid || hasIos;
   const hasWindows = qty.windows > 0;
   const hasMacos = qty.macos > 0;
+  const hasLinux = qty.linux > 0;
+  const hasDesktop = hasWindows || hasMacos || hasLinux;
   $("uaMobileDeviceCard")?.classList.toggle("hidden", !hasMobile);
   $("uaIncludeAppsToggle")?.classList.toggle("hidden", !hasMobile);
   $("uaInAppPanel")?.classList.toggle("hidden", !hasMobile || !$("uaIncludeApps")?.checked);
-  $("uaDesktopOsCard")?.classList.toggle("hidden", !hasWindows && !hasMacos);
+  $("uaDesktopOsCard")?.classList.toggle("hidden", !hasDesktop);
   $("uaWindowsOsField")?.classList.toggle("hidden", !hasWindows);
   $("uaMacosOsField")?.classList.toggle("hidden", !hasMacos);
+  $("uaLinuxOsField")?.classList.toggle("hidden", !hasLinux);
+  document.querySelectorAll("[data-mobile-browser-platform]").forEach(block => {
+    const show = block.dataset.mobileBrowserPlatform === "android" ? hasAndroid : hasIos;
+    block.classList.toggle("hidden", !show);
+  });
   document.querySelectorAll("[data-desktop-browser-platform]").forEach(block => {
-    const show = block.dataset.desktopBrowserPlatform === "windows" ? hasWindows : hasMacos;
+    const platform = block.dataset.desktopBrowserPlatform;
+    const show = platform === "windows" ? hasWindows : platform === "macos" ? hasMacos : hasLinux;
     block.classList.toggle("hidden", !show);
   });
 }
-function setGeneratorTab(tab) {
-  state.generatorTab = tab;
-  state.socialOnly = tab === "social";
-  document.querySelectorAll("[data-generator-tab]").forEach(button => {
-    const on = button.dataset.generatorTab === tab;
-    button.classList.toggle("active", on);
-    button.setAttribute("aria-selected", on ? "true" : "false");
-  });
-  $("uaGenerator")?.classList.toggle("tab-social", tab === "social");
-  if (tab === "desktop") {
-    if (["android", "ios", "mixed", "all"].includes(state.platformMode)) setPlatformMode("desktop");
-  } else {
-    if (["windows", "macos", "desktop", "all"].includes(state.platformMode)) setPlatformMode("mixed");
-    if (tab === "social") {
-      const apps = $("uaIncludeApps");
-      if (apps && !apps.checked) {
-        apps.checked = true;
-        apps.dispatchEvent(new Event("change", { bubbles: true }));
-      }
-    }
-  }
-  updatePlatformCards();
-  playUiSound("tap");
-}
-
-const CHIP_VERSION_KEYS = {
-  android: { chrome: "chromeAndroid", firefox: "firefoxAndroid", edge: "edgeAndroid", opera: "operaAndroid" },
-  ios: { safari: "safariIos", chrome: "chromeIos", firefox: "firefoxIos", edge: "edgeIos" }
-};
-function chipVersionsFor(platform, browser) {
-  if (platform === "windows" || platform === "macos") {
-    return desktopBrowserEntries(platform, browser).map(entry => entry.uaVersion).filter(Boolean);
-  }
-  const key = CHIP_VERSION_KEYS[platform]?.[browser];
-  return key ? [...(meta().browserVersions?.[key] || [])] : [];
-}
-function renderVersionChips() {
-  const host = $("uaVersionChips");
-  if (!host) return;
-  const labels = { chrome: "Chrome", firefox: "Firefox", edge: "Edge", opera: "Opera", safari: "Safari", webview: "WebView" };
-  const platformLabels = { windows: "Windows", macos: "macOS", android: "Android", ios: "iOS" };
-  const rows = [];
-  for (const platform of ["windows", "macos", "android", "ios"]) {
-    for (const browser of getSelectedBrowsers(platform)) {
-      if (browser === "webview") continue;
-      const versions = [...new Set(chipVersionsFor(platform, browser))].slice(0, 10);
-      if (!versions.length) continue;
-      const inputId = browserVersionInputId(platform, browser);
-      const current = ($(inputId)?.value || "").trim();
-      const chip = (version, text) => `<button type="button" class="version-chip${current === version ? " active" : ""}" data-version-chip data-input="${esc(inputId)}" data-version="${esc(version)}">${esc(text)}</button>`;
-      rows.push(`<div class="version-chip-row"><span class="version-chip-label">${esc(labels[browser] || browser)} · ${esc(platformLabels[platform])}</span><span class="version-chip-set">${chip("", "Latest")}${versions.map(v => chip(v, v)).join("")}</span></div>`);
-    }
-  }
-  host.innerHTML = rows.length ? rows.join("") : '<p class="field-hint">Select a browser above to pin a version.</p>';
-}
-function applyVersionChip(chip) {
-  const input = $(chip.dataset.input);
-  if (!input) return;
-  const version = chip.dataset.version || "";
-  input.value = version;
-  if (version) input.dataset.manual = "1"; else delete input.dataset.manual;
-  renderVersionChips();
-  playUiSound("tap");
-}
-
 function setPlatformMode(mode) {
-  const old = state.platformMode;
   const qty = currentPlatformQuantities();
-  const total = Object.values(qty).reduce((sum, value) => sum + value, 0);
-  if (["android","ios","windows","macos"].includes(mode)) {
+  const total = Object.values(qty).reduce((sum, value) => sum + value, 0) || 10;
+  if (["android","ios","windows","macos","linux"].includes(mode)) {
     qty[mode] = qty[mode] || 10;
     for (const platform of Object.keys(qty)) if (platform !== mode) qty[platform] = 0;
   } else if (mode === "mixed") {
-    let mobileTotal = qty.android + qty.ios;
-    if (!mobileTotal) mobileTotal = total || 10;
-    if (!qty.android && !qty.ios) { qty.android = Math.ceil(mobileTotal / 2); qty.ios = Math.floor(mobileTotal / 2); }
-    else if (old === "android" && qty.android && !qty.ios) qty.ios = qty.android;
-    else if (old === "ios" && qty.ios && !qty.android) qty.android = qty.ios;
-    qty.windows = 0; qty.macos = 0;
+    qty.android = Math.ceil(total / 2);
+    qty.ios = Math.floor(total / 2);
+    qty.windows = 0; qty.macos = 0; qty.linux = 0;
   } else if (mode === "desktop") {
-    let desktopTotal = qty.windows + qty.macos;
-    if (!desktopTotal) desktopTotal = total || 10;
-    if (!qty.windows && !qty.macos) { qty.windows = Math.ceil(desktopTotal / 2); qty.macos = Math.floor(desktopTotal / 2); }
-    else if (old === "windows" && qty.windows && !qty.macos) qty.macos = qty.windows;
-    else if (old === "macos" && qty.macos && !qty.windows) qty.windows = qty.macos;
     qty.android = 0; qty.ios = 0;
+    qty.windows = Math.ceil(total / 3);
+    qty.macos = Math.floor(total / 3);
+    qty.linux = total - qty.windows - qty.macos;
   } else if (mode === "all") {
-    const target = total || 10;
-    qty.android = Math.ceil(target / 4);
-    qty.ios = Math.floor(target / 4);
-    qty.windows = Math.floor(target / 4);
-    qty.macos = target - qty.android - qty.ios - qty.windows;
+    qty.android = Math.ceil(total / 5);
+    qty.ios = Math.floor(total / 5);
+    qty.windows = Math.floor(total / 5);
+    qty.macos = Math.floor(total / 5);
+    qty.linux = total - qty.android - qty.ios - qty.windows - qty.macos;
   }
   state.platformMode = mode;
   $("uaAndroidQty").value = qty.android; $("uaIosQty").value = qty.ios;
-  $("uaWindowsQty").value = qty.windows; $("uaMacosQty").value = qty.macos;
+  $("uaWindowsQty").value = qty.windows; $("uaMacosQty").value = qty.macos; $("uaLinuxQty").value = qty.linux;
   updateUaTotals(); playUiSound("tap");
 }
 function applyBatchPreset(total) {
-  const qty = {android:0,ios:0,windows:0,macos:0};
-  if (["android","ios","windows","macos"].includes(state.platformMode)) qty[state.platformMode] = total;
+  const qty = {android:0,ios:0,windows:0,macos:0,linux:0};
+  if (["android","ios","windows","macos","linux"].includes(state.platformMode)) qty[state.platformMode] = total;
   else if (state.platformMode === "mixed") {
     qty.android = Math.ceil(total / 2); qty.ios = Math.floor(total / 2);
   } else if (state.platformMode === "desktop") {
-    qty.windows = Math.ceil(total / 2); qty.macos = Math.floor(total / 2);
+    qty.windows = Math.ceil(total / 3);
+    qty.macos = Math.floor(total / 3);
+    qty.linux = total - qty.windows - qty.macos;
   } else {
-    qty.android = Math.ceil(total / 4);
-    qty.ios = Math.floor(total / 4);
-    qty.windows = Math.floor(total / 4);
-    qty.macos = total - qty.android - qty.ios - qty.windows;
+    qty.android = Math.ceil(total / 5);
+    qty.ios = Math.floor(total / 5);
+    qty.windows = Math.floor(total / 5);
+    qty.macos = Math.floor(total / 5);
+    qty.linux = total - qty.android - qty.ios - qty.windows - qty.macos;
   }
   $("uaAndroidQty").value = qty.android; $("uaIosQty").value = qty.ios;
-  $("uaWindowsQty").value = qty.windows; $("uaMacosQty").value = qty.macos;
+  $("uaWindowsQty").value = qty.windows; $("uaMacosQty").value = qty.macos; $("uaLinuxQty").value = qty.linux;
   document.querySelectorAll("[data-batch-preset]").forEach(button => button.classList.toggle("active", Number(button.dataset.batchPreset) === total));
   updateUaTotals(); playUiSound("tap");
 }
@@ -666,22 +600,22 @@ function syncPlatformModeFromQuantities() {
   const active = Object.keys(qty).filter(platform => qty[platform] > 0);
   if (active.length === 1) state.platformMode = active[0];
   else if (active.length === 2 && active.includes("android") && active.includes("ios")) state.platformMode = "mixed";
-  else if (active.length === 2 && active.includes("windows") && active.includes("macos")) state.platformMode = "desktop";
+  else if (active.length > 1 && active.every(platform => ["windows","macos","linux"].includes(platform))) state.platformMode = "desktop";
   else if (active.length > 1) state.platformMode = "all";
   updatePlatformCards();
 }
 
 function updateUaTotals() {
   const qty = currentPlatformQuantities();
-  for (const platform of ["android","ios","windows","macos"]) {
+  for (const platform of ["android","ios","windows","macos","linux"]) {
     const capped = Math.max(0, Math.min(500, qty[platform]));
     const title = platform[0].toUpperCase() + platform.slice(1);
     $(`ua${title}Qty`).value = capped;
     $(`ua${title}Range`).value = capped;
+    qty[platform] = capped;
   }
-  for (const platform of ["android","ios","windows","macos"]) qty[platform] = Math.max(0, Math.min(500, qty[platform]));
   const total = Object.values(qty).reduce((sum, value) => sum + value, 0);
-  const summary = `Android ${qty.android} · iOS ${qty.ios} · Windows ${qty.windows} · macOS ${qty.macos}`;
+  const summary = `Android ${qty.android} · iOS ${qty.ios} · Windows ${qty.windows} · macOS ${qty.macos} · Linux ${qty.linux}`;
   $("uaTotal").textContent = total;
   $("uaReadySummary").textContent = summary;
   if ($("uaBatchSummary")) $("uaBatchSummary").textContent = summary;
@@ -700,44 +634,6 @@ function localeMeta() {
   return { country: code || null, language, acceptLanguage: `${language},${language.split("-")[0]};q=0.9` };
 }
 
-// Phase 5.3.2 — country picker on top of UA_COUNTRIES + localeMeta().
-// Country choice is METADATA ONLY: it never enters UA construction.
-function countryEntry(code) { return UA_COUNTRIES.find(x => x[0] === (code || "")) || UA_COUNTRIES[0]; }
-function countryFlag(code) { return code && /^[A-Z]{2}$/.test(code) ? String.fromCodePoint(...[...code].map(c => 127397 + c.charCodeAt(0))) : ""; }
-function languageName(locale) { try { return new Intl.DisplayNames(["en"], { type: "language" }).of(String(locale || "").split("-")[0]) || locale; } catch { return locale; } }
-function renderLocaleSummary() {
-  const host = $("uaLocaleSummary");
-  if (!host) return;
-  const metaNow = localeMeta();
-  const entry = countryEntry(metaNow.country);
-  host.textContent = metaNow.country
-    ? `${entry[1]} · ${languageName(metaNow.language)} · ${metaNow.language} — metadata only; the UA string is unchanged.`
-    : `Automatic · ${languageName(metaNow.language)} · ${metaNow.language} — metadata only; the UA string is unchanged.`;
-}
-function renderCountryButton() {
-  const button = $("uaCountryButton");
-  if (!button) return;
-  const entry = countryEntry($("uaCountry")?.value || "");
-  button.innerHTML = `<span class="country-flag">${countryFlag(entry[0])}</span><span>${esc(entry[1])}</span><span class="country-locale">${esc(entry[2])}</span>`;
-}
-function renderCountryList(filter = "") {
-  const list = $("uaCountryList");
-  if (!list) return;
-  const q = filter.trim().toLowerCase();
-  const current = $("uaCountry")?.value || "";
-  const rows = UA_COUNTRIES.filter(([code, name, locale]) => !q || name.toLowerCase().includes(q) || code.toLowerCase().includes(q) || locale.toLowerCase().includes(q));
-  list.innerHTML = rows.map(([code, name, locale]) => `<button type="button" class="country-option${code === current ? " selected" : ""}" data-country-code="${esc(code)}" role="option" aria-selected="${code === current}"><span class="country-flag">${countryFlag(code)}</span><span class="country-name">${esc(name)}</span><span class="country-locale">${esc(locale)}</span>${code === current ? '<span class="country-check">✓</span>' : ""}</button>`).join("") || '<div class="device-list-empty">No countries match.</div>';
-}
-function selectCountry(code) {
-  const select = $("uaCountry");
-  if (!select) return;
-  select.value = code;
-  select.dispatchEvent(new Event("change", { bubbles: true }));
-  renderCountryButton();
-  renderLocaleSummary();
-  renderCountryList($("uaCountrySearch")?.value || "");
-}
-
 function renderSavedBatches() {
   let batches = [];
   try { batches = JSON.parse(localStorage.getItem("nexora_ua_batches") || "[]"); } catch {}
@@ -753,7 +649,8 @@ function browserVersionInputId(platform, browser) {
     android: { chrome:"uaChromeVersion", firefox:"uaFirefoxAndroidVersion", edge:"uaEdgeAndroidVersion", opera:"uaOperaVersion", webview:"uaChromiumEngineVersion" },
     ios: { safari:"uaSafariVersion", chrome:"uaChromeIosVersion", firefox:"uaFirefoxIosVersion", edge:"uaEdgeIosVersion" },
     windows: { chrome:"uaChromeWindowsVersion", firefox:"uaFirefoxWindowsVersion", edge:"uaEdgeWindowsVersion", opera:"uaOperaWindowsVersion" },
-    macos: { safari:"uaSafariMacosVersion", chrome:"uaChromeMacosVersion", firefox:"uaFirefoxMacosVersion", edge:"uaEdgeMacosVersion", opera:"uaOperaMacosVersion" }
+    macos: { safari:"uaSafariMacosVersion", chrome:"uaChromeMacosVersion", firefox:"uaFirefoxMacosVersion", edge:"uaEdgeMacosVersion", opera:"uaOperaMacosVersion" },
+    linux: { chrome:"uaChromeLinuxVersion", firefox:"uaFirefoxLinuxVersion", edge:"uaEdgeLinuxVersion", opera:"uaOperaLinuxVersion" }
   };
   return ids[platform]?.[browser] || "";
 }
@@ -765,7 +662,7 @@ function browserUsable(platform, browser) {
 function browserVersion(platform, browser) {
   if (browser !== "webview" && $("uaVersionMode")?.value === "random5") {
     let list = [];
-    if (platform === "windows" || platform === "macos") {
+    if (platform === "windows" || platform === "macos" || platform === "linux") {
       list = desktopBrowserEntries(platform, browser).map(entry => entry.uaVersion);
     } else {
       const key = {
@@ -782,9 +679,10 @@ function browserVersion(platform, browser) {
 
 function buildBrowserUa(platform, device, osVersion, browser, versionOverride = null) {
   const version = versionOverride || browserVersion(platform, browser);
-  if (platform === "windows" || platform === "macos") {
+  if (platform === "windows" || platform === "macos" || platform === "linux") {
     if (!version) throw new Error(`${BROWSER_LABELS[browser] || browser} ${platform} version is required. Open Advanced options.`);
-    const entry = desktopBrowserEntry(platform, browser, version);
+    const catalogPlatform = platform === "linux" ? "windows" : platform;
+    const entry = desktopBrowserEntry(catalogPlatform, browser, version);
     const operaEngineByMajor = { "140":"157.0.0.0", "139":"155.0.0.0", "138":"154.0.0.0", "137":"153.0.0.0", "136":"152.0.0.0" };
     const engineVersion = browser === "opera"
       ? (entry?.engineVersion || operaEngineByMajor[version.split(".")[0]] || "")
@@ -792,9 +690,14 @@ function buildBrowserUa(platform, device, osVersion, browser, versionOverride = 
     if (browser === "opera" && !engineVersion) throw new Error("Opera's Chromium engine version is unknown for this manual release; choose one of the five catalog versions.");
     const chromiumPlatform = platform === "windows"
       ? "Windows NT 10.0; Win64; x64"
-      : "Macintosh; Intel Mac OS X 10_15_7";
+      : platform === "macos"
+        ? "Macintosh; Intel Mac OS X 10_15_7"
+        : "X11; Linux x86_64";
     if (browser === "firefox") {
-      const firefoxPlatform = platform === "windows" ? "Windows NT 10.0; Win64; x64" : "Macintosh; Intel Mac OS X 10.15";
+      const linuxPreset = LINUX_OS_PRESETS.find(item => item.id === ($("uaLinuxOs")?.value || "generic-linux"));
+      const firefoxPlatform = platform === "windows" ? "Windows NT 10.0; Win64; x64"
+        : platform === "macos" ? "Macintosh; Intel Mac OS X 10.15"
+        : linuxPreset?.uaFamily === "Ubuntu" ? "X11; Ubuntu; Linux x86_64" : "X11; Linux x86_64";
       return `Mozilla/5.0 (${firefoxPlatform}; rv:${version}) Gecko/20100101 Firefox/${version}`;
     }
     if (browser === "safari") {
@@ -856,6 +759,17 @@ function chooseOsVersion(device, platform) {
   if (!supported.includes(value)) throw new Error(`${device.model} does not support selected OS ${value}.`);
   return value;
 }
+const LINUX_OS_PRESETS = [
+  { id:"generic-linux", name:"Generic Linux x86_64", version:"x86_64", family:"Linux", uaFamily:"Linux" },
+  { id:"ubuntu-24.04", name:"Ubuntu 24.04 LTS", version:"24.04", family:"Ubuntu", uaFamily:"Ubuntu" },
+  { id:"debian-13", name:"Debian 13", version:"13", family:"Debian", uaFamily:"Debian" },
+  { id:"fedora-43", name:"Fedora 43", version:"43", family:"Fedora", uaFamily:"Fedora" },
+  { id:"arch-linux", name:"Arch Linux (rolling)", version:"rolling", family:"Arch Linux", uaFamily:"Arch" }
+];
+function chooseLinuxOs() {
+  const selected = $("uaLinuxOs")?.value || "generic-linux";
+  return LINUX_OS_PRESETS.find(record => record.id === selected) || LINUX_OS_PRESETS[0];
+}
 function chooseDesktopOs(platform) {
   const select = $(platform === "windows" ? "uaWindowsOs" : "uaMacosOs");
   const records = desktopOsVersions(platform);
@@ -906,13 +820,13 @@ function generateUaBatch() {
   const output = [], seen = new Set();
   const warnings = [];
   let duplicatesBlocked = 0;
-  for (const platform of ["android","ios","windows","macos"]) {
+  for (const platform of ["android","ios","windows","macos","linux"]) {
     if (!qty[platform]) continue;
-    const isDesktop = platform === "windows" || platform === "macos";
-    const platformLabel = platform === "android" ? "Android" : platform === "ios" ? "iOS" : platform === "windows" ? "Windows" : "macOS";
+    const isDesktop = ["windows","macos","linux"].includes(platform);
+    const platformLabel = platform === "android" ? "Android" : platform === "ios" ? "iOS" : platform === "windows" ? "Windows" : platform === "macos" ? "macOS" : "Linux";
     const selectedBrowsers = getSelectedBrowsers(platform);
-    const browsers = state.socialOnly ? [] : selectedBrowsers.filter(b => browserUsable(platform, b));
-    const skippedBrowsers = state.socialOnly ? [] : selectedBrowsers.filter(b => !browserUsable(platform, b));
+    const browsers = selectedBrowsers.filter(b => browserUsable(platform, b));
+    const skippedBrowsers = selectedBrowsers.filter(b => !browserUsable(platform, b));
     const selectedAppIds = !isDesktop && $("uaIncludeApps").checked
       ? state.selectedApps.filter(id => verifiedTemplates(id, platform).length || hasCandidate(id, platform))
       : [];
@@ -928,12 +842,12 @@ function generateUaBatch() {
     for (let i=0;i<schedule.length;i++) {
       let device, osVersion, desktopOs = null;
       if (isDesktop) {
-        desktopOs = chooseDesktopOs(platform);
+        desktopOs = platform === "linux" ? chooseLinuxOs() : chooseDesktopOs(platform);
         osVersion = desktopOs.version;
         device = {
           id: `${platform}-desktop`,
-          brand: platform === "windows" ? "Microsoft" : "Apple",
-          model: platform === "windows" ? "Windows Desktop" : "Mac Desktop",
+          brand: platform === "windows" ? "Microsoft" : platform === "macos" ? "Apple" : "Linux",
+          model: platform === "windows" ? "Windows Desktop" : platform === "macos" ? "Mac Desktop" : "Linux Desktop",
           uaModel: null,
           builds: {}
         };
@@ -968,7 +882,9 @@ function generateUaBatch() {
           ? "Selected macOS release is metadata. Modern browser UAs use frozen Mac OS X 10_15_7 / 10.15 platform tokens."
           : platform === "ios"
             ? "iOS device identity is retained as metadata; standard iPhone UAs do not expose the exact iPhone model."
-            : "Generated compatibility UA; this does not alter the real runtime device.";
+            : platform === "linux"
+              ? "Linux distribution is retained as metadata. Chromium-family UA tokens use the generic Linux x86_64 platform string."
+              : "Generated compatibility UA; this does not alter the real runtime device.";
       output.push({
         id: `nexora-ua-${String(output.length+1).padStart(4,"0")}`,
         platform: platformName,
@@ -1010,6 +926,7 @@ function renderUaResultsView() {
   $("uaResultIos").textContent = rows.filter(x => x.platform === "iOS").length;
   $("uaResultWindows").textContent = rows.filter(x => x.platform === "Windows").length;
   $("uaResultMacos").textContent = rows.filter(x => x.platform === "macOS").length;
+  if ($("uaResultLinux")) $("uaResultLinux").textContent = rows.filter(x => x.platform === "Linux").length;
   $("uaResultSubtitle").textContent = rows.length
     ? `${rows.length} generated · ${meta().dataVersion || "local catalog"}${state.duplicatesBlocked ? ` · ${state.duplicatesBlocked} duplicates skipped` : ""}`
     : "Your batch will appear here.";
@@ -1026,6 +943,7 @@ function renderUaResultsView() {
     if (state.resultFilter === "ios") return record.platform === "iOS";
     if (state.resultFilter === "windows") return record.platform === "Windows";
     if (state.resultFilter === "macos") return record.platform === "macOS";
+    if (state.resultFilter === "linux") return record.platform === "Linux";
     if (state.resultFilter === "apps") return Boolean(record.appId);
     return true;
   });
@@ -1036,6 +954,7 @@ function renderUaResultsView() {
     const platformLogo = r.platform === "Android" ? brandLogo("android","Android","result-platform-logo")
       : r.platform === "iOS" ? brandLogo("apple","Apple","result-platform-logo")
       : r.platform === "Windows" ? brandLogo("windows","Windows","result-platform-logo")
+      : r.platform === "Linux" ? brandLogo("linux","Linux","result-platform-logo")
       : brandLogo("apple","macOS","result-platform-logo");
     const osLabel = r.osReleaseName || r.osVersion;
     const buildLabel = r.osBuild ? ` · OS build ${esc(r.osBuild)}${r.osBuildChannel ? ` (${esc(r.osBuildChannel)})` : ""}` : r.buildId ? ` · device build ${esc(r.buildId)}` : "";
@@ -1043,7 +962,6 @@ function renderUaResultsView() {
       ? `App ${esc(r.appVersion || "—")}${r.appBuild ? ` · build ${esc(r.appBuild)}` : ""}`
       : `${esc(r.browserVersion || "Version not recorded")}${r.browserVersionToken && r.browserVersionToken !== r.browserVersion ? ` · UA token ${esc(r.browserVersionToken)}` : ""}`;
     const sourceLabel = r.sourceType === "script-candidate-app" ? "Script candidate · unverified" : r.sourceType === "verified-app-template" ? "Verified template" : r.browserVersionSource === "desktop-catalog" ? "Desktop version catalog" : r.browserVersionSource === "manual" ? "Manual browser version" : "Browser template";
-    const localeLabel = r.country ? `${countryEntry(r.country)[1]} · ${r.language || ""}` : "";
     return `<article class="ua-result-item">
       <div class="ua-result-head">
         ${brandLogo(brandKey(r.brand), r.brand || title, "result-brand-logo")}
@@ -1051,8 +969,8 @@ function renderUaResultsView() {
         <button class="copy-one" type="button" data-copy-ua="${i}" aria-label="Copy User-Agent ${i+1}">Copy</button>
       </div>
       <div class="ua-result-meta">${brandLogo(iconKey, title, "result-sub-logo")}<span><b>${esc(title)}</b> · ${versionLine}</span></div>
-      <pre class="ua-result-string">${esc(r.userAgent)}</pre>
-      <div class="ua-result-foot"><span>${esc(r.modelIdentifier || r.osFamily || "")}${localeLabel ? ` · ${esc(localeLabel)}` : ""}</span><span>${esc(sourceLabel)}</span></div>
+      <textarea class="ua-result-string ua-result-editor" data-edit-ua="${i}" aria-label="Edit generated User-Agent ${i+1}" spellcheck="false">${esc(r.userAgent)}</textarea>
+      <div class="ua-result-foot"><span>${esc(r.modelIdentifier || r.osFamily || "")}</span><span>${esc(sourceLabel)}</span></div>
     </article>`;
   }).join("") || '<div class="device-list-empty">No results match this filter.</div>';
   if (filtered.length > visible.length) {
@@ -1063,710 +981,6 @@ function renderUaResultsView() {
   document.querySelectorAll("[data-result-filter]").forEach(button => button.classList.toggle("active", button.dataset.resultFilter === state.resultFilter));
   $("exportActions").classList.remove("hidden");
   setText("uaDataVersion", meta().dataVersion || "Unversioned");
-}
-
-// Phase 5.3.1 — UA Analyser. A pure parser: it reports what a UA string
-// CLAIMS (browser, engine, OS, device, app markers). It never proves the
-// engine actually installed on a device.
-const UA_KNOWN_TOKENS = new Set(["Mozilla", "AppleWebKit", "Chrome", "Chromium", "Safari", "Version", "Firefox", "Edg", "EdgA", "EdgiOS", "OPR", "Opera", "SamsungBrowser", "CriOS", "FxiOS", "Mobile", "Gecko", "Build", "FB_IAB", "FBAV", "FBDV", "FBSV", "FBMD", "FBBV", "FBLC", "FBOP", "FBCR", "IABMV", "Instagram", "Line", "MicroMessenger", "QQBrowser", "UCBrowser", "YaBrowser", "DuckDuckGo", "Vivaldi", "Brave"]);
-function parseUserAgent(ua) {
-  const text = String(ua || "").trim();
-  const tokens = [];
-  const tokenRe = /([A-Za-z][A-Za-z0-9._-]*)\/([^\s;()[\]]+)/g;
-  let match;
-  while ((match = tokenRe.exec(text)) !== null) tokens.push({ name: match[1], version: match[2] });
-  const tok = (name) => tokens.find(t => t.name === name)?.version || null;
-  const comment = (text.match(/\(([^)]*)\)/)?.[1] || "");
-  const commentParts = comment.split(";").map(s => s.trim()).filter(Boolean);
-
-  let browser = null;
-  if (tok("Edg") || tok("EdgA") || tok("EdgiOS")) browser = { name: "Edge", version: tok("Edg") || tok("EdgA") || tok("EdgiOS") };
-  else if (tok("OPR") || tok("Opera")) browser = { name: "Opera", version: tok("OPR") || tok("Opera") };
-  else if (tok("SamsungBrowser")) browser = { name: "Samsung Internet", version: tok("SamsungBrowser") };
-  else if (tok("CriOS")) browser = { name: "Chrome (iOS)", version: tok("CriOS") };
-  else if (tok("FxiOS")) browser = { name: "Firefox (iOS)", version: tok("FxiOS") };
-  else if (tok("Firefox")) browser = { name: "Firefox", version: tok("Firefox") };
-  else if (tok("Chrome") || tok("Chromium")) browser = { name: "Chrome", version: tok("Chrome") || tok("Chromium") };
-  else if (tok("Safari")) browser = { name: "Safari", version: tok("Version") || null };
-
-  let engine = null;
-  if (browser && ["Chrome", "Edge", "Opera", "Samsung Internet", "Chrome (iOS)"].includes(browser.name)) {
-    engine = { name: "Blink", version: tok("Chrome") || tok("Chromium") || browser.version };
-    if (browser.name === "Chrome (iOS)") engine = { name: "WebKit", version: tok("AppleWebKit") };
-  } else if (browser && browser.name.startsWith("Firefox")) {
-    engine = { name: "Gecko", version: (comment.match(/rv:([^\s;)]+)/)?.[1] || browser.version) };
-  } else if (tok("AppleWebKit")) {
-    engine = { name: "WebKit", version: tok("AppleWebKit") };
-  }
-
-  let os = null;
-  const win = comment.match(/Windows NT ([\d.]+)/);
-  const android = comment.match(/Android ([\d.]+)/) || text.match(/Android ([\d.]+)/);
-  const iosMatch = comment.match(/(?:iPhone|iPad|iPod)[^)]*OS ([\d_]+)/) || comment.match(/OS ([\d_]+) like Mac OS X/);
-  const mac = comment.match(/Mac OS X ([\d_]+)/);
-  if (win) os = { name: win[1] === "10.0" ? "Windows (NT 10.0 — 10 or 11)" : `Windows NT ${win[1]}`, version: win[1] };
-  else if (android) os = { name: "Android", version: android[1] };
-  else if (iosMatch) os = { name: "iOS", version: iosMatch[1].replaceAll("_", ".") };
-  else if (mac) os = { name: "macOS", version: mac[1].replaceAll("_", ".") };
-  else if (/Linux/.test(comment)) os = { name: "Linux", version: null };
-
-  let model = null;
-  if (android) {
-    const idx = commentParts.findIndex(p => p.startsWith(`Android ${android[1]}`));
-    const seg = idx >= 0 ? commentParts[idx + 1] : null;
-    if (seg === "K") model = "K (redacted model)";
-    else if (seg && seg !== "wv") model = seg.replace(/\s+Build\/.*$/, "");
-  }
-
-  const hasMobileKeyword = /\bMobile\b/.test(text);
-  const isTablet = /iPad|Tablet/.test(text) || (os?.name === "Android" && !hasMobileKeyword);
-  const isMobile = !isTablet && (/iPhone|iPod/.test(text) || hasMobileKeyword || os?.name === "Android");
-  const device = { type: isTablet ? "tablet" : isMobile ? "mobile" : "desktop", model };
-
-  const apps = [];
-  const bracket = text.match(/\[([^\]]+)\]/)?.[1];
-  if (bracket) for (const entry of bracket.split(";")) {
-    const [key, ...rest] = entry.trim().split("/");
-    if (key) apps.push({ key: key.trim(), value: rest.join("/") || null });
-  }
-  const instagram = text.match(/Instagram\s+([\d.]+)/);
-  if (instagram && !apps.some(a => a.key === "Instagram")) apps.push({ key: "Instagram", value: instagram[1] });
-
-  const webview = /;\s*wv\)/.test(text) || /Version\/4\.0/.test(text) && Boolean(tok("Chrome")) && os?.name === "Android";
-  const unknownTokens = tokens.filter(t => !UA_KNOWN_TOKENS.has(t.name)).map(t => `${t.name}/${t.version}`);
-  return { browser, engine, os, device, apps, webview, tokens, unknownTokens };
-}
-
-function renderUaAnalysis() {
-  const input = $("uaAnalyseInput")?.value || "";
-  const host = $("uaAnalyseResult");
-  if (!host) return;
-  if (!input.trim()) { host.classList.remove("hidden"); host.innerHTML = '<p class="field-hint">Paste a User-Agent string first.</p>'; return; }
-  const r = parseUserAgent(input);
-  const row = (label, value) => `<div class="analyser-row"><span>${esc(label)}</span><strong>${esc(value || "Not identified")}</strong></div>`;
-  host.classList.remove("hidden");
-  host.innerHTML = [
-    row("Browser", r.browser ? `${r.browser.name}${r.browser.version ? " " + r.browser.version : ""}` : null),
-    row("Engine", r.engine ? `${r.engine.name}${r.engine.version ? " " + r.engine.version : ""}` : null),
-    row("Operating system", r.os ? `${r.os.name}${r.os.version && r.os.name !== "Windows (NT 10.0 — 10 or 11)" ? " " + r.os.version : ""}` : null),
-    row("Device", `${r.device.type}${r.device.model ? " · " + r.device.model : ""}`),
-    row("WebView", r.webview ? "Yes (in-app browser markers)" : "No"),
-    r.apps.length ? `<div class="analyser-row"><span>App identifiers</span><strong>${r.apps.map(a => esc(a.value ? `${a.key}/${a.value}` : a.key)).join(" · ")}</strong></div>` : "",
-    r.unknownTokens.length ? `<div class="analyser-row"><span>Unrecognized tokens</span><strong>${r.unknownTokens.map(esc).join(" · ")}</strong></div>` : "",
-    '<p class="field-hint">This breakdown describes the string only. A UA can be edited, so it never proves the real installed engine or device.</p>'
-  ].join("");
-}
-
-/* ---------------- Advanced Batch group runner (Phase 5.3.5.2) ----------------
-   Runs the EXISTING generateUaBatch() once per group: snapshot the
-   generator's controls, apply the group's configuration, generate,
-   restore exactly (try/finally). Merging, cross-group deduplication and
-   ID renumbering happen here; the engine itself is unmodified. */
-const ADV_PLATFORMS = ["android", "ios", "windows", "macos"];
-const ADV_QTY_IDS = { android: "uaAndroidQty", ios: "uaIosQty", windows: "uaWindowsQty", macos: "uaMacosQty" };
-const ADV_MAX_GROUPS = 8;
-const ADV_MAX_TOTAL = 500;
-
-function validateAdvancedGroups(groups) {
-  if (!Array.isArray(groups) || !groups.length) throw new Error("Add at least one group.");
-  if (groups.length > ADV_MAX_GROUPS) throw new Error(`At most ${ADV_MAX_GROUPS} groups are allowed.`);
-  let total = 0;
-  groups.forEach((g, i) => {
-    if (!g || !ADV_PLATFORMS.includes(g.platform)) throw new Error(`Group ${i + 1}: choose a platform.`);
-    const q = Number(g.quantity) || 0;
-    if (q <= 0) throw new Error(`Group ${i + 1}: quantity must be at least 1.`);
-    if (!(g.browsers?.length || g.apps?.length)) throw new Error(`Group ${i + 1}: choose at least one browser or app.`);
-    total += q;
-  });
-  if (total > ADV_MAX_TOTAL) throw new Error(`The combined quantity cannot exceed ${ADV_MAX_TOTAL}.`);
-  return total;
-}
-
-function advancedVersionInputIds() {
-  const ids = new Set();
-  for (const p of ADV_PLATFORMS) for (const b of ["chrome", "firefox", "edge", "opera", "safari", "webview"]) {
-    const id = browserVersionInputId(p, b);
-    if (id) ids.add(id);
-  }
-  return [...ids];
-}
-
-function snapshotGeneratorConfig() {
-  return {
-    quantities: Object.fromEntries(ADV_PLATFORMS.map(p => [p, $(ADV_QTY_IDS[p])?.value ?? ""])),
-    browsers: [...document.querySelectorAll("[data-browser]")].map(cb => ({ platform: cb.dataset.platform, browser: cb.dataset.browser, checked: cb.checked })),
-    versions: advancedVersionInputIds().map(id => ({ id, value: $(id)?.value ?? "", manual: !!$(id)?.dataset.manual })),
-    os: { android: $("uaAndroidOs")?.value ?? "", ios: $("uaIosOs")?.value ?? "" },
-    distribution: document.querySelector('input[name="uaDistribution"]:checked')?.value || "random",
-    dedupe: !!$("uaDeduplicate")?.checked,
-    includeApps: !!$("uaIncludeApps")?.checked,
-    selectedApps: [...(state.selectedApps || [])],
-    selectedDevices: JSON.parse(JSON.stringify(state.selectedDevices || {})),
-    customQuantities: { ...(state.customQuantities || {}) },
-    socialOnly: !!state.socialOnly,
-    duplicatesBlocked: state.duplicatesBlocked || 0,
-    uaWarnings: [...(state.uaWarnings || [])]
-  };
-}
-
-function restoreGeneratorConfig(snap) {
-  for (const p of ADV_PLATFORMS) { const input = $(ADV_QTY_IDS[p]); if (input) input.value = snap.quantities[p]; }
-  for (const entry of snap.browsers) {
-    const cb = document.querySelector(`[data-browser="${entry.browser}"][data-platform="${entry.platform}"]`);
-    if (cb) cb.checked = entry.checked;
-  }
-  for (const entry of snap.versions) {
-    const input = $(entry.id);
-    if (!input) continue;
-    input.value = entry.value;
-    if (entry.manual) input.dataset.manual = "1"; else delete input.dataset.manual;
-  }
-  if ($("uaAndroidOs")) $("uaAndroidOs").value = snap.os.android;
-  if ($("uaIosOs")) $("uaIosOs").value = snap.os.ios;
-  const radio = document.querySelector(`input[name="uaDistribution"][value="${snap.distribution}"]`);
-  if (radio) radio.checked = true;
-  if ($("uaDeduplicate")) $("uaDeduplicate").checked = snap.dedupe;
-  if ($("uaIncludeApps")) $("uaIncludeApps").checked = snap.includeApps;
-  state.selectedApps = [...snap.selectedApps];
-  state.selectedDevices = JSON.parse(JSON.stringify(snap.selectedDevices));
-  state.customQuantities = { ...snap.customQuantities };
-  state.socialOnly = snap.socialOnly;
-  state.duplicatesBlocked = snap.duplicatesBlocked;
-  state.uaWarnings = [...snap.uaWarnings];
-  renderUaApps();
-  renderVersionChips();
-}
-
-function applyAdvancedGroup(group) {
-  for (const p of ADV_PLATFORMS) { const input = $(ADV_QTY_IDS[p]); if (input) input.value = p === group.platform ? group.quantity : 0; }
-  document.querySelectorAll(`[data-browser][data-platform="${group.platform}"]`).forEach(cb => { cb.checked = (group.browsers || []).includes(cb.dataset.browser); });
-  for (const [browser, version] of Object.entries(group.versions || {})) {
-    const input = $(browserVersionInputId(group.platform, browser));
-    if (!input) continue;
-    input.value = version || "";
-    if (version) input.dataset.manual = "1"; else delete input.dataset.manual;
-  }
-  state.selectedApps = [...(group.apps || [])];
-  if ($("uaIncludeApps")) $("uaIncludeApps").checked = (group.apps || []).length > 0;
-  state.socialOnly = !!group.appsOnly;
-  renderUaApps();
-  if (Array.isArray(group.devices) && (group.platform === "android" || group.platform === "ios")) state.selectedDevices[group.platform] = [...group.devices];
-  if (group.deviceQuantities) for (const [id, n] of Object.entries(group.deviceQuantities)) state.customQuantities[id] = n;
-  if (group.distribution) { const radio = document.querySelector(`input[name="uaDistribution"][value="${group.distribution}"]`); if (radio) radio.checked = true; }
-  if (group.os && (group.platform === "android" || group.platform === "ios")) {
-    const sel = $(group.platform === "android" ? "uaAndroidOs" : "uaIosOs");
-    if (sel) sel.value = group.os;
-  }
-  if ($("uaDeduplicate")) $("uaDeduplicate").checked = false;
-}
-
-function mergeAdvancedResults(perGroup, dedupe) {
-  const seen = new Set();
-  const records = [];
-  const stats = perGroup.map((entry, gi) => {
-    let produced = 0, blocked = 0;
-    for (const record of entry.records) {
-      if (dedupe && seen.has(record.userAgent)) { blocked++; continue; }
-      seen.add(record.userAgent);
-      records.push(record);
-      produced++;
-    }
-    return { group: gi + 1, platform: entry.platform, requested: entry.requested, produced, duplicatesBlocked: blocked, failed: !!entry.failed, warnings: entry.warnings || [] };
-  });
-  records.forEach((r, i) => { r.id = `nexora-ua-${String(i + 1).padStart(4, "0")}`; });
-  return { records, stats, totalDuplicatesBlocked: stats.reduce((s, x) => s + x.duplicatesBlocked, 0) };
-}
-
-function runAdvancedBatch(groups) {
-  const totalRequested = validateAdvancedGroups(groups);
-  const dedupe = $("uaDeduplicate")?.checked !== false;
-  const snapshot = snapshotGeneratorConfig();
-  const perGroup = [];
-  try {
-    groups.forEach((group, i) => {
-      restoreGeneratorConfig(snapshot);
-      applyAdvancedGroup(group);
-      try {
-        const records = generateUaBatch();
-        perGroup.push({ platform: group.platform, requested: Number(group.quantity) || 0, records, warnings: (state.uaWarnings || []).map(w => `Group ${i + 1}: ${w}`) });
-      } catch (error) {
-        perGroup.push({ platform: group.platform, requested: Number(group.quantity) || 0, records: [], failed: true, warnings: [`Group ${i + 1}: ${error.message}`] });
-      }
-    });
-  } finally {
-    restoreGeneratorConfig(snapshot);
-  }
-  const merged = mergeAdvancedResults(perGroup, dedupe);
-  return { records: merged.records, stats: merged.stats, totalDuplicatesBlocked: merged.totalDuplicatesBlocked, totalRequested, warnings: perGroup.flatMap(g => g.warnings || []) };
-}
-
-/* ---------------- Advanced Batch UI (Phase 5.3.5.3) ---------------- */
-const ADV_TYPES = {
-  windows: { label: "Desktop · Windows", platform: "windows", social: false },
-  macos: { label: "Desktop · macOS", platform: "macos", social: false },
-  android: { label: "Mobile · Android", platform: "android", social: false },
-  ios: { label: "Mobile · iOS", platform: "ios", social: false },
-  "social-android": { label: "Social · Android", platform: "android", social: true },
-  "social-ios": { label: "Social · iOS", platform: "ios", social: true }
-};
-const ADV_BROWSER_LABELS = { chrome: "Chrome", firefox: "Firefox", edge: "Microsoft Edge", opera: "Opera", safari: "Safari" };
-let advGroups = [];
-let advPreviewState = null;
-
-function advPlatformBrowsers(platform) {
-  return [...document.querySelectorAll(`[data-browser][data-platform="${platform}"]`)].map(cb => cb.dataset.browser).filter(b => b !== "webview");
-}
-function advPlatformApps(platform) {
-  return Object.keys(apps()).filter(id => verifiedTemplates(id, platform).length || hasCandidate(id, platform));
-}
-function advDefaultGroup() { return { type: "android", browsers: ["chrome"], versions: {}, apps: [], appsOnly: false, quantity: 10, useDeviceSelection: false }; }
-
-function renderAdvGroups() {
-  const host = $("advGroups");
-  if (!host) return;
-  $("advGroupCount").textContent = `Batch groups ${advGroups.length} / ${ADV_MAX_GROUPS}`;
-  $("advAddGroup").disabled = advGroups.length >= ADV_MAX_GROUPS;
-  host.innerHTML = advGroups.map((g, i) => {
-    const t = ADV_TYPES[g.type];
-    const platform = t.platform;
-    const browsers = t.social ? [] : advPlatformBrowsers(platform);
-    const appIds = (t.social || platform === "android" || platform === "ios") ? advPlatformApps(platform) : [];
-    return `<article class="adv-group" data-adv-group="${i}">
-      <div class="adv-group-head"><strong>Group ${i + 1}</strong>
-        <select class="form-control adv-type" data-adv-field="type">${Object.entries(ADV_TYPES).map(([key, v]) => `<option value="${key}" ${key === g.type ? "selected" : ""}>${v.label}</option>`).join("")}</select>
-        <button class="button ghost adv-remove" type="button" data-adv-remove="${i}">Remove</button></div>
-      ${browsers.length ? `<div class="adv-browser-list">${browsers.map(b => `<div class="adv-browser-row"><label><input type="checkbox" data-adv-browser="${esc(b)}" ${g.browsers.includes(b) ? "checked" : ""}> ${esc(ADV_BROWSER_LABELS[b] || b)}</label>${g.browsers.includes(b) ? `<select class="form-control adv-version" data-adv-version="${esc(b)}"><option value="">Latest in catalog</option>${chipVersionsFor(platform, b).map(v => `<option value="${esc(v)}" ${g.versions[b] === v ? "selected" : ""}>${esc(v)}</option>`).join("")}</select>` : ""}</div>`).join("")}</div>` : ""}
-      ${appIds.length ? `<div class="adv-app-list"><span class="adv-list-label">${t.social ? "Applications" : "In-app apps (optional)"}</span>${appIds.map(id => `<label class="adv-app-row"><input type="checkbox" data-adv-app="${esc(id)}" ${g.apps.includes(id) ? "checked" : ""}> ${esc(UA_APP_NAMES[id] || id)} <span class="version-status ${verifiedTemplates(id, platform).length ? "ready" : "candidate"}">${verifiedTemplates(id, platform).length ? "Verified" : "Candidate"}</span></label>`).join("")}${!t.social ? `<label class="adv-app-row"><input type="checkbox" data-adv-field="appsOnly" ${g.appsOnly ? "checked" : ""}> Apps only (no browsers in this group)</label>` : ""}</div>` : ""}
-      <div class="adv-group-foot">
-        <label>Quantity <input class="form-control adv-qty" type="number" min="1" max="500" value="${g.quantity}" data-adv-field="quantity"></label>
-        ${(platform === "android" || platform === "ios") ? `<label class="adv-device-toggle"><input type="checkbox" data-adv-field="useDeviceSelection" ${g.useDeviceSelection ? "checked" : ""}> Use my selected devices + distribution</label>` : ""}
-      </div>
-    </article>`;
-  }).join("");
-  renderAdvComposition();
-}
-
-function collectAdvGroups() {
-  return advGroups.map(g => {
-    const t = ADV_TYPES[g.type];
-    const group = {
-      platform: t.platform,
-      quantity: Math.max(0, Number(g.quantity) || 0),
-      browsers: t.social ? [] : [...g.browsers],
-      versions: { ...g.versions },
-      apps: [...g.apps],
-      appsOnly: t.social || !!g.appsOnly
-    };
-    if (g.useDeviceSelection && (t.platform === "android" || t.platform === "ios")) {
-      group.devices = [...(state.selectedDevices[t.platform] || [])];
-      group.distribution = document.querySelector('input[name="uaDistribution"]:checked')?.value || "random";
-      if (group.distribution === "custom") group.deviceQuantities = { ...(state.customQuantities || {}) };
-    }
-    return group;
-  });
-}
-
-function advFingerprint() {
-  // Covers every effective input runAdvancedBatch() can read: the groups,
-  // the country, and the generator settings a group may reuse or that the
-  // merge depends on (dedupe, OS selections, distribution, selected devices,
-  // custom device quantities).
-  const distribution = document.querySelector('input[name="uaDistribution"]:checked')?.value || "";
-  return JSON.stringify({
-    groups: collectAdvGroups(),
-    country: $("uaCountry")?.value || "",
-    dedupe: $("uaDeduplicate") ? $("uaDeduplicate").checked : false,
-    androidOs: $("uaAndroidOs")?.value || "",
-    iosOs: $("uaIosOs")?.value || "",
-    distribution,
-    selectedDevices: {
-      android: [...(state.selectedDevices.android || [])].sort(),
-      ios: [...(state.selectedDevices.ios || [])].sort()
-    },
-    customQuantities: state.customQuantities
-  });
-}
-
-function renderAdvComposition() {
-  const host = $("advComposition");
-  if (!host) return;
-  if (!advGroups.length) { host.innerHTML = '<p class="field-hint">Add a group to compose an advanced batch. The simple generator above is unaffected.</p>'; return; }
-  let total = 0, verified = 0, candidate = 0;
-  const lines = advGroups.map((g, i) => {
-    const t = ADV_TYPES[g.type];
-    total += Math.max(0, Number(g.quantity) || 0);
-    for (const id of g.apps) { if (verifiedTemplates(id, t.platform).length) verified++; else candidate++; }
-    const parts = [];
-    if (!t.social) parts.push(g.browsers.map(b => `${ADV_BROWSER_LABELS[b] || b}${g.versions[b] ? " " + g.versions[b] : " (latest)"}`).join(", ") || "no browser");
-    if (g.apps.length) parts.push(g.apps.map(id => UA_APP_NAMES[id] || id).join(", "));
-    const pool = (t.platform === "android" || t.platform === "ios") ? platformDevices(t.platform).length : null;
-    const risk = pool !== null && !t.social && g.browsers.length === 1 && (Number(g.quantity) || 0) > pool ? ` — quantity exceeds the ${pool} eligible devices, so devices will repeat; exact duplicates are known only after generation` : "";
-    return `<div class="adv-comp-line"><strong>Group ${i + 1} · ${esc(t.label)}</strong> — ${esc(parts.join(" · "))} · Qty ${g.quantity}${pool !== null ? ` · ${pool} eligible devices` : ""}${risk}</div>`;
-  });
-  host.innerHTML = `${lines.join("")}<div class="adv-comp-total">Total requested: <strong>${total}</strong> / 500 · App templates selected: ${verified} verified · ${candidate} candidate</div>`;
-}
-
-function invalidateAdvPreview(reason) {
-  if (!advPreviewState) return;
-  advPreviewState = null;
-  $("advPreviewBox")?.classList.add("hidden");
-  if ($("advStatus")) $("advStatus").textContent = reason || "Preview discarded — settings changed. Run Preview again.";
-}
-
-function renderAdvPreview() {
-  const box = $("advPreviewBox"), host = $("advPreviewSummary");
-  if (!box || !host || !advPreviewState) return;
-  const { result } = advPreviewState;
-  const verifiedCount = result.records.filter(r => r.sourceType === "verified-app-template").length;
-  const candidateCount = result.records.filter(r => r.sourceType === "script-candidate-app").length;
-  host.innerHTML = `<div class="adv-preview-head"><strong>Preview — exact batch</strong><span>${result.records.length} User-Agents · ${result.totalDuplicatesBlocked} duplicates skipped · ${verifiedCount} verified-template · ${candidateCount} candidate</span></div>`
-    + result.stats.map(s => `<div class="adv-comp-line">Group ${s.group} (${esc(s.platform)}): requested ${s.requested} · produced ${s.produced}${s.duplicatesBlocked ? ` · ${s.duplicatesBlocked} duplicates skipped` : ""}${s.failed ? " · failed" : ""}</div>`).join("")
-    + (result.warnings.length ? `<div class="adv-warnings">${result.warnings.map(w => `<p>${esc(w)}</p>`).join("")}</div>` : "")
-    + `<div class="adv-preview-list">${result.records.slice(0, 5).map(r => `<code>${esc(r.userAgent)}</code>`).join("")}${result.records.length > 5 ? `<p class="field-hint">… and ${result.records.length - 5} more. Confirming uses exactly these records — nothing is regenerated.</p>` : ""}</div>`;
-  box.classList.remove("hidden");
-}
-
-function initAdvancedBatch() {
-  const card = $("advancedBatchCard");
-  if (!card) return;
-  $("advToggle")?.addEventListener("click", () => {
-    const panel = $("advPanel");
-    const open = panel.classList.toggle("hidden") === false;
-    $("advToggle").textContent = open ? "Hide" : "Show";
-    if (open && !advGroups.length) { advGroups.push(advDefaultGroup()); renderAdvGroups(); }
-  });
-  $("advAddGroup")?.addEventListener("click", () => {
-    if (advGroups.length >= ADV_MAX_GROUPS) { showToast(`At most ${ADV_MAX_GROUPS} groups are allowed.`, "error"); return; }
-    advGroups.push(advDefaultGroup());
-    invalidateAdvPreview();
-    renderAdvGroups();
-  });
-  card.addEventListener("click", event => {
-    const remove = event.target.closest("[data-adv-remove]");
-    if (remove) { advGroups.splice(Number(remove.dataset.advRemove), 1); invalidateAdvPreview(); renderAdvGroups(); }
-  });
-  card.addEventListener("change", event => {
-    const article = event.target.closest("[data-adv-group]");
-    if (!article) return;
-    const g = advGroups[Number(article.dataset.advGroup)];
-    if (!g) return;
-    const target = event.target;
-    let structural = false;
-    if (target.matches("[data-adv-field='type']")) { g.type = target.value; g.browsers = ["chrome"]; g.versions = {}; g.apps = []; structural = true; }
-    else if (target.matches("[data-adv-browser]")) {
-      const b = target.dataset.advBrowser;
-      g.browsers = target.checked ? [...new Set([...g.browsers, b])] : g.browsers.filter(x => x !== b);
-      if (!target.checked) delete g.versions[b];
-      structural = true;
-    }
-    else if (target.matches("[data-adv-version]")) { const b = target.dataset.advVersion; if (target.value) g.versions[b] = target.value; else delete g.versions[b]; }
-    else if (target.matches("[data-adv-app]")) { const id = target.dataset.advApp; g.apps = target.checked ? [...new Set([...g.apps, id])] : g.apps.filter(x => x !== id); }
-    else if (target.matches("[data-adv-field='appsOnly']")) g.appsOnly = target.checked;
-    else if (target.matches("[data-adv-field='useDeviceSelection']")) g.useDeviceSelection = target.checked;
-    else return;
-    invalidateAdvPreview();
-    if (structural) renderAdvGroups(); else renderAdvComposition();
-  });
-  card.addEventListener("input", event => {
-    const article = event.target.closest("[data-adv-group]");
-    if (!article || !event.target.matches("[data-adv-field='quantity']")) return;
-    const g = advGroups[Number(article.dataset.advGroup)];
-    if (g) { g.quantity = Number(event.target.value) || 0; invalidateAdvPreview(); renderAdvComposition(); }
-  });
-  $("advPreview")?.addEventListener("click", () => {
-    try {
-      const groups = collectAdvGroups();
-      validateAdvancedGroups(groups);
-      const result = runAdvancedBatch(groups);
-      advPreviewState = { result, fingerprint: advFingerprint() };
-      $("advStatus").textContent = "";
-      renderAdvPreview();
-      if (!result.records.length) showToast("The preview produced no records. Check the group warnings.", "error");
-    } catch (error) { showToast(error.message, "error"); }
-  });
-  $("advDiscard")?.addEventListener("click", () => { invalidateAdvPreview("Preview discarded. Your current results are unchanged."); });
-  $("advConfirm")?.addEventListener("click", () => {
-    if (!advPreviewState) return;
-    if (advFingerprint() !== advPreviewState.fingerprint) { invalidateAdvPreview("Preview is out of date — settings changed. Run Preview again."); return; }
-    const { result } = advPreviewState;
-    state.dataset = result.records;
-    state.duplicatesBlocked = result.totalDuplicatesBlocked;
-    state.uaWarnings = result.warnings;
-    state.resultFilter = "all"; state.showAllResults = false;
-    renderDatasetPreview();
-    advPreviewState = null;
-    $("advPreviewBox")?.classList.add("hidden");
-    showToast(`Advanced batch applied: ${result.records.length} User-Agents${result.totalDuplicatesBlocked ? `; ${result.totalDuplicatesBlocked} duplicates skipped` : ""}.`);
-    playUiSound("success");
-  });
-  $("uaCountry")?.addEventListener("change", () => invalidateAdvPreview("Preview discarded — country changed. Run Preview again."));
-  for (const id of ["uaDeduplicate", "uaAndroidOs", "uaIosOs"]) {
-    $(id)?.addEventListener("change", () => { if (advPreviewState) invalidateAdvPreview("Preview discarded — a generator setting changed. Run Preview again."); });
-  }
-  document.querySelectorAll('input[name="uaDistribution"]').forEach(radio => {
-    radio.addEventListener("change", () => { if (advPreviewState) invalidateAdvPreview("Preview discarded — the distribution changed. Run Preview again."); });
-  });
-  document.addEventListener("change", (event) => {
-    if (advPreviewState && event.target?.hasAttribute?.("data-device-id")) invalidateAdvPreview("Preview discarded — the device selection changed. Run Preview again.");
-  });
-  document.addEventListener("input", (event) => {
-    if (advPreviewState && event.target?.hasAttribute?.("data-custom-qty")) invalidateAdvPreview("Preview discarded — a custom device quantity changed. Run Preview again.");
-  });
-}
-initAdvancedBatch();
-
-/* ---------------- Latest Versions board (Phase 5.3.4) ---------------- */
-function compareVersionStrings(a, b) {
-  const pa = String(a).split(".").map(x => parseInt(x, 10) || 0);
-  const pb = String(b).split(".").map(x => parseInt(x, 10) || 0);
-  for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d) return d; }
-  return 0;
-}
-function latestVersionOf(list) { return [...list].sort((x, y) => compareVersionStrings(y, x))[0] || null; }
-
-function versionCards() {
-  const cards = [];
-  const dc = state.desktopCatalog;
-  if (dc?.platforms) {
-    for (const platform of ["windows", "macos"]) {
-      const browsers = dc.platforms[platform]?.browsers || {};
-      for (const [key, entry] of Object.entries(browsers)) {
-        const list = (entry.versions || []).map(v => v.uaVersion).filter(Boolean);
-        if (!list.length) continue;
-        const latest = latestVersionOf(list);
-        const record = (entry.versions || []).find(v => v.uaVersion === latest);
-        cards.push({ group: "Desktop", name: entry.label || key, platform: platform === "windows" ? "Windows" : "macOS", latest,
-          extra: record?.releaseVersion ? `Release ${record.releaseVersion}` : "", release: dc.dataVersion || "—", source: "Desktop catalog", status: "Catalog",
-          action: `data-kind="browser" data-tab="desktop" data-platform="${platform}" data-browser="${esc(key)}" data-version="${esc(latest)}" data-name="${esc(entry.label || key)}"` });
-      }
-    }
-  }
-  const bv = meta().browserVersions || {};
-  const mobileMap = { chromeAndroid: ["chrome", "android", "Chrome"], chromeIos: ["chrome", "ios", "Chrome"], firefoxAndroid: ["firefox", "android", "Firefox"], firefoxIos: ["firefox", "ios", "Firefox"], edgeAndroid: ["edge", "android", "Microsoft Edge"], edgeIos: ["edge", "ios", "Microsoft Edge"], operaAndroid: ["opera", "android", "Opera"], safariIos: ["safari", "ios", "Safari"] };
-  for (const [key, [browser, platform, label]] of Object.entries(mobileMap)) {
-    const list = bv[key];
-    if (!Array.isArray(list) || !list.length) continue;
-    const latest = latestVersionOf(list);
-    cards.push({ group: "Mobile browsers", name: label, platform: platform === "android" ? "Android" : "iOS", latest,
-      extra: `${list.length} versions in catalog`, release: meta().dataVersion || "—", source: "Device catalog", status: "Catalog",
-      action: `data-kind="browser" data-tab="mobile" data-platform="${platform}" data-browser="${browser}" data-version="${esc(latest)}" data-name="${esc(label)}"` });
-  }
-  const groups = new Map();
-  for (const r of templateRecords()) {
-    const key = `${r.app}:${r.platform}`;
-    if (!groups.has(key)) groups.set(key, { app: r.app, platform: r.platform, verified: false });
-    if (r.status === "verified") groups.get(key).verified = true;
-  }
-  for (const g of groups.values()) {
-    const appMeta = apps()[g.app];
-    const version = appMeta?.version || latestVersionOf((appMeta?.versions || []).map(v => v.version));
-    if (!version) continue;
-    cards.push({ group: "Social apps", name: UA_APP_NAMES[g.app] || g.app, platform: g.platform === "ios" ? "iOS" : "Android", latest: version,
-      extra: appMeta?.build ? `Build ${appMeta.build}` : "", release: state.uaTemplates?.dataVersion || "—", source: "UA templates catalog", status: g.verified ? "Verified" : "Candidate",
-      action: `data-kind="app" data-app="${esc(g.app)}" data-name="${esc(UA_APP_NAMES[g.app] || g.app)}"` });
-  }
-  return cards;
-}
-
-function renderVersionsBoard() {
-  const host = $("versionsBoard");
-  if (!host) return;
-  const cards = versionCards();
-  if (!cards.length) { host.innerHTML = '<p class="field-hint">No catalog version data is available right now.</p>'; return; }
-  host.innerHTML = ["Desktop", "Mobile browsers", "Social apps"].map(group => {
-    const rows = cards.filter(c => c.group === group);
-    if (!rows.length) return "";
-    return `<h3 class="versions-group-title">${esc(group)}</h3><div class="versions-grid">${rows.map(c => `<article class="version-card">
-      <div class="version-card-head"><strong>${esc(c.name)}</strong><span class="version-status ${c.status === "Verified" ? "ready" : c.status === "Candidate" ? "candidate" : ""}">${esc(c.status)}</span></div>
-      <div class="version-card-latest">${esc(c.latest)}</div>
-      <p class="version-card-meta">${esc(c.platform)}${c.extra ? ` · ${esc(c.extra)}` : ""}<br>Catalog ${esc(c.release)} · ${esc(c.source)}</p>
-      <button class="button ghost version-generate" type="button" data-version-generate ${c.action}>Generate with this version</button>
-    </article>`).join("")}</div>`;
-  }).join("");
-}
-
-function handleVersionAction(event) {
-  const button = event.target.closest("[data-version-generate]");
-  if (!button) return;
-  if (button.dataset.kind === "browser") {
-    setGeneratorTab(button.dataset.tab);
-    const platform = button.dataset.platform, browser = button.dataset.browser;
-    const checkbox = document.querySelector(`[data-browser="${browser}"][data-platform="${platform}"]`);
-    if (checkbox && !checkbox.checked) { checkbox.checked = true; checkbox.dispatchEvent(new Event("change", { bubbles: true })); }
-    const input = $(browserVersionInputId(platform, browser));
-    if (input) { input.value = button.dataset.version; input.dataset.manual = "1"; input.dispatchEvent(new Event("change", { bubbles: true })); }
-    renderVersionChips();
-    go("generator");
-    showToast(`${button.dataset.name} ${button.dataset.version} selected in the generator.`);
-  } else if (button.dataset.kind === "app") {
-    setGeneratorTab("social");
-    const box = document.querySelector(`[data-app-template="${button.dataset.app}"]`);
-    if (box && !box.checked && !box.disabled) { box.checked = true; box.dispatchEvent(new Event("change", { bubbles: true })); }
-    go("generator");
-    showToast(box?.disabled ? `${button.dataset.name} is not available for generation yet.` : `${button.dataset.name} selected in the generator.`);
-  }
-}
-$("view-versions")?.addEventListener("click", handleVersionAction);
-
-// Phase 5.3.3 — UA Track. A history manager over the EXISTING saved-batch
-// store (localStorage key nexora_ua_batches, same {id, name, records,
-// savedAt} shape). No second storage model, no migration, no auto-history:
-// batches enter only through the existing Save action in the generator.
-function trackBatches() {
-  try { const parsed = JSON.parse(localStorage.getItem("nexora_ua_batches") || "[]"); return Array.isArray(parsed) ? parsed : []; }
-  catch { return []; }
-}
-function batchCategory(records) {
-  // Display-only derivation (D2): a batch spanning more than one class is
-  // "Mixed". The saved-batch format is unchanged.
-  const classes = new Set();
-  for (const r of records) {
-    if (r.appId) classes.add("Social");
-    else if (r.platform === "Windows" || r.platform === "macOS") classes.add("Desktop");
-    else classes.add("Mobile");
-  }
-  if (classes.size > 1) return "Mixed";
-  return [...classes][0] || "Mobile";
-}
-const TRACK_PLATFORM_LABELS = { Windows: "Windows", macOS: "macOS", Android: "Android", iOS: "iOS", android: "Android", ios: "iOS" };
-function batchPlatformLabel(records) {
-  return [...new Set(records.map(r => TRACK_PLATFORM_LABELS[r.platform] || r.platform).filter(Boolean))].join(", ");
-}
-function recordSourceLabel(r) {
-  return r.sourceType === "script-candidate-app" ? "Script candidate · unverified" : r.sourceType === "verified-app-template" ? "Verified template" : r.browserVersionSource === "desktop-catalog" ? "Desktop version catalog" : r.browserVersionSource === "manual" ? "Manual browser version" : "Browser template";
-}
-function batchFacts(batch) {
-  const records = Array.isArray(batch.records) ? batch.records : [];
-  const first = records[0] || {};
-  const browsers = [...new Set(records.map(r => r.browser).filter(Boolean))];
-  const versions = [...new Set(records.map(r => r.appVersion || r.browserVersion).filter(Boolean))];
-  return {
-    records,
-    category: batchCategory(records),
-    platformLabel: batchPlatformLabel(records),
-    browserLabel: browsers.slice(0, 2).join(", ") || "—",
-    versionLabel: versions.slice(0, 2).join(", ") || "—",
-    country: first.country ? (countryEntry(first.country)[1] || first.country) : null,
-    locale: first.language || null,
-    provenance: first.catalogDataVersion || null,
-    savedLabel: batch.savedAt ? new Date(batch.savedAt).toLocaleString() : "Unknown date"
-  };
-}
-let trackOpenId = null;
-let trackConfirmDeleteId = null;
-async function trackCopy(text, message) {
-  try { await navigator.clipboard.writeText(text); showToast(message); playUiSound("success"); }
-  catch { showToast("Clipboard access is unavailable in this browser.", "error"); }
-}
-function renderTrack() {
-  const batches = trackBatches();
-  const stats = $("trackStats");
-  const list = $("trackList");
-  const detail = $("trackDetail");
-  if (!stats || !list || !detail) return;
-  const totalUas = batches.reduce((sum, b) => sum + (Array.isArray(b.records) ? b.records.length : 0), 0);
-  const counts = { Desktop: 0, Mobile: 0, Social: 0, Mixed: 0 };
-  for (const b of batches) counts[batchCategory(Array.isArray(b.records) ? b.records : [])] += 1;
-  stats.innerHTML = [
-    ["Tracked batches", batches.length], ["Saved User-Agents", totalUas],
-    ["Desktop batches", counts.Desktop], ["Mobile batches", counts.Mobile], ["Social batches", counts.Social], ["Mixed batches", counts.Mixed]
-  ].map(([label, value]) => `<div class="track-stat"><strong>${value}</strong><span>${label}</span></div>`).join("");
-  const query = ($("trackSearch")?.value || "").trim().toLowerCase();
-  const matches = (batch) => {
-    if (!query) return true;
-    const facts = batchFacts(batch);
-    const hay = [batch.name, facts.category, facts.browserLabel, facts.country || "", facts.locale || "",
-      ...facts.records.flatMap(r => [r.userAgent, r.deviceModel, r.brand, r.platform, r.browser])].join(" ").toLowerCase();
-    return hay.includes(query);
-  };
-  const visible = batches.filter(matches);
-  if (trackOpenId && batches.some(b => b.id === trackOpenId)) {
-    list.classList.add("hidden");
-    detail.classList.remove("hidden");
-    renderTrackDetail(batches.find(b => b.id === trackOpenId));
-  } else {
-    trackOpenId = null;
-    detail.classList.add("hidden");
-    list.classList.remove("hidden");
-    list.innerHTML = visible.length ? visible.map(batch => {
-      const facts = batchFacts(batch);
-      const confirming = trackConfirmDeleteId === batch.id;
-      return `<article class="track-batch">
-        <div class="track-batch-main">
-          <strong>${esc(batch.name || "Untitled set")}</strong>
-          <span>${esc(facts.savedLabel)} · ${esc(facts.category === "Mixed" ? `Mixed · ${facts.platformLabel}` : facts.category)} · ${facts.records.length} User-Agents</span>
-          <span>${esc(facts.browserLabel)} ${esc(facts.versionLabel)}${facts.country ? ` · ${esc(facts.country)} · ${esc(facts.locale || "")}` : ""}${facts.provenance ? ` · Catalog ${esc(facts.provenance)}` : ""}</span>
-        </div>
-        <div class="track-batch-actions">
-          <button class="button button-secondary" type="button" data-track-action="open" data-track-id="${esc(batch.id)}">Open</button>
-          <button class="button button-secondary" type="button" data-track-action="copy" data-track-id="${esc(batch.id)}">Copy batch</button>
-          <button class="button button-secondary" type="button" data-track-action="export" data-track-id="${esc(batch.id)}">Export</button>
-          ${confirming
-            ? `<button class="button button-primary" type="button" data-track-action="delete-confirm" data-track-id="${esc(batch.id)}">Confirm delete</button><button class="button button-secondary" type="button" data-track-action="delete-cancel">Cancel</button>`
-            : `<button class="button button-secondary" type="button" data-track-action="delete" data-track-id="${esc(batch.id)}">Delete</button>`}
-        </div>
-      </article>`;
-    }).join("") : '<div class="device-list-empty">No saved batches match. Generate User-Agents and use “Save this set” in the generator to add history.</div>';
-  }
-}
-function renderTrackDetail(batch) {
-  const detail = $("trackDetail");
-  const facts = batchFacts(batch);
-  detail.innerHTML = `
-    <div class="track-detail-head">
-      <div><strong>${esc(batch.name || "Untitled set")}</strong><span>${esc(facts.savedLabel)} · ${esc(facts.category === "Mixed" ? `Mixed · ${facts.platformLabel}` : facts.category)} · ${facts.records.length} User-Agents${facts.country ? ` · ${esc(facts.country)} · ${esc(facts.locale || "")}` : ""}${facts.provenance ? ` · Catalog ${esc(facts.provenance)}` : ""}</span></div>
-      <button class="button button-secondary" type="button" data-track-action="close">← All batches</button>
-    </div>
-    <div class="field"><label for="trackDetailSearch">SEARCH WITHIN THIS BATCH</label><input id="trackDetailSearch" class="form-control" type="text" placeholder="Filter by UA text or device…" autocomplete="off"></div>
-    <div class="track-ua-list" id="trackUaRows"></div>`;
-  $("trackDetailSearch")?.addEventListener("input", () => renderTrackRows(batch));
-  renderTrackRows(batch);
-}
-function renderTrackRows(batch) {
-  const host = $("trackUaRows");
-  if (!host) return;
-  const query = ($("trackDetailSearch")?.value || "").trim().toLowerCase();
-  const rows = (Array.isArray(batch.records) ? batch.records : []).map((r, i) => ({ r, i })).filter(({ r }) => !query || r.userAgent.toLowerCase().includes(query) || (r.deviceModel || "").toLowerCase().includes(query));
-  host.innerHTML = rows.map(({ r, i }) => `
-      <article class="track-ua">
-        <pre class="ua-result-string">${esc(r.userAgent)}</pre>
-        <div class="track-ua-foot"><span>${esc(r.deviceModel || r.platform || "")} · ${esc(recordSourceLabel(r))}</span><span class="track-ua-actions"><button class="button button-secondary" type="button" data-track-action="copy-one" data-track-id="${esc(batch.id)}" data-track-index="${i}">Copy</button><button class="button button-secondary" type="button" data-track-action="analyse" data-track-id="${esc(batch.id)}" data-track-index="${i}">Analyse</button></span></div>
-      </article>`).join("") || '<div class="device-list-empty">No User-Agents in this batch match the filter.</div>';
-}
-function handleTrackAction(event) {
-  const button = event.target.closest("[data-track-action]");
-  if (!button) return;
-  const action = button.dataset.trackAction;
-  const batches = trackBatches();
-  const batch = batches.find(b => b.id === button.dataset.trackId);
-  if (action === "open" && batch) { trackOpenId = batch.id; trackConfirmDeleteId = null; renderTrack(); }
-  else if (action === "close") { trackOpenId = null; renderTrack(); }
-  else if (action === "copy" && batch) trackCopy((batch.records || []).map(r => r.userAgent).join("\n"), "Batch copied.");
-  else if (action === "export" && batch) downloadText("nexora-user-agents.json", JSON.stringify({ meta: { dataVersion: batch.records?.[0]?.catalogDataVersion || null, exportedAt: new Date().toISOString(), count: (batch.records || []).length, batch: batch.name }, records: batch.records || [] }, null, 2), "application/json");
-  else if (action === "delete" && batch) { trackConfirmDeleteId = batch.id; renderTrack(); }
-  else if (action === "delete-cancel") { trackConfirmDeleteId = null; renderTrack(); }
-  else if (action === "delete-confirm" && batch) {
-    const remaining = batches.filter(b => b.id !== batch.id);
-    localStorage.setItem("nexora_ua_batches", JSON.stringify(remaining));
-    trackConfirmDeleteId = null;
-    if (trackOpenId === batch.id) trackOpenId = null;
-    renderSavedBatches();
-    renderTrack();
-    showToast("Saved batch deleted.");
-  }
-  else if (action === "copy-one" && batch) {
-    const record = (batch.records || [])[Number(button.dataset.trackIndex)];
-    if (record) trackCopy(record.userAgent, "User-Agent copied.");
-  }
-  else if (action === "analyse" && batch) {
-    const record = (batch.records || [])[Number(button.dataset.trackIndex)];
-    if (record) {
-      const input = $("uaAnalyseInput");
-      if (input) input.value = record.userAgent;
-      renderUaAnalysis();
-      go("analyser");
-    }
-  }
 }
 function csvValue(value) { return `"${String(value ?? "").replaceAll('"','""')}"`; }
 function exportDataset() {
@@ -1804,7 +1018,7 @@ function playUiSound(kind = "tap") {
   } catch {}
 }
 
-function renderGeneratorFilters() { setupUaGenerator(); renderVersionChips(); }
+function renderGeneratorFilters() { setupUaGenerator(); }
 
 function makeDataset() { return generateUaBatch(); }
 
@@ -1835,8 +1049,6 @@ function go(view) {
   $("breadcrumbCurrent").textContent = active ? active.textContent.trim().replace(/\s+\d+$/, "") : view[0].toUpperCase() + view.slice(1);
   $("sidebar").classList.remove("open");
   if (view === "automation" && state.isAdmin) loadAutomation();
-  if (view === "track") renderTrack();
-  if (view === "versions") renderVersionsBoard();
   if (view === "review" && state.isAdmin) loadReview();
   if (view === "audit" && state.isAdmin) loadAudit();
   if (view === "overview" && state.isAdmin) refreshAdminViews();
@@ -2046,15 +1258,24 @@ async function askAssistant(event) {
 }
 
 function bindEvents() {
+  const savedTheme = localStorage.getItem("nexora_theme");
+  if (savedTheme === "light") document.body.classList.add("theme-light");
+  const themeToggle = $("themeToggle");
+  if (themeToggle) {
+    const syncThemeToggle = () => {
+      const light = document.body.classList.contains("theme-light");
+      themeToggle.setAttribute("aria-pressed", light ? "true" : "false");
+      themeToggle.setAttribute("aria-label", light ? "Switch to dark theme" : "Switch to light theme");
+      themeToggle.title = light ? "Switch to dark theme" : "Switch to light theme";
+    };
+    syncThemeToggle();
+    themeToggle.addEventListener("click", () => {
+      document.body.classList.toggle("theme-light");
+      localStorage.setItem("nexora_theme", document.body.classList.contains("theme-light") ? "light" : "dark");
+      syncThemeToggle();
+    });
+  }
   document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => go(button.dataset.view)));
-  $("uaAnalyseButton")?.addEventListener("click", renderUaAnalysis);
-  $("view-track")?.addEventListener("click", handleTrackAction);
-  $("trackSearch")?.addEventListener("input", () => { trackOpenId = null; renderTrack(); });
-  $("uaAnalyseSample")?.addEventListener("click", () => {
-    const input = $("uaAnalyseInput");
-    if (input) input.value = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/158.0.0.0 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/588.0.0.42.55;IABMV/1;]";
-    renderUaAnalysis();
-  });
   document.querySelectorAll("[data-go]").forEach(button => button.addEventListener("click", () => go(button.dataset.go)));
   document.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", () => closeModal(button.dataset.close)));
   $("mobileMenu")?.addEventListener("click", () => $("sidebar")?.classList.toggle("open"));
@@ -2081,19 +1302,21 @@ function bindEvents() {
   if (uaRoot) {
     uaRoot.addEventListener("input", event => {
       const t = event.target;
-      const qtyPlatform = ["android","ios","windows","macos"].find(platform => t.id === `ua${platform[0].toUpperCase()+platform.slice(1)}Qty`);
+      const qtyPlatform = ["android","ios","windows","macos","linux"].find(platform => t.id === `ua${platform[0].toUpperCase()+platform.slice(1)}Qty`);
       if (qtyPlatform) { syncPlatformModeFromQuantities(); updateUaTotals(); }
-      const rangePlatform = ["android","ios","windows","macos"].find(platform => t.id === `ua${platform[0].toUpperCase()+platform.slice(1)}Range`);
+      const rangePlatform = ["android","ios","windows","macos","linux"].find(platform => t.id === `ua${platform[0].toUpperCase()+platform.slice(1)}Range`);
       if (rangePlatform) { $(`ua${rangePlatform[0].toUpperCase()+rangePlatform.slice(1)}Qty`).value = t.value; syncPlatformModeFromQuantities(); updateUaTotals(); }
+      if (t.hasAttribute("data-edit-ua")) {
+        const record = state.dataset[Number(t.dataset.editUa)];
+        if (record) record.userAgent = t.value;
+      }
       if (t.id === "uaDeviceSearch") renderUaDevicePicker();
       if (t.id === "uaAppSearch") renderUaApps();
       if (t.id === "uaChromeVersion" || t.id === "uaChromiumEngineVersion") t.dataset.manual = "1";
-      if (t.id && t.id.startsWith("ua") && t.id.endsWith("Version")) renderVersionChips();
       if (t.hasAttribute("data-custom-qty")) state.customQuantities[t.dataset.customQty] = Math.max(0, Math.min(500, Number(t.value) || 0));
     });
     uaRoot.addEventListener("change", event => {
       const t = event.target;
-      if (t.hasAttribute?.("data-browser")) renderVersionChips();
       if (t.name === "uaDistribution") {
         if (t.value === "custom") {
           for (const platform of ["android","ios"]) for (const id of state.selectedDevices[platform]) {
@@ -2120,10 +1343,6 @@ function bindEvents() {
       if (t.id === "uaSound") playUiSound("tap");
     });
     uaRoot.addEventListener("click", event => {
-      const genTab = event.target.closest("[data-generator-tab]");
-      if (genTab) { setGeneratorTab(genTab.dataset.generatorTab); return; }
-      const versionChip = event.target.closest("[data-version-chip]");
-      if (versionChip) { applyVersionChip(versionChip); return; }
       const platformButton = event.target.closest("[data-platform-mode]");
       if (platformButton) { setPlatformMode(platformButton.dataset.platformMode); return; }
       const preset = event.target.closest("[data-batch-preset]");
@@ -2171,7 +1390,7 @@ function bindEvents() {
       renderDatasetPreview();
       if (!state.dataset.length) showToast("No unique User-Agent strings matched this configuration.", "error");
       else {
-        const requested = ["android","ios","windows","macos"].reduce((sum, platform) => sum + (Number($(`ua${platform[0].toUpperCase()+platform.slice(1)}Qty`).value) || 0), 0);
+        const requested = ["android","ios","windows","macos","linux"].reduce((sum, platform) => sum + (Number($(`ua${platform[0].toUpperCase()+platform.slice(1)}Qty`).value) || 0), 0);
         showToast((state.duplicatesBlocked
           ? `Generated ${state.dataset.length} of ${requested}; ${state.duplicatesBlocked} duplicates skipped.`
           : `Generated ${state.dataset.length} User-Agents.`) + (state.uaWarnings?.length ? " " + state.uaWarnings.join(" ") : ""));
@@ -2181,21 +1400,6 @@ function bindEvents() {
     finally { button.innerHTML = original; button.classList.remove("is-loading"); updateUaTotals(); }
   });
   $("downloadDataset")?.addEventListener("click", exportDataset);
-  $("uaCountryButton")?.addEventListener("click", () => {
-    const panel = $("uaCountryPanel");
-    const open = panel.classList.toggle("hidden") === false;
-    $("uaCountryButton").setAttribute("aria-expanded", String(open));
-    if (open) { renderCountryList($("uaCountrySearch")?.value || ""); $("uaCountrySearch")?.focus(); }
-  });
-  $("uaCountrySearch")?.addEventListener("input", event => renderCountryList(event.target.value));
-  $("uaCountryList")?.addEventListener("click", event => {
-    const option = event.target.closest("[data-country-code]");
-    if (!option) return;
-    selectCountry(option.dataset.countryCode);
-    $("uaCountryPanel").classList.add("hidden");
-    $("uaCountryButton").setAttribute("aria-expanded", "false");
-  });
-  $("uaLanguage")?.addEventListener("change", renderLocaleSummary);
   $("copyDataset")?.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(state.dataset.map(x => x.userAgent).join("\n")); showToast("All User-Agents copied."); playUiSound("success"); }
     catch { showToast("Clipboard access is unavailable in this browser.", "error"); }
