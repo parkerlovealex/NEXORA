@@ -54,7 +54,10 @@ const context = {
   versions: () => ({ chrome: "159.0.8154.33" })
 };
 vm.createContext(context);
-vm.runInContext(`${builderSource}\nthis.buildBrowserUa = buildBrowserUa;`, context);
+const linuxConstStart = app.indexOf("const LINUX_OS_PRESETS");
+const linuxConstEnd = app.indexOf("];", linuxConstStart) + 2;
+const linuxSource = linuxConstStart >= 0 ? app.slice(linuxConstStart, linuxConstEnd) : "";
+vm.runInContext(`${linuxSource}\n${builderSource}\nthis.buildBrowserUa = buildBrowserUa;`, context);
 
 const build = (platform, browser, osVersion) =>
   context.buildBrowserUa(platform, {}, osVersion, browser);
@@ -93,19 +96,19 @@ const makeElement = (value = "") => ({
   setAttribute() {}
 });
 for (const id of [
-  "uaAndroidQty","uaIosQty","uaWindowsQty","uaMacosQty",
-  "uaAndroidRange","uaIosRange","uaWindowsRange","uaMacosRange",
+  "uaAndroidQty","uaIosQty","uaWindowsQty","uaMacosQty","uaLinuxQty",
+  "uaAndroidRange","uaIosRange","uaWindowsRange","uaMacosRange","uaLinuxRange",
   "uaTotal","uaReadySummary","uaBatchSummary","generateButtonCount",
   "generateButton","batchLimitNote","uaMobileDeviceCard","uaIncludeAppsToggle",
   "uaInAppPanel","uaDesktopOsCard","uaWindowsOsField","uaMacosOsField","uaIncludeApps"
 ]) elementMap.set(id, makeElement(id === "uaAndroidQty" ? 10 : 0));
-const modeButtons = ["android","ios","mixed","windows","macos","desktop","all"].map(mode => {
+const modeButtons = ["android","ios","mixed","windows","macos","linux","desktop","all"].map(mode => {
   const el = makeElement(); el.dataset.platformMode = mode; return el;
 });
-const cards = ["android","ios","windows","macos"].map(platform => {
+const cards = ["android","ios","windows","macos","linux"].map(platform => {
   const el = makeElement(); el.dataset.platformCard = platform; return el;
 });
-const desktopBlocks = ["windows","macos"].map(platform => {
+const desktopBlocks = ["windows","macos","linux"].map(platform => {
   const el = makeElement(); el.dataset.desktopBrowserPlatform = platform; return el;
 });
 const presetButtons = [10,25,50,100,250,500].map(total => {
@@ -131,16 +134,16 @@ vm.createContext(quantityContext);
 vm.runInContext(`${quantitySource}\nthis.setPlatformMode=setPlatformMode;this.applyBatchPreset=applyBatchPreset;this.syncPlatformModeFromQuantities=syncPlatformModeFromQuantities;this.currentPlatformQuantities=currentPlatformQuantities;`, quantityContext);
 quantityContext.setPlatformMode("desktop");
 let q = quantityContext.currentPlatformQuantities();
-assert(q.android === 0 && q.ios === 0 && q.windows === 5 && q.macos === 5, "Desktop mode should split the batch between Windows and macOS");
+assert(q.android === 0 && q.ios === 0 && q.windows === 4 && q.macos === 3 && q.linux === 3, "Desktop mode should split the batch across Windows, macOS and Linux");
 quantityContext.applyBatchPreset(100);
 q = quantityContext.currentPlatformQuantities();
-assert(q.windows === 50 && q.macos === 50 && q.android === 0 && q.ios === 0, "Desktop batch preset should split 50/50");
+assert(q.windows === 34 && q.macos === 33 && q.linux === 33 && q.android === 0 && q.ios === 0, "Desktop batch preset should split across the three desktop platforms");
 quantityContext.setPlatformMode("all");
 q = quantityContext.currentPlatformQuantities();
-assert(q.android === 25 && q.ios === 25 && q.windows === 25 && q.macos === 25, "All mode should distribute evenly across four platforms");
+assert(q.android === 20 && q.ios === 20 && q.windows === 20 && q.macos === 20 && q.linux === 20, "All mode should distribute evenly across five platforms");
 quantityContext.setPlatformMode("mixed");
 q = quantityContext.currentPlatformQuantities();
-assert(q.android === 25 && q.ios === 25 && q.windows === 0 && q.macos === 0, "Both mode should remain Android+iOS only");
+assert(q.android === 50 && q.ios === 50 && q.windows === 0 && q.macos === 0 && q.linux === 0, "Both mode should split the total between Android and iOS only");
 
 console.log("Desktop UA smoke tests passed.");
 console.log(`OS catalog: ${windows.length} Windows releases (5 Windows 11 + 3 Windows 10), ${macos.length} macOS releases.`);
