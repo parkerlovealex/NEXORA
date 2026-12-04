@@ -482,3 +482,7 @@ The ChatGPT "User-Agent Studio v2.0" package was audited and applied on the owne
 - Test maintenance: `tests/desktop-ua-smoke.js` gained an `updateUaFlowSummary` stub for its vm quantity context (v2.0's extracted functions call it). Suite passes.
 - Verified pre-publish in jsdom against the LIVE catalogs (.28.1/.28.2): all five platform modes generate correctly, in-app Facebook = "Verified template" FBAV/588.0.0.42.55, theme toggle flips, phone-width (375px) load clean, zero JS errors.
 - Pack docs preserved: `reports/website-v2-changelog-2026-12-05.md`, `reports/website-v2-notes-2026-12-05.md`. Cache tokens: styles.css stays `20261204-ux1` (unchanged file), app.js + v2.css use `20261204-v2`.
+
+## Addendum — API-unavailable notice hidden (2026-12-05, Muse, owner decision)
+
+The owner asked to hide the "The live API is unavailable. NEXORA is using the bundled device catalog." notice. In `web/app.js`, `updateCatalogNotice()` no longer adds that message — the bundled-catalog fallback is the normal state of the static site, not an error. The two genuine error notices (desktop catalog / template catalog failed to load) are UNCHANGED and still show if those files fail. Behaviour is otherwise identical; the header data badge still shows the active catalog. app.js cache token bumped to `20261205-v2b`. Verified in a local run: notice hidden and empty in the bundled state, generation unaffected, smoke suite passes.
