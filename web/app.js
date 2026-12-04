@@ -155,7 +155,7 @@ function updateCatalogNotice() {
   const notice = $("uaCatalogNotice");
   if (!notice) return;
   const messages = [];
-  if (state.data && !state.apiOnline) messages.push("The live API is unavailable. NEXORA is using the bundled device catalog.");
+  // Bundled-catalog fallback is the normal state for the static site; the owner asked not to show a notice for it (2026-12-05).
   if (state.desktopCatalogError) messages.push("Desktop browser release data could not be loaded. Desktop browser choices may be limited.");
   if (state.uaTemplateError) messages.push("The in-app User-Agent template catalog could not be loaded. Browser-based profiles remain available.");
   notice.textContent = messages.join(" ");
