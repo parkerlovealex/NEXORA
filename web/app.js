@@ -1,6 +1,9 @@
 "use strict";
 
 /* NEXORA Next public workspace + private admin control plane. */
+function safeSessionGet(key) { try { return window.sessionStorage.getItem(key); } catch { return null; } }
+function safeSessionSet(key, value) { try { window.sessionStorage.setItem(key, value); } catch {} }
+function safeSessionRemove(key) { try { window.sessionStorage.removeItem(key); } catch {} }
 const API_BASE = String(window.NEXORA_CONFIG?.apiBase || "").replace(/\/$/, "");
 const APP_NAMES = {
   facebook: "Facebook", fblite: "Facebook Lite", instagram: "Instagram", tiktok: "TikTok",
@@ -9,11 +12,22 @@ const APP_NAMES = {
   wechat: "WeChat", line: "LINE", kik: "Kik", discord: "Discord", viber: "Viber"
 };
 const state = {
-  data: null, devices: [], desktopCatalog: null, desktopCatalogError: "", apiOnline: false, apiError: "", token: sessionStorage.getItem("nexora_admin_token") || "",
+  data: null, devices: [], desktopCatalog: null, desktopCatalogError: "", apiOnline: false, apiError: "", token: safeSessionGet("nexora_admin_token") || "",
   isAdmin: false, dataset: [], appFilter: "all", uaTemplates: null, uaTemplateError: "",
   uaResults: [], selectedDevices: { android: [], ios: [] }, customQuantities: {}, selectedApps: [], platformMode: "android", appMode: false, resultFilter: "all", showAllResults: false, duplicatesBlocked: 0,
   deviceTab: "android", adminOverview: null, adminSources: [], adminRuns: [], adminAudit: []
 };
+let uaFlowStep = "target";
+let uaExperience = "desktop";
+let modalReturnFocus = null;
+let activeModal = null;
+const UA_FLOW_STEPS = [
+  { id: "target", title: "Choose your target" },
+  { id: "coverage", title: "Choose device coverage" },
+  { id: "browsers", title: "Choose browsers and apps" },
+  { id: "options", title: "Set versions and locale" },
+  { id: "results", title: "Review your results" }
+];
 const $ = (id) => document.getElementById(id);
 const setText = (id, value) => { const el = $(id); if (el) el.textContent = value; };
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -57,7 +71,7 @@ function brandLogo(name, label, extraClass = "") {
   const fallback = String(label || name || "N").trim().slice(0,1).toUpperCase();
   if (!brand) return `<span class="brand-logo ${extraClass}"><span>${esc(fallback)}</span></span>`;
   const src = LOCAL_ICONS[brand[0]] || `https://cdn.simpleicons.org/${brand[0]}/${brand[1]}`;
-  return `<span class="brand-logo ${extraClass}"><img src="${src}" alt="" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden>${esc(fallback)}</span></span>`;
+  return `<span class="brand-logo ${extraClass}"><img src="${src}" alt="" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="logo-fallback" hidden>${esc(fallback)}</span></span>`;
 }
 const UA_CANDIDATE_FORMATS = {
   facebook: {
@@ -137,6 +151,181 @@ function desktopBrowserEntry(platform, browser, uaVersion) {
   return desktopBrowserEntries(platform, browser).find(entry => entry.uaVersion === uaVersion) || null;
 }
 
+function updateCatalogNotice() {
+  const notice = $("uaCatalogNotice");
+  if (!notice) return;
+  const messages = [];
+  if (state.data && !state.apiOnline) messages.push("The live API is unavailable. NEXORA is using the bundled device catalog.");
+  if (state.desktopCatalogError) messages.push("Desktop browser release data could not be loaded. Desktop browser choices may be limited.");
+  if (state.uaTemplateError) messages.push("The in-app User-Agent template catalog could not be loaded. Browser-based profiles remain available.");
+  notice.textContent = messages.join(" ");
+  notice.classList.toggle("hidden", messages.length === 0);
+}
+
+function getUaExperience() {
+  if (window.matchMedia && window.matchMedia("(max-width: 767px)").matches) return "phone";
+  if (window.matchMedia && window.matchMedia("(max-width: 1199px)").matches) return "tablet";
+  return "desktop";
+}
+
+function updateUaFlowSummary() {
+  const qty = currentPlatformQuantities();
+  const active = Object.entries(qty).filter(([, count]) => count > 0).map(([platform]) => platform);
+  const labels = { android: "Android", ios: "iOS", windows: "Windows", macos: "macOS", linux: "Linux" };
+  const platforms = active.map(platform => labels[platform]);
+  const browsers = [...new Set(active.flatMap(platform => getSelectedBrowsers(platform)))];
+  const browserLabels = { chrome: "Chrome", safari: "Safari", firefox: "Firefox", edge: "Edge", opera: "Opera", webview: "WebView" };
+  const browserText = browsers.map(browser => browserLabels[browser] || browser);
+  const total = Object.values(qty).reduce((sum, value) => sum + value, 0);
+  const platformSummary = platforms.join(", ") || "Choose a platform";
+  const browserSummary = browserText.join(", ") || "Choose browsers";
+  const distribution = document.querySelector('input[name="uaDistribution"]:checked')?.value || "random";
+  const coverageLabels = { random: "Random eligible", specific: "Selected models", balanced: "Balanced mix", custom: "Custom allocation" };
+  const country = $("uaCountry")?.value || "";
+  const locale = $("uaLanguage")?.value || "auto";
+  const localeSummary = locale !== "auto" ? locale : country || "Automatic";
+  const versionMode = $("uaVersionMode")?.value === "random5" ? "Random last 5" : "Latest available";
+  const sourceSummary = state.apiOnline ? "Live catalog" : state.data ? "Bundled data" : "Checking…";
+  setText("v2SummaryTotal", total);
+  setText("v2SummaryPlatforms", platformSummary);
+  setText("v2SummaryBrowsers", browserSummary);
+  setText("v2SummarySource", sourceSummary);
+  setText("desktopSummaryTotal", total);
+  setText("desktopSummaryPlatforms", platformSummary);
+  setText("desktopSummaryBrowsers", browserSummary);
+  setText("desktopSummaryCoverage", coverageLabels[distribution] || "Random eligible");
+  setText("desktopSummaryVersions", versionMode);
+  setText("desktopSummaryLocale", localeSummary);
+  setText("desktopSummarySource", sourceSummary);
+  setText("uaWizardGenerateCount", total);
+  const action = $("desktopSummaryAction");
+  const actionLabels = {
+    target: "Continue to device coverage",
+    coverage: "Continue to browsers",
+    browsers: "Continue to versions & locale",
+    options: `Generate ${total} profiles`,
+    results: "Edit configuration"
+  };
+  if (action) { action.textContent = actionLabels[uaFlowStep] || "Continue"; action.disabled = total > 500; }
+  const validation = uaFlowStep === "results" ? "" : validateUaStep(uaFlowStep);
+  const validationNode = $("desktopSummaryValidation");
+  if (validationNode) { validationNode.textContent = validation; validationNode.classList.toggle("hidden", !validation); }
+}
+
+function updateUaFlowUi() {
+  const root = $("uaGenerator");
+  if (!root) return;
+  const isDesktop = uaExperience === "desktop";
+  root.dataset.experience = uaExperience;
+  root.dataset.currentStep = uaFlowStep;
+  const stepIndex = UA_FLOW_STEPS.findIndex(step => step.id === uaFlowStep);
+  document.querySelectorAll("[data-ua-nav-step]").forEach(button => {
+    const index = UA_FLOW_STEPS.findIndex(step => step.id === button.dataset.uaNavStep);
+    const isCurrent = button.dataset.uaNavStep === uaFlowStep;
+    button.classList.toggle("active", isCurrent);
+    button.classList.toggle("complete", index >= 0 && index < stepIndex);
+    if (isCurrent) button.setAttribute("aria-current", "step");
+    else button.removeAttribute("aria-current");
+    if (button.dataset.uaNavStep === "results") button.disabled = !state.dataset.length;
+  });
+  const back = $("uaWizardBack"), next = $("uaWizardNext"), generate = $("uaWizardGenerate"), edit = $("uaWizardEdit");
+  if (back) { back.disabled = uaFlowStep === "target"; back.classList.toggle("hidden", uaFlowStep === "results"); }
+  if (next) next.classList.toggle("hidden", uaFlowStep === "options" || uaFlowStep === "results");
+  if (generate) generate.classList.toggle("hidden", uaFlowStep !== "options");
+  if (edit) edit.classList.toggle("hidden", uaFlowStep !== "results");
+  $("uaConfigSummary")?.classList.toggle("hidden", !isDesktop || uaFlowStep === "results");
+  $("uaResultsColumn")?.classList.toggle("is-results", isDesktop && uaFlowStep === "results");
+  $("uaResultsColumn")?.classList.toggle("is-config-summary", isDesktop && uaFlowStep !== "results");
+  setText("uaWizardStepTitle", UA_FLOW_STEPS[stepIndex]?.title || "Build a dataset");
+  setText("uaWizardStepCount", uaFlowStep === "results" ? `Step 5 of 5 · ${state.dataset.length} generated` : `Step ${Math.max(1, stepIndex + 1)} of 4`);
+  updateUaFlowSummary();
+}
+
+function syncUaExperience() {
+  const next = getUaExperience();
+  uaExperience = next;
+  if (uaFlowStep === "results" && !state.dataset.length) uaFlowStep = "target";
+  updateUaFlowUi();
+}
+
+function showUaFlowMessage(message = "") {
+  const node = $("uaFlowMessage");
+  if (node) node.textContent = message;
+  const desktopValidation = $("desktopSummaryValidation");
+  if (desktopValidation && message) { desktopValidation.textContent = message; desktopValidation.classList.remove("hidden"); }
+  const inline = $("uaInlineValidation");
+  if (inline) {
+    inline.textContent = message;
+    inline.classList.toggle("hidden", !message);
+  }
+}
+
+function validateUaStep(step) {
+  const qty = currentPlatformQuantities();
+  const total = Object.values(qty).reduce((sum, value) => sum + value, 0);
+  if (step === "target" && (total < 1 || total > 500)) return "Choose a total between 1 and 500 profiles.";
+  if (step === "coverage") {
+    const mode = document.querySelector('input[name="uaDistribution"]:checked')?.value || "random";
+    const mobilePlatforms = ["android", "ios"].filter(platform => qty[platform] > 0);
+    if (mode === "specific" && mobilePlatforms.some(platform => !(state.selectedDevices[platform] || []).length)) {
+      return "Choose at least one device model for each selected mobile platform, or switch to Random.";
+    }
+    if (mode === "custom") {
+      for (const platform of mobilePlatforms) {
+        const selected = new Set(state.selectedDevices[platform] || []);
+        const customTotal = [...selected].reduce((sum, id) => sum + Math.max(0, Number(state.customQuantities[id]) || 0), 0);
+        if (!selected.size || customTotal !== qty[platform]) return `${platform.toUpperCase()} custom device quantities must add up to ${qty[platform]}.`;
+      }
+    }
+  }
+  if (step === "browsers") {
+    for (const platform of ["android", "ios", "windows", "macos", "linux"]) {
+      if (!qty[platform]) continue;
+      const chosen = getSelectedBrowsers(platform);
+      const usable = chosen.filter(browser => browserUsable(platform, browser));
+      const appSelection = ["android", "ios"].includes(platform) && $("uaIncludeApps")?.checked
+        ? state.selectedApps.filter(id => verifiedTemplates(id, platform).length || hasCandidate(id, platform)) : [];
+      if (!usable.length && !appSelection.length) return `Choose at least one browser with a usable version for ${platform}.`;
+    }
+  }
+  return "";
+}
+
+function setUaFlowStep(step, options = {}) {
+  if (!UA_FLOW_STEPS.some(item => item.id === step)) return;
+  if (step === "results" && !state.dataset.length) return;
+  uaFlowStep = step;
+  if (step === "options" && uaExperience !== "desktop") { const advanced = document.querySelector(".advanced-card"); if (advanced) advanced.open = true; }
+  updateUaFlowUi();
+  showUaFlowMessage("");
+  if (options.scroll !== false && uaExperience !== "desktop") {
+    const heading = $("view-generator");
+    heading?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+function advanceUaFlow() {
+  const index = UA_FLOW_STEPS.findIndex(step => step.id === uaFlowStep);
+  if (index < 0 || index >= 3) return;
+  const message = validateUaStep(uaFlowStep);
+  if (message) { showUaFlowMessage(message); return; }
+  setUaFlowStep(UA_FLOW_STEPS[index + 1].id);
+}
+
+function navigateUaFlow(target) {
+  const targetIndex = UA_FLOW_STEPS.findIndex(step => step.id === target);
+  const currentIndex = UA_FLOW_STEPS.findIndex(step => step.id === uaFlowStep);
+  if (targetIndex < 0) return;
+  if (target === "results" && !state.dataset.length) return;
+  if (targetIndex > currentIndex) {
+    for (let index = currentIndex; index < Math.min(targetIndex, 3); index++) {
+      const message = validateUaStep(UA_FLOW_STEPS[index].id);
+      if (message) { setUaFlowStep(UA_FLOW_STEPS[index].id, { scroll: false }); showUaFlowMessage(message); return; }
+    }
+  }
+  setUaFlowStep(target);
+}
+
 function updateHealth() {
   const dot = $("healthDot"), topDot = $("topStatusDot");
   if (state.apiOnline) {
@@ -151,6 +340,7 @@ function updateHealth() {
   $("catalogStatusDot")?.classList.toggle("good", Boolean(state.data));
   $("activityHealth").textContent = state.apiOnline ? "Central data service connected" : "Local catalog loaded";
   $("activityHealthDetail").textContent = state.apiOnline ? "API is responding normally" : "Admin editing and source automation require the API";
+  updateCatalogNotice();
 }
 
 function renderAll() {
@@ -407,6 +597,8 @@ function setupUaGenerator() {
   renderUaApps();
   updateUaTotals();
   renderSavedBatches();
+  updateCatalogNotice();
+  syncUaExperience();
 }
 function renderUaDevicePicker() {
   const mode = document.querySelector('input[name="uaDistribution"]:checked')?.value || "random";
@@ -485,18 +677,34 @@ function renderUaApps() {
 
 
 function wireLogoFallbacks() {
-  document.querySelectorAll('img[src*="cdn.simpleicons.org"]:not([onerror])').forEach(img => {
+  document.querySelectorAll('img[src*="cdn.simpleicons.org"]').forEach(img => {
+    if (img.dataset.fallbackBound) return;
+    img.dataset.fallbackBound = "1";
+    const iconName = (img.getAttribute("src") || "").match(/simpleicons\.org\/([^/]+)/)?.[1] || "";
+    const iconFallbacks = { android: "A", apple: "A", windows: "W", linux: "L", googlechrome: "C", firefoxbrowser: "F", safari: "S", opera: "O", microsoftedge: "E", brave: "B", vivaldi: "V", samsunginternet: "S", googlepixel: "P", xiaomi: "X", motorola: "M", oneplus: "1", oppo: "O", vivo: "V", realme: "R", honor: "H", huawei: "H", sony: "S", asus: "A" };
+    let fallback = img.nextElementSibling?.classList.contains("logo-fallback") ? img.nextElementSibling : null;
     const showFallback = () => {
-      if (img.dataset.fallbackDone) return;
+      if (img.naturalWidth > 0 || img.dataset.fallbackDone) return;
       img.dataset.fallbackDone = "1";
       img.hidden = true;
-      const fallback = document.createElement("span");
-      fallback.className = "logo-fallback";
-      fallback.textContent = (img.alt || "•").trim().slice(0,1).toUpperCase();
-      img.parentElement?.appendChild(fallback);
+      if (!fallback) {
+        fallback = document.createElement("span");
+        fallback.className = "logo-fallback";
+        fallback.setAttribute("aria-hidden", "true");
+        fallback.textContent = iconFallbacks[iconName] || (img.alt || "N").trim().slice(0,1).toUpperCase();
+        img.parentElement?.insertBefore(fallback, img.nextSibling);
+      } else fallback.hidden = false;
+    };
+    const restoreIcon = () => {
+      if (!img.naturalWidth) return;
+      img.hidden = false;
+      if (fallback) fallback.hidden = true;
+      delete img.dataset.fallbackDone;
     };
     img.addEventListener("error", showFallback, { once: true });
+    img.addEventListener("load", restoreIcon);
     if (img.complete && img.naturalWidth === 0) showFallback();
+    else setTimeout(showFallback, 1600);
   });
 }
 
@@ -624,6 +832,7 @@ function updateUaTotals() {
   $("batchLimitNote").textContent = total > 500 ? "Batch limit is 500. Reduce one or more platform quantities." : `${500 - total} slots remaining in this batch.`;
   document.querySelectorAll("[data-batch-preset]").forEach(button => button.classList.toggle("active", Number(button.dataset.batchPreset) === total));
   updatePlatformCards();
+  updateUaFlowSummary();
 }
 
 function localeMeta() {
@@ -637,8 +846,10 @@ function localeMeta() {
 function renderSavedBatches() {
   let batches = [];
   try { batches = JSON.parse(localStorage.getItem("nexora_ua_batches") || "[]"); } catch {}
+  if (!Array.isArray(batches)) batches = [];
   $("savedBatchCount").textContent = `${batches.length} saved`;
-  $("uaSavedBatches").innerHTML = '<option value="">Open a saved set…</option>' + batches.map(b => `<option value="${esc(b.id)}">${esc(b.name)} · ${b.records.length} records</option>`).join("");
+  $("uaSavedBatches").innerHTML = '<option value="">Open a saved set…</option>' + batches.map(b => `<option value="${esc(b.id)}">${esc(b.name)} · ${Array.isArray(b.records) ? b.records.length : 0} records</option>`).join("");
+  $("deleteSavedBatch")?.classList.toggle("hidden", !$("uaSavedBatches")?.value);
 }
 function getSelectedBrowsers(platform) {
   return [...document.querySelectorAll(`[data-browser][data-platform="${platform}"]:checked`)].map(x => x.dataset.browser);
@@ -785,7 +996,7 @@ function chooseDesktopOs(platform) {
 function deviceSchedule(platform, quantity, mode) {
   const all = platformDevices(platform);
   const chosenIds = state.selectedDevices[platform] || [];
-  let pool = mode === "random" ? all : all.filter(d => chosenIds.includes(d.id));
+  let pool = ["random", "balanced"].includes(mode) ? all : all.filter(d => chosenIds.includes(d.id));
   const osSelect = $(platform === "android" ? "uaAndroidOs" : "uaIosOs");
   const requestedOs = osSelect?.value || "latest";
   if (requestedOs !== "latest" && requestedOs !== "random") {
@@ -970,7 +1181,7 @@ function renderUaResultsView() {
       </div>
       <div class="ua-result-meta">${brandLogo(iconKey, title, "result-sub-logo")}<span><b>${esc(title)}</b> · ${versionLine}</span></div>
       <textarea class="ua-result-string ua-result-editor" data-edit-ua="${i}" aria-label="Edit generated User-Agent ${i+1}" spellcheck="false">${esc(r.userAgent)}</textarea>
-      <div class="ua-result-foot"><span>${esc(r.modelIdentifier || r.osFamily || "")}</span><span>${esc(sourceLabel)}</span></div>
+      <div class="ua-result-foot"><span>${esc(r.modelIdentifier || r.osFamily || "")}</span><span>${esc(sourceLabel)}</span><span class="ua-result-provenance">${r.modified ? '<span class="ua-modified-chip">Modified</span>' : '<span class="ua-original-chip">Generated</span>'}<button class="ua-reset-record ${r.modified ? "" : "hidden"}" type="button" data-reset-ua="${i}">Restore original</button></span></div>
     </article>`;
   }).join("") || '<div class="device-list-empty">No results match this filter.</div>';
   if (filtered.length > visible.length) {
@@ -978,26 +1189,15 @@ function renderUaResultsView() {
   } else if (state.showAllResults && filtered.length > 30) {
     $("uaResultsList").insertAdjacentHTML("beforeend", `<button class="show-more-results" type="button" data-show-all-results>Show first 30</button>`);
   }
-  document.querySelectorAll("[data-result-filter]").forEach(button => button.classList.toggle("active", button.dataset.resultFilter === state.resultFilter));
+  document.querySelectorAll("[data-result-filter]").forEach(button => {
+    const active = button.dataset.resultFilter === state.resultFilter;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
   $("exportActions").classList.remove("hidden");
   setText("uaDataVersion", meta().dataVersion || "Unversioned");
-}
-function csvValue(value) { return `"${String(value ?? "").replaceAll('"','""')}"`; }
-function exportDataset() {
-  if (!state.dataset.length) return;
-  const format = $("uaExportFormat").value;
-  if (format === "json") downloadText("nexora-user-agents.json", JSON.stringify({ meta: { dataVersion: meta().dataVersion, generatedAt: new Date().toISOString(), count: state.dataset.length }, records: state.dataset }, null, 2), "application/json");
-  else if (format === "csv") {
-    const keys = Object.keys(state.dataset[0]);
-    const csv = [keys.map(csvValue).join(","), ...state.dataset.map(row => keys.map(key => csvValue(row[key])).join(","))].join("\n");
-    downloadText("nexora-user-agents.csv", csv, "text/csv;charset=utf-8");
-  } else downloadText("nexora-user-agents.txt", state.dataset.map(row => row.userAgent).join("\n"), "text/plain;charset=utf-8");
-}
-function downloadText(name, content, type = "text/plain") {
-  const blob = new Blob([content], { type });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a"); link.href = url; link.download = name; link.click();
-  URL.revokeObjectURL(url);
+  wireLogoFallbacks();
+  updateUaFlowUi();
 }
 function playUiSound(kind = "tap") {
   if (!$("uaSound")?.checked) return;
@@ -1055,7 +1255,7 @@ function go(view) {
 }
 
 function setAdmin(token) {
-  state.token = token; state.isAdmin = true; sessionStorage.setItem("nexora_admin_token", token);
+  state.token = token; state.isAdmin = true; safeSessionSet("nexora_admin_token", token);
   document.body.classList.add("is-admin");
   document.querySelectorAll(".admin-only").forEach(el => el.classList.remove("hidden"));
   $("adminLabel").textContent = "Administrator"; $("adminAvatar").textContent = "A"; $("authButton").textContent = "Sign out";
@@ -1063,7 +1263,7 @@ function setAdmin(token) {
 }
 
 function clearAdmin() {
-  state.token = ""; state.isAdmin = false; sessionStorage.removeItem("nexora_admin_token");
+  state.token = ""; state.isAdmin = false; safeSessionRemove("nexora_admin_token");
   document.body.classList.remove("is-admin"); document.querySelectorAll(".admin-only").forEach(el => el.classList.add("hidden"));
   $("adminLabel").textContent = "Guest access"; $("adminAvatar").textContent = "G"; $("authButton").textContent = "Sign in";
   if (["devices","applications","overview","compatibility","automation","review","assistant","audit","settings","about"].includes(currentView())) go("generator");
@@ -1077,8 +1277,34 @@ async function verifyAdmin() {
   catch { clearAdmin(); }
 }
 
-function openModal(id) { $(id).classList.remove("hidden"); }
-function closeModal(id) { $(id).classList.add("hidden"); }
+function openModal(id) {
+  const backdrop = $(id);
+  if (!backdrop) return;
+  modalReturnFocus = document.activeElement;
+  activeModal = backdrop;
+  const dialog = backdrop.querySelector(".modal");
+  if (dialog) {
+    const heading = dialog.querySelector("h2");
+    if (heading && !heading.id) heading.id = `${id}Title`;
+    dialog.setAttribute("role", "dialog");
+    dialog.setAttribute("aria-modal", "true");
+    if (heading) dialog.setAttribute("aria-labelledby", heading.id);
+    if (!dialog.hasAttribute("tabindex")) dialog.setAttribute("tabindex", "-1");
+  }
+  backdrop.classList.remove("hidden");
+  requestAnimationFrame(() => {
+    const first = backdrop.querySelector('input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])');
+    (first || dialog)?.focus();
+  });
+}
+function closeModal(id) {
+  const backdrop = $(id);
+  if (!backdrop) return;
+  backdrop.classList.add("hidden");
+  if (activeModal === backdrop) activeModal = null;
+  if (modalReturnFocus && typeof modalReturnFocus.focus === "function") modalReturnFocus.focus();
+  modalReturnFocus = null;
+}
 function findDevice(id) { return state.devices.find(item => item.record.id === id); }
 function openDeviceEditor(id = "") {
   if (!state.isAdmin) return;
@@ -1258,8 +1484,9 @@ async function askAssistant(event) {
 }
 
 function bindEvents() {
-  const savedTheme = localStorage.getItem("nexora_theme");
-  if (savedTheme === "light") document.body.classList.add("theme-light");
+  let savedTheme = "light";
+  try { savedTheme = localStorage.getItem("nexora_theme") || "light"; } catch {}
+  document.body.classList.toggle("theme-light", savedTheme !== "dark");
   const themeToggle = $("themeToggle");
   if (themeToggle) {
     const syncThemeToggle = () => {
@@ -1267,18 +1494,44 @@ function bindEvents() {
       themeToggle.setAttribute("aria-pressed", light ? "true" : "false");
       themeToggle.setAttribute("aria-label", light ? "Switch to dark theme" : "Switch to light theme");
       themeToggle.title = light ? "Switch to dark theme" : "Switch to light theme";
+      const themeColor = document.querySelector('meta[name="theme-color"]');
+      if (themeColor) themeColor.content = light ? "#F3F7FB" : "#0B1724";
     };
     syncThemeToggle();
     themeToggle.addEventListener("click", () => {
       document.body.classList.toggle("theme-light");
-      localStorage.setItem("nexora_theme", document.body.classList.contains("theme-light") ? "light" : "dark");
+      try { localStorage.setItem("nexora_theme", document.body.classList.contains("theme-light") ? "light" : "dark"); } catch {}
       syncThemeToggle();
     });
   }
   document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => go(button.dataset.view)));
   document.querySelectorAll("[data-go]").forEach(button => button.addEventListener("click", () => go(button.dataset.go)));
   document.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", () => closeModal(button.dataset.close)));
-  $("mobileMenu")?.addEventListener("click", () => $("sidebar")?.classList.toggle("open"));
+  const setSidebarOpen = open => {
+    $("sidebar")?.classList.toggle("open", open);
+    $("sidebar")?.setAttribute("aria-hidden", String(getUaExperience() === "phone" && !open));
+    $("mobileMenu")?.setAttribute("aria-expanded", String(open));
+    $("mobileMenu")?.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+    $("sidebarScrim")?.setAttribute("aria-hidden", String(!open));
+    document.body.classList.toggle("nav-open", open);
+  };
+  setSidebarOpen(false);
+  $("mobileMenu")?.addEventListener("click", () => setSidebarOpen(!$ ("sidebar")?.classList.contains("open")));
+  $("sidebarScrim")?.addEventListener("click", () => setSidebarOpen(false));
+  document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => setSidebarOpen(false)));
+  document.addEventListener("click", event => {
+    if (activeModal && event.target === activeModal) closeModal(activeModal.id);
+  });
+  document.addEventListener("keydown", event => {
+    if (!activeModal) return;
+    if (event.key === "Escape") { event.preventDefault(); closeModal(activeModal.id); return; }
+    if (event.key !== "Tab") return;
+    const focusable = [...activeModal.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')].filter(node => !node.closest(".hidden"));
+    if (!focusable.length) return;
+    const first = focusable[0], last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  });
   $("authButton")?.addEventListener("click", () => state.isAdmin ? (clearAdmin(), showToast("Signed out.")) : openModal("loginModal"));
   $("loginForm")?.addEventListener("submit", async event => {
     event.preventDefault(); $("loginError").classList.add("hidden");
@@ -1300,6 +1553,32 @@ function bindEvents() {
 
   const uaRoot = $("uaGenerator");
   if (uaRoot) {
+    uaRoot.addEventListener("click", event => {
+      const nav = event.target.closest("[data-ua-nav-step]");
+      if (nav) { navigateUaFlow(nav.dataset.uaNavStep); return; }
+      const reset = event.target.closest("[data-reset-ua]");
+      if (reset) {
+        const record = state.dataset[Number(reset.dataset.resetUa)];
+        if (record) { record.userAgent = record.originalUserAgent || record.userAgent; record.modified = false; renderUaResultsView(); }
+        return;
+      }
+    });
+    $("uaWizardBack")?.addEventListener("click", () => {
+      const index = UA_FLOW_STEPS.findIndex(step => step.id === uaFlowStep);
+      if (index > 0) setUaFlowStep(UA_FLOW_STEPS[index - 1].id);
+    });
+    $("uaWizardNext")?.addEventListener("click", advanceUaFlow);
+    $("uaWizardGenerate")?.addEventListener("click", () => $("generateButton")?.click());
+    $("uaWizardEdit")?.addEventListener("click", () => setUaFlowStep("options"));
+    $("editConfiguration")?.addEventListener("click", () => setUaFlowStep("options"));
+    $("desktopSummaryAction")?.addEventListener("click", () => {
+      if (uaFlowStep === "options") $("generateButton")?.click();
+      else if (uaFlowStep === "results") setUaFlowStep("options");
+      else advanceUaFlow();
+    });
+    window.addEventListener("resize", syncUaExperience, { passive: true });
+    window.matchMedia?.("(max-width: 1199px)").addEventListener?.("change", syncUaExperience);
+    window.matchMedia?.("(max-width: 767px)").addEventListener?.("change", syncUaExperience);
     uaRoot.addEventListener("input", event => {
       const t = event.target;
       const qtyPlatform = ["android","ios","windows","macos","linux"].find(platform => t.id === `ua${platform[0].toUpperCase()+platform.slice(1)}Qty`);
@@ -1308,12 +1587,20 @@ function bindEvents() {
       if (rangePlatform) { $(`ua${rangePlatform[0].toUpperCase()+rangePlatform.slice(1)}Qty`).value = t.value; syncPlatformModeFromQuantities(); updateUaTotals(); }
       if (t.hasAttribute("data-edit-ua")) {
         const record = state.dataset[Number(t.dataset.editUa)];
-        if (record) record.userAgent = t.value;
+        if (record) {
+          if (!Object.prototype.hasOwnProperty.call(record, "originalUserAgent")) record.originalUserAgent = record.userAgent;
+          record.userAgent = t.value;
+          record.modified = t.value !== record.originalUserAgent;
+          const item = t.closest(".ua-result-item");
+          const chip = item?.querySelector(".ua-result-provenance");
+          if (chip) chip.innerHTML = `${record.modified ? '<span class="ua-modified-chip">Modified</span>' : '<span class="ua-original-chip">Generated</span>'}<button class="ua-reset-record ${record.modified ? "" : "hidden"}" type="button" data-reset-ua="${Number(t.dataset.editUa)}">Restore original</button>`;
+        }
       }
       if (t.id === "uaDeviceSearch") renderUaDevicePicker();
       if (t.id === "uaAppSearch") renderUaApps();
       if (t.id === "uaChromeVersion" || t.id === "uaChromiumEngineVersion") t.dataset.manual = "1";
       if (t.hasAttribute("data-custom-qty")) state.customQuantities[t.dataset.customQty] = Math.max(0, Math.min(500, Number(t.value) || 0));
+      updateUaFlowSummary();
     });
     uaRoot.addEventListener("change", event => {
       const t = event.target;
@@ -1341,6 +1628,7 @@ function bindEvents() {
       if (t.id === "uaIncludeApps") $("uaInAppPanel").classList.toggle("hidden", !t.checked);
       if (t.id === "uaCountry") { $("uaLanguage").value = "auto"; renderGeneratorFilters(); }
       if (t.id === "uaSound") playUiSound("tap");
+      updateUaFlowSummary();
     });
     uaRoot.addEventListener("click", event => {
       const platformButton = event.target.closest("[data-platform-mode]");
@@ -1379,13 +1667,16 @@ function bindEvents() {
   }
 
   $("generateButton")?.addEventListener("click", async () => {
+    const validation = ["target", "coverage", "browsers"].map(validateUaStep).find(Boolean);
+    if (validation) { showUaFlowMessage(validation); showToast(validation, "error"); return; }
+    showUaFlowMessage("");
     const button = $("generateButton");
     button.disabled = true; button.classList.add("is-loading");
     const original = button.innerHTML;
     button.innerHTML = '<span class="button-spinner"></span><span>Generating…</span>';
     try {
       await new Promise(resolve => requestAnimationFrame(() => resolve()));
-      state.dataset = generateUaBatch();
+      state.dataset = generateUaBatch().map(record => ({ ...record, originalUserAgent: record.userAgent, modified: false }));
       state.resultFilter = "all"; state.showAllResults = false;
       renderDatasetPreview();
       if (!state.dataset.length) showToast("No unique User-Agent strings matched this configuration.", "error");
@@ -1395,8 +1686,9 @@ function bindEvents() {
           ? `Generated ${state.dataset.length} of ${requested}; ${state.duplicatesBlocked} duplicates skipped.`
           : `Generated ${state.dataset.length} User-Agents.`) + (state.uaWarnings?.length ? " " + state.uaWarnings.join(" ") : ""));
         playUiSound("success");
+        setUaFlowStep("results", { scroll: false });
       }
-    } catch (error) { showToast(error.message, "error"); playUiSound("error"); }
+    } catch (error) { showUaFlowMessage(error.message); showToast(error.message, "error"); playUiSound("error"); }
     finally { button.innerHTML = original; button.classList.remove("is-loading"); updateUaTotals(); }
   });
   $("downloadDataset")?.addEventListener("click", exportDataset);
@@ -1406,17 +1698,43 @@ function bindEvents() {
   });
   $("saveUaBatch")?.addEventListener("click", () => {
     if (!state.dataset.length) return;
-    let batches = []; try { batches = JSON.parse(localStorage.getItem("nexora_ua_batches") || "[]"); } catch {}
+    let batches = []; try { const stored = JSON.parse(localStorage.getItem("nexora_ua_batches") || "[]"); if (Array.isArray(stored)) batches = stored; } catch {}
     const id = `ua-${Date.now()}`;
-    batches.unshift({ id, name: `UA set ${new Date().toLocaleString()}`, records: state.dataset, savedAt: new Date().toISOString() });
-    localStorage.setItem("nexora_ua_batches", JSON.stringify(batches.slice(0,20)));
-    renderSavedBatches(); $("uaSavedBatches").value = id; showToast("User-Agent set saved on this device."); playUiSound("success");
+    batches.unshift({ id, name: `UA set ${new Date().toLocaleString()}`, records: state.dataset, savedAt: new Date().toISOString(), dataVersion: meta().dataVersion || null });
+    try {
+      localStorage.setItem("nexora_ua_batches", JSON.stringify(batches.slice(0,20)));
+      renderSavedBatches(); $("uaSavedBatches").value = id;
+      $("deleteSavedBatch")?.classList.remove("hidden");
+      showToast("User-Agent set saved on this device."); playUiSound("success");
+    } catch { showToast("This browser could not save the set. Check available site storage and try again.", "error"); }
   });
   $("uaSavedBatches")?.addEventListener("change", () => {
-    const id = $("uaSavedBatches").value; if (!id) return;
-    let batches = []; try { batches = JSON.parse(localStorage.getItem("nexora_ua_batches") || "[]"); } catch {}
+    const id = $("uaSavedBatches").value;
+    $("deleteSavedBatch")?.classList.toggle("hidden", !id);
+    if (!id) return;
+    let batches = []; try { const stored = JSON.parse(localStorage.getItem("nexora_ua_batches") || "[]"); if (Array.isArray(stored)) batches = stored; } catch {}
     const batch = batches.find(x => x.id === id);
-    if (batch) { state.dataset = batch.records || []; state.duplicatesBlocked = 0; state.resultFilter = "all"; renderDatasetPreview(); showToast("Saved User-Agent set loaded."); }
+    if (batch) {
+      state.dataset = (batch.records || []).map(record => ({ ...record, originalUserAgent: record.originalUserAgent || record.userAgent, modified: Boolean(record.modified) }));
+      state.duplicatesBlocked = 0; state.resultFilter = "all"; renderDatasetPreview();
+      $("deleteSavedBatch")?.classList.remove("hidden");
+      setUaFlowStep("results", { scroll: false });
+      showToast(batch.dataVersion && batch.dataVersion !== meta().dataVersion ? "Saved set loaded from an older catalog version." : "Saved User-Agent set loaded.");
+    }
+  });
+  $("deleteSavedBatch")?.addEventListener("click", () => {
+    const id = $("uaSavedBatches")?.value;
+    if (!id) return;
+    try {
+      const batches = JSON.parse(localStorage.getItem("nexora_ua_batches") || "[]").filter(batch => batch.id !== id);
+      localStorage.setItem("nexora_ua_batches", JSON.stringify(batches));
+      renderSavedBatches(); showToast("Saved set deleted.");
+    } catch { showToast("Saved sets could not be updated in this browser.", "error"); }
+  });
+  $("retryAppLoad")?.addEventListener("click", async () => {
+    $("appFatal")?.classList.add("hidden");
+    try { await loadData(); await verifyAdmin(); syncUaExperience(); }
+    catch (error) { showAppFatal(error); }
   });
   $("runRefresh")?.addEventListener("click", runRefresh);
   $("reloadRuns")?.addEventListener("click", reloadRuns);
@@ -1425,18 +1743,31 @@ function bindEvents() {
   document.querySelectorAll("[data-prompt]").forEach(button => button.addEventListener("click", () => { $("assistantPrompt").value = button.dataset.prompt; $("assistantPrompt").focus(); }));
 }
 
+function showAppFatal(error) {
+  const fatal = $("appFatal");
+  if (!fatal) return;
+  setText("appFatalMessage", error?.message || "The catalog could not be loaded. Check the local data files and try again.");
+  fatal.classList.remove("hidden");
+  document.body.classList.add("has-fatal-error");
+}
+
 async function init() {
   bindEvents();
   wireLogoFallbacks();
-  await loadData();
-  await verifyAdmin();
+  try {
+    await loadData();
+    await verifyAdmin();
+    syncUaExperience();
+    wireLogoFallbacks();
+  } catch (error) {
+    showAppFatal(error);
+  }
 }
-
 
 init();
 
 // Admin entry: the sign-in chip stays hidden on public pages; it appears on
 // /admin (and for a browser that already holds an admin session).
 const adminPath = /\/admin\/?$/.test(location.pathname);
-if (adminPath || sessionStorage.getItem("nexora_admin_token")) document.body.classList.add("show-admin-chip");
+if (adminPath || safeSessionGet("nexora_admin_token")) document.body.classList.add("show-admin-chip");
 if (adminPath) setTimeout(() => { if (!state.isAdmin) openModal("loginModal"); }, 900);

@@ -3,22 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#0a1018">
-  <meta name="description" content="Generate Android, iOS, Windows, macOS and Linux User-Agent profiles with NEXORA User-Agent Studio.">
-  <title>NEXORA — User-Agent Studio</title>
+  <meta name="theme-color" content="#f3f7fb">
+  <meta name="description" content="Build accurate User-Agent compatibility test datasets across Android, iOS, Windows, macOS and Linux with NEXORA Studio 2.0.">
+  <title>NEXORA — User-Agent Studio 2.0</title>
   <link rel="preconnect" href="https://cdn.simpleicons.org" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css?v=20261204-ux1">
+  <link rel="stylesheet" href="./v2.css?v=20261204-v2">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='1' y='1' width='38' height='38' rx='10' fill='%23202b28' stroke='%23657b73'/%3E%3Ctext x='20' y='27' text-anchor='middle' font-family='Arial' font-weight='bold' font-size='22' fill='%23c4ddd4'%3EN%3C/text%3E%3C/svg%3E">
 </head>
-<body>
+<body class="theme-light">
 <div class="app-shell">
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <div class="brand-mark"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12,2 C7,2 4,6 4,10 L4,21 L7,19 L9.5,21 L12,19 L14.5,21 L17,19 L20,21 L20,10 C20,6 17,2 12,2 Z M7.7,10 a1.3,1.3 0 1,0 2.6,0 a1.3,1.3 0 1,0 2.6,0 a1.3,1.3 0 1,0 -2.6,0 Z"/></svg></div>
-      <div class="brand-copy"><strong>NEXORA</strong><small>NEXT / USER-AGENT STUDIO</small></div>
+      <div class="brand-copy"><strong>NEXORA</strong><small>USER-AGENT LAB</small></div>
     </div>
     <div class="workspace-switcher">
       <span class="workspace-icon">NX</span>
@@ -42,9 +43,10 @@
     <div class="sidebar-bottom">
       <div class="api-health"><span class="health-dot" id="healthDot"></span><span><strong id="healthText">Checking API</strong><small id="healthSub">Connecting to data service</small></span></div>
       <button class="sidebar-help admin-only hidden" data-view="about"><span>ⓘ</span>Platform information <kbd>INFO</kbd></button>
-      <div class="sidebar-foot">NEXORA NEXT <span>v1.0.0</span></div>
+      <div class="sidebar-foot">NEXORA STUDIO <span>v2.0.0</span></div>
     </div>
   </aside>
+  <button class="sidebar-scrim" id="sidebarScrim" type="button" aria-label="Close navigation"></button>
 
   <main class="main-column">
     <header class="topbar">
@@ -125,20 +127,39 @@
 
       <section class="view active" id="view-generator"><div class="studio-heading">
 <div class="studio-heading-copy">
-<div class="eyebrow">NEXORA / USER-AGENT STUDIO</div>
-<h1>Build your browser identity.</h1>
-<p>Configure real-world device and browser profiles, then generate clean test data.</p>
+<div class="eyebrow">NEXORA / COMPATIBILITY WORKSPACE</div>
+<h1>Build a User-Agent test set.</h1>
+<p>Choose the environments you need. NEXORA handles the profile details and output.</p>
 </div>
 <div class="studio-heading-meta">
 <span class="studio-live"><i></i> <span id="uaStudioStatus">CATALOG CONNECTING</span></span>
 <span class="studio-limit">MAX 500 / BATCH</span>
 </div>
-</div><div class="ua-workspace" id="uaGenerator"><div class="ua-config-column"><section class="ua-card">
+</div><div class="ua-catalog-notice hidden" id="uaCatalogNotice" role="status" aria-live="polite"></div><div class="ua-workspace" id="uaGenerator" data-experience="desktop" data-current-step="desktop"><nav class="ua-step-rail" aria-label="User-Agent generation steps">
+  <div class="step-rail-heading"><span class="step-rail-mark">NX</span><div><strong>Build a dataset</strong><small>Configuration flow</small></div></div>
+  <div class="step-rail-list">
+    <button class="ua-step-link active" type="button" data-ua-nav-step="target" aria-current="step"><span class="ua-step-link-number">01</span><span><strong>Target &amp; quantity</strong><small>Platforms and batch size</small></span><i>✓</i></button>
+    <button class="ua-step-link" type="button" data-ua-nav-step="coverage"><span class="ua-step-link-number">02</span><span><strong>Device coverage</strong><small>Models and OS releases</small></span><i>✓</i></button>
+    <button class="ua-step-link" type="button" data-ua-nav-step="browsers"><span class="ua-step-link-number">03</span><span><strong>Browsers &amp; apps</strong><small>Choose client families</small></span><i>✓</i></button>
+    <button class="ua-step-link" type="button" data-ua-nav-step="options"><span class="ua-step-link-number">04</span><span><strong>Versions &amp; locale</strong><small>Fine-tune the output</small></span><i>✓</i></button>
+    <button class="ua-step-link ua-step-link-results" type="button" data-ua-nav-step="results" disabled><span class="ua-step-link-number">05</span><span><strong>Results</strong><small>Inspect and export</small></span><i>✓</i></button>
+  </div>
+  <div class="ua-rail-summary">
+    <div class="ua-rail-summary-top"><span>Configuration summary</span><span class="summary-live-dot"></span></div>
+    <strong class="ua-rail-total"><span id="v2SummaryTotal">10</span><small>requested profiles</small></strong>
+    <div class="ua-rail-summary-line"><span>Platforms</span><b id="v2SummaryPlatforms">Android</b></div>
+    <div class="ua-rail-summary-line"><span>Browsers</span><b id="v2SummaryBrowsers">Chrome</b></div>
+    <div class="ua-rail-summary-line"><span>Data source</span><b id="v2SummarySource">Checking…</b></div>
+  </div>
+  <p class="ua-rail-footnote">Test fixtures only. This does not change a device's real identity.</p>
+</nav>
+<div class="ua-config-column"><section class="ua-card" data-ua-step="target">
 <div class="ua-section-head">
 <div class="ua-section-title"><span class="ua-step">01</span><div><h2>Choose your environment</h2><p>Pick one platform or combine device and desktop profiles.</p></div></div>
 <span class="step-note">UP TO 500</span>
 </div>
 <div aria-label="Platform selection" class="platform-switch" role="group"><button aria-pressed="true" class="platform-mode active" data-platform-mode="android" type="button"><img alt="" loading="lazy" src="https://cdn.simpleicons.org/android/3DDC84"/><span>Android</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="ios" type="button"><img alt="" loading="lazy" src="https://cdn.simpleicons.org/apple/FFFFFF"/><span>iOS</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="mixed" type="button"><span class="dual-platform-icons"><img alt="" loading="lazy" src="https://cdn.simpleicons.org/android/3DDC84"/><img alt="" loading="lazy" src="https://cdn.simpleicons.org/apple/FFFFFF"/></span><span>Both</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="windows" type="button"><img alt="" loading="lazy" src="https://cdn.simpleicons.org/windows/0078D4"/><span>Windows</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="macos" type="button"><img alt="" loading="lazy" src="https://cdn.simpleicons.org/apple/FFFFFF"/><span>macOS</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="linux" type="button"><img alt="" loading="lazy" src="https://cdn.simpleicons.org/linux/FCC624"/><span>Linux</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="desktop" type="button"><span class="dual-platform-icons"><img alt="" loading="lazy" src="https://cdn.simpleicons.org/windows/0078D4"/><img alt="" loading="lazy" src="https://cdn.simpleicons.org/apple/FFFFFF"/><img alt="" loading="lazy" src="https://cdn.simpleicons.org/linux/FCC624"/></span><span>Desktop</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="all" type="button"><span class="dual-platform-icons"><img alt="" loading="lazy" src="https://cdn.simpleicons.org/android/3DDC84"/><img alt="" loading="lazy" src="https://cdn.simpleicons.org/windows/0078D4"/><img alt="" loading="lazy" src="https://cdn.simpleicons.org/linux/FCC624"/></span><span>All</span></button></div>
+<p class="scope-helper">Choose a scope to suggest a starting split. You can fine-tune each platform quantity below.</p>
 <div class="ua-platform-grid">
 <article class="ua-platform-card android-card" data-platform-card="android">
 <div class="platform-card-head"><span class="platform-symbol android-symbol"><img alt="Android" src="https://cdn.simpleicons.org/android/3DDC84"/></span><span class="platform-name">ANDROID</span><span class="platform-live">CATALOG</span></div>
@@ -180,7 +201,7 @@
 </div></div>
 <div class="ua-total-row"><div><span class="total-label">TOTAL</span><strong id="uaTotal">10</strong><span class="total-unit">User-Agents</span></div><span id="uaBatchSummary">10 Android · 0 iOS · 0 Windows · 0 macOS · 0 Linux</span></div>
 <p class="batch-limit-note" id="batchLimitNote">One batch can contain up to 500 records.</p>
-</section><section class="ua-card device-os-card" id="uaMobileDeviceCard">
+</section><section class="ua-card device-os-card" id="uaMobileDeviceCard" data-ua-step="coverage">
 <div class="ua-section-head"><div class="ua-section-title"><span class="ua-step">02</span><div><h2>Device &amp; operating system</h2><p>Use the full device catalog or choose exact phone models.</p></div></div></div>
 <div aria-label="Device distribution" class="distribution-grid" role="radiogroup">
 <label class="distribution-option selected"><input checked="" name="uaDistribution" type="radio" value="random"/><span class="distribution-icon">↝</span><strong>Random</strong><small>Use all eligible models</small></label>
@@ -202,7 +223,7 @@
 <div class="field"><label for="uaAndroidOs">ANDROID VERSION</label><select class="form-control" id="uaAndroidOs"><option value="latest">Latest per device</option><option value="random">Random supported</option></select></div>
 <div class="field"><label for="uaIosOs">iOS VERSION</label><select class="form-control" id="uaIosOs"><option value="latest">Latest per device</option><option value="random">Random supported</option></select></div>
 </div>
-</section><section class="ua-card desktop-os-card hidden" id="uaDesktopOsCard">
+</section><section class="ua-card desktop-os-card hidden" id="uaDesktopOsCard" data-ua-step="coverage">
 <div class="ua-section-head"><div class="ua-section-title"><span class="ua-step">02B</span><div><h2>Desktop releases</h2><p>Select the OS profile used in output metadata.</p></div></div></div>
 <div class="ua-os-grid desktop-os-grid">
 <div class="field" id="uaWindowsOsField"><label for="uaWindowsOs">WINDOWS RELEASE</label><select class="form-control" id="uaWindowsOs"><option value="latest">Latest Windows release</option><option value="random">Random Windows release</option></select></div>
@@ -218,7 +239,7 @@
 </select>
 </div></div>
 <p class="field-hint desktop-os-note">The chosen desktop release is retained as metadata. Standard browser User-Agent tokens are reduced and may not reveal the exact installed OS release.</p>
-</section><section class="ua-card">
+</section><section class="ua-card" data-ua-step="browsers">
 <div class="ua-section-head"><div class="ua-section-title"><span class="ua-step">03</span><div><h2>Browser selection</h2><p>Choose the browsers you want represented in your generated batch.</p></div></div></div>
 <div class="browser-platform-block" data-mobile-browser-platform="android">
 <div class="browser-platform-title"><span class="mini-platform android-mini"><img alt="" src="https://cdn.simpleicons.org/android/3DDC84"/></span><strong>Android browsers</strong><small>Choose one or more</small></div>
@@ -271,7 +292,7 @@
 <label class="browser-choice"><input data-browser="edge" data-platform="linux" type="checkbox"/><span class="browser-logo"><img alt="Edge" onerror="this.remove()" src="./icons/microsoftedge.svg"/></span><span><b>Edge</b><small>Stable · 5 releases</small></span></label>
 <label class="browser-choice"><input data-browser="opera" data-platform="linux" type="checkbox"/><span class="browser-logo"><img alt="Opera" src="https://cdn.simpleicons.org/opera/FF1B2D"/></span><span><b>Opera</b><small>Stable · 5 releases</small></span></label>
 </div>
-</div></section><details class="ua-card advanced-card">
+</div></section><details class="ua-card advanced-card" data-ua-step="options">
 <summary><span class="ua-step">04</span><span><strong>Advanced options</strong><small>Browser versions · country · language · output</small></span><b class="advanced-chevron">+</b></summary>
 <div class="advanced-content">
 <div class="advanced-block">
@@ -460,14 +481,29 @@
 <label class="toggle-line"><span><b>Interface sounds</b><small>Subtle click and completion feedback.</small></span><input id="uaSound" type="checkbox"/><i></i></label>
 </div>
 </div>
-</details><div class="ua-generate-bar">
+</details><div class="ua-generate-bar" id="uaGenerateBar">
 <div><span class="eyebrow">BATCH READY</span><strong id="uaReadySummary">10 Android · 0 iOS</strong></div>
 <button class="button button-primary ua-generate-button" id="generateButton"><span>Generate <b id="generateButtonCount">10</b></span><span class="generate-arrow">↗</span></button>
-</div><p class="ua-disclaimer">Generated strings are compatibility templates. They do not change the real device, browser engine, hardware or network identity.</p></div><aside class="ua-results-column">
+</div><p class="ua-disclaimer">Generated strings are compatibility templates. They do not change the real device, browser engine, hardware or network identity.</p></div><aside class="ua-results-column" id="uaResultsColumn" data-ua-step="results">
+<div class="ua-config-summary" id="uaConfigSummary">
+  <div class="desktop-summary-head"><div><div class="eyebrow">CONFIGURATION</div><h2>Your test set</h2><p>Live summary of the profiles you are building.</p></div><span class="summary-signal">NX</span></div>
+  <div class="desktop-summary-total"><strong id="desktopSummaryTotal">10</strong><span>profiles requested<br><small>Maximum 500 per batch</small></span></div>
+  <div class="desktop-summary-list">
+    <div><span>Platforms</span><strong id="desktopSummaryPlatforms">Android</strong></div>
+    <div><span>Browsers</span><strong id="desktopSummaryBrowsers">Chrome</strong></div>
+    <div><span>Device coverage</span><strong id="desktopSummaryCoverage">Random eligible</strong></div>
+    <div><span>Version policy</span><strong id="desktopSummaryVersions">Latest available</strong></div>
+    <div><span>Locale</span><strong id="desktopSummaryLocale">Automatic</strong></div>
+    <div><span>Catalog</span><strong id="desktopSummarySource">Checking…</strong></div>
+  </div>
+  <div class="desktop-summary-validation hidden" id="desktopSummaryValidation" role="status" aria-live="polite"></div>
+  <button class="button button-primary desktop-summary-action" id="desktopSummaryAction" type="button">Continue to device coverage</button>
+  <p class="desktop-summary-note">Generated strings are compatibility fixtures. They do not change a real device or browser.</p>
+</div>
 <div class="ua-results-card">
-<div class="results-heading"><div><div class="eyebrow">OUTPUT</div><h2>Generated User-Agents</h2><p id="uaResultSubtitle">Your batch will appear here.</p></div><span class="results-spark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5 14.2 9.8 21.5 12l-7.3 2.2L12 21.5l-2.2-7.3L2.5 12l7.3-2.2L12 2.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M19 2v4M17 4h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span></div>
+<div class="results-heading"><div><div class="eyebrow">OUTPUT</div><h2>Generated User-Agents</h2><p id="uaResultSubtitle">Your batch will appear here.</p></div><button class="results-edit-setup" id="editConfiguration" type="button">Edit setup</button><span class="results-spark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5 14.2 9.8 21.5 12l-7.3 2.2L12 21.5l-2.2-7.3L2.5 12l7.3-2.2L12 2.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M19 2v4M17 4h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span></div>
 <div class="results-summary"><div><span>TOTAL</span><strong id="uaResultTotal">0</strong></div><div><span>ANDROID</span><strong id="uaResultAndroid">0</strong></div><div><span>iOS</span><strong id="uaResultIos">0</strong></div><div><span>WINDOWS</span><strong id="uaResultWindows">0</strong></div><div><span>macOS</span><strong id="uaResultMacos">0</strong></div><div><span>LINUX</span><strong id="uaResultLinux">0</strong></div></div>
-<div class="result-filters"><button class="active" data-result-filter="all" type="button">All</button><button data-result-filter="android" type="button">Android</button><button data-result-filter="ios" type="button">iOS</button><button data-result-filter="windows" type="button">Windows</button><button data-result-filter="macos" type="button">macOS</button><button data-result-filter="apps" type="button">In-app</button><button data-result-filter="linux" type="button">Linux</button></div>
+<div class="result-filters" role="group" aria-label="Filter generated profiles"><button class="active" data-result-filter="all" type="button">All</button><button data-result-filter="android" type="button">Android</button><button data-result-filter="ios" type="button">iOS</button><button data-result-filter="windows" type="button">Windows</button><button data-result-filter="macos" type="button">macOS</button><button data-result-filter="apps" type="button">In-app</button><button data-result-filter="linux" type="button">Linux</button></div>
 <div class="ua-results-empty" id="generatorPreview"><div class="empty-orbit"><span>NX</span></div><strong>Ready when you are</strong><p>Choose a platform, device pool and browser, then generate your batch.</p></div>
 <div class="ua-results-list hidden" id="uaResultsList"></div>
 <div class="ua-result-actions hidden" id="exportActions">
@@ -475,9 +511,16 @@
 <div class="export-row"><select class="form-control" id="uaExportFormat"><option value="txt">TXT · one UA per line</option><option value="json">JSON · full metadata</option><option value="csv">CSV · spreadsheet</option></select><button class="button button-secondary" id="downloadDataset">Download</button></div>
 <button class="button button-quiet save-set-button" id="saveUaBatch">Save this set on this device</button>
 </div>
-<div class="saved-batches"><div class="saved-batches-head"><span>SAVED SETS</span><small id="savedBatchCount">0 saved</small></div><select class="form-control" id="uaSavedBatches"><option value="">No saved sets yet</option></select></div>
+<div class="saved-batches"><div class="saved-batches-head"><span>Saved sets</span><small id="savedBatchCount">0 saved</small></div><div class="saved-batches-controls"><select class="form-control" id="uaSavedBatches"><option value="">No saved sets yet</option></select><button class="saved-delete-button hidden" id="deleteSavedBatch" type="button" aria-label="Delete selected saved set" title="Delete selected saved set">×</button></div></div>
 </div>
-</aside></div></section>
+</aside><div class="ua-wizard-controls" id="uaWizardControls">
+  <button class="wizard-back" id="uaWizardBack" type="button" disabled><span aria-hidden="true">←</span> Back</button>
+  <div class="wizard-progress-copy"><strong id="uaWizardStepTitle">Choose your target</strong><span id="uaWizardStepCount" aria-live="polite">Step 1 of 4</span><span class="wizard-validation" id="uaFlowMessage" role="status" aria-live="polite"></span></div>
+  <button class="button button-primary wizard-next" id="uaWizardNext" type="button">Continue <span aria-hidden="true">→</span></button>
+  <button class="button button-primary wizard-generate hidden" id="uaWizardGenerate" type="button">Generate <b id="uaWizardGenerateCount">10</b></button>
+  <button class="button button-secondary wizard-edit hidden" id="uaWizardEdit" type="button">Edit configuration</button>
+</div>
+</div></section>
 
       <section class="view admin-only hidden" id="view-devices">
         <div class="page-intro intro-row"><div><div class="eyebrow">WORKSPACE / DEVICE LIBRARY</div><h1>Device records</h1><p>Browse the shared catalog. Full editing is available to authorized administrators.</p></div><div class="intro-actions"><button class="button button-secondary" id="exportDevices">Export catalog</button><button class="button button-primary admin-only hidden" id="addDevice">+ Add device</button></div></div>
@@ -562,8 +605,11 @@
 
 <div class="modal-backdrop hidden" id="appVersionModal"><div class="modal modal-small"><div class="modal-head"><div><div class="eyebrow">APPLICATION LIBRARY</div><h2>Edit version metadata</h2></div><button class="icon-button" data-close="appVersionModal">×</button></div><p class="modal-copy">Enter a version only when you have a source that confirms it.</p><form id="appVersionForm"><div class="field"><label for="editAppId">APPLICATION</label><select class="form-control" id="editAppId"></select></div><div class="field"><label for="editAppVersion">VERSION</label><input class="form-control" id="editAppVersion" required placeholder="e.g. 520.0.0.0.50"></div><div class="field"><label for="editAppToken">OPTIONAL USER-AGENT TOKEN</label><input class="form-control" id="editAppToken"></div><div class="field"><label for="editAppSourceUrl">OFFICIAL RELEASE SOURCE URL</label><input class="form-control" id="editAppSourceUrl" type="url" required placeholder="https://play.google.com/store/apps/details?id=..."></div><div class="form-error hidden" id="appVersionError"></div><div class="modal-actions"><button class="button button-secondary" type="button" data-close="appVersionModal">Cancel</button><button class="button button-primary" type="submit">Save metadata</button></div></form></div></div>
 
+<section class="app-fatal hidden" id="appFatal" role="alert" aria-labelledby="appFatalTitle">
+  <div class="app-fatal-mark">!</div><div><h2 id="appFatalTitle">NEXORA could not load its catalog</h2><p id="appFatalMessage">The local device catalog could not be opened. Check your connection and try again.</p><button class="button button-primary" id="retryAppLoad" type="button">Try again</button></div>
+</section>
 <div class="toast-region" id="toastRegion" aria-live="polite"></div>
 <script src="./config.js"></script>
-<script src="./app.js?v=20261204-ux1"></script>
+<script src="./app.js?v=20261204-v2"></script>
 </body>
 </html>
