@@ -80,3 +80,98 @@ def test_unattributed_or_unapproved_input_stops_before_provider_access(capture, 
     with pytest.raises(ValueError):
         refresh.ai_normalize(capture if isinstance(capture, str) else json.dumps(capture))
     transport.assert_not_called()
+
+
+def _refresh_workspace(tmp_path, monkeypatch, catalog):
+    monkeypatch.chdir(tmp_path)
+    source = tmp_path / "devices.json"
+    source.write_text(json.dumps(catalog))
+    (tmp_path / "web").mkdir()
+    monkeypatch.setattr(refresh, "DEVICES", str(source))
+    monkeypatch.setattr(sys, "argv", ["refresh_devices.py"])
+    return source
+
+
+def test_chrome_fetch_failure_is_reported_not_silent_no_change(tmp_path, monkeypatch):
+    catalog = {"meta": {"dataVersion": "2026.11.25.1", "versions": {"chrome": "1.0.0.0"}},
+               "android": [], "ios_emulation": []}
+    source = _refresh_workspace(tmp_path, monkeypatch, catalog)
+
+    def unavailable(url):
+        raise OSError("network down")
+
+    monkeypatch.setattr(refresh, "fetch_json", unavailable)
+    assert refresh.main() != 0
+    summary = (tmp_path / "refresh-summary.md").read_text()
+    assert "Chrome version check failed" in summary
+    assert "No data changes this run" not in summary
+    assert json.loads(source.read_text()) == catalog
+
+
+def test_missing_current_chrome_version_is_collected(tmp_path, monkeypatch):
+    catalog = {"meta": {"dataVersion": "2026.11.25.1", "versions": {}},
+               "android": [], "ios_emulation": []}
+    source = _refresh_workspace(tmp_path, monkeypatch, catalog)
+    monkeypatch.setattr(refresh, "fetch_json", lambda _: {"versions": [{"version": "2.0.0.0"}]})
+    assert refresh.main() == 0
+    saved = json.loads(source.read_text())
+    assert saved["meta"]["versions"]["chrome"] == "2.0.0.0"
+    assert saved["meta"]["dataVersion"] != "2026.11.25.1"
+
+
+def test_web_chrome_update_is_reported_when_android_already_current(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    source = tmp_path / "devices.json"
+    source.write_text(json.dumps({
+        "meta": {"dataVersion": "2026.11.25.1", "versions": {"chrome": "2.0.0.0"}},
+        "android": [], "ios_emulation": [],
+    }))
+    web_dir = tmp_path / "web"
+    web_dir.mkdir()
+    web_file = web_dir / "devices.json"
+    web_file.write_text(json.dumps({
+        "meta": {"dataVersion": "2026.11.25.7", "versions": {"chrome": "1.0.0.0"}},
+        "android": [{"id": "web-device"}], "ios_emulation": [],
+    }))
+    monkeypatch.setattr(refresh, "DEVICES", str(source))
+    monkeypatch.setattr(refresh, "fetch_json", lambda _: {"versions": [{"version": "2.0.0.0"}]})
+    monkeypatch.setattr(sys, "argv", ["refresh_devices.py"])
+    assert refresh.main() == 0
+    web_after = json.loads(web_file.read_text())
+    assert web_after["meta"]["versions"]["chrome"] == "2.0.0.0"
+    assert web_after["meta"]["dataVersion"] != "2026.11.25.7"
+    assert [d["id"] for d in web_after["android"]] == ["web-device"]
+    summary = (tmp_path / "refresh-summary.md").read_text()
+    assert "Chrome version 1.0.0.0 -> 2.0.0.0" in summary
+    assert web_after["meta"]["dataVersion"] in summary
+    assert "No data changes this run" not in summary
+    android_after = json.loads(source.read_text())
+    assert android_after["meta"]["dataVersion"] == "2026.11.25.1"
+
+
+def test_refresh_updates_the_web_catalog_instead_of_overwriting_it(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    source = tmp_path / "devices.json"
+    source.write_text(json.dumps({
+        "meta": {"dataVersion": "2026.11.24.1", "versions": {"chrome": "1.0.0.0"}},
+        "android": [{"id": "android-only-device"}], "ios_emulation": [],
+    }))
+    web_dir = tmp_path / "web"
+    web_dir.mkdir()
+    web_file = web_dir / "devices.json"
+    web_file.write_text(json.dumps({
+        "meta": {"dataVersion": "2026.11.25.7", "versions": {"chrome": "1.0.0.0"}, "apps": {"facebook": {"version": "1"}}},
+        "android": [{"id": "web-device"}], "ios_emulation": [{"id": "web-only-ios-device"}],
+    }))
+    monkeypatch.setattr(refresh, "DEVICES", str(source))
+    monkeypatch.setattr(refresh, "fetch_json", lambda _: {"versions": [{"version": "2.0.0.0"}]})
+    monkeypatch.setattr(sys, "argv", ["refresh_devices.py"])
+    assert refresh.main() == 0
+    web_after = json.loads(web_file.read_text())
+    assert [d["id"] for d in web_after["android"]] == ["web-device"]
+    assert [d["id"] for d in web_after["ios_emulation"]] == ["web-only-ios-device"]
+    assert web_after["meta"]["apps"] == {"facebook": {"version": "1"}}
+    assert web_after["meta"]["versions"]["chrome"] == "2.0.0.0"
+    assert web_after["meta"]["dataVersion"] not in ("2026.11.25.7", "2026.11.24.1")
+    android_after = json.loads(source.read_text())
+    assert android_after["meta"]["versions"]["chrome"] == "2.0.0.0"

@@ -133,6 +133,12 @@ class SpecsEvidenceValidationTests(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertEqual(warnings, [])
 
+    def test_http_evidence_url_is_rejected_even_on_an_approved_host(self):
+        obs = self.evidence["devices"]["pixel-9-pro"]["ppi"]["observations"][0]
+        obs["source_url"] = "http://support.google.com/pixelphone/answer/7158570?hl=en"
+        errors, _ = validate_specs.validate(self.catalog, self.evidence)
+        self.assertTrue(any("source URL/domain is not approved" in error for error in errors))
+
     def test_catalog_mismatch_is_error(self):
         self.catalog["android"][0]["display"]["ppi"] = 421
         errors, _ = validate_specs.validate(self.catalog, self.evidence)
@@ -154,25 +160,47 @@ class SpecsEvidenceValidationTests(unittest.TestCase):
         self.assertTrue(any("identity model text" in e for e in errors))
 
 
+def assert_proposal_coverage(testcase, catalog, evidence):
+    """The shipped-proposal checks: only primary-evidence values count as
+    officially resolved, and the Honor X9b row resolves to its real values."""
+    rows = {r["id"]: r for r in catalog["android"]}
+    official_ppi = [
+        did for did, row in rows.items()
+        if row.get("display", {}).get("ppi") is not None
+        and evidence["devices"].get(did, {}).get("ppi", {}).get("verdict", {}).get("status") == "primary"
+    ]
+    official_codes = [
+        did for did, row in rows.items()
+        if row.get("codename")
+        and evidence["devices"].get(did, {}).get("codename", {}).get("verdict", {}).get("status") == "primary"
+    ]
+    testcase.assertEqual(len(official_ppi), 10)
+    testcase.assertEqual(len(official_codes), 8)
+    honor = rows["honor-x9b"]
+    testcase.assertEqual((honor["display"]["w"], honor["display"]["h"], honor["display"]["ppi"]), (1200, 2652, 429))
+
+
 class ShippedProposalTests(unittest.TestCase):
     def test_official_proposal_coverage_and_honor_resolution(self):
-        catalog = json.loads((ROOT / "output/devices.proposed.json").read_text())
-        evidence = json.loads((ROOT / "output/specs-evidence.json").read_text())
-        rows = {r["id"]: r for r in catalog["android"]}
-        official_ppi = [
-            did for did, row in rows.items()
-            if row.get("display", {}).get("ppi") is not None
-            and evidence["devices"].get(did, {}).get("ppi", {}).get("verdict", {}).get("status") == "primary"
-        ]
-        official_codes = [
-            did for did, row in rows.items()
-            if row.get("codename")
-            and evidence["devices"].get(did, {}).get("codename", {}).get("verdict", {}).get("status") == "primary"
-        ]
-        self.assertEqual(len(official_ppi), 10)
-        self.assertEqual(len(official_codes), 8)
-        honor = rows["honor-x9b"]
-        self.assertEqual((honor["display"]["w"], honor["display"]["h"], honor["display"]["ppi"]), (1200, 2652, 429))
+        # Self-contained: the published catalog and the retained specs
+        # evidence are tracked files, so this runs on a clean checkout.
+        catalog = json.loads((ROOT / "web/devices.json").read_text())
+        evidence = json.loads((ROOT / "data/evidence/specs/latest.json").read_text())
+        assert_proposal_coverage(self, catalog, evidence)
+
+
+class WorkflowProposalIntegrationTests(unittest.TestCase):
+    def test_workflow_generated_proposal_coverage_and_honor_resolution(self):
+        proposed_path = ROOT / "output/devices.proposed.json"
+        evidence_path = ROOT / "output/specs-evidence.json"
+        if not proposed_path.exists() or not evidence_path.exists():
+            self.skipTest(
+                "generated specs proposal is absent on a clean checkout; "
+                "it is produced by the specs refresh workflow before this check runs"
+            )
+        catalog = json.loads(proposed_path.read_text())
+        evidence = json.loads(evidence_path.read_text())
+        assert_proposal_coverage(self, catalog, evidence)
 
 
 if __name__ == "__main__":

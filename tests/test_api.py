@@ -262,3 +262,121 @@ def test_ai_assistant_fails_clearly_without_provider_key(monkeypatch):
         response = client.post("/api/v1/admin/ai/assist", headers=headers, json={"prompt": "Summarize catalog quality"})
         assert response.status_code == 503
         assert "AI_API_KEY" in response.json()["detail"]
+
+
+def test_cors_preflight_allows_patch():
+    with client:
+        response = client.options("/api/v1/admin/sources/chrome-version-history", headers={
+            "Origin": "https://admin.example.test",
+            "Access-Control-Request-Method": "PATCH",
+            "Access-Control-Request-Headers": "authorization,content-type",
+        })
+        assert response.status_code == 200, response.text
+        assert "PATCH" in response.headers["access-control-allow-methods"]
+
+
+@pytest.mark.parametrize("display", ["1080x2400", [1080, 2400], 1080])
+def test_malformed_nested_display_returns_validation_errors_not_500(display):
+    with client:
+        headers = admin_headers()
+        record = {
+            "id": "malformed-display", "brand": "NEXORA Test", "model": "Test One",
+            "uaModel": "NX-TEST-1", "soc": "Test SoC", "gpu": "Test GPU", "cores": 8,
+            "display": display, "ramGb": [8], "storageGb": [128],
+            "osVersions": ["15"], "builds": {}, "source_url": "https://www.samsung.com/global/galaxy/"
+        }
+        response = client.post("/api/v1/admin/devices", headers=headers, json={"platform": "android", "record": record})
+        assert response.status_code == 422, response.text
+        assert any("display" in error for error in response.json()["detail"]["errors"])
+
+
+def test_rate_limit_windows_evict_inactive_clients():
+    import time
+    from backend import app as app_module
+    now = time.time()
+    app_module._login_attempts["stale-login"] = [now - 10_000]
+    app_module._login_attempts["fresh-login"] = [now]
+    app_module._api_windows["stale-api"] = [now - 10_000]
+    app_module._api_windows["fresh-api"] = [now]
+    with client:
+        assert client.get("/api/v1/health").status_code == 200
+    assert "stale-login" not in app_module._login_attempts
+    assert "stale-api" not in app_module._api_windows
+    assert "fresh-login" in app_module._login_attempts
+    assert "fresh-api" in app_module._api_windows
+
+
+def test_device_proposal_approval_bumps_catalog_version(official_source):
+    with client:
+        headers = admin_headers()
+        before = client.get("/api/v1/data").json()["meta"]["dataVersion"]
+        record = {
+            "id": "versioned-device", "brand": "Proposal", "model": "Review Device",
+            "uaModel": "PR-1", "soc": "Example SoC", "gpu": "Example GPU", "cores": 8,
+            "display": {"w": 1080, "h": 2400, "dpr": 3}, "ramGb": [8], "storageGb": [128],
+            "osVersions": ["14"], "builds": {}, "source_url": "https://www.samsung.com/global/galaxy/"
+        }
+        created = client.post("/api/v1/admin/proposals", headers=headers, json={"kind": "device", "title": "Versioned Device", "payload": {"platform": "android", "record": record}, "evidence": [{"source": "test", "url": "https://example.com"}], "confidence": 0.9})
+        assert created.status_code == 201, created.text
+        pid = created.json()["id"]
+        decided = client.post(f"/api/v1/admin/proposals/{pid}/decision?decision=approve", headers=headers)
+        assert decided.status_code == 200, decided.text
+        after = client.get("/api/v1/data").json()["meta"]
+        assert after["dataVersion"] != before
+        assert after["dataVersion"].startswith(after["updatedAt"].replace("-", "."))
+
+
+def test_device_edit_preserves_fields_the_edit_omits(official_source):
+    with client:
+        headers = admin_headers()
+        record = {
+            "id": "edit-preserve-device", "brand": "NEXORA Test", "model": "Test One",
+            "uaModel": "NX-TEST-1", "soc": "Test SoC", "gpu": "Test GPU", "cores": 8,
+            "display": {"w": 1080, "h": 2400, "dpr": 3.0}, "ramGb": [8], "storageGb": [128],
+            "osVersions": ["15"], "builds": {}, "markets": ["US"], "source_url": "https://www.samsung.com/global/galaxy/"
+        }
+        created = client.post("/api/v1/admin/devices", headers=headers, json={"platform": "android", "record": record})
+        assert created.status_code == 201, created.text
+        edit = {key: value for key, value in record.items() if key not in ("markets", "ramGb")}
+        edit["model"] = "Test One Updated"
+        updated = client.put("/api/v1/admin/devices/edit-preserve-device", headers=headers, json={"platform": "android", "record": edit})
+        assert updated.status_code == 200, updated.text
+        stored = next(x for x in client.get("/api/v1/data").json()["android"] if x["id"] == "edit-preserve-device")
+        assert stored["model"] == "Test One Updated"
+        assert stored["markets"] == ["US"]
+        assert stored["ramGb"] == [8]
+        assert client.delete("/api/v1/admin/devices/edit-preserve-device", headers=headers).status_code == 200
+
+
+def test_admin_entry_url_serves_the_app_in_single_process_setup():
+    with client:
+        response = client.get("/admin")
+        assert response.status_code == 200, response.text
+        assert response.text == client.get("/").text
+
+
+def _seed_session(tmp_path):
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import sessionmaker
+    from backend.app import Base
+    engine = create_engine(f"sqlite:///{tmp_path}/seed-test.db")
+    Base.metadata.create_all(engine)
+    return sessionmaker(bind=engine)()
+
+
+def test_public_stats_counts_only_provenance_backed_app_versions(tmp_path):
+    from backend.app import MetaRecord, public_stats
+    db = _seed_session(tmp_path)
+    db.add(MetaRecord(id=1, payload={"dataVersion": "2026.11.25.7", "updatedAt": "2026-11-25", "apps": {
+        "good": {"version": "1.2.3", "sourceEvidence": {"quote": "Version 1.2.3 (build 420)"}},
+        "noquote": {"version": "1.2.3"},
+        "badversion": {"version": "test.1", "sourceEvidence": {"quote": "Application version: test.1"}},
+        "bare": "1.2.3",
+        "empty": None,
+    }}))
+    db.commit()
+    stats = public_stats(db)
+    assert stats["applications"] == 5
+    assert stats["verifiedAppVersions"] == 1
+    assert stats["missingAppVersions"] == 4
+    db.close()

@@ -60,3 +60,22 @@ def test_collector_preserves_extended_history_and_metadata_on_repeat(tmp_path):
     _, again, _ = collect(tmp_path, "2.0", None, "Version 2.0.", saved)
     assert (again["version"], again["build"]) == ("2.0", "200")
     assert sum(v["version"] == "2.0" for v in again["versions"]) == 1
+
+
+def test_successful_merge_bumps_data_version(tmp_path):
+    from datetime import datetime, timezone
+    catalog = tmp_path / "input.json"
+    catalog.write_text(json.dumps({"meta": {"dataVersion": "2026.11.25.7", "updatedAt": "2026-11-25",
+                                             "apps": {"facebook": {"version": "previous"}}}}))
+    findings = tmp_path / "findings.json"
+    findings.write_text(json.dumps({"apps": {"facebook": {
+        "version": "1.2.3", "build": "420", "source_url": "https://example.org/releases",
+        "quoted_text": "Version 1.2.3 (build 420)."}}}))
+    proc = subprocess.run([sys.executable, str(TOOL), "--input", str(catalog), "--findings", str(findings),
+                           "--out", str(tmp_path / "output.json"), "--evidence", str(tmp_path / "evidence.json"),
+                           "--report", str(tmp_path / "report.md")], capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stderr
+    meta = json.loads((tmp_path / "output.json").read_text())["meta"]
+    today = datetime.now(timezone.utc).date()
+    assert meta["dataVersion"] == today.strftime("%Y.%m.%d") + ".1"
+    assert meta["updatedAt"] == today.isoformat()
