@@ -1,0 +1,1 @@
+{"key_id":"nexora-catalog-1","algorithm":"ed25519","signature":"XEi3qGOcTBAyATrW3/PYyb5IHiIJlTgIDIXsrjg/4zMcHTUnvx6C/gkZurMw6yv8mU9S5XZWUCa0kFi4tCIODA=="}
