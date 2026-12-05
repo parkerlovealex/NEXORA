@@ -122,17 +122,10 @@
                     android:textSize="12sp" />
 
                 <com.google.android.material.switchmaterial.SwitchMaterial
-                    android:id="@+id/switchSoundEffects"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="Touch sounds"
-                    android:textColor="@color/nexora_text" />
-
-                <com.google.android.material.switchmaterial.SwitchMaterial
                     android:id="@+id/switchHapticFeedback"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
                     android:text="Touch vibration"
                     android:textColor="@color/nexora_text" />
 
