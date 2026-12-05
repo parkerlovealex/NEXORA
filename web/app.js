@@ -33,7 +33,7 @@ const setText = (id, value) => { const el = $(id); if (el) el.textContent = valu
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 const BRAND_ICON_MAP = {
-  android:["android","3DDC84"], apple:["apple","FFFFFF"], windows:["windows","0078D4"], microsoft:["microsoft","FFFFFF"],
+  android:["android","3DDC84"], apple:["apple","FFFFFF"], windows:["windows11","FFFFFF"], microsoft:["microsoft","FFFFFF"],
   chrome:["googlechrome","4285F4"], webview:["googlechrome","4285F4"],
   safari:["safari","0A84FF"], firefox:["firefoxbrowser","FF7139"],
   edge:["microsoftedge","0A84FF"], opera:["opera","FF1B2D"],
@@ -53,7 +53,7 @@ const BRAND_ICON_MAP = {
   vivo:["vivo","415FFF"], realme:["realme","F9C700"], nothing:["nothing","FFFFFF"],
   infinix:["infinix","00B6A5"], tecno:["tecno","00A3E0"], linux:["linux","FCC624"],
   honor:["honor","FFFFFF"], huawei:["huawei","FF0000"], sony:["sony","FFFFFF"], asus:["asus","00539B"],
-  macos:["apple","FFFFFF"], osx:["apple","FFFFFF"], ios:["apple","FFFFFF"], iphone:["apple","FFFFFF"], ipad:["apple","FFFFFF"],
+  macos:["finder","FFFFFF"], osx:["finder","FFFFFF"], ios:["apple","FFFFFF"], iphone:["apple","FFFFFF"], ipad:["apple","FFFFFF"],
   ubuntu:["ubuntu","E95420"], debian:["debian","A81D33"], fedora:["fedora","51A2DA"], archlinux:["archlinux","1793D1"]
 };
 const BRAND_ALIASES = {
@@ -67,7 +67,7 @@ function brandKey(value) {
   const key = String(value || "").toLowerCase();
   return BRAND_ALIASES[key] || key.replace(/[^a-z0-9_]/g, "");
 }
-const LOCAL_ICONS = { microsoftedge: "./icons/microsoftedge.svg", linkedin: "./icons/linkedin.svg" };
+const LOCAL_ICONS = { microsoftedge: "./icons/microsoftedge.svg", linkedin: "./icons/linkedin.svg", windows11: "./icons/windows11.svg", finder: "./icons/finder.svg" };
 function brandLogo(name, label, extraClass = "") {
   const key = String(name || "").toLowerCase();
   const brand = BRAND_ICON_MAP[key] || BRAND_ICON_MAP[brandKey(label)] || null;
@@ -1215,7 +1215,10 @@ function renderUaResultsView() {
       : r.platform === "iOS" ? brandLogo("apple","Apple","result-platform-logo")
       : r.platform === "Windows" ? brandLogo("windows","Windows","result-platform-logo")
       : r.platform === "Linux" ? brandLogo("linux","Linux","result-platform-logo")
-      : brandLogo("apple","macOS","result-platform-logo");
+      : brandLogo("macos","macOS","result-platform-logo");
+    const tileLogo = r.platform === "Windows" ? brandLogo("windows","Windows","result-brand-logo")
+      : (r.platform !== "Android" && r.platform !== "iOS" && r.platform !== "Linux") ? brandLogo("macos","macOS","result-brand-logo")
+      : brandLogo(brandKey(r.brand), r.brand || title, "result-brand-logo");
     const osLabel = r.osReleaseName || r.osVersion;
     const buildLabel = r.osBuild ? ` · OS build ${esc(r.osBuild)}${r.osBuildChannel ? ` (${esc(r.osBuildChannel)})` : ""}` : r.buildId ? ` · device build ${esc(r.buildId)}` : "";
     const versionLine = r.appId
@@ -1224,7 +1227,7 @@ function renderUaResultsView() {
     const sourceLabel = r.sourceType === "verified-app-template" ? "Verified template" : r.browserVersionSource === "desktop-catalog" ? "Desktop version catalog" : r.browserVersionSource === "manual" ? "Manual browser version" : "Browser template";
     return `<article class="ua-result-item">
       <div class="ua-result-head">
-        ${brandLogo(brandKey(r.brand), r.brand || title, "result-brand-logo")}
+        ${tileLogo}
         <div class="ua-result-title"><strong>${esc(r.brand || "")} ${esc(r.deviceModel)}</strong><small>${platformLogo}<span>${esc(r.platform)} · OS ${esc(osLabel)}${buildLabel}</span></small></div>
         <button class="copy-one" type="button" data-copy-ua="${i}" aria-label="Copy User-Agent ${i+1}">Copy</button>
       </div>

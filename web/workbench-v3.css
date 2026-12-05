@@ -60,3 +60,7 @@ body{overflow:hidden;background:var(--nx-bg);font-family:system-ui,-apple-system
 }
 @media(min-width:1024px){.workbench-mobile-actions{display:none!important}}
 @media(max-width:640px){.topbar{padding:0 9px!important}.catalog-status{max-width:170px}.ua-config-column{gap:8px!important}.ua-platform-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.ua-results-column{min-height:360px}}
+
+/* Original NEXORA app icon in brand spots (owner request, 2026-12-05). */
+.brand-mark,.topbar-brand-mark{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+.brand-mark img,.topbar-brand-mark img{width:100%!important;height:100%!important;display:block}
