@@ -103,8 +103,8 @@ object BulkProfileValidator {
         }
 
         if (draft.webrtcMode !in setOf("DISABLED", "REAL_IP")) errors += "Choose a supported WebRTC API mode."
-        if (draft.timezoneMode !in setOf("DEVICE", "CUSTOM")) errors += "Choose Device or Custom timezone mode."
-        if (draft.languageMode !in setOf("DEVICE", "CUSTOM")) errors += "Choose Device or Custom language mode."
+        if (draft.timezoneMode !in setOf("DEVICE", "CUSTOM", "IP")) errors += "Choose Auto (IP-based), Device or Custom timezone mode."
+        if (draft.languageMode !in setOf("DEVICE", "CUSTOM", "IP")) errors += "Choose Auto (IP-based), Device or Custom language mode."
         if (draft.mediaDevicesNoise || draft.clientRectsNoise || draft.speechSynthesisNoise) {
             errors += "Roadmap-only fingerprint controls cannot be saved as active protections in this release."
         }
@@ -112,8 +112,18 @@ object BulkProfileValidator {
         if (draft.timezoneMode == "CUSTOM" && draft.customTimezone !in java.util.TimeZone.getAvailableIDs()) {
             errors += "Enter a valid IANA timezone identifier."
         }
+        if (draft.timezoneMode == "IP" && draft.customTimezone.isNotBlank() &&
+            draft.customTimezone !in java.util.TimeZone.getAvailableIDs()
+        ) {
+            errors += "Enter a valid IANA timezone identifier for the Auto (IP-based) fallback, or leave it blank."
+        }
         if (draft.languageMode == "CUSTOM" && !draft.customLanguage.matches(Regex("^[a-zA-Z]{2,8}(-[a-zA-Z0-9]{1,8})*$"))) {
             errors += "Enter a valid language tag such as en-US."
+        }
+        if (draft.languageMode == "IP" && draft.customLanguage.isNotBlank() &&
+            !draft.customLanguage.matches(Regex("^[a-zA-Z]{2,8}(-[a-zA-Z0-9]{1,8})*$"))
+        ) {
+            errors += "Enter a valid language tag such as en-US for the Auto (IP-based) fallback, or leave it blank."
         }
         return errors.distinct()
     }

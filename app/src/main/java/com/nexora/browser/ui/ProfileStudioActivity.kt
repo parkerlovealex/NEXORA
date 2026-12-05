@@ -448,8 +448,10 @@ class ProfileStudioActivity : AppCompatActivity() {
                     remark = remark.trim(),
                     targetOs = record.targetOs,
                     userAgentMode = if (uaSource == "AUTO") "AUTO" else "CUSTOM",
-                    timezoneMode = "DEVICE",
-                    languageMode = if (profileLanguage == defaultLanguage) "DEVICE" else "CUSTOM",
+                    // New profiles default to Auto (IP-based); the batch locale
+                    // stays stored as the language fallback.
+                    timezoneMode = "IP",
+                    languageMode = "IP",
                     webrtcMode = "DISABLED",
                     mediaDevicesNoise = false,
                     clientRectsNoise = false,

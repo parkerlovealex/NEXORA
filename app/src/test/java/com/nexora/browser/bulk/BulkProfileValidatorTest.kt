@@ -70,14 +70,31 @@ class BulkProfileValidatorTest {
             it.contains("supported WebRTC API mode")
         })
 
+        // IP-based modes are implemented now and must validate; an invalid
+        // fallback value in IP mode is still rejected.
         val ipTimezone = draft().apply { timezoneMode = "IP" }
-        assertTrue(BulkProfileValidator.validate(ipTimezone, emptyList(), presets, emptyList()).any {
-            it.contains("Device or Custom timezone")
+        assertFalse(BulkProfileValidator.validate(ipTimezone, emptyList(), presets, emptyList()).any {
+            it.contains("timezone mode")
         })
 
         val ipLanguage = draft().apply { languageMode = "IP" }
-        assertTrue(BulkProfileValidator.validate(ipLanguage, emptyList(), presets, emptyList()).any {
-            it.contains("Device or Custom language")
+        assertFalse(BulkProfileValidator.validate(ipLanguage, emptyList(), presets, emptyList()).any {
+            it.contains("language mode")
+        })
+
+        val badIpFallback = draft().apply {
+            timezoneMode = "IP"
+            customTimezone = "Not/AZone"
+            languageMode = "IP"
+            customLanguage = "not a tag"
+        }
+        val badIpErrors = BulkProfileValidator.validate(badIpFallback, emptyList(), presets, emptyList())
+        assertTrue(badIpErrors.any { it.contains("Auto (IP-based) fallback") })
+        assertTrue(badIpErrors.count { it.contains("Auto (IP-based) fallback") } == 2)
+
+        val unknownTimezone = draft().apply { timezoneMode = "GPS" }
+        assertTrue(BulkProfileValidator.validate(unknownTimezone, emptyList(), presets, emptyList()).any {
+            it.contains("Auto (IP-based), Device or Custom timezone")
         })
 
         val pendingProtection = draft().apply { mediaDevicesNoise = true }
@@ -98,12 +115,13 @@ class BulkProfileValidatorTest {
         }
         val reset = draft.normalizeUnavailableSelections()
         assertEquals("DISABLED", draft.webrtcMode)
-        assertEquals("DEVICE", draft.timezoneMode)
-        assertEquals("DEVICE", draft.languageMode)
+        // IP-based timezone/language are implemented and survive normalization.
+        assertEquals("IP", draft.timezoneMode)
+        assertEquals("IP", draft.languageMode)
         assertFalse(draft.mediaDevicesNoise)
         assertFalse(draft.clientRectsNoise)
         assertFalse(draft.speechSynthesisNoise)
-        assertEquals(6, reset.size)
+        assertEquals(4, reset.size)
     }
 
 }

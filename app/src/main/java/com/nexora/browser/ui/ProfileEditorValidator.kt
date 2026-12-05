@@ -85,25 +85,36 @@ object ProfileEditorValidator {
             }
         }
 
-        if (profile.timezoneMode !in setOf("DEVICE", "CUSTOM")) {
-            errors += "Choose Device or Custom timezone mode."
+        if (profile.timezoneMode !in setOf("DEVICE", "CUSTOM", "IP")) {
+            errors += "Choose Auto (IP-based), Device or Custom timezone mode."
         }
         if (profile.timezoneMode == "CUSTOM" &&
             (profile.timezoneId.isBlank() || profile.timezoneId !in TimeZone.getAvailableIDs())
         ) {
             errors += "Enter a valid IANA timezone identifier."
         }
+        if (profile.timezoneMode == "IP" &&
+            profile.timezoneId.isNotBlank() && profile.timezoneId !in TimeZone.getAvailableIDs()
+        ) {
+            errors += "Enter a valid IANA timezone identifier for the Auto (IP-based) fallback, or leave it blank."
+        }
         if (profile.timezoneMode == "DEVICE" && profile.timezoneId.isNotBlank()) {
             errors += "Device timezone mode must not contain a custom timezone."
         }
 
-        if (profile.languageMode !in setOf("DEVICE", "CUSTOM")) {
-            errors += "Choose Device or Custom language mode."
+        if (profile.languageMode !in setOf("DEVICE", "CUSTOM", "IP")) {
+            errors += "Choose Auto (IP-based), Device or Custom language mode."
         }
         if (profile.languageMode == "CUSTOM" &&
             !profile.language.matches(Regex("^[a-zA-Z]{2,8}(-[a-zA-Z0-9]{1,8})*$"))
         ) {
             errors += "Enter a valid language tag such as en-US."
+        }
+        if (profile.languageMode == "IP" &&
+            profile.language.isNotBlank() &&
+            !profile.language.matches(Regex("^[a-zA-Z]{2,8}(-[a-zA-Z0-9]{1,8})*$"))
+        ) {
+            errors += "Enter a valid language tag such as en-US for the Auto (IP-based) fallback."
         }
 
         if (profile.webrtcMode !in setOf("DISABLED", "REAL_IP")) {

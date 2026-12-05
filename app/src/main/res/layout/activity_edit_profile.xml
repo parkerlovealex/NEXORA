@@ -569,7 +569,7 @@
                         android:layout_height="48dp"
                         android:layout_marginTop="4dp"
                         android:background="@drawable/omnibox_bg"
-                        android:hint="Custom IANA timezone, e.g. Asia/Tokyo"
+                        android:hint="IANA timezone, e.g. Asia/Tokyo (fallback in Auto mode)"
                         android:inputType="text"
                         android:maxLines="1"
                         android:paddingStart="12dp"
@@ -583,7 +583,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Partial JavaScript-level override: Intl timezone labels and Date.getTimezoneOffset change, but native local Date getters still use the Android device timezone."
+                        android:text="Partial JavaScript-level override: Intl timezone labels and Date.getTimezoneOffset change, but native local Date getters still use the Android device timezone. Auto (IP-based) resolves the zone from the profile's own exit IP at every launch — through its proxy when one is set, never around it — and uses the field above as the fallback when a lookup is unavailable."
                         android:textColor="@color/nexora_muted"
                         android:textSize="11sp"
                         android:visibility="gone" />
@@ -646,7 +646,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="JavaScript-level only: changes navigator.language and navigator.languages. It does not change Android locale or the HTTP Accept-Language header."
+                        android:text="JavaScript-level only: changes navigator.language and navigator.languages. It does not change Android locale or the HTTP Accept-Language header. Auto (IP-based) resolves the language from the profile's own exit IP at every launch; the tag above is the fallback when a lookup is unavailable."
                         android:textColor="@color/nexora_muted"
                         android:textSize="11sp"
                         android:visibility="gone" />
