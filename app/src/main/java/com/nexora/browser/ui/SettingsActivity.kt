@@ -69,17 +69,11 @@ class SettingsActivity : AppCompatActivity() {
             )
         }
 
-        binding.switchSoundEffects.isChecked =
-            prefs.getBoolean(NexoraApp.KEY_SOUND_EFFECTS, true)
         binding.switchHapticFeedback.isChecked =
             prefs.getBoolean(NexoraApp.KEY_HAPTIC_FEEDBACK, true)
         binding.switchDownloadNotifications.isChecked =
             prefs.getBoolean(NexoraApp.KEY_DOWNLOAD_NOTIFICATIONS, true)
 
-        binding.switchSoundEffects.setOnCheckedChangeListener { _, checked ->
-            prefs.edit().putBoolean(NexoraApp.KEY_SOUND_EFFECTS, checked).apply()
-            UiFeedback.install(binding.root)
-        }
         binding.switchHapticFeedback.setOnCheckedChangeListener { _, checked ->
             prefs.edit().putBoolean(NexoraApp.KEY_HAPTIC_FEEDBACK, checked).apply()
         }
