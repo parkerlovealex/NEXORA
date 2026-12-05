@@ -48,7 +48,13 @@ data class BrowserProfile(
     var lastUsedAt: Long = 0L,
     /** In-memory state only. The store retains the original encrypted row until it can be read. */
     val proxyCredentialsLocked: Boolean = false,
-    var manualSafariVersion: String = ""
+    var manualSafariVersion: String = "",
+    /**
+     * Explicit browser version chosen at creation (Chrome on Android, Safari on
+     * iOS emulation). Blank keeps the legacy behaviour: the installed WebView
+     * Chromium version on Android, the preset/manual Safari version on iOS.
+     */
+    var browserVersion: String = ""
 ) {
     /** Key used for the androidx.webkit per-profile data store. */
     val webViewProfileKey: String get() = "nx_" + id.take(8)
@@ -64,6 +70,7 @@ data class BrowserProfile(
         o.putOpt("ramGb", ramGb.takeIf { it > 0 })
         o.putOpt("storageGb", storageGb.takeIf { it > 0 })
         o.putOpt("manualSafariVersion", manualSafariVersion.takeIf { it.isNotEmpty() })
+        o.putOpt("browserVersion", browserVersion.takeIf { it.isNotEmpty() })
         o.put("userAgent", userAgent)
         o.put("proxyType", proxyType)
         o.put("proxyHost", proxyHost)
@@ -109,6 +116,7 @@ data class BrowserProfile(
             ramGb = o.optInt("ramGb").coerceAtLeast(0),
             storageGb = o.optInt("storageGb").coerceAtLeast(0),
             manualSafariVersion = o.optString("manualSafariVersion"),
+            browserVersion = o.optString("browserVersion"),
             userAgent = o.optString("userAgent"),
             proxyType = o.optString("proxyType", "NONE"),
             proxyHost = o.optString("proxyHost"),
