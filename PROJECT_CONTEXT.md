@@ -486,3 +486,14 @@ The ChatGPT "User-Agent Studio v2.0" package was audited and applied on the owne
 ## Addendum — API-unavailable notice hidden (2026-12-05, Muse, owner decision)
 
 The owner asked to hide the "The live API is unavailable. NEXORA is using the bundled device catalog." notice. In `web/app.js`, `updateCatalogNotice()` no longer adds that message — the bundled-catalog fallback is the normal state of the static site, not an error. The two genuine error notices (desktop catalog / template catalog failed to load) are UNCHANGED and still show if those files fail. Behaviour is otherwise identical; the header data badge still shows the active catalog. app.js cache token bumped to `20261205-v2b`. Verified in a local run: notice hidden and empty in the bundled state, generation unaffected, smoke suite passes.
+
+## Addendum — Atelier theme applied (2026-12-05, Muse)
+
+The ChatGPT "NEXORA Atelier" pack was audited and applied on the owner's order ("Update website using this one"). It is a THEME layer over the v2.0 flow, not a rebuild: `web/index.html` + `web/app.js` updated, NEW `web/premium.css` + `web/atelier.css`, legacy generator restyled via NEW `web/legacy-atelier.css` + updated `web/generator-legacy.html`. `styles.css`/`v2.css` unchanged.
+
+- Design: deep ink `#101C27` canvas, copper `#D98B65` as the only interaction accent, teal reserved for status; Manrope UI type + IBM Plex Mono for UA strings. **Default theme for first-time visitors is now DARK** (the pack changed the fallback; a saved visitor preference still wins).
+- app.js changes are only: expanded brand-icon aliases (macOS/iOS + Ubuntu/Debian/Fedora/Arch — icons only, no new templates), the dark default, and palette theme-color values.
+- **Fixes applied vs the pack (both recurring):** (1) ghost brand mark restored over the pack's "N" letter in both brand spots — FOURTH pack in a row; (2) the API-unavailable notice line was back in the pack's app.js (built from pre-fix code) — re-removed per the owner's 2026-12-05 decision; the two genuine catalog-error notices remain.
+- Pack data files were stale again (.7/.6) and were NOT pushed; live catalogs (.28.1/.28.2) untouched.
+- Verified pre-publish in jsdom against live catalogs: all five modes generate 10 cards with correct UA families, in-app Facebook = "Verified template" FBAV/588.0.0.42.55, no API notice text, zero JS errors; smoke suite passes. (Probe note: after a platform-mode click, allow ~0.5s before Generate — the step transition delays rendering.)
+- Pack notes preserved as `reports/website-atelier-notes-2026-12-05.md`. Tokens: premium.css `20261205-atelier`, atelier.css + legacy-atelier.css `20261205-precision`, app.js `20261205-atelier`.
