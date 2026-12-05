@@ -307,10 +307,13 @@ def validate_device(record: dict) -> list[str]:
         errors.append("id must use lowercase kebab-case")
     if not isinstance(record.get("cores"), int) or record.get("cores", 0) < 1:
         errors.append("cores must be a positive integer")
-    display = record.get("display") or {}
-    for field in ("w", "h", "dpr"):
-        if not isinstance(display.get(field), (int, float)) or display[field] <= 0:
-            errors.append(f"display.{field} must be greater than zero")
+    display = record.get("display")
+    if not isinstance(display, dict):
+        errors.append("display must be an object")
+    else:
+        for field in ("w", "h", "dpr"):
+            if not isinstance(display.get(field), (int, float)) or display[field] <= 0:
+                errors.append(f"display.{field} must be greater than zero")
     for field in ("ramGb", "storageGb"):
         values = record.get(field)
         if not isinstance(values, list) or not values:
@@ -703,16 +706,23 @@ async def lifespan(application):
 
 app = FastAPI(title="NEXORA Next API", version="1.0.0", description="Public device compatibility data and private AI-assisted control plane", lifespan=lifespan)
 origins = [x.strip() for x in os.getenv("CORS_ORIGINS", "*").split(",") if x.strip()]
-app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=False, allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"], allow_headers=["Authorization", "Content-Type"])
+app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=False, allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"], allow_headers=["Authorization", "Content-Type"])
 
 _login_attempts: dict[str, list[float]] = {}
 _api_windows: dict[str, list[float]] = {}
+
+def _prune_windows(store: dict[str, list[float]], window: float, now: float) -> None:
+    stale = [key for key, stamps in store.items() if not stamps or now - max(stamps) >= window]
+    for key in stale:
+        del store[key]
 
 @app.middleware("http")
 async def security_headers_and_login_throttle(request, call_next):
     if request.url.path.startswith("/api/"):
         ip = request.client.host if request.client else "unknown"
         now = time.time()
+        _prune_windows(_login_attempts, 300, now)
+        _prune_windows(_api_windows, 60, now)
         if request.url.path == "/api/v1/admin/login":
             attempts = [stamp for stamp in _login_attempts.get(ip, []) if now - stamp < 300]
             if len(attempts) >= 8:
@@ -752,12 +762,24 @@ def public_data(db: Session = Depends(get_db)):
     return result
 
 
+def _verified_app_version(value) -> bool:
+    """An app version counts as verified only with provenance: a real
+    version string and the upstream quote that substantiates it."""
+    if not isinstance(value, dict):
+        return False
+    version = value.get("version")
+    if not isinstance(version, str) or not re.fullmatch(r"\d+(?:\.\d+)+(?:[-+][0-9A-Za-z.-]+)?", version.strip()):
+        return False
+    evidence = value.get("sourceEvidence")
+    return isinstance(evidence, dict) and bool(str(evidence.get("quote") or "").strip())
+
+
 @app.get("/api/v1/stats")
 def public_stats(db: Session = Depends(get_db)):
     rows = db.scalars(select(Device)).all()
     meta = get_meta(db)
     apps = meta.get("apps", {})
-    known = sum(1 for value in apps.values() if value)
+    known = sum(1 for value in apps.values() if _verified_app_version(value))
     return {"devices": len(rows), "android": sum(1 for r in rows if r.platform == "android"), "ios": sum(1 for r in rows if r.platform == "ios_emulation"), "applications": len(apps), "verifiedAppVersions": known, "missingAppVersions": len(apps) - known, "dataVersion": meta.get("dataVersion"), "updatedAt": meta.get("updatedAt")}
 
 
@@ -809,15 +831,18 @@ def create_device(body: DeviceBody, db: Session = Depends(get_db), actor: str = 
 def update_device(device_id: str, body: DeviceBody, db: Session = Depends(get_db), actor: str = Depends(require_admin)):
     row = db.get(Device, device_id)
     if not row: raise HTTPException(status_code=404, detail="Device not found")
-    errors = validate_device(body.record)
-    source_url = body.record.get("source_url") or row.source_url
+    # An edit is a patch over the stored record: fields the edit omits keep
+    # their stored values instead of being silently discarded.
+    merged_record = {**(row.record or {}), **body.record}
+    errors = validate_device(merged_record)
+    source_url = merged_record.get("source_url") or row.source_url
     if source_url:
         try: validate_official_source_url(source_url)
         except ValueError as exc: errors.append(str(exc))
     if errors: raise HTTPException(status_code=422, detail={"message": "Device validation failed", "errors": errors})
-    new_id = body.record["id"]
+    new_id = merged_record["id"]
     if new_id != device_id and db.get(Device, new_id): raise HTTPException(status_code=409, detail="New device ID already exists")
-    record, complete = verified_device_record(body.record, body.platform, source_url, row)
+    record, complete = verified_device_record(merged_record, body.platform, source_url, row)
     row.id = new_id; row.platform = body.platform; row.brand = record["brand"]; row.model = record["model"]
     row.record = record; row.source_url = source_url; row.source_status = "admin_verified" if complete else "partial"
     row.updated_at = utcnow()
@@ -912,6 +937,7 @@ def decide_proposal(proposal_id: int, decision: str = Query(pattern="^(approve|r
             source_url = record.get("source_url") or evidence.get("url")
             record, _ = verified_device_record(record, platform, source_url)
             db.add(Device(id=record["id"], platform=platform, brand=record["brand"], model=record["model"], record=record, source_url=source_url, source_status="ai_verified"))
+            bump_and_save_meta(db, get_meta(db))
         elif proposal.kind in {"app_version", "chrome_version"}:
             version = p.get("version", "")
             chrome = proposal.kind == "chrome_version"
@@ -985,5 +1011,16 @@ def export_audit(db: Session = Depends(get_db), actor: str = Depends(require_adm
 
 # Serve the public frontend from the same origin for simple local deployments.
 # On Vercel, deploy /web separately and point NEXORA_CONFIG.apiBase at this API.
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+
+
+@app.get("/admin")
+def admin_entry():
+    # The admin UI is the main page in admin mode (the frontend keys off the
+    # /admin path). Vercel rewrites /admin to /; the single-process setup
+    # needs the equivalent route or the static mount answers 404.
+    return FileResponse(ROOT / "web" / "index.html")
+
+
 app.mount("/", StaticFiles(directory=str(ROOT / "web"), html=True), name="web")
