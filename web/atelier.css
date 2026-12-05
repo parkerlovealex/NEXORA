@@ -1,0 +1,651 @@
+
+/* NEXORA Atelier — precision browser-lab interface
+   Distinctive material language: deep ink, instrument slate, porcelain, copper signal.
+   Configuration and output stay visible together on wide screens. */
+
+:root {
+  color-scheme: dark;
+  --nx-bg: #101c27;
+  --nx-panel: #172532;
+  --nx-panel-2: #1c2b38;
+  --nx-panel-3: #223542;
+  --nx-line: #304452;
+  --nx-line-strong: #49616d;
+  --nx-text: #e9f0ef;
+  --nx-muted: #a3b6b8;
+  --nx-soft: #789096;
+  --nx-accent: #d98b65;
+  --nx-accent-strong: #e8a07b;
+  --nx-accent-soft: rgba(217, 139, 101, .13);
+  --nx-teal: #78b7a7;
+  --nx-good: #78b7a7;
+  --nx-warn: #e5bc79;
+  --nx-bad: #ed8e86;
+  --nx-shadow: 0 14px 34px rgba(0, 0, 0, .18);
+  --nx-glow: 0 0 0 1px rgba(217, 139, 101, .08);
+  --nx-radius: 12px;
+  font-family: "Manrope", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+}
+body:not(.theme-light) {
+  color-scheme: dark;
+  --nx-bg: #101c27;
+  --nx-panel: #172532;
+  --nx-panel-2: #1c2b38;
+  --nx-panel-3: #223542;
+  --nx-line: #304452;
+  --nx-line-strong: #49616d;
+  --nx-text: #e9f0ef;
+  --nx-muted: #a3b6b8;
+  --nx-soft: #789096;
+  --nx-accent: #d98b65;
+  --nx-accent-strong: #e8a07b;
+  --nx-accent-soft: rgba(217, 139, 101, .13);
+  --nx-teal: #78b7a7;
+  --nx-good: #78b7a7;
+  --nx-warn: #e5bc79;
+  --nx-bad: #ed8e86;
+  --nx-shadow: 0 14px 34px rgba(0, 0, 0, .18);
+}
+body.theme-light {
+  color-scheme: light;
+  --nx-bg: #e9f0ef;
+  --nx-panel: #f7faf8;
+  --nx-panel-2: #e1ebe8;
+  --nx-panel-3: #d5e2de;
+  --nx-line: #cbd8d4;
+  --nx-line-strong: #9fb3ad;
+  --nx-text: #172932;
+  --nx-muted: #526a70;
+  --nx-soft: #72888a;
+  --nx-accent: #a95635;
+  --nx-accent-strong: #91482d;
+  --nx-accent-soft: rgba(169, 86, 53, .11);
+  --nx-teal: #287d70;
+  --nx-good: #287d70;
+  --nx-warn: #8b641e;
+  --nx-bad: #b84e4b;
+  --nx-shadow: 0 12px 30px rgba(24, 49, 53, .08);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body, button, input, select, textarea {
+  font-family: "Manrope", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+}
+body {
+  background: var(--nx-bg);
+  color: var(--nx-text);
+  font-size: 13px;
+  letter-spacing: -.012em;
+}
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+:focus-visible {
+  outline: 2px solid var(--nx-accent);
+  outline-offset: 3px;
+}
+::selection { background: var(--nx-accent-soft); color: var(--nx-text); }
+
+/* Frame and navigation */
+.app-shell, .main-column { background: var(--nx-bg); }
+.sidebar {
+  width: 226px;
+  padding: 22px 14px 14px;
+  background: var(--nx-panel);
+  border-right: 1px solid var(--nx-line);
+  box-shadow: none;
+}
+.main-column { margin-left: 226px; }
+.brand { padding: 0 8px 20px; gap: 11px; }
+.brand-mark, .topbar-brand-mark {
+  width: 36px; height: 36px; border-radius: 9px;
+  background: var(--nx-panel-3);
+  border: 1px solid var(--nx-line-strong);
+  color: var(--nx-accent);
+  box-shadow: inset 3px 0 0 var(--nx-accent);
+}
+.brand-mark svg, .topbar-brand-mark svg { width: 20px; height: 20px; }
+.brand-copy strong { color: var(--nx-text); font-size: 14px; letter-spacing: .12em; font-weight: 800; }
+.brand-copy small { color: var(--nx-soft); font-size: 8px; letter-spacing: .09em; }
+.workspace-switcher {
+  min-height: 54px; margin: 0 1px 22px; padding: 9px;
+  border: 1px solid var(--nx-line); border-radius: 9px;
+  background: var(--nx-panel-2);
+}
+.workspace-icon { background: var(--nx-accent-soft); color: var(--nx-accent); border-radius: 8px; }
+.workspace-switcher strong { color: var(--nx-text); font-size: 11px; }
+.workspace-switcher small { color: var(--nx-muted); font-size: 9px; }
+.nav { gap: 4px; }
+.nav-label {
+  padding: 0 10px 7px; color: var(--nx-soft);
+  font-size: 9px; font-weight: 700; letter-spacing: .08em;
+}
+.nav-item {
+  min-height: 40px; padding: 0 10px; gap: 10px;
+  border-radius: 7px; color: var(--nx-muted);
+  font-size: 11.5px; font-weight: 600;
+}
+.nav-item:hover { background: var(--nx-panel-2); color: var(--nx-text); }
+.nav-item.active {
+  background: var(--nx-accent-soft); color: var(--nx-accent);
+  box-shadow: inset 2px 0 0 var(--nx-accent);
+}
+.nav-icon { width: 18px; height: 18px; color: currentColor; }
+.nav-icon svg { width: 17px; height: 17px; }
+.api-health { padding: 10px; background: var(--nx-panel-2); border: 1px solid var(--nx-line); border-radius: 8px; }
+.sidebar-foot { color: var(--nx-soft); font-size: 8px; letter-spacing: .08em; }
+.topbar {
+  height: 64px; padding: 0 clamp(16px, 2vw, 30px);
+  background: var(--nx-panel); border-bottom: 1px solid var(--nx-line);
+  backdrop-filter: none;
+}
+.topbar-left, .topbar-actions { gap: 12px; }
+.topbar-brand strong { color: var(--nx-text); letter-spacing: .11em; font-size: 12px; }
+.topbar-brand small { color: var(--nx-soft); font-size: 8px; letter-spacing: .08em; }
+.breadcrumbs { color: var(--nx-soft); font-size: 10px; }
+.breadcrumbs strong { color: var(--nx-text); }
+.catalog-status {
+  border: 1px solid var(--nx-line); border-radius: 8px;
+  background: var(--nx-panel-2); padding: 7px 10px;
+}
+.catalog-status strong { color: var(--nx-text); font-size: 10px; }
+.catalog-status small { color: var(--nx-soft); font-size: 8px; }
+.data-status { color: var(--nx-muted); font-size: 8px; letter-spacing: .06em; }
+.icon-button {
+  width: 36px; height: 36px; border: 1px solid var(--nx-line);
+  border-radius: 8px; background: var(--nx-panel-2); color: var(--nx-muted);
+}
+.icon-button:hover { border-color: var(--nx-accent); color: var(--nx-accent); background: var(--nx-accent-soft); }
+.admin-chip { border: 1px solid var(--nx-line); border-radius: 8px; background: var(--nx-panel-2); }
+
+/* Page-level layout */
+.content { max-width: none; padding: 24px clamp(18px, 2.2vw, 34px) 28px; }
+.view { color: var(--nx-text); }
+.studio-heading {
+  min-height: 58px; margin: 0 1px 13px; padding: 0 2px 11px;
+  border-bottom: 1px solid var(--nx-line); align-items: center;
+}
+.studio-heading .eyebrow {
+  color: var(--nx-teal); font-size: 9px; letter-spacing: .04em;
+  font-weight: 700; text-transform: none;
+}
+.studio-heading h1 {
+  margin: 3px 0 2px; color: var(--nx-text);
+  font-size: clamp(21px, 1.9vw, 27px); line-height: 1.12;
+  font-weight: 750; letter-spacing: -.045em;
+}
+.studio-heading p { color: var(--nx-muted); font-size: 10.5px; line-height: 1.45; }
+.studio-heading-meta { gap: 7px; }
+.studio-live, .studio-limit {
+  padding: 6px 9px; border-radius: 7px;
+  border: 1px solid var(--nx-line); background: var(--nx-panel-2);
+  color: var(--nx-muted); font: 650 8px "IBM Plex Mono", monospace;
+  letter-spacing: 0;
+}
+.studio-limit { color: var(--nx-accent); background: var(--nx-accent-soft); border-color: transparent; }
+.ua-catalog-notice { margin: 0 0 10px; border-radius: 8px; }
+
+/* Generator: a fixed instrument bench on wide displays */
+@media (min-width: 1280px) {
+  body:has(#view-generator.active) { overflow: hidden; }
+  .main-column:has(#view-generator.active) {
+    height: 100dvh; min-height: 0; overflow: hidden;
+  }
+  .content:has(#view-generator.active) {
+    height: calc(100dvh - 64px); min-height: 0;
+    padding: 15px 20px 16px; overflow: hidden;
+  }
+  #view-generator.active {
+    display: flex; flex-direction: column;
+    height: 100%; min-height: 0; overflow: hidden;
+  }
+  .studio-heading { flex: none; min-height: 50px; margin-bottom: 10px; padding-bottom: 9px; }
+  .studio-heading h1 { font-size: 23px; }
+  .ua-workspace {
+    flex: 1; min-height: 0; height: 100%; overflow: hidden;
+    display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(370px, .84fr);
+    align-items: stretch; gap: 13px;
+  }
+  .ua-step-rail { display: none !important; }
+  #uaGenerator[data-experience="desktop"] .ua-config-column {
+    grid-column: 1 !important; grid-row: 1 !important; display: grid !important;
+  }
+  .ua-config-column {
+    min-width: 0; min-height: 0; height: 100%;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-auto-rows: max-content; align-content: start; gap: 9px;
+    overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+    padding: 0 4px 5px 0; scrollbar-width: thin;
+    scrollbar-color: var(--nx-line-strong) transparent;
+  }
+  .ua-config-column::-webkit-scrollbar, .ua-results-list::-webkit-scrollbar { width: 7px; }
+  .ua-config-column::-webkit-scrollbar-thumb, .ua-results-list::-webkit-scrollbar-thumb {
+    background: var(--nx-line-strong); border-radius: 20px;
+  }
+  .ua-config-column > [data-ua-step="target"] { grid-column: 1 / -1; }
+  .ua-config-column > #uaMobileDeviceCard { grid-column: 1; }
+  .ua-config-column > #uaDesktopOsCard { grid-column: 1; }
+  .ua-config-column > [data-ua-step="browsers"] { grid-column: 2; grid-row: 2 / span 2; align-self: stretch; }
+  .ua-config-column > .advanced-card { grid-column: 1 / -1; }
+  .ua-config-column > .ua-generate-bar { grid-column: 1 / -1; }
+  .ua-config-column .ua-disclaimer { display: none !important; }
+  .ua-config-column [data-ua-step] { display: block !important; }
+  .ua-config-column .hidden { display: none !important; }
+  .ua-config-column .ua-card {
+    min-width: 0; padding: 13px 14px;
+    border: 1px solid var(--nx-line); border-radius: 10px;
+    background: var(--nx-panel); box-shadow: none;
+  }
+  .ua-config-summary { display: none !important; }
+  #uaGenerator[data-experience="desktop"] .ua-results-column {
+    grid-column: 2 !important; grid-row: 1 !important;
+    position: relative !important; top: auto !important;
+  }
+  .ua-results-column {
+    position: relative; top: auto; min-width: 0; min-height: 0;
+    height: 100%; max-height: none; display: block; overflow: hidden;
+  }
+  .ua-results-card {
+    display: flex !important; flex-direction: column;
+    height: 100%; max-height: none; min-height: 0; overflow: hidden;
+    padding: 14px; border: 1px solid var(--nx-line);
+    border-left: 2px solid var(--nx-accent); border-radius: 10px;
+    background: var(--nx-panel); box-shadow: none;
+  }
+  .results-heading { flex: none; align-items: center; }
+  .results-heading .eyebrow { color: var(--nx-teal); }
+  .results-heading h2 { margin: 2px 0; font-size: 17px; }
+  .results-heading p { margin: 0; font-size: 9px; }
+  .results-edit-setup { display: none !important; }
+  .results-summary {
+    flex: none; grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 5px; margin: 10px 0 8px;
+  }
+  .results-summary > div {
+    min-width: 0; padding: 7px 5px; gap: 2px;
+    border: 1px solid var(--nx-line); border-radius: 6px;
+    background: var(--nx-panel-2);
+  }
+  .results-summary span { font-size: 7px; letter-spacing: 0; color: var(--nx-soft); }
+  .results-summary strong { font: 650 15px "IBM Plex Mono", monospace; color: var(--nx-text); }
+  .result-filters {
+    flex: none; display: flex; gap: 5px; flex-wrap: nowrap;
+    overflow-x: auto; margin: 0 0 8px; padding-bottom: 3px;
+    scrollbar-width: none;
+  }
+  .result-filters::-webkit-scrollbar { display: none; }
+  .result-filters button {
+    flex: 0 0 auto; min-height: 27px; padding: 4px 9px;
+    border: 1px solid var(--nx-line); border-radius: 6px;
+    background: transparent; color: var(--nx-muted); font-size: 8px;
+  }
+  .result-filters button.active {
+    border-color: var(--nx-accent); background: var(--nx-accent-soft); color: var(--nx-accent);
+  }
+  .ua-results-empty {
+    flex: 1; min-height: 130px; display: grid; align-content: center;
+    padding: 20px; border: 1px dashed var(--nx-line-strong);
+    border-radius: 8px; background: var(--nx-panel-2);
+  }
+  .empty-orbit {
+    width: 46px; height: 46px; margin-bottom: 12px;
+    border: 1px solid var(--nx-line-strong); border-radius: 9px;
+    box-shadow: none; background: var(--nx-accent-soft); color: var(--nx-accent);
+    font: 700 12px "IBM Plex Mono", monospace;
+  }
+  .ua-results-empty strong { font-size: 12px; }
+  .ua-results-empty p { color: var(--nx-muted); font-size: 9px; }
+  #uaGenerator[data-experience="desktop"] .ua-results-list {
+    grid-template-columns: 1fr !important; max-height: none !important; min-height: 120px !important;
+  }
+  .ua-results-list {
+    flex: 1; min-height: 120px; max-height: none; overflow: auto;
+    grid-template-columns: 1fr; align-content: start; gap: 7px;
+    padding: 0 4px 0 0;
+  }
+  .ua-result-item {
+    display: flex; flex-direction: column; gap: 5px;
+    padding: 9px; border: 1px solid var(--nx-line); border-radius: 8px;
+    background: var(--nx-panel-2); box-shadow: none; animation: none;
+  }
+  .ua-result-head { display: flex; align-items: center; gap: 8px; width: 100%; }
+  .ua-result-title { min-width: 0; flex: 1; }
+  .ua-result-title > strong { color: var(--nx-text); font-size: 10px; }
+  .ua-result-title > small { display: flex; align-items: center; gap: 5px; color: var(--nx-muted); font-size: 8px; }
+  .ua-result-meta { display: flex; align-items: center; gap: 6px; color: var(--nx-muted); font-size: 8px; }
+  .ua-result-meta b { color: var(--nx-text); }
+  .ua-result-string {
+    width: 100%; min-height: 64px; max-height: 110px; resize: vertical;
+    margin: 2px 0; padding: 8px;
+    border: 1px solid var(--nx-line); border-radius: 6px;
+    background: var(--nx-bg); color: var(--nx-text);
+    font: 9px/1.55 "IBM Plex Mono", monospace;
+    overflow-wrap: anywhere; white-space: pre-wrap;
+  }
+  .ua-result-foot {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 5px 9px;
+    color: var(--nx-soft); font-size: 7px;
+  }
+  .copy-one {
+    min-height: 28px; padding: 4px 9px; border: 1px solid var(--nx-line-strong);
+    border-radius: 6px; background: var(--nx-panel); color: var(--nx-accent);
+    font-size: 8px; font-weight: 700;
+  }
+  .copy-one:hover { border-color: var(--nx-accent); background: var(--nx-accent-soft); }
+  .ua-result-actions {
+    flex: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px; margin-top: 9px;
+  }
+  .copy-all-button { grid-column: 1 / -1; min-height: 36px; font-size: 10px; }
+  .export-row { grid-column: 1 / -1; grid-template-columns: minmax(0,1fr) auto; gap: 6px; }
+  .export-row .form-control, .saved-batches select {
+    min-height: 32px; border: 1px solid var(--nx-line-strong);
+    border-radius: 6px; background: var(--nx-panel-2); color: var(--nx-text);
+    font-size: 9px; padding: 0 8px;
+  }
+  .export-row .button-secondary { min-width: 88px; min-height: 32px; }
+  .save-set-button { grid-column: 1 / -1; min-height: 30px; }
+  .saved-batches {
+    flex: none; display: grid; grid-template-columns: 110px minmax(0,1fr);
+    align-items: center; gap: 8px; margin-top: 9px; padding-top: 8px;
+    border-top: 1px solid var(--nx-line);
+  }
+  .saved-batches-head { margin: 0; display: flex; flex-direction: column; gap: 1px; }
+  .saved-batches-head span { color: var(--nx-muted); font-size: 8px; letter-spacing: 0; }
+  .saved-batches-head small { color: var(--nx-soft); font-size: 7px; }
+  .saved-batches-controls { display: flex; gap: 5px; min-width: 0; }
+  .saved-batches select { min-width: 0; flex: 1; }
+  .ua-generate-bar {
+    display: flex !important; position: static; margin: 0;
+    padding: 9px 11px; border: 1px solid var(--nx-line-strong);
+    border-radius: 8px; background: var(--nx-panel-2); box-shadow: none;
+  }
+  .ua-generate-bar .eyebrow { color: var(--nx-teal); font-size: 7px; letter-spacing: 0; }
+  .ua-generate-bar strong { color: var(--nx-text); font: 600 9px "IBM Plex Mono", monospace; }
+  .ua-generate-button { min-height: 34px; padding: 0 13px; border-radius: 6px; }
+  .ua-generate-button .generate-arrow { display: none; }
+}
+
+/* Compact controls and material language */
+.ua-section-head { margin-bottom: 10px; }
+.ua-section-title { gap: 9px; }
+.ua-section-title h2 { color: var(--nx-text); font-size: 14px; font-weight: 750; letter-spacing: -.025em; }
+.ua-section-title p { color: var(--nx-muted); font-size: 9px; }
+.ua-step {
+  width: 27px; height: 27px; border-radius: 7px;
+  background: var(--nx-panel-2); color: var(--nx-accent);
+  border: 1px solid var(--nx-line); font: 650 9px "IBM Plex Mono", monospace;
+}
+.step-note { background: var(--nx-panel-2); color: var(--nx-soft); font-size: 7px; }
+.platform-switch {
+  display: grid; grid-template-columns: repeat(8, minmax(0,1fr));
+  gap: 4px; padding: 4px; border: 1px solid var(--nx-line);
+  border-radius: 8px; background: var(--nx-bg);
+}
+.platform-mode {
+  min-width: 0; min-height: 42px; display: flex;
+  flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; padding: 4px 2px; border: 1px solid transparent;
+  border-radius: 5px; background: transparent; color: var(--nx-muted);
+  font-size: 8px; font-weight: 700;
+}
+.platform-mode img { width: 16px; height: 16px; object-fit: contain; }
+.platform-mode:hover { background: var(--nx-panel-2); color: var(--nx-text); }
+.platform-mode.active {
+  border-color: var(--nx-accent); background: var(--nx-accent-soft);
+  color: var(--nx-accent); box-shadow: none;
+}
+.scope-helper { margin: 7px 1px 8px; color: var(--nx-soft); font-size: 8px; }
+.ua-platform-grid { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px; }
+.ua-platform-card {
+  min-width: 0; padding: 8px; border: 1px solid var(--nx-line);
+  border-radius: 7px; background: var(--nx-panel-2); box-shadow: none;
+}
+.platform-card-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.platform-symbol, .mini-platform {
+  width: 24px; height: 24px; border-radius: 6px;
+  background: var(--nx-panel); border: 1px solid var(--nx-line);
+}
+.platform-symbol img, .mini-platform img { width: 15px; height: 15px; object-fit: contain; }
+.platform-name { color: var(--nx-muted); font-size: 7px; font-weight: 800; letter-spacing: .04em; }
+.platform-live { margin-left: auto; color: var(--nx-teal); font-size: 6px; letter-spacing: 0; }
+.qty-control { gap: 5px; margin: 5px 0; }
+.qty-control button {
+  width: 25px; height: 25px; border: 1px solid var(--nx-line);
+  border-radius: 5px; background: var(--nx-panel); color: var(--nx-text);
+}
+.qty-control input {
+  width: 48px; height: 28px; color: var(--nx-text);
+  font: 650 18px "IBM Plex Mono", monospace;
+}
+.qty-range { height: 4px; }
+.qty-range input { accent-color: var(--nx-accent); }
+.ua-platform-card > small { margin-top: 4px; color: var(--nx-soft); font-size: 7px; }
+.batch-presets { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+.batch-presets > span { color: var(--nx-soft); font-size: 7px; }
+.batch-presets > div { display: flex; flex-wrap: wrap; gap: 4px; }
+.batch-presets button {
+  min-width: 30px; min-height: 24px; padding: 2px 6px;
+  border: 1px solid var(--nx-line); border-radius: 5px;
+  background: transparent; color: var(--nx-muted); font: 8px "IBM Plex Mono", monospace;
+}
+.batch-presets button.active { border-color: var(--nx-accent); background: var(--nx-accent-soft); color: var(--nx-accent); }
+.ua-total-row {
+  margin-top: 7px; padding: 7px 9px; border: 1px solid var(--nx-line);
+  border-radius: 6px; background: var(--nx-panel-2);
+}
+.ua-total-row strong { color: var(--nx-accent); font: 700 16px "IBM Plex Mono", monospace; }
+.ua-total-row > span:last-child { color: var(--nx-muted); font-size: 7px; }
+.batch-limit-note { margin: 5px 0 0; color: var(--nx-soft); font-size: 7px; }
+.distribution-grid { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 5px; }
+.distribution-option {
+  min-height: 67px; padding: 8px; gap: 3px;
+  border: 1px solid var(--nx-line); border-radius: 6px;
+  background: var(--nx-panel-2);
+}
+.distribution-option.selected { border-color: var(--nx-accent); background: var(--nx-accent-soft); box-shadow: none; }
+.distribution-icon { color: var(--nx-accent); font-size: 14px; }
+.distribution-option strong { color: var(--nx-text); font-size: 9px; }
+.distribution-option small { color: var(--nx-muted); font-size: 7px; line-height: 1.3; }
+.ua-device-picker, .in-app-panel {
+  max-height: 245px; overflow: hidden; padding: 9px;
+  border: 1px solid var(--nx-line); border-radius: 7px; background: var(--nx-panel-2);
+}
+.device-picker-head { gap: 7px; }
+.device-picker-head strong { color: var(--nx-text); font-size: 9px; }
+.device-picker-head small { color: var(--nx-muted); font-size: 7px; }
+.device-picker-actions button {
+  min-height: 25px; padding: 3px 7px; border: 1px solid var(--nx-line);
+  border-radius: 5px; background: var(--nx-panel); color: var(--nx-muted); font-size: 7px;
+}
+.device-search { min-height: 31px; border: 1px solid var(--nx-line-strong); border-radius: 5px; background: var(--nx-panel); }
+.device-search input { color: var(--nx-text); font-size: 9px; }
+.device-platform-tabs { gap: 4px; margin: 7px 0; }
+.device-tab { min-height: 28px; border-radius: 5px; font-size: 8px; }
+.device-tab img { width: 13px; height: 13px; }
+.ua-device-list { max-height: 118px; overflow-y: auto; scrollbar-width: thin; }
+.device-option {
+  min-height: 38px; padding: 5px 7px; border: 1px solid var(--nx-line);
+  border-radius: 5px; background: var(--nx-panel); color: var(--nx-text);
+}
+.device-option-copy b { color: var(--nx-text); font-size: 8px; }
+.device-option-copy small { color: var(--nx-muted); font-size: 7px; }
+.browser-platform-block { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--nx-line); }
+.browser-platform-title { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.browser-platform-title strong { color: var(--nx-text); font-size: 9px; }
+.browser-platform-title small { margin-left: auto; color: var(--nx-soft); font-size: 7px; }
+.browser-choice-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 5px; }
+.browser-choice {
+  min-height: 43px; padding: 5px 7px; gap: 6px;
+  border: 1px solid var(--nx-line); border-radius: 6px;
+  background: var(--nx-panel-2); color: var(--nx-text);
+}
+.browser-choice input { accent-color: var(--nx-accent); }
+.browser-choice:has(input:checked) {
+  border-color: var(--nx-accent); background: var(--nx-accent-soft); box-shadow: none;
+}
+.browser-logo { width: 22px; height: 22px; border-radius: 5px; background: var(--nx-panel); }
+.browser-logo img { width: 15px; height: 15px; object-fit: contain; }
+.browser-choice b { color: var(--nx-text); font-size: 8px; }
+.browser-choice small { color: var(--nx-muted); font-size: 7px; }
+.include-apps-toggle { min-height: 38px; padding: 7px 8px; border: 1px solid var(--nx-line); border-radius: 6px; background: var(--nx-panel-2); }
+.include-apps-copy strong { color: var(--nx-text); font-size: 8px; }
+.include-apps-copy small { color: var(--nx-muted); font-size: 7px; }
+.app-template-grid { max-height: 135px; overflow-y: auto; scrollbar-width: thin; }
+.advanced-card { border: 1px solid var(--nx-line); border-radius: 8px; background: var(--nx-panel); box-shadow: none; }
+.advanced-card > summary { min-height: 38px; padding: 8px 11px; cursor: pointer; }
+.advanced-card > summary strong { color: var(--nx-text); font-size: 9px; }
+.advanced-card > summary small { color: var(--nx-muted); font-size: 7px; }
+.advanced-chevron { color: var(--nx-accent); }
+.advanced-content { padding: 0 12px 12px; }
+.advanced-block { border-top: 1px solid var(--nx-line); padding: 10px 0; }
+.advanced-block-title { color: var(--nx-text); font-size: 9px; font-weight: 750; }
+.ua-os-grid, .locale-grid { gap: 7px; }
+.ua-card .field label { color: var(--nx-muted); font-size: 7px; letter-spacing: .02em; text-transform: none; }
+.ua-card .form-control, .form-control, .select-control {
+  min-height: 32px; border: 1px solid var(--nx-line-strong);
+  border-radius: 6px; background: var(--nx-panel-2); color: var(--nx-text);
+  font-size: 9px;
+}
+.ua-card input.form-control, .ua-card select.form-control { padding: 0 8px; }
+.ua-generate-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 8px 10px; margin-top: 0;
+  border: 1px solid var(--nx-line-strong); border-radius: 7px;
+  background: var(--nx-panel-2); box-shadow: none; backdrop-filter: none;
+}
+.ua-generate-bar .eyebrow { color: var(--nx-teal); font-size: 7px; letter-spacing: 0; }
+.ua-generate-bar strong { color: var(--nx-text); font: 650 9px "IBM Plex Mono", monospace; }
+.ua-generate-button {
+  min-height: 33px; padding: 0 13px; border: 1px solid var(--nx-accent);
+  border-radius: 6px; background: var(--nx-accent); color: #211b18;
+  box-shadow: none; font-size: 9px;
+}
+.ua-generate-button:hover { background: var(--nx-accent-strong); border-color: var(--nx-accent-strong); transform: none; }
+.ua-generate-button:disabled { opacity: .42; }
+
+/* Shared app and admin components */
+.button {
+  min-height: 36px; padding: 8px 12px; border-radius: 7px;
+  font-size: 10px; font-weight: 750; box-shadow: none;
+}
+.button-primary { background: var(--nx-accent); border-color: var(--nx-accent); color: #211b18; box-shadow: none; }
+.button-primary:hover { background: var(--nx-accent-strong); border-color: var(--nx-accent-strong); transform: none; }
+.button-secondary { background: var(--nx-panel-2); border-color: var(--nx-line-strong); color: var(--nx-text); }
+.button-secondary:hover { background: var(--nx-accent-soft); border-color: var(--nx-accent); color: var(--nx-accent); }
+.button-quiet { border-color: var(--nx-line); color: var(--nx-muted); }
+.panel, .stat-card, .welcome-panel, .activity-panel, .quick-panel, .admin-system-panel,
+.system-detail-card, .system-metric, .quick-card, .table-panel, .admin-card,
+.application-card, .compatibility-panel, .review-card, .assistant-panel,
+.audit-panel, .settings-panel {
+  background: var(--nx-panel); border-color: var(--nx-line); color: var(--nx-text);
+  box-shadow: none;
+}
+.panel p, .page-intro p, .muted, .stat-foot, .activity-summary small { color: var(--nx-muted); }
+.page-intro h1, .panel h2, .panel h3 { color: var(--nx-text); }
+.form-control, .select-control, input, textarea, select {
+  accent-color: var(--nx-accent);
+}
+.toast { border: 1px solid var(--nx-line-strong); border-radius: 7px; background: var(--nx-panel-3); color: var(--nx-text); }
+.modal { border: 1px solid var(--nx-line-strong); border-radius: 10px; background: var(--nx-panel); color: var(--nx-text); }
+.modal .form-control { background: var(--nx-panel-2); color: var(--nx-text); border-color: var(--nx-line-strong); }
+
+/* Tablet and phone retain the step navigator, with no horizontal page overflow. */
+@media (max-width: 1279px) {
+  .main-column { margin-left: 76px; }
+  .sidebar { width: 76px; padding: 18px 9px 12px; }
+  .brand { justify-content: center; padding: 0 0 20px; }
+  .brand-copy, .workspace-switcher, .nav-label, .sidebar-foot { display: none; }
+  .nav-item { justify-content: center; padding: 0; }
+  .nav-item:not(.active) { color: var(--nx-muted); }
+  .content { padding: 22px 20px 100px; }
+  .ua-workspace { display: flex; flex-direction: column; gap: 10px; height: auto; overflow: visible; }
+  .ua-step-rail {
+    display: block; position: static; width: 100%; margin: 0;
+    padding: 0 0 8px; border: 0; border-bottom: 1px solid var(--nx-line);
+    border-radius: 0; background: transparent; box-shadow: none;
+  }
+  .step-rail-heading, .ua-rail-summary, .ua-rail-footnote { display: none; }
+  .step-rail-list { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 3px; scrollbar-width: none; }
+  .step-rail-link { flex: 0 0 auto; }
+  .ua-step-link {
+    display: flex; flex: 0 0 auto; min-width: 110px; min-height: 38px;
+    gap: 6px; padding: 5px 8px; border: 1px solid var(--nx-line);
+    border-radius: 6px; background: var(--nx-panel); color: var(--nx-muted);
+  }
+  .ua-step-link-number { width: 23px; height: 23px; border-radius: 5px; font-size: 8px; }
+  .ua-step-link strong { font-size: 8px; }
+  .ua-step-link small, .ua-step-link i { display: none; }
+  .ua-config-column { display: block; min-height: 0; overflow: visible; }
+  #uaGenerator[data-experience="tablet"] .ua-config-column [data-ua-step],
+  #uaGenerator[data-experience="phone"] .ua-config-column [data-ua-step] { display: none; }
+  #uaGenerator[data-experience="tablet"][data-current-step="target"] .ua-config-column [data-ua-step="target"],
+  #uaGenerator[data-experience="phone"][data-current-step="target"] .ua-config-column [data-ua-step="target"],
+  #uaGenerator[data-experience="tablet"][data-current-step="coverage"] .ua-config-column [data-ua-step="coverage"],
+  #uaGenerator[data-experience="phone"][data-current-step="coverage"] .ua-config-column [data-ua-step="coverage"],
+  #uaGenerator[data-experience="tablet"][data-current-step="browsers"] .ua-config-column [data-ua-step="browsers"],
+  #uaGenerator[data-experience="phone"][data-current-step="browsers"] .ua-config-column [data-ua-step="browsers"],
+  #uaGenerator[data-experience="tablet"][data-current-step="options"] .ua-config-column [data-ua-step="options"],
+  #uaGenerator[data-experience="phone"][data-current-step="options"] .ua-config-column [data-ua-step="options"] { display: block; }
+  #uaGenerator[data-experience="tablet"] .ua-config-column [data-ua-step="coverage"] + [data-ua-step="coverage"],
+  #uaGenerator[data-experience="phone"] .ua-config-column [data-ua-step="coverage"] + [data-ua-step="coverage"] { margin-top: 10px; }
+  .ua-config-summary { display: none !important; }
+  #uaGenerator[data-experience="desktop"] .ua-wizard-controls { display: flex !important; }
+  .ua-results-column { position: static; display: block; max-height: none; }
+   .ua-results-card { display: none !important; max-height: none; flex-direction: column; }
+  .ua-results-column.is-results .ua-results-card { display: flex !important; }
+  #uaGenerator[data-experience="tablet"][data-current-step="results"] .ua-results-card,
+  #uaGenerator[data-experience="phone"][data-current-step="results"] .ua-results-card { display: flex !important; }
+  .ua-wizard-controls {
+    display: flex; position: fixed; left: 76px; right: 0; bottom: 0; z-index: 35;
+    min-height: 66px; padding: 8px 18px; margin: 0;
+    border-top: 1px solid var(--nx-line); background: var(--nx-panel);
+    box-shadow: 0 -8px 24px rgba(0,0,0,.08);
+  }
+  .ua-card, .ua-results-card { margin-bottom: 9px; padding: 14px; border-radius: 9px; box-shadow: none; }
+  .ua-generate-bar { display: none !important; }
+  .ua-platform-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .platform-switch { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  .browser-choice-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .ua-results-card { padding: 13px; }
+  .ua-results-list { max-height: 48vh; overflow: auto; }
+  .ua-result-item { background: var(--nx-panel-2); border-color: var(--nx-line); }
+  .ua-result-string { background: var(--nx-bg); color: var(--nx-text); font: 10px/1.5 "IBM Plex Mono", monospace; }
+  .ua-result-actions .button-primary { background: var(--nx-accent); border-color: var(--nx-accent); color: #211b18; }
+  .export-row .form-control, .saved-batches select { background: var(--nx-panel-2); color: var(--nx-text); border-color: var(--nx-line-strong); }
+}
+@media (max-width: 767px) {
+  .sidebar { width: min(300px, 86vw); padding: 20px 14px; }
+  .main-column { margin-left: 0; }
+  .brand { justify-content: flex-start; padding: 0 8px 20px; }
+  .brand-copy, .workspace-switcher, .nav-label { display: initial; }
+  .nav-item { justify-content: flex-start; padding: 0 10px; }
+  .topbar { height: 58px; padding: 0 12px; }
+  .topbar-brand { display: flex; }
+  .breadcrumbs, .catalog-status, .data-status, .admin-chip { display: none; }
+  .content { padding: 14px 12px 94px; }
+  .studio-heading { display: block; min-height: 0; padding: 0 0 10px; margin: 0 0 10px; }
+  .studio-heading h1 { font-size: 21px; }
+  .studio-heading p { font-size: 9px; }
+  .studio-heading-meta { margin-top: 8px; }
+  .ua-step-rail { padding-bottom: 7px; }
+  .ua-step-link { min-width: 105px; }
+  .ua-card, .ua-results-card { padding: 12px; }
+  .platform-switch { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  .platform-mode { min-height: 42px; font-size: 8px; }
+  .ua-platform-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .distribution-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .browser-choice-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .ua-results-column { margin-top: 8px; }
+  .ua-results-list { max-height: 44vh; }
+  .ua-wizard-controls { left: 0; min-height: 64px; padding: 8px 12px; }
+  .wizard-progress-copy strong { font-size: 9px; }
+  .wizard-progress-copy span { font-size: 8px; }
+}
+@media (max-width: 390px) {
+  .studio-heading h1 { font-size: 19px; }
+  .platform-mode { min-height: 38px; }
+  .ua-platform-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+}
