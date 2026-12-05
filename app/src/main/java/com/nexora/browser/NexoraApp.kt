@@ -33,6 +33,10 @@ class NexoraApp : Application() {
         // Optional daily catalog sync. If no API origin is configured, the
         // bundled database remains the only source and the app stays offline-ready.
         com.nexora.browser.data.DeviceDataUpdater.maybeAutoCheck(this)
+
+        // Signed unified-catalog check (separate store, verified before
+        // activation; any failure leaves the active catalog untouched).
+        com.nexora.browser.data.catalogremote.CatalogRemoteSync.maybeCheck(this)
     }
 
     companion object {
