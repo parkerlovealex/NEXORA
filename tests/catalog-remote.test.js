@@ -586,6 +586,96 @@ async function stage(release, baseline, store) {
     assertEq(second.status, "current", "second check reports current");
   });
 
+  /* ------------- default transport (no injected fetcher) ---------------
+   * These stub the GLOBAL fetch, so the module's default transport —
+   * redirect: "follow" with validation of the FINAL response URL —
+   * is what runs. GitHub's real asset URLs answer 302 to a CDN host;
+   * a followed fetch reports that CDN URL as response.url. */
+
+  function stubResponse(status, bodyBytes, finalUrl) {
+    return {
+      status,
+      url: finalUrl || "",
+      headers: { get: () => null },
+      body: bodyBytes
+        ? new ReadableStream({ start(c) { c.enqueue(bodyBytes); c.close(); } })
+        : null,
+    };
+  }
+
+  async function withStubFetch(impl, fn) {
+    const original = globalThis.fetch;
+    globalThis.fetch = impl;
+    try {
+      return await fn();
+    } finally {
+      globalThis.fetch = original;
+    }
+  }
+
+  const GITHUB_ASSET = "https://github.com/parkerlovealex/NEXORA/releases/download/catalog-2026.12.05.1/devices.json";
+  const CDN_ASSET = "https://release-assets.githubusercontent.com/github-production-release-asset/123/devices.json?sig=abc";
+
+  await check("default transport accepts a followed redirect landing on an allowlisted CDN host", async () => {
+    const payload = enc("catalog-bytes");
+    const calls = [];
+    await withStubFetch(async (url, init) => {
+      calls.push({ url, init });
+      // Simulate fetch AFTER it followed GitHub's 302: one response,
+      // status 200, response.url = the CDN destination.
+      return stubResponse(200, payload, CDN_ASSET);
+    }, async () => {
+      const bytes = await api.fetchAssetBytes(GITHUB_ASSET, 1024);
+      assertEq(Buffer.from(bytes).toString("utf8"), "catalog-bytes", "final bytes returned");
+    });
+    assertEq(calls.length, 1, "a single followed fetch was made");
+    assertEq(calls[0].url, GITHUB_ASSET, "the request went to the original asset URL");
+    assertEq(calls[0].init.redirect, "follow", "redirects are followed by the platform");
+  });
+
+  await check("default transport rejects a final URL on a non-allowlisted host", async () => {
+    await withStubFetch(async () => stubResponse(200, enc("catalog-bytes"), "https://evil.example.com/devices.json"), async () => {
+      let threw = null;
+      try {
+        await api.fetchAssetBytes(GITHUB_ASSET, 1024);
+      } catch (e) {
+        threw = e;
+      }
+      assert(threw !== null, "a final URL on a non-allowlisted host must fail");
+      assert(/not allowed/.test(threw.message), "failure names the host rule: " + threw.message);
+    });
+  });
+
+  await check("default transport fails closed when fetch rejects (redirect loop)", async () => {
+    await withStubFetch(async () => {
+      // A real fetch rejects outright on a redirect loop / too many
+      // redirects; the default transport must not swallow that.
+      throw new TypeError("fetch failed");
+    }, async () => {
+      let threw = null;
+      try {
+        await api.fetchAssetBytes(GITHUB_ASSET, 1024);
+      } catch (e) {
+        threw = e;
+      }
+      assert(threw !== null, "a rejected fetch must fail the download");
+      assert(/fetch failed/.test(threw.message), "the fetch failure propagates: " + threw.message);
+    });
+  });
+
+  await check("default transport enforces the size cap on the final response", async () => {
+    await withStubFetch(async () => stubResponse(200, enc("0123456789"), CDN_ASSET), async () => {
+      let threw = null;
+      try {
+        await api.fetchAssetBytes(GITHUB_ASSET, 4);
+      } catch (e) {
+        threw = e;
+      }
+      assert(threw !== null, "an over-cap final body must fail");
+      assert(/size cap/.test(threw.message), "failure is the size cap: " + threw.message);
+    });
+  });
+
   console.log("");
   if (failures.length) {
     console.log(failures.length + " failing, " + passed + " passed.");
