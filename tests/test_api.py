@@ -1,3 +1,4 @@
+import json
 import os
 import tempfile
 
@@ -48,6 +49,139 @@ def test_admin_auth_and_device_crud():
         assert updated.status_code == 200, updated.text
         deleted = client.delete("/api/v1/admin/devices/test-nexora-device", headers=headers)
         assert deleted.status_code == 200, deleted.text
+
+
+_B02_HEADERS = None
+
+
+def _b02_admin_headers():
+    # The login endpoint allows 8 attempts per IP per 5 minutes, and every
+    # other test in this module already performs its own login — so the B02
+    # tests share a single login between them instead of one login each.
+    global _B02_HEADERS
+    if _B02_HEADERS is None:
+        _B02_HEADERS = admin_headers()
+    return _B02_HEADERS
+
+
+def _fetch_stored_record(device_id):
+    data = client.get("/api/v1/data").json()
+    return next(x for x in data["android"] if x["id"] == device_id)
+
+
+def test_device_update_preserves_fields_the_editor_omits():
+    # B02 regression: the web editor's save payload omits buildsRecent,
+    # codename and display.ppi. A partial update must merge over the stored
+    # record so those fields survive the edit.
+    with client:
+        headers = _b02_admin_headers()
+        record = {
+            "id": "b02-merge-device", "brand": "NEXORA Test", "model": "Merge One",
+            "uaModel": "NX-MERGE-1", "soc": "Test SoC", "gpu": "Test GPU", "cores": 8,
+            "display": {"w": 1080, "h": 2400, "dpr": 3.0, "ppi": 420}, "ramGb": [8], "storageGb": [128],
+            "osVersions": ["15"], "builds": {"15": "AP3A.240905.015"},
+            "buildsRecent": ["AP3A.240905.015", "AP2A.240705.004"],
+            "codename": "mergeone", "markets": ["US", "DE"],
+            "source_url": "https://www.samsung.com/global/galaxy/"
+        }
+        created = client.post("/api/v1/admin/devices", headers=headers, json={"platform": "android", "record": record})
+        assert created.status_code == 201, created.text
+        # The editor's real payload shape: core fields only, display without
+        # ppi, and no buildsRecent / codename / markets keys at all.
+        edit = {
+            "id": "b02-merge-device", "brand": "NEXORA Test", "model": "Merge One Updated",
+            "uaModel": "NX-MERGE-1", "soc": "Test SoC", "gpu": "Test GPU", "cores": 8,
+            "display": {"w": 1440, "h": 3200, "dpr": 3.5}, "ramGb": [8], "storageGb": [128],
+            "osVersions": ["15"], "builds": {"15": "AP3A.240905.015"}
+        }
+        updated = client.put("/api/v1/admin/devices/b02-merge-device", headers=headers, json={"platform": "android", "record": edit})
+        assert updated.status_code == 200, updated.text
+        stored = _fetch_stored_record("b02-merge-device")
+        assert stored["model"] == "Merge One Updated"
+        assert stored["buildsRecent"] == ["AP3A.240905.015", "AP2A.240705.004"]
+        assert stored["codename"] == "mergeone"
+        assert stored["markets"] == ["US", "DE"]
+        assert stored["display"] == {"w": 1440, "h": 3200, "dpr": 3.5, "ppi": 420}
+        assert client.delete("/api/v1/admin/devices/b02-merge-device", headers=headers).status_code == 200
+
+
+def test_device_update_explicit_null_clears_but_omission_preserves():
+    # B02 semantics: an omitted key keeps the stored value, while a key
+    # explicitly set to null becomes null (intentional clearing stays possible).
+    with client:
+        headers = _b02_admin_headers()
+        record = {
+            "id": "b02-null-device", "brand": "NEXORA Test", "model": "Null One",
+            "uaModel": "NX-NULL-1", "soc": "Test SoC", "gpu": "Test GPU", "cores": 8,
+            "display": {"w": 1080, "h": 2400, "dpr": 3.0, "ppi": 420}, "ramGb": [8], "storageGb": [128],
+            "osVersions": ["15"], "builds": {},
+            "buildsRecent": ["AP3A.240905.015"], "codename": "nullone", "markets": ["US"],
+            "source_url": "https://www.samsung.com/global/galaxy/"
+        }
+        created = client.post("/api/v1/admin/devices", headers=headers, json={"platform": "android", "record": record})
+        assert created.status_code == 201, created.text
+        edit = dict(record)
+        del edit["buildsRecent"]
+        edit["codename"] = None
+        updated = client.put("/api/v1/admin/devices/b02-null-device", headers=headers, json={"platform": "android", "record": edit})
+        assert updated.status_code == 200, updated.text
+        stored = _fetch_stored_record("b02-null-device")
+        assert "codename" in stored and stored["codename"] is None
+        assert stored["buildsRecent"] == ["AP3A.240905.015"]
+        assert client.delete("/api/v1/admin/devices/b02-null-device", headers=headers).status_code == 200
+
+
+def test_device_update_invalid_merged_record_returns_422_and_writes_nothing():
+    # B02 guard: validation runs on the merged record before any write, so a
+    # rejected update leaves the stored record byte-identical.
+    with client:
+        headers = _b02_admin_headers()
+        record = {
+            "id": "b02-invalid-device", "brand": "NEXORA Test", "model": "Invalid One",
+            "uaModel": "NX-INV-1", "soc": "Test SoC", "gpu": "Test GPU", "cores": 8,
+            "display": {"w": 1080, "h": 2400, "dpr": 3.0, "ppi": 420}, "ramGb": [8], "storageGb": [128],
+            "osVersions": ["15"], "builds": {}, "markets": ["US"],
+            "source_url": "https://www.samsung.com/global/galaxy/"
+        }
+        created = client.post("/api/v1/admin/devices", headers=headers, json={"platform": "android", "record": record})
+        assert created.status_code == 201, created.text
+        before = _fetch_stored_record("b02-invalid-device")
+        edit = dict(record); edit["cores"] = 0
+        rejected = client.put("/api/v1/admin/devices/b02-invalid-device", headers=headers, json={"platform": "android", "record": edit})
+        assert rejected.status_code == 422, rejected.text
+        after = _fetch_stored_record("b02-invalid-device")
+        assert json.dumps(after, sort_keys=True) == json.dumps(before, sort_keys=True)
+        assert client.delete("/api/v1/admin/devices/b02-invalid-device", headers=headers).status_code == 200
+
+
+def test_device_create_and_full_update_still_work():
+    # B02 guard: create still returns 201 and a full-payload update still
+    # overwrites every field it carries (merge must not block real edits).
+    with client:
+        headers = _b02_admin_headers()
+        record = {
+            "id": "b02-full-device", "brand": "NEXORA Test", "model": "Full One",
+            "uaModel": "NX-FULL-1", "soc": "Test SoC", "gpu": "Test GPU", "cores": 8,
+            "display": {"w": 1080, "h": 2400, "dpr": 3.0, "ppi": 420}, "ramGb": [8], "storageGb": [128],
+            "osVersions": ["15"], "builds": {},
+            "buildsRecent": ["AP3A.240905.015"], "codename": "fullone", "markets": ["US"],
+            "source_url": "https://www.samsung.com/global/galaxy/"
+        }
+        created = client.post("/api/v1/admin/devices", headers=headers, json={"platform": "android", "record": record})
+        assert created.status_code == 201, created.text
+        edit = dict(record)
+        edit["model"] = "Full One Updated"; edit["codename"] = "fullone2"
+        edit["buildsRecent"] = ["BP1A.250505.005"]; edit["markets"] = ["GB"]
+        edit["display"] = {"w": 1440, "h": 3200, "dpr": 3.5, "ppi": 460}
+        updated = client.put("/api/v1/admin/devices/b02-full-device", headers=headers, json={"platform": "android", "record": edit})
+        assert updated.status_code == 200, updated.text
+        stored = _fetch_stored_record("b02-full-device")
+        assert stored["model"] == "Full One Updated"
+        assert stored["codename"] == "fullone2"
+        assert stored["buildsRecent"] == ["BP1A.250505.005"]
+        assert stored["markets"] == ["GB"]
+        assert stored["display"]["ppi"] == 460
+        assert client.delete("/api/v1/admin/devices/b02-full-device", headers=headers).status_code == 200
 
 
 def test_validation_rejects_incomplete_device():
