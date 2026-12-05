@@ -791,23 +791,31 @@ class BulkCreateActivity : AppCompatActivity() {
             draft.webrtcMode = if (it == 1) "REAL_IP" else "DISABLED"
         }
         addNote(network, "Protection scope", "Restrict mode hides the page-visible RTCPeerConnection constructors. It is not native WebRTC routing and does not guarantee prevention of every network leak.")
-        addSpinner(network, "Timezone", listOf("Device timezone", "Custom timezone (JavaScript-level partial)"), if (draft.timezoneMode == "CUSTOM") 1 else 0) {
-            draft.timezoneMode = if (it == 1) "CUSTOM" else "DEVICE"
+        addSpinner(network, "Timezone", listOf("Auto (IP-based)", "Device timezone", "Custom timezone (JavaScript-level partial)"), when (draft.timezoneMode) { "IP" -> 0; "CUSTOM" -> 2; else -> 1 }) {
+            draft.timezoneMode = listOf("IP", "DEVICE", "CUSTOM").getOrElse(it) { "DEVICE" }
             renderStep()
         }
-        if (draft.timezoneMode == "CUSTOM") {
+        if (draft.timezoneMode == "CUSTOM" || draft.timezoneMode == "IP") {
             val timezone = addField(network, "IANA timezone", "America/New_York", draft.customTimezone, InputType.TYPE_CLASS_TEXT)
             timezone.addTextChangedListener(watcher { draft.customTimezone = it })
-            addNote(network, "Known limitation", "Intl resolvedOptions and Date.getTimezoneOffset are adjusted. Native local Date getters still use the Android device timezone.")
+            if (draft.timezoneMode == "IP") {
+                addNote(network, "Auto (IP-based) timezone", "At every profile launch the zone is resolved from that profile's own exit IP — through its assigned proxy when one is set, never around it. The IANA timezone above is the fallback used when a lookup is unavailable; leave it blank to fall back to the device timezone. Same JavaScript-level limits as Custom: Intl resolvedOptions and Date.getTimezoneOffset are adjusted, but native local Date getters still use the Android device timezone.")
+            } else {
+                addNote(network, "Known limitation", "Intl resolvedOptions and Date.getTimezoneOffset are adjusted. Native local Date getters still use the Android device timezone.")
+            }
         }
-        addSpinner(network, "Language", listOf("Device language", "Custom language (JavaScript-level)"), if (draft.languageMode == "CUSTOM") 1 else 0) {
-            draft.languageMode = if (it == 1) "CUSTOM" else "DEVICE"
+        addSpinner(network, "Language", listOf("Auto (IP-based)", "Device language", "Custom language (JavaScript-level)"), when (draft.languageMode) { "IP" -> 0; "CUSTOM" -> 2; else -> 1 }) {
+            draft.languageMode = listOf("IP", "DEVICE", "CUSTOM").getOrElse(it) { "DEVICE" }
             renderStep()
         }
-        if (draft.languageMode == "CUSTOM") {
+        if (draft.languageMode == "CUSTOM" || draft.languageMode == "IP") {
             val language = addField(network, "Language tag", "en-US", draft.customLanguage, InputType.TYPE_CLASS_TEXT)
             language.addTextChangedListener(watcher { draft.customLanguage = it })
-            addNote(network, "Known limitation", "Changes page-visible navigator.language and navigator.languages. It does not change Android's app locale or the HTTP Accept-Language request header.")
+            if (draft.languageMode == "IP") {
+                addNote(network, "Auto (IP-based) language", "At every profile launch the language is resolved from that profile's own exit IP — through its assigned proxy when one is set, never around it. The language tag above is the fallback used when a lookup is unavailable. Changes page-visible navigator.language and navigator.languages only; it does not change Android's app locale or the HTTP Accept-Language request header.")
+            } else {
+                addNote(network, "Known limitation", "Changes page-visible navigator.language and navigator.languages. It does not change Android's app locale or the HTTP Accept-Language request header.")
+            }
         }
 
         val noise = section("Privacy options", "These are JavaScript-level transformations in the current fingerprint layer, not native Chromium patches. Site behavior can still vary by API and frame context.")
@@ -816,8 +824,6 @@ class BulkCreateActivity : AppCompatActivity() {
         addToggle(noise, "Audio noise", "Seeded AudioBuffer readback transformations", draft.audioNoise) { draft.audioNoise = it }
 
         val pending = section("Roadmap — unavailable in this engine", "Visible for planning only. These items are disabled, are not saved as active protections and cannot be selected in this release.")
-        addRoadmapItem(pending, "IP-based timezone", "Requires an explicit, proxy-routed IP lookup and a verified timezone result. No direct-network fallback is used.")
-        addRoadmapItem(pending, "IP-based language", "Requires an explicit, proxy-routed region lookup. It is not connected in this release.")
         addRoadmapItem(pending, "Per-profile MAC address spoofing", "Android apps cannot change the device Wi-Fi/Ethernet MAC on a stock phone. Websites do not receive the hardware MAC through browser APIs, so a generated value would be misleading.")
         addRoadmapItem(pending, "WebRTC proxy routing", "Requires native engine or network-stack routing; not provided by this WebView adapter.")
         addRoadmapItem(pending, "Media device metadata", "No device enumeration masking is applied.")
@@ -869,8 +875,16 @@ class BulkCreateActivity : AppCompatActivity() {
         }
         addNote(review, "Proxy assignment map", reviewedProxyMap.joinToString("\n"))
         val webRtcSummary = if (draft.webrtcMode == "DISABLED") "WebRTC JS API restricted" else "WebRTC allowed"
-        val timezoneSummary = if (draft.timezoneMode == "CUSTOM") "Custom timezone (partial JS)" else "Device timezone"
-        val languageSummary = if (draft.languageMode == "CUSTOM") "Custom language (JS only)" else "Device language"
+        val timezoneSummary = when (draft.timezoneMode) {
+            "IP" -> "Auto timezone (IP-based)"
+            "CUSTOM" -> "Custom timezone (partial JS)"
+            else -> "Device timezone"
+        }
+        val languageSummary = when (draft.languageMode) {
+            "IP" -> "Auto language (IP-based)"
+            "CUSTOM" -> "Custom language (JS only)"
+            else -> "Device language"
+        }
         addNote(review, "Fingerprint", "$webRtcSummary · $timezoneSummary · $languageSummary")
         addNote(review, "Advanced", "DNT ${draft.dntMode} · hardware acceleration ${if (draft.hardwareAcceleration) "On" else "Off"} · block images ${if (draft.blockImages) "On" else "Off"}")
         addNote(review, "Storage", "Profile metadata will be saved locally. Isolated website storage is created when each profile is launched and requires WebView MULTI_PROFILE support.")
@@ -1093,8 +1107,14 @@ class BulkCreateActivity : AppCompatActivity() {
                     proxyUser = "",
                     proxyPass = "",
                     proxyEntryId = proxy?.id.orEmpty(),
-                    timezoneId = if (draft.timezoneMode == "CUSTOM") draft.customTimezone.trim() else "",
-                    language = if (draft.languageMode == "CUSTOM") draft.customLanguage.trim() else java.util.Locale.getDefault().toLanguageTag(),
+                    // In Auto (IP-based) mode the custom field is stored as the
+                    // manual fallback used when a launch lookup is unavailable.
+                    timezoneId = if (draft.timezoneMode == "CUSTOM" || draft.timezoneMode == "IP") draft.customTimezone.trim() else "",
+                    language = if (draft.languageMode == "CUSTOM" || draft.languageMode == "IP") {
+                        draft.customLanguage.trim().ifBlank { java.util.Locale.getDefault().toLanguageTag() }
+                    } else {
+                        java.util.Locale.getDefault().toLanguageTag()
+                    },
                     webrtcBlock = draft.webrtcMode == "DISABLED",
                     canvasNoise = draft.canvasNoise,
                     webglSpoof = draft.webglNoise,

@@ -134,7 +134,7 @@ class EditProfileActivity : AppCompatActivity() {
         binding.spTimezone.adapter = spinnerAdapter(TIMEZONE_LABELS)
         binding.spWebrtc.adapter = spinnerAdapter(listOf("Allow WebRTC (provider default)", "Restrict WebRTC JavaScript API"))
         binding.spUaMode.adapter = spinnerAdapter(listOf("Auto — generate from device preset", "Custom — use this User-Agent"))
-        binding.spLanguageMode.adapter = spinnerAdapter(listOf("Device language", "Custom language tag (JavaScript-level)"))
+        binding.spLanguageMode.adapter = spinnerAdapter(listOf("Auto (IP-based)", "Device language", "Custom language tag (JavaScript-level)"))
         binding.spDnt.adapter = spinnerAdapter(listOf("Default", "Enable", "Disable"))
     }
 
@@ -179,7 +179,7 @@ class EditProfileActivity : AppCompatActivity() {
         binding.spLanguageMode.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, pos: Int, id: Long) {
                 if (!ready) return
-                if (pos == 0) {
+                if (pos == 1) {
                     binding.etLanguage.setText(Locale.getDefault().toLanguageTag())
                 }
                 updateLanguageInputState()
@@ -296,8 +296,11 @@ class EditProfileActivity : AppCompatActivity() {
         refreshProxySpinner(proxySelection)
 
         val knownTimezoneIndex = TIMEZONE_VALUES.indexOf(p.timezoneId)
-        if (p.timezoneId.isBlank()) {
-            binding.spTimezone.setSelection(0)
+        if (p.timezoneMode == "IP") {
+            binding.spTimezone.setSelection(IP_TIMEZONE_INDEX)
+            binding.etTimezoneCustom.setText(p.timezoneId)
+        } else if (p.timezoneId.isBlank()) {
+            binding.spTimezone.setSelection(DEVICE_TIMEZONE_INDEX)
         } else if (knownTimezoneIndex > 0 && knownTimezoneIndex < CUSTOM_TIMEZONE_INDEX) {
             binding.spTimezone.setSelection(knownTimezoneIndex)
         } else {
@@ -310,9 +313,15 @@ class EditProfileActivity : AppCompatActivity() {
         // languageMode at its default. Preserve a differing value instead of silently
         // replacing it when the user edits an unrelated field.
         val customLanguage = p.languageMode == "CUSTOM" ||
-            (p.language.isNotBlank() && !p.language.equals(deviceLanguage, ignoreCase = true))
-        binding.spLanguageMode.setSelection(if (customLanguage) 1 else 0)
-        binding.etLanguage.setText(if (customLanguage) p.language else deviceLanguage)
+            (p.languageMode != "IP" && p.language.isNotBlank() && !p.language.equals(deviceLanguage, ignoreCase = true))
+        binding.spLanguageMode.setSelection(
+            when {
+                p.languageMode == "IP" -> 0
+                customLanguage -> 2
+                else -> 1
+            }
+        )
+        binding.etLanguage.setText(if (customLanguage || p.languageMode == "IP") p.language else deviceLanguage)
         binding.spWebrtc.setSelection(if (p.webrtcBlock) 1 else 0)
         binding.cbCanvas.isChecked = p.canvasNoise
         binding.cbWebgl.isChecked = p.webglSpoof
@@ -435,17 +444,21 @@ class EditProfileActivity : AppCompatActivity() {
     }
 
     private fun updateTimezoneInputState() {
-        val custom = binding.spTimezone.selectedItemPosition == CUSTOM_TIMEZONE_INDEX
-        binding.etTimezoneCustom.visibility = if (custom) View.VISIBLE else View.GONE
+        val position = binding.spTimezone.selectedItemPosition
+        // The custom field doubles as the optional manual fallback in Auto (IP-based) mode.
+        val showField = position == CUSTOM_TIMEZONE_INDEX || position == IP_TIMEZONE_INDEX
+        binding.etTimezoneCustom.visibility = if (showField) View.VISIBLE else View.GONE
         binding.tvTimezoneScope.visibility =
-            if (binding.spTimezone.selectedItemPosition > 0) View.VISIBLE else View.GONE
+            if (position != DEVICE_TIMEZONE_INDEX) View.VISIBLE else View.GONE
     }
 
     private fun updateLanguageInputState() {
-        val custom = binding.spLanguageMode.selectedItemPosition == 1
-        binding.etLanguage.isEnabled = custom
-        binding.etLanguage.alpha = if (custom) 1f else 0.72f
-        binding.tvLanguageScope.visibility = if (custom) View.VISIBLE else View.GONE
+        // Editable in Custom mode and in Auto (IP-based) mode, where the tag is
+        // the fallback used when a launch lookup is unavailable.
+        val editable = binding.spLanguageMode.selectedItemPosition != 1
+        binding.etLanguage.isEnabled = editable
+        binding.etLanguage.alpha = if (editable) 1f else 0.72f
+        binding.tvLanguageScope.visibility = if (editable) View.VISIBLE else View.GONE
     }
 
     private fun updateStartupCount() {
@@ -456,9 +469,19 @@ class EditProfileActivity : AppCompatActivity() {
     private fun selectedTimezoneId(): String {
         val position = binding.spTimezone.selectedItemPosition
         return when {
-            position <= 0 -> ""
-            position == CUSTOM_TIMEZONE_INDEX -> binding.etTimezoneCustom.text.toString().trim()
+            position == DEVICE_TIMEZONE_INDEX -> ""
+            position == IP_TIMEZONE_INDEX || position == CUSTOM_TIMEZONE_INDEX ->
+                binding.etTimezoneCustom.text.toString().trim()
             else -> TIMEZONE_VALUES.getOrElse(position) { "" }
+        }
+    }
+
+    private fun selectedTimezoneMode(): String {
+        val position = binding.spTimezone.selectedItemPosition
+        return when {
+            position == IP_TIMEZONE_INDEX -> "IP"
+            position == DEVICE_TIMEZONE_INDEX -> "DEVICE"
+            else -> "CUSTOM"
         }
     }
 
@@ -494,11 +517,17 @@ class EditProfileActivity : AppCompatActivity() {
             binding.etStartupUrl.text.toString()
         )
         val timezoneId = selectedTimezoneId()
-        val languageMode = if (binding.spLanguageMode.selectedItemPosition == 1) "CUSTOM" else "DEVICE"
-        val language = if (languageMode == "CUSTOM") {
-            binding.etLanguage.text.toString().trim()
-        } else {
+        val languageMode = when (binding.spLanguageMode.selectedItemPosition) {
+            0 -> "IP"
+            1 -> "DEVICE"
+            else -> "CUSTOM"
+        }
+        val language = if (languageMode == "DEVICE") {
             Locale.getDefault().toLanguageTag()
+        } else {
+            // Custom tag, or the Auto (IP-based) fallback tag.
+            binding.etLanguage.text.toString().trim()
+                .ifBlank { Locale.getDefault().toLanguageTag() }
         }
         val webrtcBlock = binding.spWebrtc.selectedItemPosition == 1
         val previous = editing
@@ -530,7 +559,7 @@ class EditProfileActivity : AppCompatActivity() {
             remark = binding.etRemark.text.toString().trim(),
             targetOs = if (preset?.isIos == true) "IOS" else "ANDROID",
             userAgentMode = if (uaEdited) "CUSTOM" else "AUTO",
-            timezoneMode = if (timezoneId.isBlank()) "DEVICE" else "CUSTOM",
+            timezoneMode = selectedTimezoneMode(),
             languageMode = languageMode,
             webrtcMode = if (webrtcBlock) "DISABLED" else "REAL_IP",
             // These controls are roadmap-only in the current WebView build.
@@ -729,7 +758,7 @@ class EditProfileActivity : AppCompatActivity() {
         }
         if (includeLanguage) {
             suggestion.languageTags.firstOrNull()?.let { language ->
-                binding.spLanguageMode.setSelection(1)
+                binding.spLanguageMode.setSelection(2)
                 binding.etLanguage.setText(language)
                 updateLanguageInputState()
             }
@@ -829,9 +858,14 @@ class EditProfileActivity : AppCompatActivity() {
 
         private val PROXY_LABELS = listOf("None", "HTTP", "HTTPS", "SOCKS5")
 
-        private const val CUSTOM_TIMEZONE_INDEX = 14
+        private const val IP_TIMEZONE_INDEX = 0
+
+        private const val DEVICE_TIMEZONE_INDEX = 1
+
+        private const val CUSTOM_TIMEZONE_INDEX = 15
 
         private val TIMEZONE_LABELS = listOf(
+            "Auto (IP-based)",
             "Auto (device)",
             "UTC",
             "America/New_York",
@@ -850,6 +884,7 @@ class EditProfileActivity : AppCompatActivity() {
         )
 
         private val TIMEZONE_VALUES = listOf(
+            "",
             "",
             "UTC",
             "America/New_York",
