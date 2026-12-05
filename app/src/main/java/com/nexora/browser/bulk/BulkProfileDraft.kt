@@ -88,9 +88,10 @@ class BulkProfileDraft {
     var remark: String = ""
 
     var webrtcMode: String = "DISABLED"
-    var timezoneMode: String = "DEVICE"
+    /** New drafts default to Auto (IP-based); saved drafts keep their stored mode. */
+    var timezoneMode: String = "IP"
     var customTimezone: String = ""
-    var languageMode: String = "DEVICE"
+    var languageMode: String = "IP"
     var customLanguage: String = "en-US"
     var canvasNoise: Boolean = true
     var webglNoise: Boolean = true
@@ -148,14 +149,8 @@ class BulkProfileDraft {
             webrtcMode = "DISABLED"
             reset += "WebRTC proxy routing"
         }
-        if (timezoneMode == "IP") {
-            timezoneMode = "DEVICE"
-            reset += "IP-based timezone"
-        }
-        if (languageMode == "IP") {
-            languageMode = "DEVICE"
-            reset += "IP-based language"
-        }
+        // IP-based timezone/language are implemented (launch-time, proxy-routed
+        // resolution) and are no longer reset here.
         if (mediaDevicesNoise) { mediaDevicesNoise = false; reset += "Media device protection" }
         if (clientRectsNoise) { clientRectsNoise = false; reset += "Client Rects protection" }
         if (speechSynthesisNoise) { speechSynthesisNoise = false; reset += "Speech synthesis protection" }
