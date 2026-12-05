@@ -78,6 +78,8 @@ class UserAgentGeneratorActivity : AppCompatActivity() {
         inAppTemplates = DeviceDb.loadVerifiedUserAgentTemplates(this)
         batchStore = UserAgentBatchStore(this)
         buildUi()
+        @Suppress("DEPRECATION")
+        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
         manualSafariField?.setText(savedInstanceState?.getString("manualSafariVersion").orEmpty())
         savedInstanceState?.getString(STATE_BATCH_ID)?.let { id ->
             lastBatch = readLocalStore { batchStore.find(id) }.getOrElse { return }
@@ -128,19 +130,20 @@ class UserAgentGeneratorActivity : AppCompatActivity() {
         scroll.addView(root)
         page.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 
-        val os = section("01  /  Operating systems", "Generate Android and iOS templates in one batch. Each platform has its own quantity.")
-        androidCountField = field(os, "Android quantity", "10", "10", InputType.TYPE_CLASS_NUMBER)
-        iosCountField = field(os, "iOS quantity", "0", "0", InputType.TYPE_CLASS_NUMBER)
-        val total = text("TOTAL  ·  10", 13f, R.color.nexora_accent, true)
-        os.addView(total)
-        val updateTotal = {
-            val a = androidCountField.text.toString().toIntOrNull() ?: 0
-            val i = iosCountField.text.toString().toIntOrNull() ?: 0
-            total.text = "TOTAL  ·  ${a + i} / 500"
-            total.setTextColor(color(if (a + i in 1..500) R.color.nexora_accent else R.color.nexora_cta))
+        val locale = section("01  /  Country & locale", "Search a country to suggest a locale, then edit the language tag if needed. Locale is metadata, not part of the UA string.")
+        locale.addView(text("Country / region", 11f, R.color.nexora_muted, true).apply { setPadding(0, dp(7), 0, dp(3)) })
+        val countries = CountryChoice.choices(Locale.getDefault())
+        countryField = AutoCompleteTextView(this).apply {
+            hint = "Search country..."; threshold = 1; setTextColor(color(R.color.nexora_text)); setHintTextColor(color(R.color.nexora_muted))
+            background = rounded(color(R.color.nexora_raised), color(R.color.nexora_line)); setPadding(dp(12), dp(10), dp(12), dp(10))
+            setAdapter(android.widget.ArrayAdapter(this@UserAgentGeneratorActivity, android.R.layout.simple_dropdown_item_1line, countries))
+            setOnItemClickListener { parent, _, position, _ ->
+                val selected = parent.getItemAtPosition(position) as? CountryChoice ?: return@setOnItemClickListener
+                localeField.setText(selected.languageTag(Locale.getDefault()))
+            }
         }
-        androidCountField.addTextChangedListener(watcher { updateTotal() })
-        iosCountField.addTextChangedListener(watcher { updateTotal() })
+        locale.addView(countryField, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)))
+        localeField = field(locale, "Language tag", "en-US", Locale.getDefault().toLanguageTag(), InputType.TYPE_CLASS_TEXT)
 
         val devices = section("02  /  Device selection", "Use the complete catalog or restrict generation to models you select.")
         androidDeviceModeSpinner = spinner(devices, "Android device pool", listOf("Random devices from database", "Only selected devices"))
@@ -160,7 +163,7 @@ class UserAgentGeneratorActivity : AppCompatActivity() {
         addVersionSpinner(devices, "Android OS version", false).also { androidVersionSpinner = it }
         addVersionSpinner(devices, "iOS version", true).also { iosVersionSpinner = it }
 
-        val browser = section("03  /  Browser family", "Only templates supported by the current database and installed engine can be generated.")
+        val browser = section("03  /  App templates", "Browser families and optional in-app templates. Only templates supported by the current database and installed engine can be generated.")
         val chrome = CheckBox(this).apply { text = "Chrome · Android · installed WebView Chromium"; isChecked = true; setTextColor(color(R.color.nexora_text)); setOnCheckedChangeListener { _, checked -> androidChromeChecked = checked } }
         browser.addView(chrome)
         val safari = CheckBox(this).apply { text = "Safari · iOS compatibility template"; isChecked = true; setTextColor(color(R.color.nexora_text)); setOnCheckedChangeListener { _, checked -> iosSafariChecked = checked } }
@@ -170,9 +173,9 @@ class UserAgentGeneratorActivity : AppCompatActivity() {
         }
         addNote(browser, "Not yet available", "Firefox, Edge and Opera require verified browser-specific UA templates in the GitHub catalog. NEXORA will not invent browser versions or strings.")
 
-        val embedded = section("04  /  In-app browsers", "Optional. Nothing is included unless you explicitly select an evidence-backed template.")
+        addNote(browser, "In-app browsers (optional)", "Nothing is included unless you explicitly select an evidence-backed template.")
         if (inAppTemplates.isEmpty()) {
-            addNote(embedded, "No verified templates published", "The current device catalog has no evidence-backed in-app UA templates. This section will populate automatically when the database publishes verified records.")
+            addNote(browser, "No verified templates published", "The current device catalog has no evidence-backed in-app UA templates. This section will populate automatically when the database publishes verified records.")
         } else {
             inAppTemplates.distinctBy { it.appId }.forEach { template ->
                 val check = CheckBox(this).apply {
@@ -180,26 +183,25 @@ class UserAgentGeneratorActivity : AppCompatActivity() {
                     setTextColor(color(R.color.nexora_text))
                     setOnCheckedChangeListener { _, checked -> if (checked) selectedInAppIds.add(template.appId) else selectedInAppIds.remove(template.appId) }
                 }
-                embedded.addView(check)
+                browser.addView(check)
             }
         }
 
-        val locale = section("05  /  Country & locale", "Search a country to suggest a locale, then edit the language tag if needed. Locale is metadata, not part of the UA string.")
-        locale.addView(text("Country / region", 11f, R.color.nexora_muted, true).apply { setPadding(0, dp(7), 0, dp(3)) })
-        val countries = CountryChoice.choices(Locale.getDefault())
-        countryField = AutoCompleteTextView(this).apply {
-            hint = "Search country..."; threshold = 1; setTextColor(color(R.color.nexora_text)); setHintTextColor(color(R.color.nexora_muted))
-            background = rounded(color(R.color.nexora_raised), color(R.color.nexora_line)); setPadding(dp(12), dp(10), dp(12), dp(10))
-            setAdapter(android.widget.ArrayAdapter(this@UserAgentGeneratorActivity, android.R.layout.simple_dropdown_item_1line, countries))
-            setOnItemClickListener { parent, _, position, _ ->
-                val selected = parent.getItemAtPosition(position) as? CountryChoice ?: return@setOnItemClickListener
-                localeField.setText(selected.languageTag(Locale.getDefault()))
-            }
+        val os = section("04  /  Count", "Generate Android and iOS templates in one batch. Each platform has its own quantity.")
+        androidCountField = field(os, "Android quantity", "10", "10", InputType.TYPE_CLASS_NUMBER)
+        iosCountField = field(os, "iOS quantity", "0", "0", InputType.TYPE_CLASS_NUMBER)
+        val total = text("TOTAL  ·  10", 13f, R.color.nexora_accent, true)
+        os.addView(total)
+        val updateTotal = {
+            val a = androidCountField.text.toString().toIntOrNull() ?: 0
+            val i = iosCountField.text.toString().toIntOrNull() ?: 0
+            total.text = "TOTAL  ·  ${a + i} / 500"
+            total.setTextColor(color(if (a + i in 1..500) R.color.nexora_accent else R.color.nexora_cta))
         }
-        locale.addView(countryField, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)))
-        localeField = field(locale, "Language tag", "en-US", Locale.getDefault().toLanguageTag(), InputType.TYPE_CLASS_TEXT)
+        androidCountField.addTextChangedListener(watcher { updateTotal() })
+        iosCountField.addTextChangedListener(watcher { updateTotal() })
 
-        val generate = section("06  /  Generate", "Generate up to 500 records. Results are saved locally as a reusable batch.")
+        val generate = section("05  /  Generate", "Generate up to 500 records. Results are saved locally as a reusable batch.")
         addButton(generate, "Generate User-Agents", primary = true) { generateBatch() }
         resultPanel = section("Results", "Generated records appear here. Copy the full batch, copy any single record, or send it to Profile Studio.")
         resultSummary = text("No batch generated yet.", 12f, R.color.nexora_muted)
@@ -269,19 +271,14 @@ class UserAgentGeneratorActivity : AppCompatActivity() {
     private fun renderResults(records: List<GeneratedUserAgent>, batchName: String) {
         if (resultPanel.childCount > 3) resultPanel.removeViews(3, resultPanel.childCount - 3)
         resultSummary.text = "$batchName\n${records.size} records · ${records.count { it.targetOs == "ANDROID" }} Android · ${records.count { it.targetOs == "IOS" }} iOS · database ${records.firstOrNull()?.databaseVersion ?: "unknown"}"
-        val output = records.take(12).mapIndexed { index, row ->
-            val manual = row.manualSafariVersion.takeIf { it.isNotEmpty() }?.let { " · Safari $it (manual)" }.orEmpty()
-            "${index + 1}. ${row.targetOs} · ${row.deviceName} · ${row.osVersion} · ${row.browserFamily}$manual\n${row.userAgent}"
-        }.joinToString("\n\n")
-        val preview = TextView(this).apply {
-            text = output + if (records.size > 12) "\n\n… ${records.size - 12} more records. Use View all records to see and copy each one." else ""
-            textSize = 10f
-            setTextColor(color(R.color.nexora_text))
-            setTextIsSelectable(true)
-            setPadding(dp(12), dp(12), dp(12), dp(12))
-            background = rounded(color(R.color.nexora_raised), color(R.color.nexora_line))
+        records.take(12).forEachIndexed { index, row ->
+            val card = resultCard(index, row, records)
+            resultPanel.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(6) })
+            animateCardIn(card, index)
         }
-        resultPanel.addView(preview)
+        if (records.size > 12) {
+            resultPanel.addView(text("… ${records.size - 12} more records. Use View all records to see and copy each one.", 11f, R.color.nexora_muted).apply { setPadding(0, dp(8), 0, dp(2)) })
+        }
         addButton(resultPanel, "Copy all User-Agents") {
             copyToClipboard("NEXORA User-Agents", GeneratedUaCopy.allText(records), "Copied ${records.size} User-Agent strings")
         }
@@ -304,6 +301,49 @@ class UserAgentGeneratorActivity : AppCompatActivity() {
             else startActivity(Intent(this, ProfileStudioActivity::class.java).putExtra(ProfileStudioActivity.EXTRA_UA_BATCH_ID, batch.id))
         }
         UiFeedback.install(resultPanel)
+    }
+
+    /**
+     * One result card per generated record (presentation only). The card
+     * shows the same summary line and UA string the old text preview
+     * showed; its Copy button copies exactly
+     * [GeneratedUaCopy.recordText] for that record — the same string the
+     * "View all records" list copies.
+     */
+    private fun resultCard(index: Int, row: GeneratedUserAgent, records: List<GeneratedUserAgent>): MaterialCardView {
+        val card = MaterialCardView(this).apply {
+            radius = dp(12).toFloat(); cardElevation = 0f
+            setCardBackgroundColor(color(R.color.nexora_raised)); strokeWidth = dp(1); strokeColor = color(R.color.nexora_line)
+        }
+        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(10), dp(12), dp(10)) }
+        val manual = row.manualSafariVersion.takeIf { it.isNotEmpty() }?.let { " · Safari $it (manual)" }.orEmpty()
+        content.addView(text("${index + 1}. ${row.targetOs} · ${row.deviceName} · ${row.osVersion} · ${row.browserFamily}$manual", 11f, R.color.nexora_text, true))
+        content.addView(text(row.userAgent, 10f, R.color.nexora_text).apply {
+            setTextIsSelectable(true)
+            setPadding(0, dp(4), 0, dp(8))
+        })
+        val copy = button("Copy this UA") {
+            copyToClipboard("NEXORA User-Agent", GeneratedUaCopy.recordText(records, index), "Copied 1 User-Agent string")
+        }
+        content.addView(copy, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(40)))
+        card.addView(content)
+        return card
+    }
+
+    /** Restrained staggered fade + rise for result cards; platform animator only. */
+    private fun animateCardIn(card: View, index: Int) {
+        card.alpha = 0f
+        card.translationY = dp(12).toFloat()
+        card.animate().alpha(1f).translationY(0f)
+            .setStartDelay((index * 45).toLong())
+            .setDuration(220)
+            .start()
+    }
+
+    override fun finish() {
+        super.finish()
+        @Suppress("DEPRECATION")
+        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
     }
 
     private fun showAllRecords(records: List<GeneratedUserAgent>) {
