@@ -97,6 +97,31 @@ class ProfileEditorValidatorTest {
     }
 
     @Test
+    fun ipModesAreValidatedWithOptionalFallbacks() {
+        // Blank timezone fallback (device default) and a stored language fallback are valid.
+        val blankFallback = validProfile().copy(
+            timezoneMode = "IP",
+            timezoneId = "",
+            languageMode = "IP",
+            language = "en-US"
+        )
+        assertTrue(ProfileEditorValidator.validate(blankFallback, emptyList(), listOf(preset)).isEmpty())
+
+        val withFallback = blankFallback.copy(timezoneId = "Europe/Berlin", language = "de-DE")
+        assertTrue(ProfileEditorValidator.validate(withFallback, emptyList(), listOf(preset)).isEmpty())
+
+        val bad = blankFallback.copy(timezoneId = "Not/A_Timezone", language = "bad tag")
+        val errors = ProfileEditorValidator.validate(bad, emptyList(), listOf(preset))
+        assertTrue(errors.any { it.contains("Auto (IP-based) fallback") })
+        assertTrue(errors.count { it.contains("Auto (IP-based) fallback") } == 2)
+
+        val unknown = blankFallback.copy(timezoneMode = "GPS", languageMode = "GPS")
+        val unknownErrors = ProfileEditorValidator.validate(unknown, emptyList(), listOf(preset))
+        assertTrue(unknownErrors.any { it.contains("Auto (IP-based), Device or Custom timezone") })
+        assertTrue(unknownErrors.any { it.contains("Auto (IP-based), Device or Custom language") })
+    }
+
+    @Test
     fun devicePresetAndUserAgentMustMatchSupportedOptions() {
         val bad = validProfile().copy(
             deviceId = "missing-device",
