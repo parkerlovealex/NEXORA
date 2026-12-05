@@ -81,8 +81,12 @@ object WorkflowPlanner {
         val targets = profiles.filter {
             it.proxyType.equals("NONE", ignoreCase = true) && it.proxyEntryId.isBlank()
         }.sortedWith(compareBy<WorkflowProfileSnapshot> { it.name.lowercase() }.thenBy { it.id })
+        // One-to-one must hold across runs, not just within one preview:
+        // a proxy already assigned to any profile is not available (A21).
+        val assignedProxyIds = profiles.map { it.proxyEntryId }.filter { it.isNotBlank() }.toSet()
         val available = proxies.filter {
-            it.type.uppercase() in relayTypes && it.host.isNotBlank() && it.port in 1..65535
+            it.id !in assignedProxyIds &&
+                it.type.uppercase() in relayTypes && it.host.isNotBlank() && it.port in 1..65535
         }.sortedWith(compareBy<WorkflowProxySnapshot> { it.createdAt }.thenBy { it.id })
         val assignments = targets.zip(available).map { (profile, proxy) ->
             ProxyAssignment(profile.id, proxy.id)
