@@ -279,6 +279,13 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:text="Restore previous catalog" />
+
+                <Button
+                    android:id="@+id/btnExportCatalogDiagnostics"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Export catalog diagnostics" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
