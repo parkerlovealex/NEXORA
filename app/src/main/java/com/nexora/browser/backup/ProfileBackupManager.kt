@@ -105,17 +105,19 @@ object ProfileBackupManager {
         val existingIds = existingProfiles.map { it.id }.toSet()
         val toAdd = backup.profiles.filterNot { it.id in existingIds }
         val usedWebViewKeys = existingProfiles.map { it.webViewProfileKey }.toMutableSet()
+        val usedFullIds = existingIds.toMutableSet()
         var profileIdsRemapped = 0
-        val safeProfiles = toAdd.map { profile ->
-            var safeId = profile.id
-            if ("nx_${safeId.take(8)}" in usedWebViewKeys) {
-                do {
-                    safeId = UUID.randomUUID().toString()
-                } while ("nx_${safeId.take(8)}" in usedWebViewKeys)
-                profileIdsRemapped++
+        val safeProfiles = mutableListOf<BrowserProfile>()
+        for (profile in toAdd) {
+            when (val decision = restoredProfileDecision(profile.id, usedFullIds, usedWebViewKeys)) {
+                is RestoreIdDecision.Assign -> {
+                    if (decision.remapped) profileIdsRemapped++
+                    usedFullIds += decision.id
+                    usedWebViewKeys += "nx_${decision.id.take(8)}"
+                    safeProfiles += profile.copy(id = decision.id)
+                }
+                RestoreIdDecision.AlreadyRestored -> Unit
             }
-            usedWebViewKeys += "nx_${safeId.take(8)}"
-            profile.copy(id = safeId)
         }
 
         val oldProxyEntries = proxyStore.loadAll()
@@ -145,6 +147,40 @@ object ProfileBackupManager {
             proxiesAdded = proxyMerge.added
         )
     }
+
+    /** The ID a restored profile receives, or whether it is already here. */
+    internal sealed class RestoreIdDecision {
+        data class Assign(val id: String, val remapped: Boolean) : RestoreIdDecision()
+        object AlreadyRestored : RestoreIdDecision()
+    }
+
+    internal fun restoredProfileDecision(
+        originalId: String,
+        existingIds: Set<String>,
+        usedWebViewKeys: Set<String>
+    ): RestoreIdDecision {
+        if ("nx_${originalId.take(8)}" !in usedWebViewKeys) {
+            return RestoreIdDecision.Assign(originalId, remapped = false)
+        }
+        // The replacement ID is a deterministic function of the backup
+        // profile's original ID (A37). Retrying the same restore derives
+        // the same candidates in the same order, so a copy created by an
+        // earlier restore is recognised by its derived ID and reported
+        // as already restored instead of being duplicated. The mapping
+        // is implicit in the derivation; nothing extra is stored.
+        var attempt = 1
+        while (true) {
+            val candidate = derivedRestoreId(originalId, attempt)
+            if (candidate in existingIds) return RestoreIdDecision.AlreadyRestored
+            if ("nx_${candidate.take(8)}" !in usedWebViewKeys) {
+                return RestoreIdDecision.Assign(candidate, remapped = true)
+            }
+            attempt++
+        }
+    }
+
+    internal fun derivedRestoreId(originalId: String, attempt: Int): String =
+        UUID.nameUUIDFromBytes("nexora-restore:$originalId:$attempt".toByteArray(Charsets.UTF_8)).toString()
 
     private fun decode(bytes: ByteArray, password: CharArray): DecodedBackup {
         val plain = PortableBackupCrypto.decrypt(bytes, password)
