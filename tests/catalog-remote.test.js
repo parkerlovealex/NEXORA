@@ -472,6 +472,107 @@ async function stage(release, baseline, store) {
     assertEq(res2.ok, false, "tampered real manifest rejected");
   });
 
+  /* ------------- dual-path Ed25519 forcing (pre-publication) ----------
+   * verifyEd25519Signature dispatches on a module-scope probe of the
+   * global WebCrypto, so each scenario loads a FRESH module instance
+   * with a controlled global `crypto` installed:
+   *  - WebCrypto forced: a counting wrapper around the real WebCrypto —
+   *    the platform verify must be called, and the pure path's SHA-512
+   *    digest must not run.
+   *  - Fallback forced: importKey rejects (a runtime whose WebCrypto
+   *    serves digests but has no Ed25519) — the platform verify must
+   *    never be called, and the pure path's SHA-512 digest must run.
+   * Both scenarios verify the REAL production manifest + signature
+   * fixtures against the compiled-in production key, then reject a
+   * signature with one flipped bit and a manifest with one flipped
+   * byte — so each path is independently exercised, not just whichever
+   * one the host runtime happens to pick. */
+
+  function loadFreshCatalogRemote() {
+    const modPath = require.resolve(path.join(__dirname, "..", "web", "catalog-remote.js"));
+    delete require.cache[modPath];
+    return require(modPath);
+  }
+
+  async function withGlobalCrypto(fakeCrypto, fn) {
+    const original = globalThis.crypto;
+    Object.defineProperty(globalThis, "crypto", { value: fakeCrypto, configurable: true, writable: true });
+    try {
+      return await fn();
+    } finally {
+      Object.defineProperty(globalThis, "crypto", { value: original, configurable: true, writable: true });
+    }
+  }
+
+  function countingSubtle(realSubtle, opts) {
+    const counts = { verifyCalls: 0, sha512Digests: 0 };
+    const subtle = {
+      importKey: (...args) => {
+        if (opts && opts.noEd25519) return Promise.reject(new Error("Ed25519 unsupported (test-forced)"));
+        return realSubtle.importKey(...args);
+      },
+      verify: (...args) => { counts.verifyCalls++; return realSubtle.verify(...args); },
+      digest: (algorithm, data) => {
+        const name = typeof algorithm === "string" ? algorithm : algorithm && algorithm.name;
+        if (name === "SHA-512") counts.sha512Digests++;
+        return realSubtle.digest(algorithm, data);
+      },
+    };
+    return { subtle, counts };
+  }
+
+  function productionFixtureBytes() {
+    return {
+      manifest: new Uint8Array(fs.readFileSync(path.join(__dirname, "fixtures", "catalog-2026.12.05.1-manifest.json"))),
+      envelope: new Uint8Array(fs.readFileSync(path.join(__dirname, "fixtures", "catalog-2026.12.05.1-manifest.sig"))),
+    };
+  }
+
+  function tamperedSignatureEnvelope(envelopeBytes) {
+    const env = JSON.parse(Buffer.from(envelopeBytes).toString("utf8"));
+    const sig = Buffer.from(env.signature, "base64");
+    sig[32] ^= 1; // lowest bit of the S scalar: still a canonical S < L,
+    // so the rejection must come from the verification itself.
+    env.signature = sig.toString("base64");
+    return enc(JSON.stringify(env));
+  }
+
+  await check("ed25519 webcrypto path forced: production signature accepted, tampered rejected", async () => {
+    const { manifest, envelope } = productionFixtureBytes();
+    const { subtle, counts } = countingSubtle(globalThis.crypto.subtle);
+    await withGlobalCrypto({ subtle }, async () => {
+      const fresh = loadFreshCatalogRemote();
+      const ok = await fresh.verifySignedCatalogManifest(manifest, envelope);
+      assertEq(ok.ok, true, "valid production signature verifies via WebCrypto: " + (ok.error || ""));
+      assert(counts.verifyCalls >= 1, "platform subtle.verify was actually used");
+      assertEq(counts.sha512Digests, 0, "pure-JS fallback did not run");
+      const badSig = await fresh.verifySignedCatalogManifest(manifest, tamperedSignatureEnvelope(envelope));
+      assertEq(badSig.ok, false, "tampered signature rejected via WebCrypto");
+      const badManifest = new Uint8Array(manifest);
+      badManifest[50] ^= 1;
+      const badMsg = await fresh.verifySignedCatalogManifest(badManifest, envelope);
+      assertEq(badMsg.ok, false, "tampered manifest rejected via WebCrypto");
+    });
+  });
+
+  await check("ed25519 pure-js fallback forced: production signature accepted, tampered rejected", async () => {
+    const { manifest, envelope } = productionFixtureBytes();
+    const { subtle, counts } = countingSubtle(globalThis.crypto.subtle, { noEd25519: true });
+    await withGlobalCrypto({ subtle }, async () => {
+      const fresh = loadFreshCatalogRemote();
+      const ok = await fresh.verifySignedCatalogManifest(manifest, envelope);
+      assertEq(ok.ok, true, "valid production signature verifies via pure-JS fallback: " + (ok.error || ""));
+      assertEq(counts.verifyCalls, 0, "platform subtle.verify was never used");
+      assert(counts.sha512Digests >= 1, "pure-JS verifier actually ran (SHA-512 digest used)");
+      const badSig = await fresh.verifySignedCatalogManifest(manifest, tamperedSignatureEnvelope(envelope));
+      assertEq(badSig.ok, false, "tampered signature rejected via pure-JS fallback");
+      const badManifest = new Uint8Array(manifest);
+      badManifest[50] ^= 1;
+      const badMsg = await fresh.verifySignedCatalogManifest(badManifest, envelope);
+      assertEq(badMsg.ok, false, "tampered manifest rejected via pure-JS fallback");
+    });
+  });
+
   await check("checkNow glue: discover + stage + current", async () => {
     const store = api.createMemoryStore();
     const rel = buildRelease(4, "2026.12.02.1");
