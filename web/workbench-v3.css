@@ -43,14 +43,14 @@ body{overflow:hidden;background:var(--nx-bg);font-family:system-ui,-apple-system
 #view-generator [data-ua-step].hidden{display:none!important}
 /* Phone: a single scroll page with persistent actions. */
 @media(max-width:1023px){
- body{overflow:auto}.app-shell,.main-column{height:auto;min-height:100dvh;overflow:visible}
+ body{overflow:auto!important}.app-shell,.main-column{height:auto!important;min-height:100dvh;overflow:visible!important;flex:none!important}
  .topbar{position:sticky;top:0;z-index:50}
- .content{height:auto;min-height:calc(100dvh - var(--wb-bar));overflow:visible;padding:8px 8px 82px!important}
- #view-generator{height:auto;overflow:visible}
+ .content{height:auto!important;min-height:calc(100dvh - var(--wb-bar));overflow:visible!important;flex:none!important;padding:8px 8px 82px!important}
+ #view-generator{height:auto!important;overflow:visible!important}
  .ua-workspace{display:flex!important;flex-direction:column;height:auto;overflow:visible}
  .ua-config-column{display:flex!important;flex-direction:column;overflow:visible;padding:0}
  .ua-config-column>[data-ua-step]{width:100%}
- .ua-results-column{height:auto;min-height:320px;overflow:visible;order:2}
+ .ua-results-column{height:auto!important;min-height:320px;overflow:visible!important;order:2}
  .ua-results-column .ua-results-list{max-height:none;overflow:visible}
  .ua-card{padding:12px!important}
  .ua-platform-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
