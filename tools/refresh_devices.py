@@ -196,22 +196,63 @@ def ai_normalize(raw_text, source_url=None):
     return rows
 
 
+def _apply_chrome(meta, latest):
+    """Record the fetched Chrome version in one catalog's meta.
+
+    Returns the change description, or None when already current."""
+    current = (meta.get("versions") or {}).get("chrome")
+    if not current:
+        meta.setdefault("versions", {})["chrome"] = latest
+        return f"Chrome version (not recorded) -> {latest}"
+    if ver_key(latest) > ver_key(current):
+        meta.setdefault("versions", {})["chrome"] = latest
+        return f"Chrome version {current} -> {latest}"
+    return None
+
+
+def _bump_meta(meta):
+    today = date.today().isoformat()
+    dv = str(meta.get("dataVersion", ""))
+    m = re.fullmatch(r"(\d{4})\.(\d{2})\.(\d{2})\.(\d+)", dv)
+    if m and f"{m.group(1)}-{m.group(2)}-{m.group(3)}" == today:
+        meta["dataVersion"] = f"{m.group(1)}.{m.group(2)}.{m.group(3)}.{int(m.group(4)) + 1}"
+    else:
+        meta["dataVersion"] = today.replace("-", ".") + ".1"
+    meta["updatedAt"] = today
+
+
 def main():
     changes = []
+    warnings = []
     with open(DEVICES, encoding="utf-8") as f:
         data = json.load(f)
     meta = data.setdefault("meta", {})
+    # The web catalog is a separate, larger catalog (C03): the refresh may
+    # propagate its own changes into it, but must never overwrite it with
+    # the Android asset's contents.
+    web_path = Path("web/devices.json")
+    web_data = None
+    if web_path.exists():
+        with web_path.open(encoding="utf-8") as f:
+            web_data = json.load(f)
+    web_changed = False
+    web_changes = []
 
     # 1. Chrome version
     try:
         latest = fetch_json(CHROME_API)["versions"][0]["version"]
-        current = (meta.get("versions") or {}).get("chrome")
-        if current and ver_key(latest) > ver_key(current):
-            meta.setdefault("versions", {})["chrome"] = latest
-            changes.append(f"Chrome version {current} -> {latest}")
+        change = _apply_chrome(meta, latest)
+        if change:
+            changes.append(change)
         else:
-            print(f"Chrome already current ({current})")
+            print(f"Chrome already current ({(meta.get('versions') or {}).get('chrome')})")
+        if web_data is not None:
+            web_change = _apply_chrome(web_data.setdefault("meta", {}), latest)
+            if web_change:
+                web_changed = True
+                web_changes.append(web_change)
     except Exception as e:  # noqa: BLE001
+        warnings.append(f"Chrome version check failed: {e}")
         print(f"WARN: Chrome version fetch failed: {e}")
 
     # 2. AI-normalized new devices
@@ -225,26 +266,27 @@ def main():
                 continue
             data.setdefault("android", []).append(row)
             changes.append(f"New device row: {row['id']} ({row['brand']} {row['model']})")
+            if web_data is not None:
+                web_known = {d["id"] for section in ("android", "ios_emulation") for d in web_data.get(section, [])}
+                if row["id"] not in web_known:
+                    web_data.setdefault("android", []).append(row)
+                    web_changed = True
+                    web_changes.append(f"New device row: {row['id']} ({row['brand']} {row['model']})")
 
-    # 3. Version bump + write
+    # 3. Version bump + write (each catalog from its own contents)
     if changes:
-        today = date.today().isoformat()
-        dv = str(meta.get("dataVersion", ""))
-        m = re.fullmatch(r"(\d{4})\.(\d{2})\.(\d{2})\.(\d+)", dv)
-        if m and f"{m.group(1)}-{m.group(2)}-{m.group(3)}" == today:
-            new_dv = f"{m.group(1)}.{m.group(2)}.{m.group(3)}.{int(m.group(4)) + 1}"
-        else:
-            new_dv = today.replace("-", ".") + ".1"
-        meta["dataVersion"] = new_dv
-        meta["updatedAt"] = today
+        _bump_meta(meta)
         with open(DEVICES, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=1, ensure_ascii=False)
-        # Keep the website's bundled fallback copy in sync (same file, two readers).
-        with open("web/devices.json", "w", encoding="utf-8") as f:
-            json.dump(data, f, indent=1, ensure_ascii=False)
         print("Changes:", *changes, sep="\n - ")
-    else:
+    if web_changes:
+        print("Web catalog changes:", *web_changes, sep="\n - ")
+    if not changes and not web_changes:
         print("No changes")
+    if web_data is not None and web_changed:
+        _bump_meta(web_data["meta"])
+        with web_path.open("w", encoding="utf-8") as f:
+            json.dump(web_data, f, indent=1, ensure_ascii=False)
 
     # 4. Archive this version into the last-5 history (also seeds it).
     archived = archive_history(data)
@@ -256,11 +298,17 @@ def main():
         if changes:
             f.write("\n".join(f"- {c}" for c in changes) + "\n")
             f.write(f"\nNew dataVersion: {meta.get('dataVersion')}\n")
-        else:
+        if web_changes:
+            f.write("\nWeb catalog changes:\n")
+            f.write("\n".join(f"- {c}" for c in web_changes) + "\n")
+            f.write(f"\nNew web dataVersion: {web_data['meta'].get('dataVersion')}\n")
+        if not changes and not web_changes and not warnings:
             f.write("No data changes this run.\n")
+        if warnings:
+            f.write("\n" + "\n".join(f"- WARNING: {w}" for w in warnings) + "\n")
         if archived:
             f.write("\n" + "\n".join(f"- {a}" for a in archived) + "\n")
-    return 0
+    return 1 if warnings else 0
 
 
 if __name__ == "__main__":

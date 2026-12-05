@@ -1,6 +1,20 @@
 """Merge an observed release into the shared app catalog format."""
 
+from datetime import date
+
 RELEASE_FIELDS = ("version", "build", "sourceUrl", "sourceEvidence", "buildEvidence")
+
+
+def bump_data_version(current, today=None):
+    today = today or date.today()
+    base = today.strftime("%Y.%m.%d")
+    text = str(current or "")
+    if text.startswith(base + "."):
+        try:
+            return f"{base}.{int(text.rsplit('.', 1)[1]) + 1}"
+        except ValueError:
+            pass
+    return f"{base}.1"
 
 
 def merge_app_release(previous, observed):

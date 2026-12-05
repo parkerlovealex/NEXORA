@@ -35,7 +35,10 @@ def norm(value):
 
 
 def host_allowed(source, url, source_class):
-    host = (urlparse(url).hostname or "").lower()
+    parsed = urlparse(url)
+    if parsed.scheme != "https":
+        return False
+    host = (parsed.hostname or "").lower()
     table = PRIMARY if source_class == "primary" else SECONDARY
     return host in table.get(source, set())
 

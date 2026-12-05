@@ -29,14 +29,21 @@ def resolve_slot_path(path: str, app: str, devices: dict[str, Any]) -> bool:
     """Whitelist resolvable device/app paths; no arbitrary expressions."""
     meta = devices.get("meta", {})
     apps = meta.get("apps", {})
+    if not isinstance(apps, dict):
+        apps = {}
+    # Catalogs carry null entries for apps with no recorded release yet;
+    # a null entry resolves nothing instead of crashing the validator.
+    entry = apps.get(app)
+    if not isinstance(entry, dict):
+        entry = {}
     if path == f"meta.apps.{app}.version":
-        return isinstance(apps.get(app, {}).get("version"), str)
+        return isinstance(entry.get("version"), str)
     if path == f"meta.apps.{app}.build":
-        return isinstance(apps.get(app, {}).get("build"), (str, int))
+        return isinstance(entry.get("build"), (str, int))
     if path == f"meta.apps.{app}.versions[].version":
-        return any(isinstance(x, dict) and x.get("version") for x in apps.get(app, {}).get("versions", []))
+        return any(isinstance(x, dict) and x.get("version") for x in entry.get("versions") or [])
     if path == f"meta.apps.{app}.versions[].build":
-        return any(isinstance(x, dict) and x.get("build") for x in apps.get(app, {}).get("versions", []))
+        return any(isinstance(x, dict) and x.get("build") for x in entry.get("versions") or [])
     if path == "meta.versions.chrome":
         return isinstance(meta.get("versions", {}).get("chrome"), str)
     if not path.startswith("device."):
@@ -118,6 +125,12 @@ def validate(data: Any, devices: dict[str, Any]) -> tuple[list[str], list[str], 
         date.fromisoformat(str(data.get("updatedAt") or ""))
     except ValueError:
         errors.append("updatedAt must be YYYY-MM-DD")
+    baseline = data.get("deviceCatalogVersion")
+    devices_version = devices.get("meta", {}).get("dataVersion")
+    if not baseline:
+        errors.append("deviceCatalogVersion is required")
+    elif devices_version and str(baseline) != str(devices_version):
+        errors.append(f"deviceCatalogVersion {baseline!r} does not match devices dataVersion {devices_version!r}")
 
     apps = devices.get("meta", {}).get("apps", {})
     records = data.get("records")
@@ -128,6 +141,7 @@ def validate(data: Any, devices: dict[str, Any]) -> tuple[list[str], list[str], 
     ids: set[str] = set()
     current_verified: set[tuple[str, str]] = set()
     duplicate_templates: set[tuple[str, str, str]] = set()
+    cell_statuses: dict[tuple[str, str], set[str]] = {}
     for index, row in enumerate(records):
         prefix = f"records[{index}]"
         if not isinstance(row, dict):
@@ -138,6 +152,7 @@ def validate(data: Any, devices: dict[str, Any]) -> tuple[list[str], list[str], 
         platform = str(row.get("platform") or "")
         status = str(row.get("status") or "")
         counts[status] = counts.get(status, 0) + 1
+        cell_statuses.setdefault((app, platform), set()).add(status)
         if not rid or rid in ids:
             errors.append(f"{prefix} has missing or duplicate id {rid!r}")
         ids.add(rid)
@@ -224,8 +239,9 @@ def validate(data: Any, devices: dict[str, Any]) -> tuple[list[str], list[str], 
             ev_version = ev.get("app_version")
             ev_build = ev.get("app_build")
             if ev_version and ev_build and app in apps:
-                pairs = {(str(x.get("version")), str(x.get("build"))) for x in apps[app].get("versions", []) if isinstance(x, dict)}
-                pairs.add((str(apps[app].get("version")), str(apps[app].get("build"))))
+                app_entry = apps[app] if isinstance(apps[app], dict) else {}
+                pairs = {(str(x.get("version")), str(x.get("build"))) for x in app_entry.get("versions") or [] if isinstance(x, dict)}
+                pairs.add((str(app_entry.get("version")), str(app_entry.get("build"))))
                 if (str(ev_version), str(ev_build)) in pairs:
                     has_version_pair = has_version_pair or matches
                 elif status == "verified":
@@ -246,11 +262,18 @@ def validate(data: Any, devices: dict[str, Any]) -> tuple[list[str], list[str], 
                 errors.append(f"{prefix} verified status requires a matching app_version/app_build pair")
 
     # Coverage is a separate inventory; it never makes an app selectable.
+    # Its states are not free text: each cell must equal the state derived
+    # from the records, using the collector's precedence.
     coverage = data.get("coverage", [])
     if not isinstance(coverage, list):
         errors.append("coverage must be an array")
     else:
         coverage_apps = [x.get("app") for x in coverage if isinstance(x, dict)]
+        seen_apps: set = set()
+        for app_name in coverage_apps:
+            if app_name in seen_apps:
+                errors.append(f"duplicate coverage entry for {app_name!r}")
+            seen_apps.add(app_name)
         if set(coverage_apps) != set(apps):
             errors.append("coverage must contain exactly every app in devices.meta.apps")
         for item in coverage:
@@ -259,9 +282,18 @@ def validate(data: Any, devices: dict[str, Any]) -> tuple[list[str], list[str], 
                 continue
             if set(item["platforms"]) != PLATFORMS:
                 errors.append(f"coverage for {item.get('app')} must include android and ios")
-            for state in item["platforms"].values():
+            for platform, state in item["platforms"].items():
                 if state not in {*STATUSES, "not-collected"}:
                     errors.append(f"coverage for {item.get('app')} has invalid state {state!r}")
+                    continue
+                if item.get("app") in apps:
+                    derived = "not-collected"
+                    for candidate_state in ("verified", "pending", "candidate", "outdated"):
+                        if candidate_state in cell_statuses.get((item["app"], platform), set()):
+                            derived = candidate_state
+                            break
+                    if state != derived:
+                        errors.append(f"coverage for {item.get('app')}/{platform} says {state!r} but records derive {derived!r}")
     return errors, warnings, counts
 
 

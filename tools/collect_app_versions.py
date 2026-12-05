@@ -30,6 +30,7 @@ findings.
 Usage mirrors the other collectors. Exit 2 if zero apps merged.
 """
 import argparse
+import copy
 import json
 import sys
 from datetime import datetime, timezone
@@ -38,10 +39,10 @@ from urllib.parse import urlsplit
 
 if __package__:
     from .catalog_evidence import supports_version_pair
-    from .catalog_versions import merge_app_release
+    from .catalog_versions import bump_data_version, merge_app_release
 else:
     from catalog_evidence import supports_version_pair
-    from catalog_versions import merge_app_release
+    from catalog_versions import bump_data_version, merge_app_release
 
 KNOWN_APPS = [
     "facebook", "instagram", "tiktok", "x", "threads", "linkedin",
@@ -68,6 +69,7 @@ def main() -> int:
     stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
     meta = data.setdefault("meta", {})
     apps_meta = meta.setdefault("apps", {})
+    apps_before = copy.deepcopy(apps_meta)
     evidence = {
         "schemaVersion": 1,
         "source": "per-app sources recorded per entry",
@@ -115,6 +117,8 @@ def main() -> int:
     if merged:
         today = datetime.now(timezone.utc).date()
         meta["updatedAt"] = today.isoformat()
+        if apps_meta != apps_before:
+            meta["dataVersion"] = bump_data_version(meta.get("dataVersion"), today)
 
     lines += ["", "## Summary", f"- merged: {merged}  rejected: {len(rejected)}  gaps: {len(gaps)}"]
     if rejected:

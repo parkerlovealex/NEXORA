@@ -75,9 +75,10 @@ def merge_record(old: dict[str, Any] | None, incoming: dict[str, Any]) -> dict[s
     # Verified records cannot be replaced by lower-trust or lower-status input.
     if old and old_status == "verified" and new_status != "verified":
         row["evidence"] = merge_evidence(row.get("evidence", []), incoming.get("evidence", []))
-        row.setdefault("review_notes", []).append(
-            f"Ignored status downgrade from {new_status}; verified record preserved."
-        )
+        note = f"Ignored status downgrade from {new_status}; verified record preserved."
+        notes = row.setdefault("review_notes", [])
+        if note not in notes:
+            notes.append(note)
         return row
 
     for key, value in incoming.items():
@@ -170,6 +171,14 @@ def build_proposal(
         "records": records,
         "sources": findings.get("sources", (existing or {}).get("sources", [])),
     }
+    if existing and previous_version and proposal["records"] == (existing.get("records") or []) \
+            and proposal["coverage"] == (existing.get("coverage") or []) \
+            and proposal["sources"] == (existing.get("sources") or []) \
+            and proposal["deviceCatalogVersion"] == existing.get("deviceCatalogVersion"):
+        # Identical refresh inputs are not a new revision.
+        data_version = previous_version
+        proposal["dataVersion"] = previous_version
+        proposal["updatedAt"] = existing.get("updatedAt", proposal["updatedAt"])
     counts = Counter(r.get("status", "unknown") for r in records)
     summary = {
         "status": "proposal_ready" if records else "no_records",
