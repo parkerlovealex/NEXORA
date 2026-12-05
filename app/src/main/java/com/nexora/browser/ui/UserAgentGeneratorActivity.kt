@@ -24,6 +24,8 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.nexora.browser.R
@@ -34,6 +36,7 @@ import com.nexora.browser.data.GeneratedUserAgent
 import com.nexora.browser.data.UserAgentBatch
 import com.nexora.browser.data.UserAgentBatchStore
 import com.nexora.browser.data.UserAgentTemplate
+import com.nexora.browser.util.GeneratedUaCopy
 import com.nexora.browser.util.UserAgentGenerationEngine
 import com.nexora.browser.util.UserAgentGenerationRequest
 import java.util.Locale
@@ -198,7 +201,7 @@ class UserAgentGeneratorActivity : AppCompatActivity() {
 
         val generate = section("06  /  Generate", "Generate up to 500 records. Results are saved locally as a reusable batch.")
         addButton(generate, "Generate User-Agents", primary = true) { generateBatch() }
-        resultPanel = section("Results", "Generated records appear here. You can copy the full batch or send it to Profile Studio.")
+        resultPanel = section("Results", "Generated records appear here. Copy the full batch, copy any single record, or send it to Profile Studio.")
         resultSummary = text("No batch generated yet.", 12f, R.color.nexora_muted)
         resultPanel.addView(resultSummary)
         savedBatchesPanel = section("Saved batches", "Locally stored UA batches can be reopened or deleted. Nothing is uploaded.")
@@ -271,7 +274,7 @@ class UserAgentGeneratorActivity : AppCompatActivity() {
             "${index + 1}. ${row.targetOs} · ${row.deviceName} · ${row.osVersion} · ${row.browserFamily}$manual\n${row.userAgent}"
         }.joinToString("\n\n")
         val preview = TextView(this).apply {
-            text = output + if (records.size > 12) "\n\n… ${records.size - 12} more records. Use Copy all to view the complete batch." else ""
+            text = output + if (records.size > 12) "\n\n… ${records.size - 12} more records. Use View all records to see and copy each one." else ""
             textSize = 10f
             setTextColor(color(R.color.nexora_text))
             setTextIsSelectable(true)
@@ -280,17 +283,17 @@ class UserAgentGeneratorActivity : AppCompatActivity() {
         }
         resultPanel.addView(preview)
         addButton(resultPanel, "Copy all User-Agents") {
-            val all = records.joinToString("\n") { it.userAgent }
-            copyToClipboard("NEXORA User-Agents", all, "Copied ${records.size} User-Agent strings")
+            copyToClipboard("NEXORA User-Agents", GeneratedUaCopy.allText(records), "Copied ${records.size} User-Agent strings")
         }
         if (records.any { it.targetOs == "ANDROID" }) addButton(resultPanel, "Copy Android UAs") {
-            val values = records.filter { it.targetOs == "ANDROID" }.joinToString("\n") { it.userAgent }
+            val values = GeneratedUaCopy.platformText(records, "ANDROID")
             copyToClipboard("NEXORA Android User-Agents", values, "Copied ${records.count { it.targetOs == "ANDROID" }} Android UAs")
         }
         if (records.any { it.targetOs == "IOS" }) addButton(resultPanel, "Copy iOS UA templates") {
-            val values = records.filter { it.targetOs == "IOS" }.joinToString("\n") { it.userAgent }
+            val values = GeneratedUaCopy.platformText(records, "IOS")
             copyToClipboard("NEXORA iOS UA templates", values, "Copied ${records.count { it.targetOs == "IOS" }} iOS templates")
         }
+        addButton(resultPanel, "View all records") { showAllRecords(records) }
         addButton(resultPanel, "Export JSON") {
             val json = org.json.JSONArray().apply { records.forEach { put(it.toJson()) } }.toString(2)
             shareText("NEXORA User-Agent batch", json, "application/json")
@@ -301,6 +304,22 @@ class UserAgentGeneratorActivity : AppCompatActivity() {
             else startActivity(Intent(this, ProfileStudioActivity::class.java).putExtra(ProfileStudioActivity.EXTRA_UA_BATCH_ID, batch.id))
         }
         UiFeedback.install(resultPanel)
+    }
+
+    private fun showAllRecords(records: List<GeneratedUserAgent>) {
+        val list = RecyclerView(this).apply {
+            layoutManager = LinearLayoutManager(this@UserAgentGeneratorActivity)
+            adapter = GeneratedUaRecordAdapter(records) { value ->
+                copyToClipboard("NEXORA User-Agent", value, "Copied 1 User-Agent string")
+            }
+            setPadding(dp(14), dp(10), dp(14), dp(2))
+            layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(420))
+        }
+        AlertDialog.Builder(this)
+            .setTitle("All ${records.size} records")
+            .setView(list)
+            .setPositiveButton("Close", null)
+            .show()
     }
 
     private fun renderSavedBatches() {
