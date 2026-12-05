@@ -19,13 +19,14 @@ object UaBuilder {
      * and Android-version tokens. If the provider does not expose a Chromium token, fail
      * clearly so the UI can ask for a custom UA instead of inventing a version.
      */
-    fun build(preset: DevicePreset, osVersion: String, nativeUserAgent: String, manualSafariVersion: String = ""): String {
+    fun build(preset: DevicePreset, osVersion: String, nativeUserAgent: String, manualSafariVersion: String = "", browserVersion: String = ""): String {
         if (preset.isIos) {
-            val safari = requireNotNull(safariVersion(preset, manualSafariVersion)) { "Enter a manual Safari version." }
+            val safari = browserVersion.takeIf(::isVersion)
+                ?: requireNotNull(safariVersion(preset, manualSafariVersion)) { "Enter a manual Safari version." }
             return buildIosSafariTemplate(osVersion, safari, preset.osBuilds[osVersion])
         }
         require(osVersion.isNotBlank()) { "Choose an OS version from the catalog." }
-        val engineVersion = chromeVersion(nativeUserAgent) ?: return nativeUserAgent.trim()
+        val engineVersion = browserVersion.takeIf(::isVersion) ?: chromeVersion(nativeUserAgent) ?: return nativeUserAgent.trim()
         return "Mozilla/5.0 (Linux; Android $osVersion; ${preset.uaModel}) " +
             "AppleWebKit/537.36 (KHTML, like Gecko) " +
             "Chrome/$engineVersion Mobile Safari/537.36"
