@@ -2,7 +2,7 @@
 
 **Purpose:** Persistent project memory for ChatGPT, coding agents,
 researchers and developers.\
-**Last updated:** 2026-12-05 (v3 website release deployed)\
+**Last updated:** 2026-12-05 (v3 release + phone layout bugfix deployed)\
 **Status:** Living document --- update after every meaningful milestone.
 
 > **Milestone 2026-12-05 — v3 website release LIVE (verified).** The
@@ -31,6 +31,30 @@ researchers and developers.\
 > captures). Post-deploy live verification by Muse: served
 > index/app.js byte-identical to the audited deploy set; generation
 > exercised live in Android/iOS/Windows modes with zero errors.
+> **Bugfix 2026-12-05 — phone layout clipping fixed (verified, commit
+> `e78f356`).** The owner reported the generator page cut off below the
+> Android Version field on his phone and generated User-Agents never
+> became visible. Reproduced locally at phone size in headless Chromium
+> and root-caused: the v3 workbench phone block in
+> `web/workbench-v3.css` converts the shell to a single scrolling page,
+> but its `height`/`overflow` overrides for `body` / `.app-shell` /
+> `.main-column` / `.content` / `#view-generator` carried no
+> `!important` and lost to older higher-specificity rules — notably
+> `styles.css` `body:not(.is-admin) .content{flex:1;min-height:0;
+> overflow:hidden}` — leaving `.content` a viewport-height box with
+> `overflow:hidden` (measured 740px tall holding 4,201px of content;
+> everything below the fold unreachable, results included). Fix: the
+> phone block's structural overrides now carry `!important` (plus
+> `flex:none` on shell/content), and `index.html` bumps the stylesheet
+> query to `?v=20261205-2` so phones fetch the fixed file instead of a
+> cached one. Verified in the harness after the fix (`.content`
+> overflow visible, full page scrolls, every step card + the iOS select
+> + generated results reachable) and live (served `index.html` and
+> `workbench-v3.css` byte-identical to the tested files). Desktop
+> shell (internally scrolling columns) unchanged. Lesson recorded:
+> engine-parity tests do not test layout — phone-size rendering must
+> be checked visually after any shell/CSS change.
+>
 > Also 2026-12-05: the staged 97,366-device fingerprint pool was
 > organized into a standard database structure
 > (`nexora-fingerprint-data/database/devices.standard.json` +
