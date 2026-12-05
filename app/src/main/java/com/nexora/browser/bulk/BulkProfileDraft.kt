@@ -18,18 +18,68 @@ data class PerProfileDraft(
     var userAgentMode: String = "AUTO",
     var userAgent: String = "",
     /** GLOBAL, NONE, or a saved proxy ID. */
-    var proxySelection: String = "GLOBAL"
+    var proxySelection: String = "GLOBAL",
+    /** ANDROID or IOS — assigned from the batch composition by [BulkProfileDraft.ensureProfiles]. */
+    var targetOs: String = "ANDROID"
 )
 
 class BulkProfileDraft {
-    var count: Int = 5
+    /** Mixed-batch composition: profiles are created for both platforms in one batch. */
+    var androidCount: Int = 5
+    var iosCount: Int = 0
+
+    /** Total batch size. Setting it keeps the legacy single-platform meaning (all Android). */
+    var count: Int
+        get() = androidCount + iosCount
+        set(value) {
+            androidCount = value
+            iosCount = 0
+        }
+
     var namePrefix: String = "Profile"
+
+    /** Per-platform identity templates; every selector is Random unless pinned. */
+    var androidTemplate: BulkTemplateDraft = BulkTemplateDraft()
+    var iosTemplate: BulkTemplateDraft = BulkTemplateDraft()
+
+    /** Legacy single-platform platform marker; the flat accessors below delegate to its template. */
     var targetOs: String = "ANDROID"
-    var deviceId: String = ""
-    var osVersion: String = ""
-    var ramGb: Int = 0
-    var storageGb: Int = 0
-    var manualSafariVersion: String = ""
+
+    private fun legacyTemplate(): BulkTemplateDraft = if (targetOs == "IOS") iosTemplate else androidTemplate
+
+    var deviceId: String
+        get() = legacyTemplate().deviceId
+        set(value) {
+            val template = legacyTemplate()
+            template.deviceId = value
+            if (value.isNotBlank()) template.deviceRandom = false
+        }
+
+    var osVersion: String
+        get() = legacyTemplate().osVersion
+        set(value) {
+            val template = legacyTemplate()
+            template.osVersion = value
+            if (value.isNotBlank()) template.osRandom = false
+        }
+
+    var ramGb: Int
+        get() = legacyTemplate().ramGb
+        set(value) {
+            legacyTemplate().ramGb = value
+        }
+
+    var storageGb: Int
+        get() = legacyTemplate().storageGb
+        set(value) {
+            legacyTemplate().storageGb = value
+        }
+
+    var manualSafariVersion: String
+        get() = legacyTemplate().manualSafariVersion
+        set(value) {
+            legacyTemplate().manualSafariVersion = value
+        }
     var globalUserAgentMode: String = "AUTO"
     var globalUserAgent: String = ""
     var startupUrlsText: String = ""
@@ -63,6 +113,10 @@ class BulkProfileDraft {
             perProfiles.add(PerProfileDraft("$namePrefix $index"))
         }
         while (perProfiles.size > target) perProfiles.removeAt(perProfiles.lastIndex)
+        // Composition is positional: the first androidCount rows are Android, the rest iOS.
+        perProfiles.forEachIndexed { index, row ->
+            row.targetOs = if (index < androidCount) "ANDROID" else "IOS"
+        }
     }
 
     /**
@@ -117,10 +171,13 @@ class BulkProfileDraft {
                     .put("userAgentMode", row.userAgentMode)
                     .put("userAgent", row.userAgent)
                     .put("proxySelection", row.proxySelection)
+                    .put("targetOs", row.targetOs)
             )
         }
         return JSONObject()
             .put("count", count).put("namePrefix", namePrefix).put("targetOs", targetOs)
+            .put("androidCount", androidCount).put("iosCount", iosCount)
+            .put("androidTemplate", androidTemplate.toJson()).put("iosTemplate", iosTemplate.toJson())
             .put("deviceId", deviceId).put("osVersion", osVersion).putOpt("ramGb", ramGb.takeIf { it > 0 }).putOpt("storageGb", storageGb.takeIf { it > 0 })
             .putOpt("manualSafariVersion", manualSafariVersion.takeIf { it.isNotEmpty() })
             .put("globalUserAgentMode", globalUserAgentMode).put("globalUserAgent", globalUserAgent)
@@ -137,14 +194,34 @@ class BulkProfileDraft {
     companion object {
         fun fromJson(o: JSONObject): BulkProfileDraft {
             val draft = BulkProfileDraft()
-            draft.count = o.optInt("count", 5).coerceIn(1, 50)
             draft.namePrefix = o.optString("namePrefix", "Profile")
             draft.targetOs = o.optString("targetOs", "ANDROID")
-            draft.deviceId = o.optString("deviceId")
-            draft.osVersion = o.optString("osVersion")
-            draft.ramGb = o.optInt("ramGb").coerceAtLeast(0)
-            draft.storageGb = o.optInt("storageGb").coerceAtLeast(0)
-            draft.manualSafariVersion = o.optString("manualSafariVersion")
+            if (o.has("androidTemplate") || o.has("iosTemplate")) {
+                draft.androidTemplate = BulkTemplateDraft.fromJson(o.optJSONObject("androidTemplate") ?: JSONObject())
+                draft.iosTemplate = BulkTemplateDraft.fromJson(o.optJSONObject("iosTemplate") ?: JSONObject())
+                draft.androidCount = o.optInt("androidCount", 5).coerceIn(0, 50)
+                draft.iosCount = o.optInt("iosCount", 0).coerceIn(0, 50)
+            } else {
+                // Legacy single-platform draft: its one explicit template becomes a
+                // fully pinned template for that platform; the whole count is that platform's.
+                val legacyCount = o.optInt("count", 5).coerceIn(1, 50)
+                val legacy = BulkTemplateDraft.legacyPinned(
+                    deviceId = o.optString("deviceId"),
+                    osVersion = o.optString("osVersion"),
+                    ramGb = o.optInt("ramGb").coerceAtLeast(0),
+                    storageGb = o.optInt("storageGb").coerceAtLeast(0),
+                    manualSafariVersion = o.optString("manualSafariVersion")
+                )
+                if (draft.targetOs == "IOS") {
+                    draft.iosTemplate = legacy
+                    draft.iosCount = legacyCount
+                    draft.androidCount = 0
+                } else {
+                    draft.androidTemplate = legacy
+                    draft.androidCount = legacyCount
+                    draft.iosCount = 0
+                }
+            }
             draft.globalUserAgentMode = o.optString("globalUserAgentMode", "AUTO")
             draft.globalUserAgent = o.optString("globalUserAgent")
             draft.startupUrlsText = o.optString("startupUrlsText")
@@ -173,7 +250,8 @@ class BulkProfileDraft {
                         name = row.optString("name"),
                         userAgentMode = row.optString("userAgentMode", "AUTO"),
                         userAgent = row.optString("userAgent"),
-                        proxySelection = row.optString("proxySelection", "GLOBAL")
+                        proxySelection = row.optString("proxySelection", "GLOBAL"),
+                        targetOs = row.optString("targetOs", "ANDROID")
                     )
                 )
             }
