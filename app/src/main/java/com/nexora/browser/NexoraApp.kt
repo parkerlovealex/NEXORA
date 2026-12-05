@@ -1,6 +1,7 @@
 package com.nexora.browser
 
 import android.app.Application
+import android.content.SharedPreferences
 import androidx.appcompat.app.AppCompatDelegate
 
 class NexoraApp : Application() {
@@ -19,6 +20,7 @@ class NexoraApp : Application() {
             previous?.uncaughtException(thread, e)
         }
         val prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+        removeLegacySoundEffectsPreference(prefs)
         val mode = prefs.getInt(KEY_THEME_MODE, THEME_SYSTEM)
         AppCompatDelegate.setDefaultNightMode(
             when (mode) {
@@ -45,7 +47,6 @@ class NexoraApp : Application() {
         const val KEY_SEARCH_ENGINE = "search_engine"
         const val KEY_CATALOG_API_BASE = "catalog_api_base"
         const val KEY_DATA_LAST_CHECK = "data_last_check"
-        const val KEY_SOUND_EFFECTS = "sound_effects"
         const val KEY_HAPTIC_FEEDBACK = "haptic_feedback"
         const val KEY_DOWNLOAD_NOTIFICATIONS = "download_notifications"
         const val KEY_NOTIFICATION_PERMISSION_ASKED = "notification_permission_asked"
@@ -56,5 +57,17 @@ class NexoraApp : Application() {
         const val THEME_SYSTEM = 0
         const val THEME_LIGHT = 1
         const val THEME_DARK = 2
+
+        /**
+         * DT-SOUND migration: the Touch sounds feature was removed, so
+         * drop its stored preference (the raw key is spelled out here
+         * because the constant is gone with the feature). No other
+         * preference is read or written.
+         */
+        internal fun removeLegacySoundEffectsPreference(prefs: SharedPreferences) {
+            if (prefs.contains("sound_effects")) {
+                prefs.edit().remove("sound_effects").apply()
+            }
+        }
     }
 }
