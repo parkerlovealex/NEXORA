@@ -9,8 +9,9 @@ import android.webkit.WebView
 import com.nexora.browser.NexoraApp
 
 /**
- * Native touch feedback for app controls. The platform's normal click sound
- * is enabled per preference; haptics are requested only for completed taps.
+ * Native touch feedback for app controls. Haptics are requested only
+ * for completed taps, per preference. (Touch sounds were removed with
+ * the DT-SOUND change; views keep the platform default.)
  */
 object UiFeedback {
     fun tap(context: Context, view: View) {
@@ -23,9 +24,7 @@ object UiFeedback {
     fun install(root: View, includeHaptics: Boolean = true) {
         val context = root.context
         val prefs = context.getSharedPreferences(NexoraApp.PREFS_NAME, Context.MODE_PRIVATE)
-        val sounds = prefs.getBoolean(NexoraApp.KEY_SOUND_EFFECTS, true)
         fun visit(view: View) {
-            view.isSoundEffectsEnabled = sounds
             if (includeHaptics && view.isClickable && view !is WebView) {
                 view.setOnTouchListener { target, event ->
                     if (event.action == MotionEvent.ACTION_UP && target.isEnabled &&
