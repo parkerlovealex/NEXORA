@@ -631,15 +631,24 @@ def create_device(body: DeviceBody, db: Session = Depends(get_db), actor: str = 
 def update_device(device_id: str, body: DeviceBody, db: Session = Depends(get_db), actor: str = Depends(require_admin)):
     row = db.get(Device, device_id)
     if not row: raise HTTPException(status_code=404, detail="Device not found")
-    errors = validate_device(body.record)
-    source_url = body.record.get("source_url") or row.source_url
+    # Merge the payload over the stored record: keys the payload omits keep
+    # their stored values (an explicit null still clears a field). The web
+    # editor omits buildsRecent, codename and display.ppi, so a plain replace
+    # would permanently delete them on every edit.
+    merged_record = {**(row.record or {}), **body.record}
+    stored_display = (row.record or {}).get("display")
+    payload_display = body.record.get("display")
+    if isinstance(stored_display, dict) and isinstance(payload_display, dict):
+        merged_record["display"] = {**stored_display, **payload_display}
+    errors = validate_device(merged_record)
+    source_url = merged_record.get("source_url") or row.source_url
     if source_url:
         try: validate_official_source_url(source_url)
         except ValueError as exc: errors.append(str(exc))
     if errors: raise HTTPException(status_code=422, detail={"message": "Device validation failed", "errors": errors})
-    new_id = body.record["id"]
+    new_id = merged_record["id"]
     if new_id != device_id and db.get(Device, new_id): raise HTTPException(status_code=409, detail="New device ID already exists")
-    row.id = new_id; row.platform = body.platform; row.brand = body.record["brand"]; row.model = body.record["model"]; row.record = body.record; row.source_url = source_url; row.source_status = "admin_verified"; row.updated_at = utcnow()
+    row.id = new_id; row.platform = body.platform; row.brand = merged_record["brand"]; row.model = merged_record["model"]; row.record = merged_record; row.source_url = source_url; row.source_status = "admin_verified"; row.updated_at = utcnow()
     meta = get_meta(db); bump_and_save_meta(db, meta); audit(db, actor, "device_updated", new_id, {"previousId": device_id})
     db.commit()
     return {"ok": True, "dataVersion": meta.get("dataVersion")}
