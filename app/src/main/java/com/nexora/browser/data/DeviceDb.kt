@@ -40,6 +40,24 @@ object DeviceDb {
     fun chromeVersion(context: Context): String =
         readMeta(context).optJSONObject("versions")?.optString("chrome").orEmpty()
 
+    /**
+     * Browser versions bulk creation may offer/draw from: the active catalog's
+     * `meta.browserVersions` first, verified UA templates as the fallback.
+     */
+    fun browserVersionLists(context: Context): BrowserVersionLists {
+        val meta = readMeta(context)
+        val (chrome, safari) = CatalogBrowserVersions.fromDevicesMeta(meta)
+        if (chrome.isNotEmpty() && safari.isNotEmpty()) {
+            return BrowserVersionLists(
+                chrome, safari,
+                CatalogBrowserVersions.SOURCE_DEVICE_CATALOG,
+                CatalogBrowserVersions.SOURCE_DEVICE_CATALOG
+            )
+        }
+        val templates = runCatching { loadVerifiedUserAgentTemplates(context) }.getOrDefault(emptyList())
+        return CatalogBrowserVersions.resolve(meta, templates)
+    }
+
     private fun readMeta(context: Context): JSONObject {
         val downloaded = DeviceDataUpdater.activeDataText(context)
         val candidates = listOfNotNull(downloaded, readBundledText(context))
