@@ -357,10 +357,13 @@ class ProxyLibraryActivity : AppCompatActivity() {
                 } else {
                     val result = proxyStore.import(valid)
                     refreshList()
-                    if (result.first == 0 && result.second == 0) {
-                        toast("No proxies imported. The library may be full or local encryption/storage failed.")
+                    if (result.added == 0 && result.duplicates == 0 && result.failures.isEmpty()) {
+                        toast("No proxies imported. Local storage may have failed.")
+                    } else if (result.failures.isEmpty()) {
+                        toast("Imported ${result.added} proxies · ${result.duplicates} duplicates")
                     } else {
-                        toast("Imported ${result.first} proxies · ${result.second} duplicates")
+                        val details = result.failures.joinToString("; ") { "${it.endpoint} — ${it.reason}" }
+                        toast("Imported ${result.added} proxies · ${result.duplicates} duplicates · ${result.failures.size} failed: $details")
                     }
                 }
             }

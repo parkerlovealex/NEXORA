@@ -19,9 +19,12 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.webkit.WebViewFeature
 import com.nexora.browser.R
 import com.nexora.browser.data.BrowserProfile
+import com.nexora.browser.data.DashboardProfileFilter
 import com.nexora.browser.data.DeviceDb
 import com.nexora.browser.data.DevicePreset
+import com.nexora.browser.data.ProfileMetadataDeletion
 import com.nexora.browser.data.ProfileStore
+import com.nexora.browser.util.CleanupCompletion
 import com.nexora.browser.util.UiFeedback
 import com.nexora.browser.databinding.ActivityMainBinding
 import java.io.File
@@ -110,7 +113,13 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.btnSelectAll.setOnClickListener {
-            adapter.selectAll(allProfiles.map { it.id })
+            adapter.selectAll(
+                DashboardProfileFilter.selectAllIds(
+                    allProfiles, presets,
+                    binding.searchInput.text?.toString().orEmpty(),
+                    filterMode, System.currentTimeMillis(), RECENT_WINDOW_MS
+                )
+            )
         }
         binding.btnDeselectAll.setOnClickListener {
             adapter.clearSelection()
@@ -295,24 +304,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun applyFilter(query: String) {
-        val q = query.trim().lowercase()
-        val cutoff = System.currentTimeMillis() - RECENT_WINDOW_MS
-        val modeFiltered = when (filterMode) {
-            FILTER_PROXIED -> allProfiles.filter { it.hasProxy }
-            FILTER_RECENT -> allProfiles.filter { it.lastUsedAt >= cutoff && it.lastUsedAt > 0L }
-            else -> allProfiles
-        }
-        val filtered = if (q.isEmpty()) {
-            modeFiltered
-        } else {
-            modeFiltered.filter { p ->
-                val preset = presets.firstOrNull { it.id == p.deviceId }
-                p.name.lowercase().contains(q) ||
-                    (preset?.displayName?.lowercase()?.contains(q) == true) ||
-                    (preset?.model?.lowercase()?.contains(q) == true) ||
-                    p.proxyHost.lowercase().contains(q)
-            }
-        }
+        val filtered = DashboardProfileFilter.visible(
+            allProfiles, presets, query, filterMode,
+            System.currentTimeMillis(), RECENT_WINDOW_MS
+        )
         adapter.submit(filtered)
         binding.emptyText.text = if (allProfiles.isEmpty()) {
             getString(R.string.empty_profiles)
@@ -455,14 +450,22 @@ class MainActivity : AppCompatActivity() {
      * storage is supported.
      */
     private fun clearProfileDataForDeletion(profile: BrowserProfile) {
+        // The profile's metadata namespaces are per-profile on every
+        // provider, so they are removed even when WebView storage is
+        // shared (A11).
+        ProfileMetadataDeletion.delete(this, profile.id)
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) return
         clearIsolatedProfileData(profile)
     }
 
     private fun clearProfileData(profile: BrowserProfile) {
         if (WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) {
-            clearIsolatedProfileData(profile)
-            toast("Browsing data cleared for \"${profile.name}\"")
+            clearIsolatedProfileData(profile) { cleared ->
+                toast(
+                    if (cleared) "Browsing data cleared for \"${profile.name}\""
+                    else "Some browsing data could not be cleared for \"${profile.name}\""
+                )
+            }
             return
         }
         AlertDialog.Builder(this)
@@ -472,34 +475,57 @@ class MainActivity : AppCompatActivity() {
                     "Continuing will clear cookies and website storage for every NEXORA profile."
             )
             .setPositiveButton("Clear all profiles' data") { _, _ ->
-                clearSharedBrowsingData()
-                toast("Shared browsing data cleared")
+                clearSharedBrowsingData { cleared ->
+                    toast(
+                        if (cleared) "Shared browsing data cleared"
+                        else "Some shared browsing data could not be cleared"
+                    )
+                }
             }
             .setNegativeButton("Cancel", null)
             .show()
     }
 
-    private fun clearIsolatedProfileData(profile: BrowserProfile) {
+    private fun clearIsolatedProfileData(
+        profile: BrowserProfile,
+        onComplete: (Boolean) -> Unit = {}
+    ) {
+        // The outcome is reported only after the cookie removal actually
+        // completes, and a failure is never reported as success (A12).
+        val completion = CleanupCompletion(onComplete)
         try {
             val webProfile = androidx.webkit.ProfileStore.getInstance()
                 .getProfile(profile.webViewProfileKey)
-            if (webProfile != null) {
-                webProfile.cookieManager.removeAllCookies(null)
+            if (webProfile == null) {
+                // The profile may not have been launched on this WebView
+                // provider; there is nothing to clear.
+                completion.syncFinished(true)
+                completion.cookiesFinished()
+                return
+            }
+            webProfile.webStorage.deleteAllData()
+            completion.syncFinished(true)
+            webProfile.cookieManager.removeAllCookies {
                 webProfile.cookieManager.flush()
-                webProfile.webStorage.deleteAllData()
+                completion.cookiesFinished()
             }
         } catch (_: Exception) {
-            // The profile may not have been launched on this WebView provider.
+            completion.syncFinished(false)
         }
     }
 
-    private fun clearSharedBrowsingData() {
+    private fun clearSharedBrowsingData(onComplete: (Boolean) -> Unit = {}) {
+        val completion = CleanupCompletion(onComplete)
         try {
-            CookieManager.getInstance().removeAllCookies(null)
-            CookieManager.getInstance().flush()
             WebStorage.getInstance().deleteAllData()
+            completion.syncFinished(true)
+            val cookieManager = CookieManager.getInstance()
+            cookieManager.removeAllCookies {
+                cookieManager.flush()
+                completion.cookiesFinished()
+            }
         } catch (_: Exception) {
-            // Best effort only.
+            completion.syncFinished(false)
         }
     }
 

@@ -25,6 +25,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.nexora.browser.R
 import com.nexora.browser.util.UiFeedback
+import com.nexora.browser.data.BatchProfileCreation
 import com.nexora.browser.data.BrowserProfile
 import com.nexora.browser.data.DeviceDb
 import com.nexora.browser.data.DevicePreset
@@ -466,16 +467,22 @@ class ProfileStudioActivity : AppCompatActivity() {
             return
         }
 
-        try {
-            val webProfileStore = androidx.webkit.ProfileStore.getInstance()
-            newProfiles.forEach { webProfileStore.getOrCreateProfile(it.webViewProfileKey) }
-        } catch (e: Exception) {
-            toast("Could not provision isolated WebView storage: ${e.message ?: "unknown error"}. No profiles were saved.")
-            return
-        }
-        if (!profileStore.replaceIfUnchanged(existing, existing + newProfiles)) {
-            toast("Could not save profiles. No success was reported; check storage and retry.")
-            return
+        val creation = BatchProfileCreation.create(
+            webViewProfileKeys = newProfiles.map { it.webViewProfileKey },
+            provision = { key -> androidx.webkit.ProfileStore.getInstance().getOrCreateProfile(key) },
+            remove = { key -> androidx.webkit.ProfileStore.getInstance().deleteProfile(key) },
+            persist = { profileStore.replaceIfUnchanged(existing, existing + newProfiles) }
+        )
+        when (creation.outcome) {
+            BatchProfileCreation.Outcome.PROVISION_FAILED -> {
+                toast("Could not provision isolated WebView storage: ${creation.failureMessage ?: "unknown error"}. No profiles were saved.")
+                return
+            }
+            BatchProfileCreation.Outcome.PERSIST_FAILED -> {
+                toast("Could not save profiles. No success was reported; check storage and retry.")
+                return
+            }
+            BatchProfileCreation.Outcome.SAVED -> Unit
         }
         val proxyCount = newProfiles.count { it.proxyEntryId.isNotBlank() }
         AlertDialog.Builder(this).setTitle("Profiles created")

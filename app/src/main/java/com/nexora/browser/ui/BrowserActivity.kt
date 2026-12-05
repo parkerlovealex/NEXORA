@@ -68,6 +68,8 @@ import com.nexora.browser.data.ProxyLibraryStore
 import com.nexora.browser.databinding.ActivityBrowserBinding
 import com.nexora.browser.fp.FingerprintScript
 import com.nexora.browser.security.PrivacyPolicy
+import com.nexora.browser.util.CleanupCompletion
+import com.nexora.browser.util.DownloadDestinations
 import com.nexora.browser.util.UaBuilder
 import com.nexora.browser.util.UiFeedback
 import com.nexora.browser.util.BrowserNotifications
@@ -2228,6 +2230,7 @@ class BrowserActivity : AppCompatActivity() {
                     }
                 }
             }
+            DownloadDestinations.release(destination)
         }
     }
 
@@ -2244,20 +2247,8 @@ class BrowserActivity : AppCompatActivity() {
         }
     }
 
-    private fun uniqueDownloadFile(directory: File, requestedName: String): File {
-        val name = File(requestedName).name.ifBlank { "download" }
-        var candidate = File(directory, name)
-        if (!candidate.exists()) return candidate
-        val dot = name.lastIndexOf('.').takeIf { it > 0 } ?: name.length
-        val base = name.substring(0, dot)
-        val extension = name.substring(dot)
-        var index = 1
-        while (candidate.exists()) {
-            candidate = File(directory, "$base ($index)$extension")
-            index += 1
-        }
-        return candidate
-    }
+    private fun uniqueDownloadFile(directory: File, requestedName: String): File =
+        DownloadDestinations.reserve(directory, requestedName)
 
     private fun openDownloadedFile(id: Long) {
         val record = dataStore.downloads().firstOrNull { it.id == id }
@@ -2434,28 +2425,44 @@ class BrowserActivity : AppCompatActivity() {
             .setTitle("Clear profile data")
             .setMessage("Remove cookies, site storage and cache for \"${profile.name}\"? Bookmarks and history metadata are separate.")
             .setPositiveButton("Clear") { _, _ ->
-                clearProfileData()
-                toast("Profile data cleared")
-                finish()
+                clearProfileData { cleared ->
+                    if (cleared) {
+                        toast("Profile data cleared")
+                        finish()
+                    } else {
+                        toast("Some website data could not be cleared. You can try again.")
+                    }
+                }
             }
             .setNegativeButton("Cancel", null)
             .show()
     }
 
-    private fun clearProfileData() {
+    private fun clearProfileData(onComplete: (Boolean) -> Unit) {
         clearSessionOnExit = true
         sessionPersistHandler.removeCallbacks(sessionPersistRunnable)
         dataStore.clearSession()
         activeTab?.webView?.stopLoading()
+        // Success is claimed only after the cookie removal actually
+        // completes and the synchronous cleanup did not fail (A12).
+        val completion = CleanupCompletion(onComplete)
         try {
             val webProfile = androidx.webkit.ProfileStore.getInstance()
                 .getProfile(profile.webViewProfileKey)
-            webProfile?.cookieManager?.removeAllCookies(null)
-            webProfile?.cookieManager?.flush()
             webProfile?.webStorage?.deleteAllData()
             tabs.forEach { it.webView.clearCache(true); it.webView.clearHistory(); it.webView.clearFormData() }
-        } catch (e: Exception) {
-            toast("Some website data could not be cleared: ${e.message ?: "unknown error"}")
+            completion.syncFinished(true)
+            val cookieManager = webProfile?.cookieManager
+            if (cookieManager == null) {
+                completion.cookiesFinished()
+            } else {
+                cookieManager.removeAllCookies {
+                    cookieManager.flush()
+                    completion.cookiesFinished()
+                }
+            }
+        } catch (_: Exception) {
+            completion.syncFinished(false)
         }
     }
 
