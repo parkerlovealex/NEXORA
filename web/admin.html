@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101c27">
+  <meta name="description" content="Build and edit accurate browser User-Agent test fixtures across Android, iOS, Windows, macOS and Linux.">
+  <title>NEXORA — User-Agent Studio</title>
+  <link rel="preconnect" href="https://cdn.simpleicons.org" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css?v=20261204-ux1">
+  <link rel="stylesheet" href="./v2.css?v=20261204-v2">
+  <link rel="stylesheet" href="./premium.css?v=20261205-atelier">
+  <link rel="stylesheet" href="./atelier.css?v=20261205-precision">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='1' y='1' width='38' height='38' rx='10' fill='%23101c27' stroke='%23d98b65'/%3E%3Ctext x='20' y='27' text-anchor='middle' font-family='Arial' font-weight='bold' font-size='22' fill='%23e9f0ef'%3EN%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.5 19V5h3.35l8.3 9.75V5h3.35v14h-3.35L7.85 9.25V19H4.5Z"/></svg></div>
+      <div class="brand-copy"><strong>NEXORA</strong><small>BROWSER TESTING LAB</small></div>
+    </div>
+    <div class="workspace-switcher">
+      <span class="workspace-icon">NX</span>
+      <span><strong>Public workspace</strong><small>Compatibility data</small></span>
+      <span class="chevron">⌄</span>
+    </div>
+    <nav class="nav" aria-label="Main navigation">
+      <div class="nav-label">GENERATION</div>
+      <button class="nav-item active" data-view="generator"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8m0-12.8L5.6 18.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>User-Agent Studio</button>
+      <button class="nav-item admin-only hidden" data-view="devices"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 18.5h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>Device Catalog</button>
+      <button class="nav-item admin-only hidden" data-view="applications"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7 8h10M7 12h6M7 16h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>App Versions</button>
+      <div class="nav-label admin-nav-label admin-only hidden">SYSTEM ADMIN</div>
+      <button class="nav-item admin-only hidden" data-view="overview"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 9h18M9 9v12" stroke="currentColor" stroke-width="1.7"/></svg></span>System Overview</button>
+      <button class="nav-item admin-only hidden" data-view="compatibility"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6V5a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v14a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Compatibility</button>
+      <button class="nav-item admin-only hidden" data-view="automation"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Sources & Automation</button>
+      <button class="nav-item admin-only hidden" data-view="review"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>Review Queue <span class="nav-count hidden" id="reviewCount">0</span></button>
+      <button class="nav-item admin-only hidden" data-view="assistant"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8m0-12.8L5.6 18.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>AI Assistant <span class="nav-pill">AI</span></button>
+      <button class="nav-item admin-only hidden" data-view="audit"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>Audit Log</button>
+      <button class="nav-item admin-only hidden" data-view="settings"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 0 0-1.8.1l-.2.1h-3.4l-.1-.2a1.7 1.7 0 0 0-1.5-1l-.2-.1-2.9 1.7-.1-.2a1.7 1.7 0 0 0-1.8-.4l-.2.1-2.9-1.7.1-.2a1.7 1.7 0 0 0-.1-1.8l-.1-.2v-3.4l.2-.1a1.7 1.7 0 0 0 1-1.5l.1-.2-1.7-2.9.2-.1a1.7 1.7 0 0 0 .4-1.8l-.1-.2 1.7-2.9.2.1a1.7 1.7 0 0 0 1.8-.1l.2-.1h3.4l.1.2a1.7 1.7 0 0 0 1.5 1l.2.1 2.9-1.7.1.2a1.7 1.7 0 0 0 1.8.4l.2-.1 2.9 1.7-.1.2a1.7 1.7 0 0 0 .1 1.8l.1.2v3.4l-.2.1a1.7 1.7 0 0 0-1 1.5Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></span>System Settings</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="api-health"><span class="health-dot" id="healthDot"></span><span><strong id="healthText">Checking API</strong><small id="healthSub">Connecting to data service</small></span></div>
+      <button class="sidebar-help admin-only hidden" data-view="about"><span>ⓘ</span>Platform information <kbd>INFO</kbd></button>
+      <div class="sidebar-foot">NEXORA STUDIO <span>v2.0.0</span></div>
+    </div>
+  </aside>
+  <button class="sidebar-scrim" id="sidebarScrim" type="button" aria-label="Close navigation"></button>
+
+  <main class="main-column">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-button mobile-menu" id="mobileMenu" aria-label="Open navigation">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+        <a class="topbar-brand" href="./" aria-label="NEXORA User-Agent Studio home">
+          <span class="topbar-brand-mark"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.5 19V5h3.35l8.3 9.75V5h3.35v14h-3.35L7.85 9.25V19H4.5Z"/></svg></span>
+          <span><strong>NEXORA</strong><small>USER-AGENT STUDIO</small></span>
+        </a>
+        <div class="breadcrumbs"><span>NEXORA</span><b>/</b><strong id="breadcrumbCurrent">User-Agent Studio</strong></div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-button theme-toggle" id="themeToggle" type="button" aria-label="Switch to light theme" aria-pressed="false" title="Toggle theme">
+          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8 8.7 8.7 0 1 0 20.2 15.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+        <div class="catalog-status topbar-status">
+          <span class="status-dot" id="catalogStatusDot"></span>
+          <span><strong id="uaCatalogVersion">Connecting catalog</strong><small id="uaDeviceMeta">59 device records expected</small></span>
+        </div>
+        <div class="data-status"><span class="status-dot" id="topStatusDot"></span><span id="topStatusText">DATA READY</span></div>
+        <div class="admin-chip" id="adminChip"><span class="avatar" id="adminAvatar">G</span><span id="adminLabel">Guest access</span><button id="authButton">Sign in</button></div>
+      </div>
+    </header>
+
+    <div class="content">
+      <section class="view admin-only hidden" id="view-overview">
+        <div class="page-intro intro-row">
+          <div><div class="eyebrow">NEXORA / SYSTEM OVERVIEW</div><h1>Your system, at a glance.</h1><p>Monitor catalog health, database releases, automation, review queues and application-template coverage.</p></div>
+          <div class="intro-actions"><button class="button button-secondary" data-go="automation">Source automation</button><button class="button button-primary" data-go="review">Review queue ↗</button></div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-top"><span>DEVICE RECORDS</span><span class="stat-icon">▯</span></div><div class="stat-value" id="statDevices">—</div><div class="stat-foot"><span class="mini-dot good"></span><span id="statDeviceFoot">Android and iOS catalog</span></div></div>
+          <div class="stat-card"><div class="stat-top"><span>ANDROID DEVICES</span><span class="stat-icon">◉</span></div><div class="stat-value" id="statAndroid">—</div><div class="stat-foot">Device catalog</div></div>
+          <div class="stat-card"><div class="stat-top"><span>IOS DEVICES</span><span class="stat-icon">▣</span></div><div class="stat-value" id="statIos">—</div><div class="stat-foot">Emulation reference records</div></div>
+          <div class="stat-card"><div class="stat-top"><span>APP VERSION COVERAGE</span><span class="stat-icon">◷</span></div><div class="stat-value" id="statCoverage">—</div><div class="stat-foot"><span class="mini-dot warn"></span><span id="statCoverageFoot">Version metadata availability</span></div></div>
+        </div>
+        <div class="overview-grid">
+          <div class="panel welcome-panel">
+            <div class="panel-heading"><div><div class="eyebrow">SYSTEM CONTROL CENTER</div><h2>One control plane. Full visibility.</h2></div><div class="panel-mark">N</div></div>
+            <p>Monitor device specifications, operating-system support, application version metadata, UA-template coverage and source automation from one private administrative workspace. Public generation remains separate from administrative controls.</p>
+            <div class="welcome-actions"><button class="button button-primary" data-go="generator">Create a dataset ↗</button><button class="text-button" data-go="devices">Explore device library <span>→</span></button></div>
+            <div class="feature-strip"><div><span>01 / CATALOG</span><strong>Structured device records</strong><small>Shared source of truth</small></div><div><span>02 / GENERATE</span><strong>Compatibility test data</strong><small>Reusable exports</small></div><div><span>03 / AUTOMATE</span><strong>Source monitoring</strong><small>Human-reviewed changes</small></div></div>
+          </div>
+          <div class="panel activity-panel">
+            <div class="panel-heading"><div><div class="eyebrow">DATABASE STATUS</div><h2>Current data release</h2></div><span class="tag" id="dataVersionTag">Loading</span></div>
+            <div class="activity-summary"><div class="activity-version" id="activityVersion">—</div><div><strong id="activityDate">Loading metadata</strong><small id="activitySource">Bundled data snapshot</small></div></div>
+            <div class="activity-line"><span class="activity-bullet"></span><div><strong id="activityHealth">Checking data integrity</strong><small id="activityHealthDetail">Waiting for data service</small></div></div>
+            <div class="activity-note"><span class="info-icon">i</span><span>Only records with traceable evidence should be treated as verified. Empty version fields are intentionally shown as unverified, not guessed.</span></div>
+          </div>
+        </div>
+        <div class="panel quick-panel"><div class="panel-heading"><div><div class="eyebrow">ADMIN SHORTCUTS</div><h2>Operational shortcuts.</h2></div></div><div class="quick-grid">
+          <button class="quick-card" data-go="generator"><span class="quick-icon">▦</span><strong>Build a bulk dataset</strong><small>Filter device records and export JSON or CSV.</small><span class="quick-arrow">↗</span></button>
+          <button class="quick-card" data-go="devices"><span class="quick-icon">▯</span><strong>Manage device records</strong><small>Search specifications and model identifiers.</small><span class="quick-arrow">↗</span></button>
+          <button class="quick-card" data-go="applications"><span class="quick-icon">▣</span><strong>Check app versions</strong><small>See which application versions have evidence.</small><span class="quick-arrow">↗</span></button>
+          <button class="quick-card admin-only hidden" data-go="automation"><span class="quick-icon">↻</span><strong>Run source monitoring</strong><small>Check trusted sources for new information.</small><span class="quick-arrow">↗</span></button>
+        </div></div>
+        <div class="admin-system-panel admin-only">
+          <div class="section-heading"><div><div class="eyebrow">SYSTEM INTELLIGENCE</div><h2>Operational overview</h2><p>Live status from the configured NEXORA service and published catalogs.</p></div><span class="tag" id="systemAdminStatus">ADMIN SESSION</span></div>
+          <div class="system-metrics">
+            <article class="system-metric"><span>API SERVICE</span><strong id="systemApiStatus">Checking</strong><small id="systemApiDetail">Service health</small></article>
+            <article class="system-metric"><span>DATABASE RELEASE</span><strong id="systemDatabaseVersion">—</strong><small id="systemDatabaseDate">Catalog revision</small></article>
+            <article class="system-metric"><span>DEVICE RECORDS</span><strong id="systemDeviceCount">—</strong><small id="systemPlatformCounts">Android / iOS</small></article>
+            <article class="system-metric"><span>APPLICATIONS</span><strong id="systemAppCount">—</strong><small id="systemAppCoverage">Version coverage</small></article>
+            <article class="system-metric"><span>UA TEMPLATES</span><strong id="systemUaCatalog">Not published</strong><small id="systemUaCoverage">Evidence-backed app templates</small></article>
+            <article class="system-metric"><span>REVIEW QUEUE</span><strong id="systemPendingCount">—</strong><small>Awaiting administrator decision</small></article>
+          </div>
+          <div class="system-detail-grid">
+            <div class="panel system-detail-card"><div class="panel-heading"><div><div class="eyebrow">DATA PIPELINE</div><h3>Collection status</h3></div><span class="tag neutral">Live</span></div><div id="systemPipelineRows" class="system-status-list"><div class="system-status-row"><span>Device catalog</span><strong>Loading</strong></div><div class="system-status-row"><span>UA template catalog</span><strong>Checking</strong></div><div class="system-status-row"><span>Source connectors</span><strong>Checking</strong></div></div></div>
+            <div class="panel system-detail-card"><div class="panel-heading"><div><div class="eyebrow">LATEST ACTIVITY</div><h3>Recent system events</h3></div><button class="text-button" data-go="audit">Open audit log →</button></div><div id="systemRecentEvents" class="system-status-list"><div class="system-status-row"><span>Waiting for audit events</span><strong>—</strong></div></div></div>
+          </div>
+          <div class="system-footnote"><span class="info-icon">i</span><span>Secrets and environment-variable values are never exposed in this dashboard. Configuration presence is shown only where the API reports it.</span></div>
+        </div>
+        <footer class="page-footer"><span>© NEXORA NEXT</span><span>Public compatibility data · Admin changes are audited</span><a href="./generator-legacy.html" class="legacy-link">Previous generator ↗</a></footer>
+      </section>
+
+      <section class="view active" id="view-generator"><div class="studio-heading">
+<div class="studio-heading-copy">
+<div class="eyebrow">Browser compatibility lab</div>
+<h1>Generate test-ready User-Agents.</h1>
+<p>Select a platform, device and browser. Edit each string before copying.</p>
+</div>
+<div class="studio-heading-meta">
+<span class="studio-live"><i></i> <span id="uaStudioStatus">CATALOG CONNECTING</span></span>
+<span class="studio-limit">500 profiles per batch</span>
+</div>
+</div><div class="ua-catalog-notice hidden" id="uaCatalogNotice" role="status" aria-live="polite"></div><div class="ua-workspace" id="uaGenerator" data-experience="desktop" data-current-step="desktop"><nav class="ua-step-rail" aria-label="User-Agent generation steps">
+  <div class="step-rail-heading"><span class="step-rail-mark">NX</span><div><strong>Build a dataset</strong><small>Configuration flow</small></div></div>
+  <div class="step-rail-list">
+    <button class="ua-step-link active" type="button" data-ua-nav-step="target" aria-current="step"><span class="ua-step-link-number">01</span><span><strong>Target &amp; quantity</strong><small>Platforms and batch size</small></span><i>✓</i></button>
+    <button class="ua-step-link" type="button" data-ua-nav-step="coverage"><span class="ua-step-link-number">02</span><span><strong>Device coverage</strong><small>Models and OS releases</small></span><i>✓</i></button>
+    <button class="ua-step-link" type="button" data-ua-nav-step="browsers"><span class="ua-step-link-number">03</span><span><strong>Browsers &amp; apps</strong><small>Choose client families</small></span><i>✓</i></button>
+    <button class="ua-step-link" type="button" data-ua-nav-step="options"><span class="ua-step-link-number">04</span><span><strong>Versions &amp; locale</strong><small>Fine-tune the output</small></span><i>✓</i></button>
+    <button class="ua-step-link ua-step-link-results" type="button" data-ua-nav-step="results" disabled><span class="ua-step-link-number">05</span><span><strong>Results</strong><small>Inspect and export</small></span><i>✓</i></button>
+  </div>
+  <div class="ua-rail-summary">
+    <div class="ua-rail-summary-top"><span>Configuration summary</span><span class="summary-live-dot"></span></div>
+    <strong class="ua-rail-total"><span id="v2SummaryTotal">10</span><small>requested profiles</small></strong>
+    <div class="ua-rail-summary-line"><span>Platforms</span><b id="v2SummaryPlatforms">Android</b></div>
+    <div class="ua-rail-summary-line"><span>Browsers</span><b id="v2SummaryBrowsers">Chrome</b></div>
+    <div class="ua-rail-summary-line"><span>Data source</span><b id="v2SummarySource">Checking…</b></div>
+  </div>
+  <p class="ua-rail-footnote">Test fixtures only. This does not change a device's real identity.</p>
+</nav>
+<div class="ua-config-column"><section class="ua-card" data-ua-step="target">
+<div class="ua-section-head">
+<div class="ua-section-title"><span class="ua-step">01</span><div><h2>Choose your environment</h2><p>Pick one platform or combine device and desktop profiles.</p></div></div>
+<span class="step-note">UP TO 500</span>
+</div>
+<div aria-label="Platform selection" class="platform-switch" role="group"><button aria-pressed="true" class="platform-mode active" data-platform-mode="android" type="button"><img alt="" loading="lazy" src="https://cdn.simpleicons.org/android/3DDC84"/><span>Android</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="ios" type="button"><img alt="" loading="lazy" src="https://cdn.simpleicons.org/apple/FFFFFF"/><span>iOS</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="mixed" type="button"><span class="dual-platform-icons"><img alt="" loading="lazy" src="https://cdn.simpleicons.org/android/3DDC84"/><img alt="" loading="lazy" src="https://cdn.simpleicons.org/apple/FFFFFF"/></span><span>Both</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="windows" type="button"><img alt="" loading="lazy" src="https://cdn.simpleicons.org/windows/0078D4"/><span>Windows</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="macos" type="button"><img alt="" loading="lazy" src="https://cdn.simpleicons.org/apple/FFFFFF"/><span>macOS</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="linux" type="button"><img alt="" loading="lazy" src="https://cdn.simpleicons.org/linux/FCC624"/><span>Linux</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="desktop" type="button"><span class="dual-platform-icons"><img alt="" loading="lazy" src="https://cdn.simpleicons.org/windows/0078D4"/><img alt="" loading="lazy" src="https://cdn.simpleicons.org/apple/FFFFFF"/><img alt="" loading="lazy" src="https://cdn.simpleicons.org/linux/FCC624"/></span><span>Desktop</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="all" type="button"><span class="dual-platform-icons"><img alt="" loading="lazy" src="https://cdn.simpleicons.org/android/3DDC84"/><img alt="" loading="lazy" src="https://cdn.simpleicons.org/windows/0078D4"/><img alt="" loading="lazy" src="https://cdn.simpleicons.org/linux/FCC624"/></span><span>All</span></button></div>
+<p class="scope-helper">Choose a scope to suggest a starting split. You can fine-tune each platform quantity below.</p>
+<div class="ua-platform-grid">
+<article class="ua-platform-card android-card" data-platform-card="android">
+<div class="platform-card-head"><span class="platform-symbol android-symbol"><img alt="Android" src="https://cdn.simpleicons.org/android/3DDC84"/></span><span class="platform-name">ANDROID</span><span class="platform-live">CATALOG</span></div>
+<div class="qty-control"><button aria-label="Decrease Android quantity" data-qty-step="android" data-step="-1" type="button">−</button><input aria-label="Android quantity" id="uaAndroidQty" inputmode="numeric" max="500" min="0" type="number" value="10"/><button aria-label="Increase Android quantity" data-qty-step="android" data-step="1" type="button">+</button></div>
+<input aria-label="Android batch size" class="qty-range" id="uaAndroidRange" max="500" min="0" type="range" value="10"/>
+<small>Android device records</small>
+</article>
+<article class="ua-platform-card ios-card hidden" data-platform-card="ios">
+<div class="platform-card-head"><span class="platform-symbol ios-symbol"><img alt="Apple" src="https://cdn.simpleicons.org/apple/FFFFFF"/></span><span class="platform-name">APPLE / iOS</span><span class="platform-live">REFERENCE</span></div>
+<div class="qty-control"><button aria-label="Decrease iOS quantity" data-qty-step="ios" data-step="-1" type="button">−</button><input aria-label="iOS quantity" id="uaIosQty" inputmode="numeric" max="500" min="0" type="number" value="0"/><button aria-label="Increase iOS quantity" data-qty-step="ios" data-step="1" type="button">+</button></div>
+<input aria-label="iOS batch size" class="qty-range" id="uaIosRange" max="500" min="0" type="range" value="0"/>
+<small>iPhone/iOS reference records</small>
+</article>
+<article class="ua-platform-card windows-card hidden" data-platform-card="windows">
+<div class="platform-card-head"><span class="platform-symbol windows-symbol"><img alt="Windows" src="https://cdn.simpleicons.org/windows/0078D4"/></span><span class="platform-name">WINDOWS DESKTOP</span><span class="platform-live">OS CATALOG</span></div>
+<div class="qty-control"><button aria-label="Decrease Windows quantity" data-qty-step="windows" data-step="-1" type="button">−</button><input aria-label="Windows quantity" id="uaWindowsQty" inputmode="numeric" max="500" min="0" type="number" value="0"/><button aria-label="Increase Windows quantity" data-qty-step="windows" data-step="1" type="button">+</button></div>
+<input aria-label="Windows batch size" class="qty-range" id="uaWindowsRange" max="500" min="0" type="range" value="0"/>
+<small>Windows 11 and Windows 10 releases</small>
+</article>
+<article class="ua-platform-card macos-card hidden" data-platform-card="macos">
+<div class="platform-card-head"><span class="platform-symbol macos-symbol"><img alt="macOS" src="https://cdn.simpleicons.org/apple/FFFFFF"/></span><span class="platform-name">macOS DESKTOP</span><span class="platform-live">OS CATALOG</span></div>
+<div class="qty-control"><button aria-label="Decrease macOS quantity" data-qty-step="macos" data-step="-1" type="button">−</button><input aria-label="macOS quantity" id="uaMacosQty" inputmode="numeric" max="500" min="0" type="number" value="0"/><button aria-label="Increase macOS quantity" data-qty-step="macos" data-step="1" type="button">+</button></div>
+<input aria-label="macOS batch size" class="qty-range" id="uaMacosRange" max="500" min="0" type="range" value="0"/>
+<small>Latest 10 macOS major releases</small>
+</article>
+<article class="ua-platform-card linux-card hidden" data-platform-card="linux"><div class="platform-card-head">
+<span class="platform-symbol linux-symbol"><img alt="Linux" src="https://cdn.simpleicons.org/linux/FCC624"/></span>
+<span class="platform-name">LINUX DESKTOP</span><span class="platform-live">GENERIC UA</span>
+</div>
+<div class="qty-control">
+<button aria-label="Decrease Linux quantity" data-qty-step="linux" data-step="-1" type="button">−</button>
+<input aria-label="Linux quantity" id="uaLinuxQty" inputmode="numeric" max="500" min="0" type="number" value="0"/>
+<button aria-label="Increase Linux quantity" data-qty-step="linux" data-step="1" type="button">+</button>
+</div>
+<input aria-label="Linux batch size" class="qty-range" id="uaLinuxRange" max="500" min="0" type="range" value="0"/>
+<small>Generic Linux x86_64 profiles</small></article></div>
+<div class="batch-presets"><span>QUICK BATCH</span><div>
+<button class="active" data-batch-preset="10" type="button">10</button><button data-batch-preset="25" type="button">25</button><button data-batch-preset="50" type="button">50</button><button data-batch-preset="100" type="button">100</button><button data-batch-preset="250" type="button">250</button><button data-batch-preset="500" type="button">500</button>
+</div></div>
+<div class="ua-total-row"><div><span class="total-label">TOTAL</span><strong id="uaTotal">10</strong><span class="total-unit">User-Agents</span></div><span id="uaBatchSummary">10 Android · 0 iOS · 0 Windows · 0 macOS · 0 Linux</span></div>
+<p class="batch-limit-note" id="batchLimitNote">One batch can contain up to 500 records.</p>
+</section><section class="ua-card device-os-card" id="uaMobileDeviceCard" data-ua-step="coverage">
+<div class="ua-section-head"><div class="ua-section-title"><span class="ua-step">02</span><div><h2>Device &amp; operating system</h2><p>Use the full device catalog or choose exact phone models.</p></div></div></div>
+<div aria-label="Device distribution" class="distribution-grid" role="radiogroup">
+<label class="distribution-option selected"><input checked="" name="uaDistribution" type="radio" value="random"/><span class="distribution-icon">↝</span><strong>Random</strong><small>Use all eligible models</small></label>
+<label class="distribution-option"><input name="uaDistribution" type="radio" value="specific"/><span class="distribution-icon">⌕</span><strong>Selected</strong><small>Choose exact devices</small></label>
+<label class="distribution-option"><input name="uaDistribution" type="radio" value="balanced"/><span class="distribution-icon">⇄</span><strong>Balanced</strong><small>Spread evenly</small></label>
+<label class="distribution-option"><input name="uaDistribution" type="radio" value="custom"/><span class="distribution-icon">≡</span><strong>Custom</strong><small>Set each quantity</small></label>
+</div>
+<div class="ua-device-picker hidden" id="uaDevicePicker">
+<div class="device-picker-head"><div><strong>Choose devices</strong><small id="uaSelectedCount">0 selected</small></div><div class="device-picker-actions"><button data-device-action="select-visible" type="button">Select visible</button><button data-device-action="clear-visible" type="button">Clear</button></div></div>
+<div class="device-search"><span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><input autocomplete="off" id="uaDeviceSearch" placeholder="Search Samsung, Pixel, iPhone…"/></div>
+<div class="device-platform-tabs">
+<button class="device-tab active" data-device-tab="android" type="button"><img alt="" src="https://cdn.simpleicons.org/android/3DDC84"/> Android <span id="uaAndroidDeviceCount">0</span></button>
+<button class="device-tab" data-device-tab="ios" type="button"><img alt="" src="https://cdn.simpleicons.org/apple/FFFFFF"/> iOS <span id="uaIosDeviceCount">0</span></button>
+</div>
+<div class="ua-device-list" id="uaAndroidDeviceList"></div><div class="ua-device-list hidden" id="uaIosDeviceList"></div>
+<p class="field-hint" id="uaDistributionHint">Select the models you want included.</p>
+</div>
+<div class="ua-os-grid">
+<div class="field"><label for="uaAndroidOs">ANDROID VERSION</label><select class="form-control" id="uaAndroidOs"><option value="latest">Latest per device</option><option value="random">Random supported</option></select></div>
+<div class="field"><label for="uaIosOs">iOS VERSION</label><select class="form-control" id="uaIosOs"><option value="latest">Latest per device</option><option value="random">Random supported</option></select></div>
+</div>
+</section><section class="ua-card desktop-os-card hidden" id="uaDesktopOsCard" data-ua-step="coverage">
+<div class="ua-section-head"><div class="ua-section-title"><span class="ua-step">02B</span><div><h2>Desktop releases</h2><p>Select the OS profile used in output metadata.</p></div></div></div>
+<div class="ua-os-grid desktop-os-grid">
+<div class="field" id="uaWindowsOsField"><label for="uaWindowsOs">WINDOWS RELEASE</label><select class="form-control" id="uaWindowsOs"><option value="latest">Latest Windows release</option><option value="random">Random Windows release</option></select></div>
+<div class="field" id="uaMacosOsField"><label for="uaMacosOs">macOS RELEASE</label><select class="form-control" id="uaMacosOs"><option value="latest">Latest macOS release</option><option value="random">Random macOS release</option></select></div>
+<div class="field" id="uaLinuxOsField">
+<label for="uaLinuxOs">LINUX FLAVOUR</label>
+<select class="form-control" id="uaLinuxOs">
+<option value="generic-linux">Generic Linux x86_64</option>
+<option value="ubuntu-24.04">Ubuntu 24.04 LTS</option>
+<option value="debian-13">Debian 13</option>
+<option value="fedora-43">Fedora 43</option>
+<option value="arch-linux">Arch Linux (rolling)</option>
+</select>
+</div></div>
+<p class="field-hint desktop-os-note">The chosen desktop release is retained as metadata. Standard browser User-Agent tokens are reduced and may not reveal the exact installed OS release.</p>
+</section><section class="ua-card" data-ua-step="browsers">
+<div class="ua-section-head"><div class="ua-section-title"><span class="ua-step">03</span><div><h2>Browser selection</h2><p>Choose the browsers you want represented in your generated batch.</p></div></div></div>
+<div class="browser-platform-block" data-mobile-browser-platform="android">
+<div class="browser-platform-title"><span class="mini-platform android-mini"><img alt="" src="https://cdn.simpleicons.org/android/3DDC84"/></span><strong>Android browsers</strong><small>Choose one or more</small></div>
+<div class="browser-choice-grid">
+<label class="browser-choice"><input checked="" data-browser="chrome" data-platform="android" type="checkbox"/><span class="browser-logo"><img alt="Chrome" src="https://cdn.simpleicons.org/googlechrome/4285F4"/></span><span><b>Chrome</b><small id="chromeCatalogVersion">Database version</small></span></label>
+<label class="browser-choice"><input data-browser="firefox" data-platform="android" type="checkbox"/><span class="browser-logo"><img alt="Firefox" src="https://cdn.simpleicons.org/firefoxbrowser/FF7139"/></span><span><b>Firefox</b><small>Version list</small></span></label>
+<label class="browser-choice"><input data-browser="edge" data-platform="android" type="checkbox"/><span class="browser-logo"><img alt="Edge" onerror="this.remove()" src="./icons/microsoftedge.svg"/></span><span><b>Edge</b><small>Version list</small></span></label>
+<label class="browser-choice"><input data-browser="opera" data-platform="android" type="checkbox"/><span class="browser-logo"><img alt="Opera" src="https://cdn.simpleicons.org/opera/FF1B2D"/></span><span><b>Opera</b><small>Version list</small></span></label>
+<label class="browser-choice"><input data-browser="webview" data-platform="android" type="checkbox"/><span class="browser-logo"><img alt="WebView" src="https://cdn.simpleicons.org/googlechrome/4285F4"/></span><span><b>Android WebView</b><small>Chrome engine</small></span></label>
+</div>
+</div>
+<div class="browser-platform-block" data-mobile-browser-platform="ios">
+<div class="browser-platform-title"><span class="mini-platform ios-mini"><img alt="" src="https://cdn.simpleicons.org/apple/FFFFFF"/></span><strong>iOS browsers</strong><small>WebKit-based</small></div>
+<div class="browser-choice-grid">
+<label class="browser-choice"><input checked="" data-browser="safari" data-platform="ios" type="checkbox"/><span class="browser-logo"><img alt="Safari" src="https://cdn.simpleicons.org/safari/0A84FF"/></span><span><b>Safari</b><small>Version list</small></span></label>
+<label class="browser-choice"><input data-browser="chrome" data-platform="ios" type="checkbox"/><span class="browser-logo"><img alt="Chrome" src="https://cdn.simpleicons.org/googlechrome/4285F4"/></span><span><b>Chrome</b><small>Version list</small></span></label>
+<label class="browser-choice"><input data-browser="firefox" data-platform="ios" type="checkbox"/><span class="browser-logo"><img alt="Firefox" src="https://cdn.simpleicons.org/firefoxbrowser/FF7139"/></span><span><b>Firefox</b><small>Version list</small></span></label>
+<label class="browser-choice"><input data-browser="edge" data-platform="ios" type="checkbox"/><span class="browser-logo"><img alt="Edge" onerror="this.remove()" src="./icons/microsoftedge.svg"/></span><span><b>Edge</b><small>Version list</small></span></label>
+</div>
+</div>
+<div class="browser-platform-block" data-desktop-browser-platform="windows">
+<div class="browser-platform-title"><span class="mini-platform windows-mini"><img alt="" src="https://cdn.simpleicons.org/windows/0078D4"/></span><strong>Windows browsers</strong><small>Latest 5 stable releases per browser</small></div>
+<div class="browser-choice-grid">
+<label class="browser-choice"><input checked="" data-browser="chrome" data-platform="windows" type="checkbox"/><span class="browser-logo"><img alt="Chrome" src="https://cdn.simpleicons.org/googlechrome/4285F4"/></span><span><b>Chrome</b><small>Stable · 5 releases</small></span></label>
+<label class="browser-choice"><input data-browser="firefox" data-platform="windows" type="checkbox"/><span class="browser-logo"><img alt="Firefox" src="https://cdn.simpleicons.org/firefoxbrowser/FF7139"/></span><span><b>Firefox</b><small>Stable · 5 releases</small></span></label>
+<label class="browser-choice"><input data-browser="edge" data-platform="windows" type="checkbox"/><span class="browser-logo"><img alt="Edge" onerror="this.remove()" src="./icons/microsoftedge.svg"/></span><span><b>Edge</b><small>Stable · 5 releases</small></span></label>
+<label class="browser-choice"><input data-browser="opera" data-platform="windows" type="checkbox"/><span class="browser-logo"><img alt="Opera" src="https://cdn.simpleicons.org/opera/FF1B2D"/></span><span><b>Opera</b><small>Stable · 5 releases</small></span></label>
+</div>
+</div>
+<div class="browser-platform-block" data-desktop-browser-platform="macos">
+<div class="browser-platform-title"><span class="mini-platform macos-mini"><img alt="" src="https://cdn.simpleicons.org/apple/FFFFFF"/></span><strong>macOS browsers</strong><small>Latest 5 stable releases per browser</small></div>
+<div class="browser-choice-grid">
+<label class="browser-choice"><input data-browser="chrome" data-platform="macos" type="checkbox"/><span class="browser-logo"><img alt="Chrome" src="https://cdn.simpleicons.org/googlechrome/4285F4"/></span><span><b>Chrome</b><small>Stable · 5 releases</small></span></label>
+<label class="browser-choice"><input data-browser="firefox" data-platform="macos" type="checkbox"/><span class="browser-logo"><img alt="Firefox" src="https://cdn.simpleicons.org/firefoxbrowser/FF7139"/></span><span><b>Firefox</b><small>Stable · 5 releases</small></span></label>
+<label class="browser-choice"><input data-browser="edge" data-platform="macos" type="checkbox"/><span class="browser-logo"><img alt="Edge" onerror="this.remove()" src="./icons/microsoftedge.svg"/></span><span><b>Edge</b><small>Stable · 5 releases</small></span></label>
+<label class="browser-choice"><input data-browser="opera" data-platform="macos" type="checkbox"/><span class="browser-logo"><img alt="Opera" src="https://cdn.simpleicons.org/opera/FF1B2D"/></span><span><b>Opera</b><small>Stable · 5 releases</small></span></label>
+<label class="browser-choice"><input checked="" data-browser="safari" data-platform="macos" type="checkbox"/><span class="browser-logo"><img alt="Safari" src="https://cdn.simpleicons.org/safari/0A84FF"/></span><span><b>Safari</b><small>Stable · 5 releases</small></span></label>
+</div>
+</div>
+<label class="include-apps-toggle" id="uaIncludeAppsToggle"><span class="include-apps-copy"><strong>Include in-app User-Agents</strong><small>Facebook, Instagram and other app formats</small></span><input id="uaIncludeApps" type="checkbox"/><i></i></label>
+<div class="in-app-panel hidden" id="uaInAppPanel">
+<div class="app-template-toolbar"><span id="uaTemplateSummary">Checking app template catalog…</span><input autocomplete="off" class="form-control" id="uaAppSearch" placeholder="Search apps…"/></div>
+<div class="app-template-grid" id="uaAppGrid"></div>
+</div>
+<div class="browser-platform-block" data-desktop-browser-platform="linux">
+<div class="browser-platform-title"><span class="mini-platform windows-mini"><img alt="Linux" src="https://cdn.simpleicons.org/linux/FCC624"/></span><strong>Linux browsers</strong><small>Stable desktop release versions</small></div>
+<div class="browser-choice-grid">
+<label class="browser-choice"><input checked="checked" data-browser="chrome" data-platform="linux" type="checkbox"/><span class="browser-logo"><img alt="Chrome" src="https://cdn.simpleicons.org/googlechrome/4285F4"/></span><span><b>Chrome</b><small>Stable · 5 releases</small></span></label>
+<label class="browser-choice"><input data-browser="firefox" data-platform="linux" type="checkbox"/><span class="browser-logo"><img alt="Firefox" src="https://cdn.simpleicons.org/firefoxbrowser/FF7139"/></span><span><b>Firefox</b><small>Stable · 5 releases</small></span></label>
+<label class="browser-choice"><input data-browser="edge" data-platform="linux" type="checkbox"/><span class="browser-logo"><img alt="Edge" onerror="this.remove()" src="./icons/microsoftedge.svg"/></span><span><b>Edge</b><small>Stable · 5 releases</small></span></label>
+<label class="browser-choice"><input data-browser="opera" data-platform="linux" type="checkbox"/><span class="browser-logo"><img alt="Opera" src="https://cdn.simpleicons.org/opera/FF1B2D"/></span><span><b>Opera</b><small>Stable · 5 releases</small></span></label>
+</div>
+</div></section><details class="ua-card advanced-card" data-ua-step="options">
+<summary><span class="ua-step">04</span><span><strong>Advanced options</strong><small>Browser versions · country · language · output</small></span><b class="advanced-chevron">+</b></summary>
+<div class="advanced-content">
+<div class="advanced-block">
+<div class="advanced-block-title">Browser versions</div>
+<div class="field version-mode-field"><label for="uaVersionMode">VERSION MODE</label><select class="form-control" id="uaVersionMode"><option value="latest">Latest version (default)</option><option value="random5">Random · last 5 versions</option></select></div>
+<div class="advanced-version-grid">
+<div class="field"><label for="uaChromeVersion">CHROME ANDROID</label><input autocomplete="off" class="form-control" id="uaChromeVersion" placeholder="From database"/></div>
+<div class="field"><label for="uaChromiumEngineVersion">CHROMIUM ENGINE</label><input class="form-control" id="uaChromiumEngineVersion" placeholder="From Chrome catalog"/></div>
+<div class="field"><label for="uaSafariVersion">SAFARI iOS</label><input autocomplete="off" class="form-control" id="uaSafariVersion" placeholder="Pick or enter exact version"/></div>
+<div class="field"><label for="uaChromeIosVersion">CHROME iOS</label><input autocomplete="off" class="form-control" id="uaChromeIosVersion" placeholder="Pick or enter exact version"/></div>
+<div class="field"><label for="uaFirefoxAndroidVersion">FIREFOX ANDROID</label><input autocomplete="off" class="form-control" id="uaFirefoxAndroidVersion" placeholder="Pick or enter exact version"/></div>
+<div class="field"><label for="uaFirefoxIosVersion">FIREFOX iOS</label><input autocomplete="off" class="form-control" id="uaFirefoxIosVersion" placeholder="Pick or enter exact version"/></div>
+<div class="field"><label for="uaEdgeAndroidVersion">EDGE ANDROID</label><input autocomplete="off" class="form-control" id="uaEdgeAndroidVersion" placeholder="Pick or enter exact version"/></div>
+<div class="field"><label for="uaEdgeIosVersion">EDGE iOS</label><input autocomplete="off" class="form-control" id="uaEdgeIosVersion" placeholder="Pick or enter exact version"/></div>
+<div class="field"><label for="uaOperaVersion">OPERA ANDROID</label><input autocomplete="off" class="form-control" id="uaOperaVersion" placeholder="Pick or enter exact version"/></div>
+<div class="field"><label for="uaChromeWindowsVersion">CHROME WINDOWS</label><input autocomplete="off" class="form-control" id="uaChromeWindowsVersion" placeholder="Desktop UA token version"/></div>
+<div class="field"><label for="uaFirefoxWindowsVersion">FIREFOX WINDOWS</label><input autocomplete="off" class="form-control" id="uaFirefoxWindowsVersion" placeholder="Pick stable release"/></div>
+<div class="field"><label for="uaEdgeWindowsVersion">EDGE WINDOWS</label><input autocomplete="off" class="form-control" id="uaEdgeWindowsVersion" placeholder="Desktop UA token version"/></div>
+<div class="field"><label for="uaOperaWindowsVersion">OPERA WINDOWS</label><input autocomplete="off" class="form-control" id="uaOperaWindowsVersion" placeholder="Desktop UA token version"/></div>
+<div class="field"><label for="uaChromeMacosVersion">CHROME macOS</label><input autocomplete="off" class="form-control" id="uaChromeMacosVersion" placeholder="Desktop UA token version"/></div>
+<div class="field"><label for="uaFirefoxMacosVersion">FIREFOX macOS</label><input autocomplete="off" class="form-control" id="uaFirefoxMacosVersion" placeholder="Pick stable release"/></div>
+<div class="field"><label for="uaEdgeMacosVersion">EDGE macOS</label><input autocomplete="off" class="form-control" id="uaEdgeMacosVersion" placeholder="Desktop UA token version"/></div>
+<div class="field"><label for="uaOperaMacosVersion">OPERA macOS</label><input autocomplete="off" class="form-control" id="uaOperaMacosVersion" placeholder="Desktop UA token version"/></div>
+<div class="field"><label for="uaSafariMacosVersion">SAFARI macOS</label><input autocomplete="off" class="form-control" id="uaSafariMacosVersion" placeholder="Pick stable release"/></div>
+<div class="field"><label for="uaChromeLinuxVersion">CHROME LINUX</label><input autocomplete="off" class="form-control" id="uaChromeLinuxVersion" placeholder="Stable Linux browser token"/></div><div class="field"><label for="uaFirefoxLinuxVersion">FIREFOX LINUX</label><input autocomplete="off" class="form-control" id="uaFirefoxLinuxVersion" placeholder="Stable Linux browser token"/></div><div class="field"><label for="uaEdgeLinuxVersion">EDGE LINUX</label><input autocomplete="off" class="form-control" id="uaEdgeLinuxVersion" placeholder="Stable Linux browser token"/></div><div class="field"><label for="uaOperaLinuxVersion">OPERA LINUX</label><input autocomplete="off" class="form-control" id="uaOperaLinuxVersion" placeholder="Stable Linux browser token"/></div></div>
+<p class="field-hint">Pick a version from each field's list, enter an exact token, or use Random mode to vary each result across the last 5 stable releases. Chromium-family desktop tokens are reduced to major.0.0.0.</p>
+</div>
+<div class="advanced-block">
+<div class="advanced-block-title">Locale</div>
+<div class="locale-grid">
+<div class="field"><label for="uaCountry">COUNTRY / MARKET</label><select class="form-control" id="uaCountry"><option value="">All countries</option></select></div>
+<div class="field"><label for="uaLanguage">LANGUAGE / ACCEPT-LANGUAGE</label><select class="form-control" id="uaLanguage"><option value="auto">Automatic from country</option>
+<option value="af-ZA">Afrikaans (South Africa) — af-ZA</option>
+<option value="sq-AL">Shqip / Albanian — sq-AL</option>
+<option value="am-ET">Amharic — am-ET</option>
+<option value="ar-SA">العربية (Saudi Arabia) — ar-SA</option>
+<option value="ar-AE">العربية (UAE) — ar-AE</option>
+<option value="ar-EG">العربية (Egypt) — ar-EG</option>
+<option value="hy-AM">Armenian — hy-AM</option>
+<option value="az-AZ">Azerbaijani — az-AZ</option>
+<option value="eu-ES">Basque — eu-ES</option>
+<option value="be-BY">Belarusian — be-BY</option>
+<option value="bn-BD">বাংলা (বাংলাদেশ) — bn-BD</option>
+<option value="bn-IN">বাংলা (ভারত) — bn-IN</option>
+<option value="bs-BA">Bosnian — bs-BA</option>
+<option value="bg-BG">Bulgarian — bg-BG</option>
+<option value="my-MM">Burmese — my-MM</option>
+<option value="ca-ES">Catalan — ca-ES</option>
+<option value="zh-CN">中文 (简体) — zh-CN</option>
+<option value="zh-TW">中文 (繁體) — zh-TW</option>
+<option value="zh-HK">中文 (香港) — zh-HK</option>
+<option value="hr-HR">Croatian — hr-HR</option>
+<option value="cs-CZ">Czech — cs-CZ</option>
+<option value="da-DK">Danish — da-DK</option>
+<option value="nl-NL">Dutch — nl-NL</option>
+<option value="nl-BE">Dutch (Belgium) — nl-BE</option>
+<option value="en-US">English (United States) — en-US</option>
+<option value="en-GB">English (United Kingdom) — en-GB</option>
+<option value="en-CA">English (Canada) — en-CA</option>
+<option value="en-AU">English (Australia) — en-AU</option>
+<option value="en-NZ">English (New Zealand) — en-NZ</option>
+<option value="en-IN">English (India) — en-IN</option>
+<option value="en-SG">English (Singapore) — en-SG</option>
+<option value="en-ZA">English (South Africa) — en-ZA</option>
+<option value="et-EE">Estonian — et-EE</option>
+<option value="fa-IR">فارسی / Persian — fa-IR</option>
+<option value="fil-PH">Filipino — fil-PH</option>
+<option value="fi-FI">Finnish — fi-FI</option>
+<option value="fr-FR">French (France) — fr-FR</option>
+<option value="fr-CA">French (Canada) — fr-CA</option>
+<option value="fr-BE">French (Belgium) — fr-BE</option>
+<option value="gl-ES">Galician — gl-ES</option>
+<option value="ka-GE">Georgian — ka-GE</option>
+<option value="de-DE">German (Germany) — de-DE</option>
+<option value="de-AT">German (Austria) — de-AT</option>
+<option value="de-CH">German (Switzerland) — de-CH</option>
+<option value="el-GR">Greek — el-GR</option>
+<option value="gu-IN">Gujarati — gu-IN</option>
+<option value="he-IL">עברית / Hebrew — he-IL</option>
+<option value="hi-IN">हिन्दी / Hindi — hi-IN</option>
+<option value="hu-HU">Hungarian — hu-HU</option>
+<option value="is-IS">Icelandic — is-IS</option>
+<option value="id-ID">Bahasa Indonesia — id-ID</option>
+<option value="ga-IE">Irish — ga-IE</option>
+<option value="it-IT">Italian — it-IT</option>
+<option value="ja-JP">日本語 / Japanese — ja-JP</option>
+<option value="kn-IN">Kannada — kn-IN</option>
+<option value="kk-KZ">Kazakh — kk-KZ</option>
+<option value="km-KH">Khmer — km-KH</option>
+<option value="ko-KR">한국어 / Korean — ko-KR</option>
+<option value="lo-LA">Lao — lo-LA</option>
+<option value="lv-LV">Latvian — lv-LV</option>
+<option value="lt-LT">Lithuanian — lt-LT</option>
+<option value="mk-MK">Macedonian — mk-MK</option>
+<option value="ms-MY">Bahasa Melayu — ms-MY</option>
+<option value="ml-IN">Malayalam — ml-IN</option>
+<option value="mr-IN">Marathi — mr-IN</option>
+<option value="mn-MN">Mongolian — mn-MN</option>
+<option value="ne-NP">Nepali — ne-NP</option>
+<option value="no-NO">Norwegian — no-NO</option>
+<option value="ps-AF">Pashto — ps-AF</option>
+<option value="pl-PL">Polish — pl-PL</option>
+<option value="pt-BR">Português (Brasil) — pt-BR</option>
+<option value="pt-PT">Português (Portugal) — pt-PT</option>
+<option value="pa-IN">Punjabi (India) — pa-IN</option>
+<option value="pa-PK">Punjabi (Pakistan) — pa-PK</option>
+<option value="ro-RO">Romanian — ro-RO</option>
+<option value="ru-RU">Русский / Russian — ru-RU</option>
+<option value="sr-RS">Serbian — sr-RS</option>
+<option value="si-LK">Sinhala — si-LK</option>
+<option value="sk-SK">Slovak — sk-SK</option>
+<option value="sl-SI">Slovenian — sl-SI</option>
+<option value="es-ES">Español (España) — es-ES</option>
+<option value="es-MX">Español (México) — es-MX</option>
+<option value="es-AR">Español (Argentina) — es-AR</option>
+<option value="es-CO">Español (Colombia) — es-CO</option>
+<option value="es-CL">Español (Chile) — es-CL</option>
+<option value="es-PE">Español (Peru) — es-PE</option>
+<option value="sw-KE">Swahili — sw-KE</option>
+<option value="sv-SE">Swedish — sv-SE</option>
+<option value="ta-IN">தமிழ் / Tamil — ta-IN</option>
+<option value="ta-LK">Tamil (Sri Lanka) — ta-LK</option>
+<option value="te-IN">Telugu — te-IN</option>
+<option value="th-TH">ไทย / Thai — th-TH</option>
+<option value="tr-TR">Türkçe / Turkish — tr-TR</option>
+<option value="uk-UA">Ukrainian — uk-UA</option>
+<option value="ur-PK">اردو / Urdu — ur-PK</option>
+<option value="ur-IN">Urdu (India) — ur-IN</option>
+<option value="uz-UZ">Uzbek — uz-UZ</option>
+<option value="vi-VN">Tiếng Việt / Vietnamese — vi-VN</option>
+<option value="cy-GB">Welsh — cy-GB</option>
+<option value="zu-ZA">Zulu — zu-ZA</option>
+<option value="es-US">Spanish (United States) — es-US</option>
+<option value="fr-CH">French (Switzerland) — fr-CH</option>
+<option value="it-CH">Italian (Switzerland) — it-CH</option>
+<option value="ar-QA">Arabic (Qatar) — ar-QA</option>
+<option value="ar-KW">Arabic (Kuwait) — ar-KW</option>
+<option value="ar-BH">Arabic (Bahrain) — ar-BH</option>
+<option value="ar-OM">Arabic (Oman) — ar-OM</option>
+<option value="ar-JO">Arabic (Jordan) — ar-JO</option>
+<option value="ar-LB">Arabic (Lebanon) — ar-LB</option>
+<option value="ar-MA">Arabic (Morocco) — ar-MA</option>
+<option value="ar-DZ">Arabic (Algeria) — ar-DZ</option>
+<option value="ar-TN">Arabic (Tunisia) — ar-TN</option>
+<option value="en-IE">English (Ireland) — en-IE</option>
+<option value="en-PH">English (Philippines) — en-PH</option>
+<option value="en-MY">English (Malaysia) — en-MY</option>
+<option value="en-HK">English (Hong Kong) — en-HK</option>
+<option value="en-AE">English (UAE) — en-AE</option>
+<option value="en-PK">English (Pakistan) — en-PK</option>
+<option value="en-BD">English (Bangladesh) — en-BD</option>
+<option value="fr-MA">French (Morocco) — fr-MA</option>
+<option value="fr-DZ">French (Algeria) — fr-DZ</option>
+<option value="pt-AO">Portuguese (Angola) — pt-AO</option>
+<option value="pt-MZ">Portuguese (Mozambique) — pt-MZ</option>
+<option value="es-VE">Spanish (Venezuela) — es-VE</option>
+<option value="es-EC">Spanish (Ecuador) — es-EC</option>
+<option value="es-UY">Spanish (Uruguay) — es-UY</option>
+<option value="es-PY">Spanish (Paraguay) — es-PY</option>
+<option value="es-BO">Spanish (Bolivia) — es-BO</option>
+<option value="es-CR">Spanish (Costa Rica) — es-CR</option>
+<option value="es-PA">Spanish (Panama) — es-PA</option>
+<option value="es-GT">Spanish (Guatemala) — es-GT</option>
+<option value="es-DO">Spanish (Dominican Republic) — es-DO</option>
+<option value="es-PR">Spanish (Puerto Rico) — es-PR</option>
+<option value="es-CU">Spanish (Cuba) — es-CU</option>
+<option value="zh-SG">Chinese (Singapore) — zh-SG</option>
+<option value="yue-HK">Cantonese (Hong Kong) — yue-HK</option>
+<option value="hak-TW">Hakka — hak-TW</option>
+<option value="jv-ID">Javanese — jv-ID</option>
+<option value="su-ID">Sundanese — su-ID</option>
+<option value="ceb-PH">Cebuano — ceb-PH</option>
+<option value="ha-NG">Hausa — ha-NG</option>
+<option value="yo-NG">Yoruba — yo-NG</option>
+<option value="ig-NG">Igbo — ig-NG</option>
+<option value="so-SO">Somali — so-SO</option>
+<option value="rw-RW">Kinyarwanda — rw-RW</option>
+<option value="mg-MG">Malagasy — mg-MG</option>
+<option value="st-ZA">Sesotho — st-ZA</option>
+<option value="xh-ZA">Xhosa — xh-ZA</option></select></div>
+</div>
+<p class="field-hint">Locale is exported as Accept-Language metadata. It is not inserted into standard browser User-Agent strings.</p>
+</div>
+<div class="advanced-block output-options">
+<label class="toggle-line"><span><b>Remove duplicate strings</b><small>Return only unique User-Agent strings.</small></span><input id="uaDeduplicate" type="checkbox"/><i></i></label>
+<label class="toggle-line"><span><b>Interface sounds</b><small>Subtle click and completion feedback.</small></span><input id="uaSound" type="checkbox"/><i></i></label>
+</div>
+</div>
+</details><div class="ua-generate-bar" id="uaGenerateBar">
+<div><span class="eyebrow">BATCH READY</span><strong id="uaReadySummary">10 Android · 0 iOS</strong></div>
+<button class="button button-primary ua-generate-button" id="generateButton"><span>Generate <b id="generateButtonCount">10</b></span><span class="generate-arrow">↗</span></button>
+</div><p class="ua-disclaimer">Generated strings are compatibility templates. They do not change the real device, browser engine, hardware or network identity.</p></div><aside class="ua-results-column" id="uaResultsColumn" data-ua-step="results">
+<div class="ua-config-summary" id="uaConfigSummary">
+  <div class="desktop-summary-head"><div><div class="eyebrow">CONFIGURATION</div><h2>Your test set</h2><p>Live summary of the profiles you are building.</p></div><span class="summary-signal">NX</span></div>
+  <div class="desktop-summary-total"><strong id="desktopSummaryTotal">10</strong><span>profiles requested<br><small>Maximum 500 per batch</small></span></div>
+  <div class="desktop-summary-list">
+    <div><span>Platforms</span><strong id="desktopSummaryPlatforms">Android</strong></div>
+    <div><span>Browsers</span><strong id="desktopSummaryBrowsers">Chrome</strong></div>
+    <div><span>Device coverage</span><strong id="desktopSummaryCoverage">Random eligible</strong></div>
+    <div><span>Version policy</span><strong id="desktopSummaryVersions">Latest available</strong></div>
+    <div><span>Locale</span><strong id="desktopSummaryLocale">Automatic</strong></div>
+    <div><span>Catalog</span><strong id="desktopSummarySource">Checking…</strong></div>
+  </div>
+  <div class="desktop-summary-validation hidden" id="desktopSummaryValidation" role="status" aria-live="polite"></div>
+  <button class="button button-primary desktop-summary-action" id="desktopSummaryAction" type="button">Continue to device coverage</button>
+  <p class="desktop-summary-note">Generated strings are compatibility fixtures. They do not change a real device or browser.</p>
+</div>
+<div class="ua-results-card">
+<div class="results-heading"><div><div class="eyebrow">OUTPUT</div><h2>Generated User-Agents</h2><p id="uaResultSubtitle">Your batch will appear here.</p></div><button class="results-edit-setup" id="editConfiguration" type="button">Edit setup</button><span class="results-spark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5 14.2 9.8 21.5 12l-7.3 2.2L12 21.5l-2.2-7.3L2.5 12l7.3-2.2L12 2.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M19 2v4M17 4h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span></div>
+<div class="results-summary"><div><span>TOTAL</span><strong id="uaResultTotal">0</strong></div><div><span>ANDROID</span><strong id="uaResultAndroid">0</strong></div><div><span>iOS</span><strong id="uaResultIos">0</strong></div><div><span>WINDOWS</span><strong id="uaResultWindows">0</strong></div><div><span>macOS</span><strong id="uaResultMacos">0</strong></div><div><span>LINUX</span><strong id="uaResultLinux">0</strong></div></div>
+<div class="result-filters" role="group" aria-label="Filter generated profiles"><button class="active" data-result-filter="all" type="button">All</button><button data-result-filter="android" type="button">Android</button><button data-result-filter="ios" type="button">iOS</button><button data-result-filter="windows" type="button">Windows</button><button data-result-filter="macos" type="button">macOS</button><button data-result-filter="apps" type="button">In-app</button><button data-result-filter="linux" type="button">Linux</button></div>
+<div class="ua-results-empty" id="generatorPreview"><div class="empty-orbit"><span>NX</span></div><strong>Ready when you are</strong><p>Choose a platform, device and browser. Generate a batch, edit each string and copy it.</p></div>
+<div class="ua-results-list hidden" id="uaResultsList"></div>
+<div class="ua-result-actions hidden" id="exportActions">
+<button class="button button-primary copy-all-button" id="copyDataset">Copy all User-Agents</button>
+<div class="export-row"><select class="form-control" id="uaExportFormat"><option value="txt">TXT · one UA per line</option><option value="json">JSON · full metadata</option><option value="csv">CSV · spreadsheet</option></select><button class="button button-secondary" id="downloadDataset">Download</button></div>
+<button class="button button-quiet save-set-button" id="saveUaBatch">Save this set on this device</button>
+</div>
+<div class="saved-batches"><div class="saved-batches-head"><span>Saved sets</span><small id="savedBatchCount">0 saved</small></div><div class="saved-batches-controls"><select class="form-control" id="uaSavedBatches"><option value="">No saved sets yet</option></select><button class="saved-delete-button hidden" id="deleteSavedBatch" type="button" aria-label="Delete selected saved set" title="Delete selected saved set">×</button></div></div>
+</div>
+</aside><div class="ua-wizard-controls" id="uaWizardControls">
+  <button class="wizard-back" id="uaWizardBack" type="button" disabled><span aria-hidden="true">←</span> Back</button>
+  <div class="wizard-progress-copy"><strong id="uaWizardStepTitle">Choose your target</strong><span id="uaWizardStepCount" aria-live="polite">Step 1 of 4</span><span class="wizard-validation" id="uaFlowMessage" role="status" aria-live="polite"></span></div>
+  <button class="button button-primary wizard-next" id="uaWizardNext" type="button">Continue <span aria-hidden="true">→</span></button>
+  <button class="button button-primary wizard-generate hidden" id="uaWizardGenerate" type="button">Generate <b id="uaWizardGenerateCount">10</b></button>
+  <button class="button button-secondary wizard-edit hidden" id="uaWizardEdit" type="button">Edit configuration</button>
+</div>
+</div></section>
+
+      <section class="view admin-only hidden" id="view-devices">
+        <div class="page-intro intro-row"><div><div class="eyebrow">WORKSPACE / DEVICE LIBRARY</div><h1>Device records</h1><p>Browse the shared catalog. Full editing is available to authorized administrators.</p></div><div class="intro-actions"><button class="button button-secondary" id="exportDevices">Export catalog</button><button class="button button-primary admin-only hidden" id="addDevice">+ Add device</button></div></div>
+        <div class="panel table-panel">
+          <div class="toolbar"><div class="search-wrap"><span>⌕</span><input id="deviceSearch" type="search" placeholder="Search model, brand or identifier"></div><select class="select-control" id="devicePlatform"><option value="all">All platforms</option><option value="android">Android</option><option value="ios_emulation">iOS</option></select><select class="select-control" id="deviceBrand"><option value="all">All manufacturers</option></select><div class="toolbar-spacer"></div><span class="tag neutral" id="deviceCount">0 records</span></div>
+          <div class="table-scroll"><table><thead><tr><th>DEVICE</th><th>PLATFORM</th><th>MODEL IDENTIFIER</th><th>OS SUPPORT</th><th>DISPLAY</th><th>DATA STATUS</th><th class="admin-column">ACTIONS</th></tr></thead><tbody id="deviceTable"><tr><td colspan="7" class="empty-cell">Loading device catalog…</td></tr></tbody></table></div>
+          <div class="table-footer"><span id="deviceTableFoot">Catalog records</span><span>Schema v2 · Read-only for public visitors</span></div>
+        </div>
+      </section>
+
+      <section class="view admin-only hidden" id="view-applications">
+        <div class="page-intro"><div class="eyebrow">WORKSPACE / APPLICATION LIBRARY</div><h1>Application versions</h1><p>Track known version metadata and distinguish verified values from missing information. NEXORA never fills unknown versions with guesses.</p></div>
+        <div class="application-toolbar"><div class="filter-pills" id="appFilters"><button class="filter-pill active" data-app-filter="all">All applications</button><button class="filter-pill" data-app-filter="known">Version known</button><button class="filter-pill" data-app-filter="missing">Needs verification</button></div><button class="button button-secondary admin-only hidden" id="editAppVersions">Edit version metadata</button></div>
+        <div class="application-grid" id="applicationGrid"></div>
+      </section>
+
+      <section class="view" id="view-compatibility">
+        <div class="page-intro"><div class="eyebrow">WORKSPACE / COMPATIBILITY</div><h1>Compatibility coverage</h1><p>Review supported operating-system versions and the completeness of the device records currently in the catalog.</p></div>
+        <div class="stats-grid"><div class="stat-card"><div class="stat-top"><span>ANDROID OS VERSIONS</span><span class="stat-icon">◉</span></div><div class="stat-value" id="compatAndroid">—</div><div class="stat-foot">Distinct catalog values</div></div><div class="stat-card"><div class="stat-top"><span>IOS VERSIONS</span><span class="stat-icon">▣</span></div><div class="stat-value" id="compatIos">—</div><div class="stat-foot">Distinct catalog values</div></div><div class="stat-card"><div class="stat-top"><span>RECORDS WITH BUILD IDS</span><span class="stat-icon">⌘</span></div><div class="stat-value" id="compatBuilds">—</div><div class="stat-foot">Explicit firmware build data</div></div><div class="stat-card"><div class="stat-top"><span>MISSING BUILD IDS</span><span class="stat-icon">!</span></div><div class="stat-value" id="compatMissing">—</div><div class="stat-foot">Requires source verification</div></div></div>
+        <div class="panel table-panel"><div class="panel-heading" style="padding:18px"><div><div class="eyebrow">OS COVERAGE</div><h2>Device and OS support matrix</h2></div><span class="tag neutral">From current catalog</span></div><div class="table-scroll"><table><thead><tr><th>DEVICE</th><th>PLATFORM</th><th>SUPPORTED OS VERSIONS</th><th>BUILD IDS</th><th>RAM OPTIONS</th><th>STORAGE OPTIONS</th></tr></thead><tbody id="compatTable"></tbody></table></div></div>
+      </section>
+
+      <section class="view" id="view-automation">
+        <div class="page-intro intro-row"><div><div class="eyebrow">CONTROL CENTER / AUTOMATION</div><h1>Automation center</h1><p>Monitor official information sources. Trusted structured releases can update automatically; uncertain device discoveries become review proposals.</p></div><div class="intro-actions"><button class="button button-primary" id="runRefresh">Run source check ↻</button></div></div>
+        <div class="notice notice-warning"><span>!</span><div><strong>Publishing policy</strong><p>Only the trusted Chrome Version History connector can auto-publish a validated version update in this release. Device discoveries and uncertain app metadata are sent to the review queue.</p></div></div>
+        <div class="panel table-panel"><div class="toolbar"><strong>Official source connectors</strong><div class="toolbar-spacer"></div><span class="tag neutral" id="sourceCount">0 sources</span></div><div class="table-scroll"><table><thead><tr><th>SOURCE</th><th>CATEGORY</th><th>TRUST</th><th>STATUS</th><th>LAST CHECKED</th><th>DETAIL</th><th>ACTION</th></tr></thead><tbody id="sourceTable"></tbody></table></div></div>
+        <div class="panel table-panel update-note-panel"><div class="toolbar"><strong>Recent automation runs</strong><div class="toolbar-spacer"></div><button class="button button-secondary button-small" id="reloadRuns">Refresh list</button></div><div class="table-scroll"><table><thead><tr><th>RUN</th><th>SOURCE</th><th>STATUS</th><th>STARTED</th><th>SUMMARY</th></tr></thead><tbody id="runsTable"></tbody></table></div></div>
+      </section>
+
+      <section class="view" id="view-review">
+        <div class="page-intro"><div class="eyebrow">CONTROL CENTER / REVIEW QUEUE</div><h1>Review proposed changes</h1><p>AI-generated and uncertain changes stay unpublished until an administrator approves them.</p></div>
+        <div class="review-summary"><div class="review-summary-card"><strong id="pendingTotal">0</strong><span>Pending proposals</span></div><div class="review-summary-card"><strong id="approvedTotal">0</strong><span>Approved changes</span></div><div class="review-summary-card"><strong id="rejectedTotal">0</strong><span>Rejected proposals</span></div></div>
+        <div class="review-list" id="reviewList"><div class="panel output-empty"><strong>Review queue is loading</strong></div></div>
+      </section>
+
+      <section class="view" id="view-assistant">
+        <div class="page-intro"><div class="eyebrow">CONTROL CENTER / NEXORA AI</div><h1>AI data assistant</h1><p>Ask the assistant to explain records, identify gaps and prepare proposed changes. AI suggestions cannot publish or modify the catalog directly.</p></div>
+        <div class="assistant-layout"><div class="panel assistant-panel"><div class="assistant-head"><div class="assistant-avatar">✳</div><div><strong>NEXORA Intelligence</strong><small><span class="status-dot"></span> Ready when AI provider is configured</small></div><span class="assistant-model" id="aiModelLabel">CONFIGURABLE MODEL</span></div><div class="assistant-messages" id="assistantMessages"><div class="assistant-message"><div class="message-avatar">NX</div><div><strong>NEXORA AI</strong><p>I can help analyze the current catalog, identify missing fields and draft safe data changes. I will not publish changes on your behalf.</p></div></div></div><form class="assistant-compose" id="assistantForm"><textarea id="assistantPrompt" placeholder="Ask about device records, missing specifications or update proposals…" required></textarea><button class="button button-primary" type="submit">Send ↗</button></form></div><div class="panel prompt-panel"><div class="eyebrow">SUGGESTED PROMPTS</div><button class="prompt-suggestion" data-prompt="Find device records with missing firmware build IDs and explain what evidence is needed.">Find missing build IDs <span>↗</span></button><button class="prompt-suggestion" data-prompt="Summarize the current application version coverage and identify unknown versions.">Review app coverage <span>↗</span></button><button class="prompt-suggestion" data-prompt="Explain the validation rules for adding a new device record.">Explain data validation <span>↗</span></button><button class="prompt-suggestion" data-prompt="Suggest a safe weekly data quality audit plan for NEXORA.">Plan data quality audit <span>↗</span></button><div class="activity-note" style="margin-top:14px"><span class="info-icon">i</span><span>AI requires a server-side API key. Configure it in the backend environment, never in this website.</span></div></div></div>
+      </section>
+
+      <section class="view" id="view-audit">
+        <div class="page-intro"><div class="eyebrow">CONTROL CENTER / CHANGE HISTORY</div><h1>Change history</h1><p>Every administrative edit, proposal decision and trusted automatic update is recorded.</p></div>
+        <div class="panel table-panel"><div class="toolbar"><strong>Audit log</strong><div class="toolbar-spacer"></div><button class="button button-secondary button-small" id="reloadAudit">Refresh history</button></div><div class="table-scroll"><table><thead><tr><th>TIME</th><th>ACTOR</th><th>ACTION</th><th>TARGET</th><th>DETAILS</th></tr></thead><tbody id="auditTable"></tbody></table></div></div>
+      </section>
+
+      <section class="view" id="view-settings">
+        <div class="page-intro"><div class="eyebrow">CONTROL CENTER / SETTINGS</div><h1>Platform settings</h1><p>Deployment and integration configuration is managed through server environment variables.</p></div>
+        <div class="panel"><div class="eyebrow">SERVER CONFIGURATION</div><h2 style="margin-top:7px">Environment variables</h2><div class="policy-grid"><div><span class="policy-number">01 / AUTH</span><strong>NEXORA_ADMIN_PASSWORD</strong><p>Admin sign-in password. Set a long unique value in the backend host.</p></div><div><span class="policy-number">02 / SECURITY</span><strong>NEXORA_SECRET_KEY</strong><p>At least 32 random characters used to sign admin sessions.</p></div><div><span class="policy-number">03 / AI</span><strong>AI_API_KEY + AI_MODEL</strong><p>Optional OpenAI-compatible provider configuration. Keys stay server-side.</p></div><div><span class="policy-number">04 / DATABASE</span><strong>DATABASE_URL</strong><p>Use managed PostgreSQL in production. SQLite is for local development only.</p></div><div><span class="policy-number">05 / CORS</span><strong>CORS_ORIGINS</strong><p>Comma-separated frontend origins. Avoid wildcard origins for production.</p></div><div><span class="policy-number">06 / FRONTEND</span><strong>NEXORA_CONFIG.apiBase</strong><p>Set the public API origin when frontend and backend are deployed separately.</p></div></div></div>
+        <div class="panel update-note-panel"><div class="eyebrow">DEPLOYMENT SAFETY</div><h2 style="margin-top:7px">Before going public</h2><p class="muted">Configure admin credentials, a secret key, PostgreSQL, restricted CORS origins, HTTPS and backups. Public generation endpoints should also be protected by hosting-level rate limits before high-traffic launch.</p></div>
+      </section>
+
+      <section class="view admin-only hidden" id="view-about">
+        <div class="page-intro"><div class="eyebrow">NEXORA / PLATFORM INFORMATION</div><h1>Built for reliable data operations.</h1><p>NEXORA Next separates public data access from private data administration.</p></div>
+        <div class="panel"><div class="policy-grid"><div><span class="policy-number">01 / PUBLIC</span><strong>Explore and generate</strong><p>Visitors can browse device data and generate QA compatibility fixtures.</p></div><div><span class="policy-number">02 / ADMIN</span><strong>Human-controlled editing</strong><p>Only authenticated administrators can change shared data or approve proposals.</p></div><div><span class="policy-number">03 / AI</span><strong>Assisted, not unchecked</strong><p>AI can research and prepare proposals. It cannot directly publish untrusted information.</p></div></div></div>
+        <div class="panel update-note-panel"><div class="eyebrow">LEGACY FEATURE</div><h2 style="margin-top:7px">Original User-Agent generator</h2><p class="muted">The original generator has been preserved in a separate page so the redesign does not discard the existing workflow.</p><a class="button button-secondary" href="./generator-legacy.html">Open legacy generator ↗</a></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="modal-backdrop hidden" id="loginModal"><div class="modal modal-small"><div class="modal-head"><div><div class="eyebrow">PRIVATE CONTROL CENTER</div><h2>Administrator sign in</h2></div><button class="icon-button" data-close="loginModal" aria-label="Close">×</button></div><p class="modal-copy">Sign in to edit records, review AI proposals and run source monitoring.</p><form id="loginForm"><div class="field"><label for="adminPassword">ADMIN PASSWORD</label><input class="form-control" type="password" id="adminPassword" autocomplete="current-password" required></div><div class="form-error hidden" id="loginError"></div><div class="modal-actions"><button class="button button-secondary" type="button" data-close="loginModal">Cancel</button><button class="button button-primary" type="submit">Sign in</button></div></form></div></div>
+
+<div class="modal-backdrop hidden" id="deviceModal"><div class="modal modal-large"><div class="modal-head"><div><div class="eyebrow">DEVICE LIBRARY / RECORD EDITOR</div><h2 id="deviceModalTitle">Add device record</h2></div><button class="icon-button" data-close="deviceModal" aria-label="Close">×</button></div><p class="modal-copy">All required specifications must be supported by a source. Unknown values should remain unsubmitted rather than guessed.</p><form id="deviceForm"><input type="hidden" id="editOriginalId"><div class="form-grid">
+  <div class="field"><label for="editPlatform">PLATFORM</label><select class="form-control" id="editPlatform"><option value="android">Android</option><option value="ios_emulation">iOS</option></select></div>
+  <div class="field"><label for="editId">RECORD ID</label><input class="form-control" id="editId" required placeholder="galaxy-s24-fe"></div>
+  <div class="field"><label for="editBrand">BRAND</label><input class="form-control" id="editBrand" required></div>
+  <div class="field"><label for="editModel">MODEL NAME</label><input class="form-control" id="editModel" required></div>
+  <div class="field"><label for="editUaModel">MODEL IDENTIFIER</label><input class="form-control" id="editUaModel" required></div>
+  <div class="field"><label for="editSoc">CHIPSET / SOC</label><input class="form-control" id="editSoc" required></div>
+  <div class="field"><label for="editGpu">GPU</label><input class="form-control" id="editGpu" required></div>
+  <div class="field"><label for="editCores">CPU CORES</label><input class="form-control" id="editCores" type="number" min="1" required></div>
+  <div class="field"><label for="editWidth">DISPLAY WIDTH</label><input class="form-control" id="editWidth" type="number" min="1" required></div>
+  <div class="field"><label for="editHeight">DISPLAY HEIGHT</label><input class="form-control" id="editHeight" type="number" min="1" required></div>
+  <div class="field"><label for="editDpr">DISPLAY DPR</label><input class="form-control" id="editDpr" type="number" min="0.1" step="0.1" required></div>
+  <div class="field"><label for="editRam">RAM GB (COMMA SEPARATED)</label><input class="form-control" id="editRam" required placeholder="8, 12"></div>
+  <div class="field"><label for="editStorage">STORAGE GB (COMMA SEPARATED)</label><input class="form-control" id="editStorage" required placeholder="128, 256"></div>
+  <div class="field"><label for="editOs">SUPPORTED OS VERSIONS</label><input class="form-control" id="editOs" required placeholder="14, 15"></div>
+  <div class="field field-full"><label for="editBuilds">BUILD IDS (JSON OBJECT, OPTIONAL)</label><textarea class="form-control" id="editBuilds" placeholder='{"15":"UP1A.231005.007"}'></textarea></div>
+  <div class="field field-full"><label for="editMarkets">MARKET CODES (COMMA SEPARATED, OPTIONAL)</label><input class="form-control" id="editMarkets" placeholder="US, GB, BD, IN"></div>
+  <div class="field field-full"><label for="editSourceUrl">OFFICIAL SOURCE URL (REQUIRED FOR NEW RECORDS)</label><input class="form-control" id="editSourceUrl" type="url" placeholder="https://www.manufacturer.com/..." ></div>
+</div><div class="form-error hidden" id="deviceError"></div><div class="modal-actions"><button class="button button-secondary" type="button" data-close="deviceModal">Cancel</button><button class="button button-primary" type="submit">Save device</button></div></form></div></div>
+
+<div class="modal-backdrop hidden" id="appVersionModal"><div class="modal modal-small"><div class="modal-head"><div><div class="eyebrow">APPLICATION LIBRARY</div><h2>Edit version metadata</h2></div><button class="icon-button" data-close="appVersionModal">×</button></div><p class="modal-copy">Enter a version only when you have a source that confirms it.</p><form id="appVersionForm"><div class="field"><label for="editAppId">APPLICATION</label><select class="form-control" id="editAppId"></select></div><div class="field"><label for="editAppVersion">VERSION</label><input class="form-control" id="editAppVersion" required placeholder="e.g. 520.0.0.0.50"></div><div class="field"><label for="editAppToken">OPTIONAL USER-AGENT TOKEN</label><input class="form-control" id="editAppToken"></div><div class="field"><label for="editAppSourceUrl">OFFICIAL RELEASE SOURCE URL</label><input class="form-control" id="editAppSourceUrl" type="url" required placeholder="https://play.google.com/store/apps/details?id=..."></div><div class="form-error hidden" id="appVersionError"></div><div class="modal-actions"><button class="button button-secondary" type="button" data-close="appVersionModal">Cancel</button><button class="button button-primary" type="submit">Save metadata</button></div></form></div></div>
+
+<section class="app-fatal hidden" id="appFatal" role="alert" aria-labelledby="appFatalTitle">
+  <div class="app-fatal-mark">!</div><div><h2 id="appFatalTitle">NEXORA could not load its catalog</h2><p id="appFatalMessage">The local device catalog could not be opened. Check your connection and try again.</p><button class="button button-primary" id="retryAppLoad" type="button">Try again</button></div>
+</section>
+<div class="toast-region" id="toastRegion" aria-live="polite"></div>
+<script src="./config.js"></script>
+<script src="./app.js?v=20261205-atelier"></script>
+</body>
+</html>

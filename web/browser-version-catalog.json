@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "records": [
+    {
+      "id": "windows-yandex",
+      "platform": "windows",
+      "browser": "yandex",
+      "productVersion": null,
+      "engineVersion": null,
+      "status": "unverified",
+      "source": {
+        "name": "",
+        "url": "",
+        "releaseDate": "",
+        "checkedAt": "",
+        "evidence": ""
+      }
+    },
+    {
+      "id": "macos-yandex",
+      "platform": "macos",
+      "browser": "yandex",
+      "productVersion": null,
+      "engineVersion": null,
+      "status": "unverified",
+      "source": {
+        "name": "",
+        "url": "",
+        "releaseDate": "",
+        "checkedAt": "",
+        "evidence": ""
+      }
+    },
+    {
+      "id": "android-yandex",
+      "platform": "android",
+      "browser": "yandex",
+      "productVersion": null,
+      "engineVersion": null,
+      "status": "unverified",
+      "source": {
+        "name": "",
+        "url": "",
+        "releaseDate": "",
+        "checkedAt": "",
+        "evidence": ""
+      }
+    },
+    {
+      "id": "iphone-yandex",
+      "platform": "ios",
+      "browser": "yandex",
+      "productVersion": null,
+      "engineVersion": null,
+      "status": "unverified",
+      "source": {
+        "name": "",
+        "url": "",
+        "releaseDate": "",
+        "checkedAt": "",
+        "evidence": ""
+      }
+    },
+    {
+      "id": "iphone-opera",
+      "platform": "ios",
+      "browser": "opera",
+      "productVersion": null,
+      "engineVersion": null,
+      "status": "unverified",
+      "source": {
+        "name": "",
+        "url": "",
+        "releaseDate": "",
+        "checkedAt": "",
+        "evidence": ""
+      }
+    }
+  ]
+}

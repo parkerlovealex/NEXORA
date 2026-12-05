@@ -5,16 +5,13 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#101c27">
   <meta name="description" content="Build and edit accurate browser User-Agent test fixtures across Android, iOS, Windows, macOS and Linux.">
-  <title>NEXORA — User-Agent Studio</title>
-  <link rel="preconnect" href="https://cdn.simpleicons.org" crossorigin>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>NEXORA — UA Workbench</title>
   <link rel="stylesheet" href="./styles.css?v=20261204-ux1">
   <link rel="stylesheet" href="./v2.css?v=20261204-v2">
   <link rel="stylesheet" href="./premium.css?v=20261205-atelier">
   <link rel="stylesheet" href="./atelier.css?v=20261205-precision">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='1' y='1' width='38' height='38' rx='10' fill='%23101c27' stroke='%23d98b65'/%3E%3Ctext x='20' y='27' text-anchor='middle' font-family='Arial' font-weight='bold' font-size='22' fill='%23e9f0ef'%3EN%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./workbench-v3.css?v=20261205-1">
 </head>
 <body>
 <div class="app-shell">
@@ -293,6 +290,7 @@
 <label class="browser-choice"><input data-browser="firefox" data-platform="linux" type="checkbox"/><span class="browser-logo"><img alt="Firefox" src="https://cdn.simpleicons.org/firefoxbrowser/FF7139"/></span><span><b>Firefox</b><small>Stable · 5 releases</small></span></label>
 <label class="browser-choice"><input data-browser="edge" data-platform="linux" type="checkbox"/><span class="browser-logo"><img alt="Edge" onerror="this.remove()" src="./icons/microsoftedge.svg"/></span><span><b>Edge</b><small>Stable · 5 releases</small></span></label>
 <label class="browser-choice"><input data-browser="opera" data-platform="linux" type="checkbox"/><span class="browser-logo"><img alt="Opera" src="https://cdn.simpleicons.org/opera/FF1B2D"/></span><span><b>Opera</b><small>Stable · 5 releases</small></span></label>
+<label class="browser-choice"><input data-browser="headless" data-platform="linux" type="checkbox"/><span class="browser-logo"><img alt="Headless Chrome" src="https://cdn.simpleicons.org/googlechrome/4285F4"/></span><span><b>Headless Chrome</b><small>HeadlessChrome token · Chrome version feed</small></span></label>
 </div>
 </div></section><details class="ua-card advanced-card" data-ua-step="options">
 <summary><span class="ua-step">04</span><span><strong>Advanced options</strong><small>Browser versions · country · language · output</small></span><b class="advanced-chevron">+</b></summary>
@@ -613,6 +611,6 @@
 <div class="toast-region" id="toastRegion" aria-live="polite"></div>
 <script src="./config.js"></script>
 <script src="./app.js?v=20261205-atelier"></script>
-<script src="./catalog-remote.js"></script>
+  <script src="./workbench-v3.js?v=20261205-1" defer></script>
 </body>
 </html>

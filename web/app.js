@@ -12,7 +12,7 @@ const APP_NAMES = {
   wechat: "WeChat", line: "LINE", kik: "Kik", discord: "Discord", viber: "Viber"
 };
 const state = {
-  data: null, devices: [], desktopCatalog: null, desktopCatalogError: "", apiOnline: false, apiError: "", token: safeSessionGet("nexora_admin_token") || "",
+  data: null, devices: [], desktopCatalog: null, desktopCatalogError: "", browserVersionCatalog: null, browserVersionCatalogError: "", apiOnline: false, apiError: "", token: safeSessionGet("nexora_admin_token") || "",
   isAdmin: false, dataset: [], appFilter: "all", uaTemplates: null, uaTemplateError: "",
   uaResults: [], selectedDevices: { android: [], ios: [] }, customQuantities: {}, selectedApps: [], platformMode: "android", appMode: false, resultFilter: "all", showAllResults: false, duplicatesBlocked: 0,
   deviceTab: "android", adminOverview: null, adminSources: [], adminRuns: [], adminAudit: []
@@ -134,6 +134,14 @@ async function loadData() {
   } catch (error) {
     state.desktopCatalogError = error.message || "Desktop catalog unavailable.";
   }
+  state.browserVersionCatalog = null; state.browserVersionCatalogError = "";
+  try {
+    const browserVersionResponse = await fetch("./browser-version-catalog.json", { cache: "no-store" });
+    if (!browserVersionResponse.ok) throw new Error(`Browser version catalog unavailable (${browserVersionResponse.status}).`);
+    state.browserVersionCatalog = await browserVersionResponse.json();
+  } catch (error) {
+    state.browserVersionCatalogError = error.message || "Browser version catalog unavailable.";
+  }
   renderAll();
   updateHealth();
 }
@@ -145,10 +153,11 @@ function apps() { return meta().apps || {}; }
 function desktopPlatform(platform) { return state.desktopCatalog?.platforms?.[platform] || null; }
 function desktopOsVersions(platform) { return desktopPlatform(platform)?.osVersions || []; }
 function desktopBrowserEntries(platform, browser) {
-  const direct = desktopPlatform(platform)?.browsers?.[browser]?.versions || [];
+  const catalogBrowser = browser === "headless" ? "chrome" : browser;
+  const direct = desktopPlatform(platform)?.browsers?.[catalogBrowser]?.versions || [];
   if (direct.length) return direct;
   // Stable desktop release trains are shared for Linux UA templates when no Linux-specific feed is published.
-  return platform === "linux" ? (desktopPlatform("windows")?.browsers?.[browser]?.versions || []) : [];
+  return platform === "linux" ? (desktopPlatform("windows")?.browsers?.[catalogBrowser]?.versions || []) : [];
 }
 function desktopBrowserEntry(platform, browser, uaVersion) {
   return desktopBrowserEntries(platform, browser).find(entry => entry.uaVersion === uaVersion) || null;
@@ -287,7 +296,7 @@ function validateUaStep(step) {
       const chosen = getSelectedBrowsers(platform);
       const usable = chosen.filter(browser => browserUsable(platform, browser));
       const appSelection = ["android", "ios"].includes(platform) && $("uaIncludeApps")?.checked
-        ? state.selectedApps.filter(id => verifiedTemplates(id, platform).length || hasCandidate(id, platform)) : [];
+        ? state.selectedApps.filter(id => verifiedTemplates(id, platform).length > 0) : [];
       if (!usable.length && !appSelection.length) return `Choose at least one browser with a usable version for ${platform}.`;
     }
   }
@@ -457,21 +466,6 @@ function verifiedTemplates(appId, platform) {
   const aliases = appId === "fb_lite" ? ["fb_lite", "fblite", "facebook_lite"] : [appId];
   return templateRecords().filter(row => aliases.includes(row.app) && row.platform === platform && row.status === "verified");
 }
-function hasCandidate(appId, platform) {
-  if (platform !== "android") return false;
-  const formats = UA_CANDIDATE_FORMATS[appId];
-  return Boolean(formats && (formats.android || formats.androidSamsung || formats.androidMotorola));
-}
-function candidateFormatFor(appId, platform, device) {
-  if (!hasCandidate(appId, platform)) return null;
-  const formats = UA_CANDIDATE_FORMATS[appId];
-  if (appId === "instagram") {
-    const brand = String(device?.brand || "").toLowerCase();
-    if (brand.includes("motorola")) return formats.androidMotorola || formats.androidSamsung || null;
-    return formats.androidSamsung || formats.android || null;
-  }
-  return formats.android || null;
-}
 function uaSlotContext(device, osVersion, appId) {
   const app = apps()[appId] || {};
   const appVersion = typeof app === "string" ? app : app.version || "";
@@ -501,13 +495,6 @@ function fillUaTemplate(template, context, appId, platform) {
   }
   if (/\{[^}]+\}/.test(ua)) throw new Error(`Template ${appId}/${platform} contains unresolved placeholders.`);
   return ua;
-}
-function buildCandidateAppUa(appId, platform, device, osVersion) {
-  const template = candidateFormatFor(appId, platform, device);
-  if (!template) throw new Error(`${UA_APP_NAMES[appId] || appId} has no usable script-candidate format for ${platform}.`);
-  const context = uaSlotContext(device, osVersion, appId);
-  const ua = fillUaTemplate(template, context, appId, platform);
-  return { ua, appVersion: context.appVersion, appBuild: context.appBuild, templateId: `${appId}-${platform}-script-candidate`, evidence: [] };
 }
 function platformDevices(platform) {
   const expected = platform === "android" ? "android" : "ios_emulation";
@@ -667,12 +654,12 @@ function renderUaApps() {
     ).join("") : "";
     return `<article class="app-template-option ${ready ? "ready" : "pending"}">
       <label class="app-template-select">
-        <input type="checkbox" data-app-template="${esc(id)}" ${checked ? "checked" : ""} ${ready || candidate ? "" : "disabled"}>
+        <input type="checkbox" data-app-template="${esc(id)}" ${checked && ready ? "checked" : ""} ${ready ? "" : "disabled"}>
         ${brandLogo(id, label, "app-logo")}
         <span class="app-template-copy"><b>${esc(label)}</b><small>${esc(version)}${build ? ` · build ${esc(build)}` : ""}</small></span>
         <span class="app-template-status ${ready ? "ready" : candidate ? "candidate" : "pending"}">${status}</span>
       </label>
-      ${candidate ? `<details class="app-format-preview"><summary>View supplied format</summary><div class="candidate-format-list">${previews}</div><p>Candidate format from the supplied scripts. Selectable — generated results are labelled as unverified script candidates until the collection pipeline verifies them.</p></details>` : ""}
+      ${candidate ? `<details class="app-format-preview"><summary>View supplied format (research only)</summary><div class="candidate-format-list">${previews}</div><p>Unverified candidate format retained for research and review only. It cannot be selected or used to generate User-Agent strings.</p></details>` : ""}
     </article>`;
   }).join("") || '<div class="device-list-empty">No matching applications.</div>';
 }
@@ -857,23 +844,32 @@ function renderSavedBatches() {
 function getSelectedBrowsers(platform) {
   return [...document.querySelectorAll(`[data-browser][data-platform="${platform}"]:checked`)].map(x => x.dataset.browser);
 }
-const BROWSER_LABELS = { chrome:"Chrome", safari:"Safari", firefox:"Firefox", edge:"Edge", opera:"Opera", webview:"Android WebView" };
+const BROWSER_LABELS = { chrome:"Chrome", safari:"Safari", firefox:"Firefox", edge:"Edge", opera:"Opera", webview:"Android WebView", headless:"Headless Chrome" };
 function browserVersionInputId(platform, browser) {
   const ids = {
-    android: { chrome:"uaChromeVersion", firefox:"uaFirefoxAndroidVersion", edge:"uaEdgeAndroidVersion", opera:"uaOperaVersion", webview:"uaChromiumEngineVersion" },
-    ios: { safari:"uaSafariVersion", chrome:"uaChromeIosVersion", firefox:"uaFirefoxIosVersion", edge:"uaEdgeIosVersion" },
-    windows: { chrome:"uaChromeWindowsVersion", firefox:"uaFirefoxWindowsVersion", edge:"uaEdgeWindowsVersion", opera:"uaOperaWindowsVersion" },
-    macos: { safari:"uaSafariMacosVersion", chrome:"uaChromeMacosVersion", firefox:"uaFirefoxMacosVersion", edge:"uaEdgeMacosVersion", opera:"uaOperaMacosVersion" },
-    linux: { chrome:"uaChromeLinuxVersion", firefox:"uaFirefoxLinuxVersion", edge:"uaEdgeLinuxVersion", opera:"uaOperaLinuxVersion" }
+    android: { chrome:"uaChromeVersion", firefox:"uaFirefoxAndroidVersion", edge:"uaEdgeAndroidVersion", opera:"uaOperaVersion", webview:"uaChromiumEngineVersion", yandex:"uaYandexAndroidVersion" },
+    ios: { safari:"uaSafariVersion", chrome:"uaChromeIosVersion", firefox:"uaFirefoxIosVersion", edge:"uaEdgeIosVersion", opera:"uaOperaIosVersion", yandex:"uaYandexIosVersion" },
+    windows: { chrome:"uaChromeWindowsVersion", firefox:"uaFirefoxWindowsVersion", edge:"uaEdgeWindowsVersion", opera:"uaOperaWindowsVersion", yandex:"uaYandexWindowsVersion" },
+    macos: { safari:"uaSafariMacosVersion", chrome:"uaChromeMacosVersion", firefox:"uaFirefoxMacosVersion", edge:"uaEdgeMacosVersion", opera:"uaOperaMacosVersion", yandex:"uaYandexMacosVersion" },
+    linux: { chrome:"uaChromeLinuxVersion", firefox:"uaFirefoxLinuxVersion", edge:"uaEdgeLinuxVersion", opera:"uaOperaLinuxVersion", headless:"uaChromeLinuxVersion" }
   };
   return ids[platform]?.[browser] || "";
 }
 function browserUsable(platform, browser) {
-  if (browserVersion(platform, browser)) return true;
-  if (platform === "android" && (browser === "chrome" || browser === "webview")) return Boolean(versions().chrome);
-  return false;
+  return Boolean(browserVersion(platform, browser));
 }
 function browserVersion(platform, browser) {
+  if (platform === "ios" && browser === "opera") {
+    return $("uaVersionMode")?.value === "manual" ? ($(browserVersionInputId(platform, browser))?.value.trim() || "") : "";
+  }
+  if (["android", "ios", "windows", "macos"].includes(platform) && browser === "yandex") {
+    const record = state.browserVersionCatalog?.records?.find(item => item.platform === platform && item.browser === "yandex");
+    const mode = $("uaVersionMode")?.value;
+    if (mode === "manual") return $(browserVersionInputId(platform, browser))?.value.trim() || "";
+    if (mode === "latest" && record?.status === "verified" && record.productVersion && record.engineVersion) return String(record.productVersion);
+    // Yandex has no approved Random-five feed. Unverified records stay unavailable.
+    return "";
+  }
   if (browser !== "webview" && $("uaVersionMode")?.value === "random5") {
     let list = [];
     if (platform === "windows" || platform === "macos" || platform === "linux") {
@@ -892,7 +888,18 @@ function browserVersion(platform, browser) {
 }
 
 function buildBrowserUa(platform, device, osVersion, browser, versionOverride = null) {
-  const version = versionOverride || browserVersion(platform, browser);
+  if (browser === "headless" && platform !== "linux") throw new Error("Headless Chrome is only available for Linux.");
+  const version = versionOverride ?? browserVersion(platform, browser);
+  if (platform === "android" && browser === "yandex") {
+    const record = state.browserVersionCatalog?.records?.find(item => item.platform === "android" && item.browser === "yandex");
+    const chromiumVersion = $("uaVersionMode")?.value === "manual"
+      ? ($("uaChromiumEngineVersion")?.value.trim() || "")
+      : String(record?.engineVersion ?? "").trim();
+    if (!chromiumVersion) throw new Error("Yandex Chromium engine version is required.");
+    if (!version) throw new Error("Yandex product version is required.");
+    const androidModel = device.uaModel || device.id;
+    return `Mozilla/5.0 (Linux; arm_64; Android ${osVersion}; ${androidModel}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromiumVersion} YaBrowser/${version} Mobile Safari/537.36`;
+  }
   if (platform === "windows" || platform === "macos" || platform === "linux") {
     if (!version) throw new Error(`${BROWSER_LABELS[browser] || browser} ${platform} version is required. Open Advanced options.`);
     const catalogPlatform = platform === "linux" ? "windows" : platform;
@@ -918,8 +925,32 @@ function buildBrowserUa(platform, device, osVersion, browser, versionOverride = 
       if (platform !== "macos") throw new Error("Safari is only available for macOS.");
       return `Mozilla/5.0 (${chromiumPlatform}) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/${version} Safari/605.1.15`;
     }
+    if (browser === "yandex") {
+      if (platform !== "windows" && platform !== "macos") throw new Error("Yandex is only available for Windows and macOS in this change.");
+      const record = state.browserVersionCatalog?.records?.find(item => item.platform === platform && item.browser === "yandex");
+      const chromiumInput = platform === "windows" ? "uaChromeWindowsVersion" : "uaChromeMacosVersion";
+      const chromiumVersion = $("uaVersionMode")?.value === "manual"
+        ? ($(chromiumInput)?.value.trim() || "")
+        : String(record?.engineVersion ?? "").trim();
+      if (!chromiumVersion) throw new Error("Yandex Chromium engine version is required.");
+      if (!version) throw new Error("Yandex product version is required.");
+      if (platform === "windows") {
+        return `Mozilla/5.0 (${chromiumPlatform}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromiumVersion} YaBrowser/${version} Safari/537.36`;
+      }
+      const selectedOs = state.desktopCatalog?.platforms?.macos?.osVersions?.find(item => item.version === osVersion);
+      const macToken = String(osVersion).match(/^\d+(?:\.\d+){2}$/)
+        ? String(osVersion).replace(/\./g, "_")
+        : String(selectedOs?.latestVersion || osVersion).replace(/\./g, "_");
+      const macPlatform = `Macintosh; Intel Mac OS X ${macToken}`;
+      // Yowser is observed in this macOS capture only; it is never a global Yandex suffix.
+      return `Mozilla/5.0 (${macPlatform}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromiumVersion} YaBrowser/${version} Yowser/2.5 Safari/537.36`;
+    }
     const base = `Mozilla/5.0 (${chromiumPlatform}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${engineVersion} Safari/537.36`;
     if (browser === "chrome") return base;
+    if (browser === "headless") {
+      if (platform !== "linux") throw new Error("Headless Chrome is only available for Linux.");
+      return base.replace("Chrome/", "HeadlessChrome/");
+    }
     if (browser === "edge") return `${base} Edg/${version}`;
     if (browser === "opera") return `${base} OPR/${version}`;
     throw new Error(`Unsupported ${platform} browser: ${browser}`);
@@ -927,20 +958,20 @@ function buildBrowserUa(platform, device, osVersion, browser, versionOverride = 
 
   const model = device.uaModel || device.id;
   const build = device.builds?.[osVersion] || device.buildsRecent?.find(x => String(x.version) === String(osVersion))?.build || "";
-  const engineVersion = $("uaChromiumEngineVersion").value.trim() || versions().chrome || "";
+  const engineVersion = $("uaChromiumEngineVersion")?.value.trim() || "";
   if (platform === "android") {
     if (browser === "chrome") {
-      const v = version || versions().chrome;
-      if (!v) throw new Error("Chrome version is missing from the database.");
+      const v = version;
+      if (!v) throw new Error("Chrome version is required. Enter a version or select a catalog version.");
       return `Mozilla/5.0 (Linux; Android ${osVersion}; ${model}${build ? ` Build/${build}` : ""}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${v} Mobile Safari/537.36`;
     }
     if (browser === "webview") {
-      if (!engineVersion) throw new Error("Chromium engine version is missing from the database.");
+      if (!engineVersion) throw new Error("Chromium engine version is required. Enter a version or select a catalog version.");
       return `Mozilla/5.0 (Linux; Android ${osVersion}; ${model}${build ? ` Build/${build}` : ""}; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/${engineVersion} Mobile Safari/537.36`;
     }
     if (!version) throw new Error(`${BROWSER_LABELS[browser] || browser} Android version is required. Open Advanced options.`);
     if (browser === "firefox") return `Mozilla/5.0 (Android ${osVersion}; Mobile; rv:${version}) Gecko/${version} Firefox/${version}`;
-    if (!engineVersion) throw new Error("Chromium engine version is required for Edge and Opera.");
+    if (!engineVersion) throw new Error("Chromium engine version is required for Edge and Opera. Enter a version or select a catalog version.");
     const base = `Mozilla/5.0 (Linux; Android ${osVersion}; ${model}${build ? ` Build/${build}` : ""}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${engineVersion} Mobile Safari/537.36`;
     if (browser === "edge") return `${base} EdgA/${version}`;
     if (browser === "opera") return `${base} OPR/${version}`;
@@ -948,11 +979,27 @@ function buildBrowserUa(platform, device, osVersion, browser, versionOverride = 
   const ios = String(osVersion).replace(/\./g, "_");
   const mobileBuild = build || "15E148";
   const head = `Mozilla/5.0 (iPhone; CPU iPhone OS ${ios} like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) `;
+  if (browser === "opera") {
+    const compatibilityVersion = $("uaOperaIosCompatVersion")?.value.trim() || "";
+    if (!version) throw new Error("iPhone Opera OPT version is required.");
+    if (!compatibilityVersion) throw new Error("iPhone Opera Version token is required.");
+    return `${head}Version/${compatibilityVersion} Mobile/15E148 Safari/604.1 OPT/${version}`;
+  }
+  if (browser === "yandex") {
+    const compatibilityVersion = $("uaYandexIosCompatVersion")?.value.trim() || "";
+    if (!version) throw new Error("Yandex product version is required.");
+    if (!compatibilityVersion) throw new Error("Yandex iOS compatibility Version token is required.");
+    return `${head}Version/${compatibilityVersion} YaBrowser/${version} Mobile/15E148 Safari/604.1`;
+  }
   if (!version) throw new Error(`${BROWSER_LABELS[browser] || browser} iOS version is required. Open Advanced options.`);
   if (browser === "safari") return `${head}Version/${version} Mobile/${mobileBuild} Safari/604.1`;
   if (browser === "chrome") return `${head}CriOS/${version} Mobile/${mobileBuild} Safari/604.1`;
-  if (browser === "firefox") return `${head}FxiOS/${version} Mobile/${mobileBuild} Safari/605.1.15`;
-  if (browser === "edge") return `${head}EdgiOS/${version} Mobile/${mobileBuild} Safari/605.1.15`;
+  if (browser === "firefox") return `${head}FxiOS/${version} Mobile/${mobileBuild} Safari/604.1`;
+  if (browser === "edge") {
+    const compatibilityVersion = $("uaEdgeIosCompatVersion")?.value.trim() || "";
+    if (!compatibilityVersion) throw new Error("iPhone Edge compatibility Version token is required.");
+    return `${head}EdgiOS/${version} Version/${compatibilityVersion} Mobile/${mobileBuild} Safari/604.1`;
+  }
   throw new Error(`Unsupported ${platform} browser: ${browser}`);
 }
 
@@ -1042,7 +1089,7 @@ function generateUaBatch() {
     const browsers = selectedBrowsers.filter(b => browserUsable(platform, b));
     const skippedBrowsers = selectedBrowsers.filter(b => !browserUsable(platform, b));
     const selectedAppIds = !isDesktop && $("uaIncludeApps").checked
-      ? state.selectedApps.filter(id => verifiedTemplates(id, platform).length || hasCandidate(id, platform))
+      ? state.selectedApps.filter(id => verifiedTemplates(id, platform).length > 0)
       : [];
     if (!browsers.length && !selectedAppIds.length) {
       if (skippedBrowsers.length) warnings.push(...skippedBrowsers.map(b => `${BROWSER_LABELS[b] || b} ${platformLabel} version is required. Open Advanced options.`));
@@ -1073,9 +1120,8 @@ function generateUaBatch() {
       let ua, browser, selectedBrowserVersion = null, appId = null, appVersion = null, appBuild = null, templateId = null, templateEvidence = [], appSource = null;
       if (useApp) {
         appId = selectedAppIds[i % selectedAppIds.length];
-        const isVerified = verifiedTemplates(appId, platform).length > 0;
-        appSource = isVerified ? "verified-app-template" : "script-candidate-app";
-        const built = isVerified ? buildVerifiedAppUa(appId, platform, device, osVersion) : buildCandidateAppUa(appId, platform, device, osVersion);
+        appSource = "verified-app-template";
+        const built = buildVerifiedAppUa(appId, platform, device, osVersion);
         ua = built.ua; appVersion = built.appVersion; appBuild = built.appBuild; templateId = built.templateId; templateEvidence = built.evidence; browser = "In-app";
       } else {
         browser = browsers[i % browsers.length];
@@ -1087,7 +1133,7 @@ function generateUaBatch() {
       const buildId = isDesktop ? null : (device.builds?.[osVersion] || device.buildsRecent?.find(x => String(x.version) === String(osVersion))?.build || null);
       const resolvedBrowserVersion = appId ? null : selectedBrowserVersion;
       const desktopBrowser = isDesktop ? desktopBrowserEntry(platform, browser, resolvedBrowserVersion) : null;
-      const browserVersionValue = appId ? null : (isDesktop ? (desktopBrowser?.releaseVersion || resolvedBrowserVersion) : resolvedBrowserVersion || (platform === "android" && browser === "chrome" ? versions().chrome : browser === "webview" ? $("uaChromiumEngineVersion").value.trim() || versions().chrome : null));
+      const browserVersionValue = appId ? null : (isDesktop ? (desktopBrowser?.releaseVersion || resolvedBrowserVersion) : (resolvedBrowserVersion || null));
       const versionInputId = browserVersionInputId(platform, browser);
       const platformName = platformLabel;
       const platformNote = platform === "windows"
@@ -1117,13 +1163,13 @@ function generateUaBatch() {
         browser,
         browserVersion: browserVersionValue,
         browserVersionToken: isDesktop ? resolvedBrowserVersion : null,
-        browserVersionSource: appId ? (appSource === "script-candidate-app" ? "script-candidate" : "verified-template") : (isDesktop ? (desktopBrowser ? "desktop-catalog" : "manual") : (platform === "android" && ["chrome","webview"].includes(browser) && !$(versionInputId)?.dataset.manual ? "database" : "manual")),
+        browserVersionSource: appId ? "verified-template" : (isDesktop ? (desktopBrowser ? "desktop-catalog" : "manual") : (platform === "android" && ["chrome","webview"].includes(browser) && !$(versionInputId)?.dataset.manual ? "database" : "manual")),
         appId, appVersion, appBuild, templateId, templateEvidence, userAgent: ua,
         country: locale.country, language: locale.language, acceptLanguage: locale.acceptLanguage,
         catalogDataVersion: meta().dataVersion || null,
         desktopCatalogDate: isDesktop ? state.desktopCatalog?.collectedAt || null : null,
         sourceType: appId ? appSource : "browser-template",
-        note: appSource === "script-candidate-app" ? "Script-candidate in-app UA — format supplied by the owner's scripts, not yet verified by the collection pipeline." : platformNote
+        note: platformNote
       });
     }
   }
@@ -1175,7 +1221,7 @@ function renderUaResultsView() {
     const versionLine = r.appId
       ? `App ${esc(r.appVersion || "—")}${r.appBuild ? ` · build ${esc(r.appBuild)}` : ""}`
       : `${esc(r.browserVersion || "Version not recorded")}${r.browserVersionToken && r.browserVersionToken !== r.browserVersion ? ` · UA token ${esc(r.browserVersionToken)}` : ""}`;
-    const sourceLabel = r.sourceType === "script-candidate-app" ? "Script candidate · unverified" : r.sourceType === "verified-app-template" ? "Verified template" : r.browserVersionSource === "desktop-catalog" ? "Desktop version catalog" : r.browserVersionSource === "manual" ? "Manual browser version" : "Browser template";
+    const sourceLabel = r.sourceType === "verified-app-template" ? "Verified template" : r.browserVersionSource === "desktop-catalog" ? "Desktop version catalog" : r.browserVersionSource === "manual" ? "Manual browser version" : "Browser template";
     return `<article class="ua-result-item">
       <div class="ua-result-head">
         ${brandLogo(brandKey(r.brand), r.brand || title, "result-brand-logo")}
