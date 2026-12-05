@@ -546,7 +546,9 @@ class EditProfileActivity : AppCompatActivity() {
             blockImages = binding.cbBlockImages.isChecked,
             seed = previous?.seed ?: 0,
             createdAt = previous?.createdAt ?: 0L,
-            lastUsedAt = previous?.lastUsedAt ?: 0L
+            lastUsedAt = previous?.lastUsedAt ?: 0L,
+            // No editor control exists for this yet; preserve the stored value.
+            browserVersion = previous?.browserVersion.orEmpty()
         )
     }
 
