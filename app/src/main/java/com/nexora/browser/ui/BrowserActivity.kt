@@ -78,6 +78,7 @@ import com.nexora.browser.util.ProxyRelayServer
 import com.nexora.browser.util.ProxySessionCoordinator
 import com.nexora.browser.util.ProxyOverrideClear
 import com.nexora.browser.util.ProxyTester
+import com.nexora.browser.util.IpLocaleAutoResolver
 import com.nexora.browser.util.ProfileDownloadClient
 import com.nexora.browser.util.ProfileIsolationGuard
 import java.io.ByteArrayInputStream
@@ -119,6 +120,8 @@ class BrowserActivity : AppCompatActivity() {
     private val contentBlockerEngine = ContentBlockerEngine()
     private val blockedResourcesThisSession = AtomicInteger(0)
     private var preset: DevicePreset? = null
+    /** Stored profile with any Auto (IP-based) locale values resolved for this session. */
+    private var effectiveProfile: BrowserProfile? = null
     private var fpScript: String = ""
     private var docStartWarningShown = false
     private var proxyReady = false
@@ -211,12 +214,22 @@ class BrowserActivity : AppCompatActivity() {
             return
         }
 
-        fpScript = preset?.let { FingerprintScript.build(profile, it) }.orEmpty()
         setupControls()
-        applyProxy {
-            if (!isFinishing && !isDestroyed) {
-                proxyReady = true
-                restoreSessionOrStart()
+        // Auto (IP-based) locale profiles resolve their effective timezone and
+        // language through their own connection path before the fingerprint
+        // script is built, so the first page already sees the resolved values.
+        // Profiles without an IP-mode field resolve synchronously to themselves.
+        IpLocaleAutoResolver.resolve(this, profile) { effective ->
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                effectiveProfile = effective
+                fpScript = preset?.let { FingerprintScript.build(effective, it) }.orEmpty()
+                applyProxy {
+                    if (!isFinishing && !isDestroyed) {
+                        proxyReady = true
+                        restoreSessionOrStart()
+                    }
+                }
             }
         }
     }
@@ -642,7 +655,7 @@ class BrowserActivity : AppCompatActivity() {
     private fun loadNewTabPage(tab: BrowserTab) {
         val contextJson = preset?.let {
             FingerprintScript.diagnosticsContextJson(
-                profile, it, tab.webView.settings.userAgentString, tab.documentStartInstalled
+                effectiveProfile ?: profile, it, tab.webView.settings.userAgentString, tab.documentStartInstalled
             )
         } ?: "{}"
         // This context is inserted only into the bundled local start page. It is
