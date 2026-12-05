@@ -124,6 +124,9 @@ class ContentBlockerDiagnosticsStore(context: Context, profileId: String) {
             "GET", "POST", "HEAD", "PUT", "DELETE", "OPTIONS", "PATCH"
         )
 
+        /** The SharedPreferences namespace holding this profile's diagnostics. */
+        fun profilePrefsName(profileId: String): String = preferenceName(profileId)
+
         private fun preferenceName(profileId: String): String {
             val digest = MessageDigest.getInstance("SHA-256")
                 .digest(profileId.toByteArray(Charsets.UTF_8))
