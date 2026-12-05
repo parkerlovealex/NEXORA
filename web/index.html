@@ -157,17 +157,17 @@
 <div class="ua-section-title"><span class="ua-step">01</span><div><h2>Choose your environment</h2><p>Pick one platform or combine device and desktop profiles.</p></div></div>
 <span class="step-note">UP TO 500</span>
 </div>
-<div aria-label="Platform selection" class="platform-switch" role="group"><button aria-pressed="true" class="platform-mode active" data-platform-mode="android" type="button"><img alt="" loading="lazy" src="https://cdn.simpleicons.org/android/3DDC84"/><span>Android</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="ios" type="button"><img alt="" loading="lazy" src="https://cdn.simpleicons.org/apple/FFFFFF"/><span>iOS</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="mixed" type="button"><span class="dual-platform-icons"><img alt="" loading="lazy" src="https://cdn.simpleicons.org/android/3DDC84"/><img alt="" loading="lazy" src="https://cdn.simpleicons.org/apple/FFFFFF"/></span><span>Both</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="windows" type="button"><img alt="" loading="lazy" src="./icons/windows11.svg"/><span>Windows</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="macos" type="button"><img alt="" loading="lazy" src="./icons/finder.svg"/><span>macOS</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="linux" type="button"><img alt="" loading="lazy" src="https://cdn.simpleicons.org/linux/FCC624"/><span>Linux</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="desktop" type="button"><span class="dual-platform-icons"><img alt="" loading="lazy" src="./icons/windows11.svg"/><img alt="" loading="lazy" src="./icons/finder.svg"/><img alt="" loading="lazy" src="https://cdn.simpleicons.org/linux/FCC624"/></span><span>Desktop</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="all" type="button"><span class="dual-platform-icons"><img alt="" loading="lazy" src="https://cdn.simpleicons.org/android/3DDC84"/><img alt="" loading="lazy" src="./icons/windows11.svg"/><img alt="" loading="lazy" src="https://cdn.simpleicons.org/linux/FCC624"/></span><span>All</span></button></div>
+<div aria-label="Platform selection" class="platform-switch" role="group"><button aria-pressed="true" class="platform-mode active" data-platform-mode="android" type="button"><img alt="" loading="lazy" src="./icons/android.svg"/><span>Android</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="ios" type="button"><img alt="" loading="lazy" src="./icons/apple.svg"/><span>iOS</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="mixed" type="button"><span class="dual-platform-icons"><img alt="" loading="lazy" src="./icons/android.svg"/><img alt="" loading="lazy" src="./icons/apple.svg"/></span><span>Both</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="windows" type="button"><img alt="" loading="lazy" src="./icons/windows11.svg"/><span>Windows</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="macos" type="button"><img alt="" loading="lazy" src="./icons/finder.svg"/><span>macOS</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="linux" type="button"><img alt="" loading="lazy" src="./icons/linux.svg"/><span>Linux</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="desktop" type="button"><span class="dual-platform-icons"><img alt="" loading="lazy" src="./icons/windows11.svg"/><img alt="" loading="lazy" src="./icons/finder.svg"/><img alt="" loading="lazy" src="./icons/linux.svg"/></span><span>Desktop</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="all" type="button"><span class="dual-platform-icons"><img alt="" loading="lazy" src="./icons/android.svg"/><img alt="" loading="lazy" src="./icons/windows11.svg"/><img alt="" loading="lazy" src="./icons/linux.svg"/></span><span>All</span></button></div>
 <p class="scope-helper">Choose a scope to suggest a starting split. You can fine-tune each platform quantity below.</p>
 <div class="ua-platform-grid">
 <article class="ua-platform-card android-card" data-platform-card="android">
-<div class="platform-card-head"><span class="platform-symbol android-symbol"><img alt="Android" src="https://cdn.simpleicons.org/android/3DDC84"/></span><span class="platform-name">ANDROID</span><span class="platform-live">CATALOG</span></div>
+<div class="platform-card-head"><span class="platform-symbol android-symbol"><img alt="Android" src="./icons/android.svg"/></span><span class="platform-name">ANDROID</span><span class="platform-live">CATALOG</span></div>
 <div class="qty-control"><button aria-label="Decrease Android quantity" data-qty-step="android" data-step="-1" type="button">−</button><input aria-label="Android quantity" id="uaAndroidQty" inputmode="numeric" max="500" min="0" type="number" value="10"/><button aria-label="Increase Android quantity" data-qty-step="android" data-step="1" type="button">+</button></div>
 <input aria-label="Android batch size" class="qty-range" id="uaAndroidRange" max="500" min="0" type="range" value="10"/>
 <small>Android device records</small>
 </article>
 <article class="ua-platform-card ios-card hidden" data-platform-card="ios">
-<div class="platform-card-head"><span class="platform-symbol ios-symbol"><img alt="Apple" src="https://cdn.simpleicons.org/apple/FFFFFF"/></span><span class="platform-name">APPLE / iOS</span><span class="platform-live">REFERENCE</span></div>
+<div class="platform-card-head"><span class="platform-symbol ios-symbol"><img alt="Apple" src="./icons/apple.svg"/></span><span class="platform-name">APPLE / iOS</span><span class="platform-live">REFERENCE</span></div>
 <div class="qty-control"><button aria-label="Decrease iOS quantity" data-qty-step="ios" data-step="-1" type="button">−</button><input aria-label="iOS quantity" id="uaIosQty" inputmode="numeric" max="500" min="0" type="number" value="0"/><button aria-label="Increase iOS quantity" data-qty-step="ios" data-step="1" type="button">+</button></div>
 <input aria-label="iOS batch size" class="qty-range" id="uaIosRange" max="500" min="0" type="range" value="0"/>
 <small>iPhone/iOS reference records</small>
@@ -185,7 +185,7 @@
 <small>Latest 10 macOS major releases</small>
 </article>
 <article class="ua-platform-card linux-card hidden" data-platform-card="linux"><div class="platform-card-head">
-<span class="platform-symbol linux-symbol"><img alt="Linux" src="https://cdn.simpleicons.org/linux/FCC624"/></span>
+<span class="platform-symbol linux-symbol"><img alt="Linux" src="./icons/linux.svg"/></span>
 <span class="platform-name">LINUX DESKTOP</span><span class="platform-live">GENERIC UA</span>
 </div>
 <div class="qty-control">
@@ -212,8 +212,8 @@
 <div class="device-picker-head"><div><strong>Choose devices</strong><small id="uaSelectedCount">0 selected</small></div><div class="device-picker-actions"><button data-device-action="select-visible" type="button">Select visible</button><button data-device-action="clear-visible" type="button">Clear</button></div></div>
 <div class="device-search"><span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><input autocomplete="off" id="uaDeviceSearch" placeholder="Search Samsung, Pixel, iPhone…"/></div>
 <div class="device-platform-tabs">
-<button class="device-tab active" data-device-tab="android" type="button"><img alt="" src="https://cdn.simpleicons.org/android/3DDC84"/> Android <span id="uaAndroidDeviceCount">0</span></button>
-<button class="device-tab" data-device-tab="ios" type="button"><img alt="" src="https://cdn.simpleicons.org/apple/FFFFFF"/> iOS <span id="uaIosDeviceCount">0</span></button>
+<button class="device-tab active" data-device-tab="android" type="button"><img alt="" src="./icons/android.svg"/> Android <span id="uaAndroidDeviceCount">0</span></button>
+<button class="device-tab" data-device-tab="ios" type="button"><img alt="" src="./icons/apple.svg"/> iOS <span id="uaIosDeviceCount">0</span></button>
 </div>
 <div class="ua-device-list" id="uaAndroidDeviceList"></div><div class="ua-device-list hidden" id="uaIosDeviceList"></div>
 <p class="field-hint" id="uaDistributionHint">Select the models you want included.</p>
@@ -241,41 +241,41 @@
 </section><section class="ua-card" data-ua-step="browsers">
 <div class="ua-section-head"><div class="ua-section-title"><span class="ua-step">03</span><div><h2>Browser selection</h2><p>Choose the browsers you want represented in your generated batch.</p></div></div></div>
 <div class="browser-platform-block" data-mobile-browser-platform="android">
-<div class="browser-platform-title"><span class="mini-platform android-mini"><img alt="" src="https://cdn.simpleicons.org/android/3DDC84"/></span><strong>Android browsers</strong><small>Choose one or more</small></div>
+<div class="browser-platform-title"><span class="mini-platform android-mini"><img alt="" src="./icons/android.svg"/></span><strong>Android browsers</strong><small>Choose one or more</small></div>
 <div class="browser-choice-grid">
-<label class="browser-choice"><input checked="" data-browser="chrome" data-platform="android" type="checkbox"/><span class="browser-logo"><img alt="Chrome" src="https://cdn.simpleicons.org/googlechrome/4285F4"/></span><span><b>Chrome</b><small id="chromeCatalogVersion">Database version</small></span></label>
-<label class="browser-choice"><input data-browser="firefox" data-platform="android" type="checkbox"/><span class="browser-logo"><img alt="Firefox" src="https://cdn.simpleicons.org/firefoxbrowser/FF7139"/></span><span><b>Firefox</b><small>Version list</small></span></label>
+<label class="browser-choice"><input checked="" data-browser="chrome" data-platform="android" type="checkbox"/><span class="browser-logo"><img alt="Chrome" src="./icons/googlechrome.svg"/></span><span><b>Chrome</b><small id="chromeCatalogVersion">Database version</small></span></label>
+<label class="browser-choice"><input data-browser="firefox" data-platform="android" type="checkbox"/><span class="browser-logo"><img alt="Firefox" src="./icons/firefoxbrowser.svg"/></span><span><b>Firefox</b><small>Version list</small></span></label>
 <label class="browser-choice"><input data-browser="edge" data-platform="android" type="checkbox"/><span class="browser-logo"><img alt="Edge" onerror="this.remove()" src="./icons/microsoftedge.svg"/></span><span><b>Edge</b><small>Version list</small></span></label>
-<label class="browser-choice"><input data-browser="opera" data-platform="android" type="checkbox"/><span class="browser-logo"><img alt="Opera" src="https://cdn.simpleicons.org/opera/FF1B2D"/></span><span><b>Opera</b><small>Version list</small></span></label>
-<label class="browser-choice"><input data-browser="webview" data-platform="android" type="checkbox"/><span class="browser-logo"><img alt="WebView" src="https://cdn.simpleicons.org/googlechrome/4285F4"/></span><span><b>Android WebView</b><small>Chrome engine</small></span></label>
+<label class="browser-choice"><input data-browser="opera" data-platform="android" type="checkbox"/><span class="browser-logo"><img alt="Opera" src="./icons/opera.svg"/></span><span><b>Opera</b><small>Version list</small></span></label>
+<label class="browser-choice"><input data-browser="webview" data-platform="android" type="checkbox"/><span class="browser-logo"><img alt="WebView" src="./icons/googlechrome.svg"/></span><span><b>Android WebView</b><small>Chrome engine</small></span></label>
 </div>
 </div>
 <div class="browser-platform-block" data-mobile-browser-platform="ios">
-<div class="browser-platform-title"><span class="mini-platform ios-mini"><img alt="" src="https://cdn.simpleicons.org/apple/FFFFFF"/></span><strong>iOS browsers</strong><small>WebKit-based</small></div>
+<div class="browser-platform-title"><span class="mini-platform ios-mini"><img alt="" src="./icons/apple.svg"/></span><strong>iOS browsers</strong><small>WebKit-based</small></div>
 <div class="browser-choice-grid">
-<label class="browser-choice"><input checked="" data-browser="safari" data-platform="ios" type="checkbox"/><span class="browser-logo"><img alt="Safari" src="https://cdn.simpleicons.org/safari/0A84FF"/></span><span><b>Safari</b><small>Version list</small></span></label>
-<label class="browser-choice"><input data-browser="chrome" data-platform="ios" type="checkbox"/><span class="browser-logo"><img alt="Chrome" src="https://cdn.simpleicons.org/googlechrome/4285F4"/></span><span><b>Chrome</b><small>Version list</small></span></label>
-<label class="browser-choice"><input data-browser="firefox" data-platform="ios" type="checkbox"/><span class="browser-logo"><img alt="Firefox" src="https://cdn.simpleicons.org/firefoxbrowser/FF7139"/></span><span><b>Firefox</b><small>Version list</small></span></label>
+<label class="browser-choice"><input checked="" data-browser="safari" data-platform="ios" type="checkbox"/><span class="browser-logo"><img alt="Safari" src="./icons/safari.svg"/></span><span><b>Safari</b><small>Version list</small></span></label>
+<label class="browser-choice"><input data-browser="chrome" data-platform="ios" type="checkbox"/><span class="browser-logo"><img alt="Chrome" src="./icons/googlechrome.svg"/></span><span><b>Chrome</b><small>Version list</small></span></label>
+<label class="browser-choice"><input data-browser="firefox" data-platform="ios" type="checkbox"/><span class="browser-logo"><img alt="Firefox" src="./icons/firefoxbrowser.svg"/></span><span><b>Firefox</b><small>Version list</small></span></label>
 <label class="browser-choice"><input data-browser="edge" data-platform="ios" type="checkbox"/><span class="browser-logo"><img alt="Edge" onerror="this.remove()" src="./icons/microsoftedge.svg"/></span><span><b>Edge</b><small>Version list</small></span></label>
 </div>
 </div>
 <div class="browser-platform-block" data-desktop-browser-platform="windows">
 <div class="browser-platform-title"><span class="mini-platform windows-mini"><img alt="" src="./icons/windows11.svg"/></span><strong>Windows browsers</strong><small>Latest 5 stable releases per browser</small></div>
 <div class="browser-choice-grid">
-<label class="browser-choice"><input checked="" data-browser="chrome" data-platform="windows" type="checkbox"/><span class="browser-logo"><img alt="Chrome" src="https://cdn.simpleicons.org/googlechrome/4285F4"/></span><span><b>Chrome</b><small>Stable · 5 releases</small></span></label>
-<label class="browser-choice"><input data-browser="firefox" data-platform="windows" type="checkbox"/><span class="browser-logo"><img alt="Firefox" src="https://cdn.simpleicons.org/firefoxbrowser/FF7139"/></span><span><b>Firefox</b><small>Stable · 5 releases</small></span></label>
+<label class="browser-choice"><input checked="" data-browser="chrome" data-platform="windows" type="checkbox"/><span class="browser-logo"><img alt="Chrome" src="./icons/googlechrome.svg"/></span><span><b>Chrome</b><small>Stable · 5 releases</small></span></label>
+<label class="browser-choice"><input data-browser="firefox" data-platform="windows" type="checkbox"/><span class="browser-logo"><img alt="Firefox" src="./icons/firefoxbrowser.svg"/></span><span><b>Firefox</b><small>Stable · 5 releases</small></span></label>
 <label class="browser-choice"><input data-browser="edge" data-platform="windows" type="checkbox"/><span class="browser-logo"><img alt="Edge" onerror="this.remove()" src="./icons/microsoftedge.svg"/></span><span><b>Edge</b><small>Stable · 5 releases</small></span></label>
-<label class="browser-choice"><input data-browser="opera" data-platform="windows" type="checkbox"/><span class="browser-logo"><img alt="Opera" src="https://cdn.simpleicons.org/opera/FF1B2D"/></span><span><b>Opera</b><small>Stable · 5 releases</small></span></label>
+<label class="browser-choice"><input data-browser="opera" data-platform="windows" type="checkbox"/><span class="browser-logo"><img alt="Opera" src="./icons/opera.svg"/></span><span><b>Opera</b><small>Stable · 5 releases</small></span></label>
 </div>
 </div>
 <div class="browser-platform-block" data-desktop-browser-platform="macos">
 <div class="browser-platform-title"><span class="mini-platform macos-mini"><img alt="" src="./icons/finder.svg"/></span><strong>macOS browsers</strong><small>Latest 5 stable releases per browser</small></div>
 <div class="browser-choice-grid">
-<label class="browser-choice"><input data-browser="chrome" data-platform="macos" type="checkbox"/><span class="browser-logo"><img alt="Chrome" src="https://cdn.simpleicons.org/googlechrome/4285F4"/></span><span><b>Chrome</b><small>Stable · 5 releases</small></span></label>
-<label class="browser-choice"><input data-browser="firefox" data-platform="macos" type="checkbox"/><span class="browser-logo"><img alt="Firefox" src="https://cdn.simpleicons.org/firefoxbrowser/FF7139"/></span><span><b>Firefox</b><small>Stable · 5 releases</small></span></label>
+<label class="browser-choice"><input data-browser="chrome" data-platform="macos" type="checkbox"/><span class="browser-logo"><img alt="Chrome" src="./icons/googlechrome.svg"/></span><span><b>Chrome</b><small>Stable · 5 releases</small></span></label>
+<label class="browser-choice"><input data-browser="firefox" data-platform="macos" type="checkbox"/><span class="browser-logo"><img alt="Firefox" src="./icons/firefoxbrowser.svg"/></span><span><b>Firefox</b><small>Stable · 5 releases</small></span></label>
 <label class="browser-choice"><input data-browser="edge" data-platform="macos" type="checkbox"/><span class="browser-logo"><img alt="Edge" onerror="this.remove()" src="./icons/microsoftedge.svg"/></span><span><b>Edge</b><small>Stable · 5 releases</small></span></label>
-<label class="browser-choice"><input data-browser="opera" data-platform="macos" type="checkbox"/><span class="browser-logo"><img alt="Opera" src="https://cdn.simpleicons.org/opera/FF1B2D"/></span><span><b>Opera</b><small>Stable · 5 releases</small></span></label>
-<label class="browser-choice"><input checked="" data-browser="safari" data-platform="macos" type="checkbox"/><span class="browser-logo"><img alt="Safari" src="https://cdn.simpleicons.org/safari/0A84FF"/></span><span><b>Safari</b><small>Stable · 5 releases</small></span></label>
+<label class="browser-choice"><input data-browser="opera" data-platform="macos" type="checkbox"/><span class="browser-logo"><img alt="Opera" src="./icons/opera.svg"/></span><span><b>Opera</b><small>Stable · 5 releases</small></span></label>
+<label class="browser-choice"><input checked="" data-browser="safari" data-platform="macos" type="checkbox"/><span class="browser-logo"><img alt="Safari" src="./icons/safari.svg"/></span><span><b>Safari</b><small>Stable · 5 releases</small></span></label>
 </div>
 </div>
 <label class="include-apps-toggle" id="uaIncludeAppsToggle"><span class="include-apps-copy"><strong>Include in-app User-Agents</strong><small>Facebook, Instagram and other app formats</small></span><input id="uaIncludeApps" type="checkbox"/><i></i></label>
@@ -284,13 +284,13 @@
 <div class="app-template-grid" id="uaAppGrid"></div>
 </div>
 <div class="browser-platform-block" data-desktop-browser-platform="linux">
-<div class="browser-platform-title"><span class="mini-platform windows-mini"><img alt="Linux" src="https://cdn.simpleicons.org/linux/FCC624"/></span><strong>Linux browsers</strong><small>Stable desktop release versions</small></div>
+<div class="browser-platform-title"><span class="mini-platform windows-mini"><img alt="Linux" src="./icons/linux.svg"/></span><strong>Linux browsers</strong><small>Stable desktop release versions</small></div>
 <div class="browser-choice-grid">
-<label class="browser-choice"><input checked="checked" data-browser="chrome" data-platform="linux" type="checkbox"/><span class="browser-logo"><img alt="Chrome" src="https://cdn.simpleicons.org/googlechrome/4285F4"/></span><span><b>Chrome</b><small>Stable · 5 releases</small></span></label>
-<label class="browser-choice"><input data-browser="firefox" data-platform="linux" type="checkbox"/><span class="browser-logo"><img alt="Firefox" src="https://cdn.simpleicons.org/firefoxbrowser/FF7139"/></span><span><b>Firefox</b><small>Stable · 5 releases</small></span></label>
+<label class="browser-choice"><input checked="checked" data-browser="chrome" data-platform="linux" type="checkbox"/><span class="browser-logo"><img alt="Chrome" src="./icons/googlechrome.svg"/></span><span><b>Chrome</b><small>Stable · 5 releases</small></span></label>
+<label class="browser-choice"><input data-browser="firefox" data-platform="linux" type="checkbox"/><span class="browser-logo"><img alt="Firefox" src="./icons/firefoxbrowser.svg"/></span><span><b>Firefox</b><small>Stable · 5 releases</small></span></label>
 <label class="browser-choice"><input data-browser="edge" data-platform="linux" type="checkbox"/><span class="browser-logo"><img alt="Edge" onerror="this.remove()" src="./icons/microsoftedge.svg"/></span><span><b>Edge</b><small>Stable · 5 releases</small></span></label>
-<label class="browser-choice"><input data-browser="opera" data-platform="linux" type="checkbox"/><span class="browser-logo"><img alt="Opera" src="https://cdn.simpleicons.org/opera/FF1B2D"/></span><span><b>Opera</b><small>Stable · 5 releases</small></span></label>
-<label class="browser-choice"><input data-browser="headless" data-platform="linux" type="checkbox"/><span class="browser-logo"><img alt="Headless Chrome" src="https://cdn.simpleicons.org/googlechrome/4285F4"/></span><span><b>Headless Chrome</b><small>HeadlessChrome token · Chrome version feed</small></span></label>
+<label class="browser-choice"><input data-browser="opera" data-platform="linux" type="checkbox"/><span class="browser-logo"><img alt="Opera" src="./icons/opera.svg"/></span><span><b>Opera</b><small>Stable · 5 releases</small></span></label>
+<label class="browser-choice"><input data-browser="headless" data-platform="linux" type="checkbox"/><span class="browser-logo"><img alt="Headless Chrome" src="./icons/googlechrome.svg"/></span><span><b>Headless Chrome</b><small>HeadlessChrome token · Chrome version feed</small></span></label>
 </div>
 </div></section><details class="ua-card advanced-card" data-ua-step="options">
 <summary><span class="ua-step">04</span><span><strong>Advanced options</strong><small>Browser versions · country · language · output</small></span><b class="advanced-chevron">+</b></summary>
