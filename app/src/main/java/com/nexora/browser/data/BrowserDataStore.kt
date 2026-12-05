@@ -454,6 +454,13 @@ class BrowserDataStore internal constructor(profileId: String, openPreferences: 
             return "nexora_browser_v2_$hex"
         }
 
+        /** Every SharedPreferences namespace that can hold this profile's metadata. */
+        fun profilePrefsNames(profileId: String): List<String> = listOf(
+            profilePrefsName(profileId),
+            profilePrefsName(profileId).replaceFirst("nexora_browser_v2_", "nexora_browser_v3_"),
+            legacyPrefsName(profileId)
+        )
+
         private fun legacyPrefsName(profileId: String): String =
             "nexora_browser_${profileId.hashCode()}"
 

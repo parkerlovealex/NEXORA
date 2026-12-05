@@ -56,65 +56,18 @@ class ProxyLibraryStore(context: Context) {
         }
     }
 
-    fun import(rows: List<ParsedProxy>): Pair<Int, Int> = withLock {
-        val entries = loadAll().toMutableList()
-        var added = 0
-        var duplicates = 0
-        rows.filter { it.valid }.forEach { row ->
-            if (entries.size >= MAX_ENTRIES) return@forEach
-            val duplicate = entries.any { existing ->
-                if (!ProxyImportIdentity.sameEndpoint(
-                        existing.type, existing.host, existing.port,
-                        row.type, row.host, row.port
-                    )
-                ) {
-                    false
-                } else {
-                    val savedCredentials = if (existing.hasCredentials) credentials(existing) else "" to ""
-                    ProxyImportIdentity.sameCredentials(
-                        existing.hasCredentials,
-                        savedCredentials.first,
-                        savedCredentials.second,
-                        row.hasCredentials,
-                        row.username,
-                        row.password
-                    )
-                }
+    fun import(rows: List<ParsedProxy>): ProxyImportResult = withLock {
+        val existing = loadAll()
+        val merge = mergeImportedProxies(
+            existing = existing,
+            rows = rows,
+            maxEntries = MAX_ENTRIES,
+            savedCredentials = { entry -> credentials(entry) },
+            encryptCredentials = { username, password ->
+                vault.encrypt(JSONObject().put("username", username).put("password", password).toString())
             }
-            if (duplicate) {
-                duplicates++
-            } else {
-                val secret = if (row.hasCredentials) {
-                    try {
-                        vault.encrypt(JSONObject().put("username", row.username).put("password", row.password).toString())
-                    } catch (_: Exception) {
-                        return@forEach
-                    }
-                } else ""
-                val endpointOrdinal = entries.count {
-                    ProxyImportIdentity.sameEndpoint(
-                        it.type, it.host, it.port,
-                        row.type, row.host, row.port
-                    )
-                } + 1
-                val endpointName = "${row.type} ${row.host}:${row.port}"
-                entries.add(
-                    ProxyEntry(
-                        id = UUID.randomUUID().toString(),
-                        name = if (endpointOrdinal == 1) endpointName else "$endpointName · #$endpointOrdinal",
-                        type = row.type,
-                        host = row.host,
-                        port = row.port,
-                        hasCredentials = row.hasCredentials,
-                        encryptedCredentials = secret,
-                        createdAt = System.currentTimeMillis()
-                    )
-                )
-                added++
-            }
-        }
-        if (!save(entries)) return@withLock 0 to duplicates
-        added to duplicates
+        )
+        proxyImportResult(merge, existing.size, save(merge.entries))
     }
 
     fun credentials(entry: ProxyEntry): Pair<String, String> {
@@ -227,4 +180,121 @@ class ProxyLibraryStore(context: Context) {
         private const val KEY_ENTRIES = "entries"
         private const val MAX_ENTRIES = 500
     }
+}
+
+/** One submitted import row that could not be saved, with the reason. */
+data class ProxyImportFailure(val endpoint: String, val reason: String)
+
+/** The full accounting of a proxy import: every valid submitted row is
+ *  either added, a duplicate, or listed in [failures] (A39). */
+data class ProxyImportResult(
+    val added: Int,
+    val duplicates: Int,
+    val failures: List<ProxyImportFailure>
+)
+
+internal data class ProxyImportMerge(
+    val entries: List<ProxyEntry>,
+    val added: Int,
+    val duplicates: Int,
+    val failures: List<ProxyImportFailure>
+)
+
+/** Turns a finished merge into the reported import result. When the
+ *  merged library could not be saved, nothing was added: every
+ *  would-be-added row is reported as a persistence failure with its
+ *  endpoint and an actionable reason, so added + duplicates + failures
+ *  still accounts for every valid submitted row (A39). */
+internal fun proxyImportResult(
+    merge: ProxyImportMerge,
+    existingCount: Int,
+    saved: Boolean
+): ProxyImportResult {
+    if (!saved) {
+        val persistenceFailures = merge.entries.drop(existingCount).map { entry ->
+            ProxyImportFailure(
+                "${entry.type} ${entry.host}:${entry.port}",
+                "The proxy library could not be saved to device storage — this row was not imported. Check available storage, then import this row again"
+            )
+        }
+        return ProxyImportResult(0, merge.duplicates, merge.failures + persistenceFailures)
+    }
+    return ProxyImportResult(merge.added, merge.duplicates, merge.failures)
+}
+
+internal fun mergeImportedProxies(
+    existing: List<ProxyEntry>,
+    rows: List<ParsedProxy>,
+    maxEntries: Int,
+    savedCredentials: (ProxyEntry) -> Pair<String, String>,
+    encryptCredentials: (username: String, password: String) -> String
+): ProxyImportMerge {
+    val entries = existing.toMutableList()
+    var added = 0
+    var duplicates = 0
+    val failures = mutableListOf<ProxyImportFailure>()
+    rows.filter { it.valid }.forEach { row ->
+        val endpointName = "${row.type} ${row.host}:${row.port}"
+        if (entries.size >= maxEntries) {
+            failures += ProxyImportFailure(
+                endpointName,
+                "Library is full ($maxEntries entries max) — remove entries, then import this row again"
+            )
+            return@forEach
+        }
+        val duplicate = entries.any { entry ->
+            if (!ProxyImportIdentity.sameEndpoint(
+                    entry.type, entry.host, entry.port,
+                    row.type, row.host, row.port
+                )
+            ) {
+                false
+            } else {
+                val saved = if (entry.hasCredentials) savedCredentials(entry) else "" to ""
+                ProxyImportIdentity.sameCredentials(
+                    entry.hasCredentials,
+                    saved.first,
+                    saved.second,
+                    row.hasCredentials,
+                    row.username,
+                    row.password
+                )
+            }
+        }
+        if (duplicate) {
+            duplicates++
+        } else {
+            val secret = if (row.hasCredentials) {
+                try {
+                    encryptCredentials(row.username, row.password)
+                } catch (e: Exception) {
+                    failures += ProxyImportFailure(
+                        endpointName,
+                        "Credential encryption failed: ${e.message ?: "unknown error"} — check local credential storage, then import this row again"
+                    )
+                    return@forEach
+                }
+            } else ""
+            val endpointOrdinal = entries.count {
+                ProxyImportIdentity.sameEndpoint(
+                    it.type, it.host, it.port,
+                    row.type, row.host, row.port
+                )
+            } + 1
+            entries.add(
+                ProxyEntry(
+                    id = UUID.randomUUID().toString(),
+                    name = if (endpointOrdinal == 1) endpointName else "$endpointName · #$endpointOrdinal",
+                    type = row.type,
+                    host = row.host,
+                    port = row.port,
+                    hasCredentials = row.hasCredentials,
+                    encryptedCredentials = secret,
+                    createdAt = System.currentTimeMillis()
+                )
+            )
+            added++
+        }
+    }
+    return ProxyImportMerge(entries, added, duplicates, failures)
 }

@@ -1,6 +1,7 @@
 package com.nexora.browser.data
 
 import android.content.Context
+import android.content.SharedPreferences
 import com.nexora.browser.NexoraApp
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
@@ -22,6 +23,10 @@ object DeviceDataUpdater {
     private const val FILE_CURRENT = "devices-updated.json"
     private const val FILE_PREVIOUS = "devices-previous.json"
     private const val FILE_TMP = "devices-download.tmp"
+    private const val FILE_TMP_ROLLBACK = "devices-rollback.tmp"
+
+    /** Serializes snapshot file mutations across refresh and rollback (A14). */
+    private val operationLock = Any()
     private const val AUTO_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000L
     private const val MAX_RESPONSE_BYTES = 2 * 1024 * 1024
 
@@ -68,60 +73,114 @@ object DeviceDataUpdater {
         }
     }
 
+    /**
+     * Records when the last catalog check completed; maybeAutoCheck spaces
+     * automatic checks by AUTO_CHECK_INTERVAL_MS from this value. A failed
+     * fetch (OFFLINE_OR_ERROR) is not a completed check and must not
+     * stamp: the previous behaviour stamped before the request, so one
+     * temporary outage suppressed the automatic retry for a full day
+     * (A35).
+     */
+    internal fun stampLastCheck(prefs: SharedPreferences, result: Result, now: Long) {
+        if (result == Result.OFFLINE_OR_ERROR) return
+        prefs.edit().putLong(NexoraApp.KEY_DATA_LAST_CHECK, now).apply()
+    }
+
     /** Synchronous network operation. Call only from a background thread. */
     fun checkNow(context: Context, apiBase: String): Result {
         val normalizedBase = apiBase.trim().trimEnd('/')
         if (normalizedBase.isBlank()) return Result.NOT_CONFIGURED
 
         val prefs = context.getSharedPreferences(NexoraApp.PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit().putString(NexoraApp.KEY_CATALOG_API_BASE, normalizedBase)
-            .putLong(NexoraApp.KEY_DATA_LAST_CHECK, System.currentTimeMillis()).apply()
+        prefs.edit().putString(NexoraApp.KEY_CATALOG_API_BASE, normalizedBase).apply()
 
+        val result = runCheck(context, normalizedBase)
+        stampLastCheck(prefs, result, System.currentTimeMillis())
+        return result
+    }
+
+    private fun runCheck(context: Context, normalizedBase: String): Result {
         val active = activeDataText(context) ?: DeviceDb.readBundledText(context) ?: return Result.INVALID_DATA
         val (result, payload) = fetchUpdate(normalizedBase, active, DeviceDb.readBundledText(context, "ua_templates.json"), ::download)
         if (payload == null) return result
 
-        val temp = File(context.filesDir, FILE_TMP)
-        val current = updatedFile(context)
-        val previous = File(context.filesDir, FILE_PREVIOUS)
-        return try {
-            temp.writeText(payload)
-            if (current.exists()) {
-                current.copyTo(previous, overwrite = true)
-                current.delete()
-            }
-            if (!temp.renameTo(current)) {
-                temp.copyTo(current, overwrite = true)
-                temp.delete()
-            }
-            DeviceDb.invalidateCache()
-            Result.UPDATED
-        } catch (_: Exception) {
-            temp.delete()
-            // If activation failed after moving the current snapshot, restore it.
-            if (!current.exists() && previous.exists()) {
-                try { previous.copyTo(current, overwrite = true) } catch (_: Exception) { }
-            }
-            Result.OFFLINE_OR_ERROR
-        }
+        if (!activate(context.filesDir, payload, active)) return Result.OFFLINE_OR_ERROR
+        DeviceDb.invalidateCache()
+        return Result.UPDATED
     }
 
     fun rollback(context: Context): Boolean {
-        val previous = File(context.filesDir, FILE_PREVIOUS)
-        if (!previous.exists() || previous.length() == 0L) return false
-        return try {
-            val current = updatedFile(context)
-            val swap = File(context.filesDir, FILE_TMP)
-            if (current.exists()) current.copyTo(swap, overwrite = true)
-            previous.copyTo(current, overwrite = true)
-            if (swap.exists()) {
-                swap.copyTo(previous, overwrite = true)
-                swap.delete()
+        if (!rollbackFiles(context.filesDir)) return false
+        DeviceDb.invalidateCache()
+        return true
+    }
+
+    /**
+     * Installs [payload] as the current snapshot, retaining the superseded
+     * state as the rollback copy: the current file when one exists, or
+     * [supersededText] — the catalog that was active before the first
+     * download — when none does, so even the first update can be rolled
+     * back (A15). The rollback copy is written before the new snapshot is
+     * installed, so an interrupted first download still leaves it usable.
+     * Extracted from checkNow so the file behaviour is testable without a
+     * Context.
+     */
+    internal fun activate(filesDir: File, payload: String, supersededText: String?): Boolean {
+        val temp = File(filesDir, FILE_TMP)
+        val current = File(filesDir, FILE_CURRENT)
+        val previous = File(filesDir, FILE_PREVIOUS)
+        synchronized(operationLock) {
+            return try {
+                temp.writeText(payload)
+                if (current.exists()) {
+                    current.copyTo(previous, overwrite = true)
+                    current.delete()
+                } else if (supersededText != null) {
+                    previous.writeText(supersededText)
+                }
+                if (!temp.renameTo(current)) {
+                    temp.copyTo(current, overwrite = true)
+                    temp.delete()
+                }
+                true
+            } catch (_: Exception) {
+                temp.delete()
+                // If activation failed after moving the current snapshot, restore it.
+                if (!current.exists() && previous.exists()) {
+                    try { previous.copyTo(current, overwrite = true) } catch (_: Exception) { }
+                }
+                false
             }
-            DeviceDb.invalidateCache()
-            true
-        } catch (_: Exception) {
-            false
+        }
+    }
+
+    /**
+     * Swaps the current snapshot with the retained previous one. The swap
+     * uses a temp file private to rollback, never the download staging
+     * file, so a stale or in-progress download can never be mistaken for
+     * the swap (A14).
+     */
+    internal fun rollbackFiles(filesDir: File): Boolean {
+        val previous = File(filesDir, FILE_PREVIOUS)
+        if (!previous.exists() || previous.length() == 0L) return false
+        synchronized(operationLock) {
+            return try {
+                val current = File(filesDir, FILE_CURRENT)
+                val swap = File(filesDir, FILE_TMP_ROLLBACK)
+                var swapped = false
+                if (current.exists()) {
+                    current.copyTo(swap, overwrite = true)
+                    swapped = true
+                }
+                previous.copyTo(current, overwrite = true)
+                if (swapped) {
+                    swap.copyTo(previous, overwrite = true)
+                    swap.delete()
+                }
+                true
+            } catch (_: Exception) {
+                false
+            }
         }
     }
 
