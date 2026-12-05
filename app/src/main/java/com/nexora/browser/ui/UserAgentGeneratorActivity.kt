@@ -79,7 +79,7 @@ class UserAgentGeneratorActivity : AppCompatActivity() {
         batchStore = UserAgentBatchStore(this)
         buildUi()
         @Suppress("DEPRECATION")
-        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+        overridePendingTransition(android.R.anim.slide_in_left, android.R.anim.fade_out)
         manualSafariField?.setText(savedInstanceState?.getString("manualSafariVersion").orEmpty())
         savedInstanceState?.getString(STATE_BATCH_ID)?.let { id ->
             lastBatch = readLocalStore { batchStore.find(id) }.getOrElse { return }
@@ -105,28 +105,43 @@ class UserAgentGeneratorActivity : AppCompatActivity() {
         }
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(14), dp(20), dp(14))
-            setBackgroundColor(color(R.color.nexora_surface))
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            setBackgroundColor(color(R.color.nexora_header))
         }
         val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val back = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
             text = "‹"; textSize = 24f; isAllCaps = false; minWidth = dp(44); minimumWidth = dp(44)
-            cornerRadius = dp(14); strokeColor = ColorStateList.valueOf(color(R.color.nexora_line))
+            cornerRadius = dp(12); strokeColor = ColorStateList.valueOf(color(R.color.nexora_line))
+            backgroundTintList = ColorStateList.valueOf(color(R.color.nexora_raised))
             setTextColor(color(R.color.nexora_text)); setOnClickListener { finish() }
         }
-        top.addView(back, LinearLayout.LayoutParams(dp(48), dp(48)))
+        top.addView(back, LinearLayout.LayoutParams(dp(44), dp(44)))
         val brand = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), 0, 0, 0) }
-        brand.addView(text("N E X O R A   /   T O O L S", 9f, R.color.nexora_accent, true))
-        brand.addView(text("User-Agent Generator", 21f, R.color.nexora_text, true))
-        brand.addView(text("Build reusable UA sets from the local verified catalog.", 11f, R.color.nexora_muted))
+        brand.addView(text("N E X O R A   /   T O O L S", 9f, R.color.nexora_accent, true).apply { letterSpacing = 0.12f })
+        brand.addView(text("User-Agent Generator", 22f, R.color.nexora_text, true))
+        brand.addView(text("Build reusable UA sets from the local verified catalog.", 11f, R.color.nexora_muted).apply { setPadding(0, dp(2), 0, 0) })
         top.addView(brand, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         header.addView(top)
         val dbVersion = DeviceDb.dataVersion(this).ifBlank { "Bundled catalog" }
-        header.addView(text("DATABASE  ·  $dbVersion", 10f, R.color.nexora_muted, true).apply { setPadding(dp(60), dp(10), 0, 0) })
+        val badge = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            background = rounded(color(R.color.nexora_accent_soft), 0, 999)
+            setPadding(dp(10), dp(5), dp(10), dp(5))
+        }
+        val badgeDot = View(this).apply {
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(color(R.color.nexora_accent))
+            }
+        }
+        badge.addView(badgeDot, LinearLayout.LayoutParams(dp(7), dp(7)))
+        badge.addView(text("DATABASE  ·  $dbVersion", 10f, R.color.nexora_accent, true).apply { setPadding(dp(6), 0, 0, 0) })
+        header.addView(badge, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(56); topMargin = dp(12) })
         page.addView(header)
+        page.addView(View(this).apply { setBackgroundColor(color(R.color.nexora_line)) }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)))
 
         val scroll = ScrollView(this).apply { clipToPadding = false }
-        root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(18), dp(18), dp(26)) }
+        root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(28)) }
         scroll.addView(root)
         page.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 
@@ -135,14 +150,14 @@ class UserAgentGeneratorActivity : AppCompatActivity() {
         val countries = CountryChoice.choices(Locale.getDefault())
         countryField = AutoCompleteTextView(this).apply {
             hint = "Search country..."; threshold = 1; setTextColor(color(R.color.nexora_text)); setHintTextColor(color(R.color.nexora_muted))
-            background = rounded(color(R.color.nexora_raised), color(R.color.nexora_line)); setPadding(dp(12), dp(10), dp(12), dp(10))
+            background = rounded(color(R.color.nexora_raised), color(R.color.nexora_line), 14); setPadding(dp(14), 0, dp(14), 0)
             setAdapter(android.widget.ArrayAdapter(this@UserAgentGeneratorActivity, android.R.layout.simple_dropdown_item_1line, countries))
             setOnItemClickListener { parent, _, position, _ ->
                 val selected = parent.getItemAtPosition(position) as? CountryChoice ?: return@setOnItemClickListener
                 localeField.setText(selected.languageTag(Locale.getDefault()))
             }
         }
-        locale.addView(countryField, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)))
+        locale.addView(countryField, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50)))
         localeField = field(locale, "Language tag", "en-US", Locale.getDefault().toLanguageTag(), InputType.TYPE_CLASS_TEXT)
 
         val devices = section("02  /  Device selection", "Use the complete catalog or restrict generation to models you select.")
@@ -164,9 +179,9 @@ class UserAgentGeneratorActivity : AppCompatActivity() {
         addVersionSpinner(devices, "iOS version", true).also { iosVersionSpinner = it }
 
         val browser = section("03  /  App templates", "Browser families and optional in-app templates. Only templates supported by the current database and installed engine can be generated.")
-        val chrome = CheckBox(this).apply { text = "Chrome · Android · installed WebView Chromium"; isChecked = true; setTextColor(color(R.color.nexora_text)); setOnCheckedChangeListener { _, checked -> androidChromeChecked = checked } }
+        val chrome = CheckBox(this).apply { text = "Chrome · Android · installed WebView Chromium"; isChecked = true; setTextColor(color(R.color.nexora_text)); buttonTintList = ColorStateList.valueOf(color(R.color.nexora_accent)); setOnCheckedChangeListener { _, checked -> androidChromeChecked = checked } }
         browser.addView(chrome)
-        val safari = CheckBox(this).apply { text = "Safari · iOS compatibility template"; isChecked = true; setTextColor(color(R.color.nexora_text)); setOnCheckedChangeListener { _, checked -> iosSafariChecked = checked } }
+        val safari = CheckBox(this).apply { text = "Safari · iOS compatibility template"; isChecked = true; setTextColor(color(R.color.nexora_text)); buttonTintList = ColorStateList.valueOf(color(R.color.nexora_accent)); setOnCheckedChangeListener { _, checked -> iosSafariChecked = checked } }
         browser.addView(safari)
         if (presets.any { it.isIos && it.safariVersion.isBlank() }) {
             manualSafariField = field(browser, "Safari version (manual)", "Enter the Safari version", "", InputType.TYPE_CLASS_TEXT)
@@ -181,6 +196,7 @@ class UserAgentGeneratorActivity : AppCompatActivity() {
                 val check = CheckBox(this).apply {
                     text = template.displayName
                     setTextColor(color(R.color.nexora_text))
+                    buttonTintList = ColorStateList.valueOf(color(R.color.nexora_accent))
                     setOnCheckedChangeListener { _, checked -> if (checked) selectedInAppIds.add(template.appId) else selectedInAppIds.remove(template.appId) }
                 }
                 browser.addView(check)
@@ -202,10 +218,11 @@ class UserAgentGeneratorActivity : AppCompatActivity() {
         iosCountField.addTextChangedListener(watcher { updateTotal() })
 
         val generate = section("05  /  Generate", "Generate up to 500 records. Results are saved locally as a reusable batch.")
-        addButton(generate, "Generate User-Agents", primary = true) { generateBatch() }
+        addButton(generate, "Generate User-Agents", primary = true, heightDp = 52) { generateBatch() }
         resultPanel = section("Results", "Generated records appear here. Copy the full batch, copy any single record, or send it to Profile Studio.")
-        resultSummary = text("No batch generated yet.", 12f, R.color.nexora_muted)
+        resultSummary = text("", 12f, R.color.nexora_muted).apply { visibility = View.GONE }
         resultPanel.addView(resultSummary)
+        resultPanel.addView(emptyState("No batch generated yet", "Run a generation above and every record will appear here as its own card, ready to copy."))
         savedBatchesPanel = section("Saved batches", "Locally stored UA batches can be reopened or deleted. Nothing is uploaded.")
         renderSavedBatches()
         addNote(root, "Runtime honesty", "An iOS UA is a compatibility template, not an iOS browser runtime. Applying any UA changes the string only; it does not replace Android WebView, the operating system or device hardware.")
@@ -269,11 +286,14 @@ class UserAgentGeneratorActivity : AppCompatActivity() {
     }
 
     private fun renderResults(records: List<GeneratedUserAgent>, batchName: String) {
-        if (resultPanel.childCount > 3) resultPanel.removeViews(3, resultPanel.childCount - 3)
+        // The results body holds the summary at index 0; everything after it
+        // (the empty state, or a previous render's cards and actions) is rebuilt.
+        while (resultPanel.childCount > 1) resultPanel.removeViewAt(1)
+        resultSummary.visibility = View.VISIBLE
         resultSummary.text = "$batchName\n${records.size} records · ${records.count { it.targetOs == "ANDROID" }} Android · ${records.count { it.targetOs == "IOS" }} iOS · database ${records.firstOrNull()?.databaseVersion ?: "unknown"}"
         records.take(12).forEachIndexed { index, row ->
             val card = resultCard(index, row, records)
-            resultPanel.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(6) })
+            resultPanel.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
             animateCardIn(card, index)
         }
         if (records.size > 12) {
@@ -304,23 +324,36 @@ class UserAgentGeneratorActivity : AppCompatActivity() {
     }
 
     /**
-     * One result card per generated record (presentation only). The card
-     * shows the same summary line and UA string the old text preview
-     * showed; its Copy button copies exactly
-     * [GeneratedUaCopy.recordText] for that record — the same string the
-     * "View all records" list copies.
+     * One designed result card per generated record (presentation only):
+     * a platform chip, the same device summary line the old text preview
+     * showed, the UA string in monospace, and a Copy button that copies
+     * exactly [GeneratedUaCopy.recordText] for that record — the same
+     * string the "View all records" list copies.
      */
     private fun resultCard(index: Int, row: GeneratedUserAgent, records: List<GeneratedUserAgent>): MaterialCardView {
         val card = MaterialCardView(this).apply {
-            radius = dp(12).toFloat(); cardElevation = 0f
+            radius = dp(16).toFloat(); cardElevation = 0f
             setCardBackgroundColor(color(R.color.nexora_raised)); strokeWidth = dp(1); strokeColor = color(R.color.nexora_line)
         }
-        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(10), dp(12), dp(10)) }
+        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(12), dp(14), dp(12)) }
+        val headerRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val isIos = row.targetOs == "IOS"
+        val chip = text(row.targetOs, 9f, if (isIos) R.color.nexora_muted else R.color.nexora_accent, true).apply {
+            gravity = Gravity.CENTER
+            background = rounded(if (isIos) color(R.color.nexora_surface) else color(R.color.nexora_accent_soft), 0, 999)
+            setPadding(dp(8), dp(3), dp(8), dp(3))
+        }
+        headerRow.addView(chip)
         val manual = row.manualSafariVersion.takeIf { it.isNotEmpty() }?.let { " · Safari $it (manual)" }.orEmpty()
-        content.addView(text("${index + 1}. ${row.targetOs} · ${row.deviceName} · ${row.osVersion} · ${row.browserFamily}$manual", 11f, R.color.nexora_text, true))
-        content.addView(text(row.userAgent, 10f, R.color.nexora_text).apply {
+        headerRow.addView(
+            text("${index + 1}. ${row.deviceName} · ${row.osVersion} · ${row.browserFamily}$manual", 12f, R.color.nexora_text, true).apply { setPadding(dp(8), 0, 0, 0) },
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        )
+        content.addView(headerRow)
+        content.addView(text(row.userAgent, 11f, R.color.nexora_text).apply {
+            typeface = android.graphics.Typeface.MONOSPACE
             setTextIsSelectable(true)
-            setPadding(0, dp(4), 0, dp(8))
+            setPadding(0, dp(8), 0, dp(10))
         })
         val copy = button("Copy this UA") {
             copyToClipboard("NEXORA User-Agent", GeneratedUaCopy.recordText(records, index), "Copied 1 User-Agent string")
@@ -343,7 +376,7 @@ class UserAgentGeneratorActivity : AppCompatActivity() {
     override fun finish() {
         super.finish()
         @Suppress("DEPRECATION")
-        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+        overridePendingTransition(android.R.anim.fade_in, android.R.anim.slide_out_right)
     }
 
     private fun showAllRecords(records: List<GeneratedUserAgent>) {
@@ -364,25 +397,25 @@ class UserAgentGeneratorActivity : AppCompatActivity() {
 
     private fun renderSavedBatches() {
         if (!::savedBatchesPanel.isInitialized) return
-        if (savedBatchesPanel.childCount > 2) savedBatchesPanel.removeViews(2, savedBatchesPanel.childCount - 2)
+        savedBatchesPanel.removeAllViews()
         val batches = readLocalStore { batchStore.loadAll() }.getOrElse {
             savedBatchesPanel.addView(text(it.message.orEmpty(), 11f, R.color.nexora_muted))
             return
         }
         if (batches.isEmpty()) {
-            savedBatchesPanel.addView(text("No saved batches yet.", 11f, R.color.nexora_muted))
+            savedBatchesPanel.addView(emptyState("No saved batches yet", "Generated batches are stored on this device only and will appear here."))
             UiFeedback.install(savedBatchesPanel)
             return
         }
         batches.forEach { batch ->
             val card = MaterialCardView(this).apply {
-                radius = dp(12).toFloat(); cardElevation = 0f
+                radius = dp(16).toFloat(); cardElevation = 0f
                 setCardBackgroundColor(color(R.color.nexora_raised)); strokeWidth = dp(1); strokeColor = color(R.color.nexora_line)
             }
-            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(10), dp(8), dp(10), dp(8)) }
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(14), dp(12), dp(14), dp(12)) }
             val details = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-            details.addView(text(batch.name, 12f, R.color.nexora_text, true))
-            details.addView(text("${batch.records.size} records · ${batch.records.count { it.targetOs == "ANDROID" }} Android / ${batch.records.count { it.targetOs == "IOS" }} iOS · ${batch.databaseVersion}", 9f, R.color.nexora_muted))
+            details.addView(text(batch.name, 13f, R.color.nexora_text, true))
+            details.addView(text("${batch.records.size} records · ${batch.records.count { it.targetOs == "ANDROID" }} Android / ${batch.records.count { it.targetOs == "IOS" }} iOS · ${batch.databaseVersion}", 10f, R.color.nexora_muted).apply { setPadding(0, dp(3), 0, 0) })
             row.addView(details, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             val open = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
                 text = "Open"; isAllCaps = false; cornerRadius = dp(10); strokeColor = ColorStateList.valueOf(color(R.color.nexora_line)); setTextColor(color(R.color.nexora_text))
@@ -405,7 +438,7 @@ class UserAgentGeneratorActivity : AppCompatActivity() {
             }
             row.addView(delete, LinearLayout.LayoutParams(dp(44), dp(40)).apply { marginStart = dp(4) })
             card.addView(row)
-            savedBatchesPanel.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(6) })
+            savedBatchesPanel.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
         }
         UiFeedback.install(savedBatchesPanel)
     }
@@ -521,60 +554,115 @@ class UserAgentGeneratorActivity : AppCompatActivity() {
 
     private fun versionValue(spinner: Spinner): String = if (spinner.selectedItemPosition <= 0) "LATEST" else spinner.selectedItem.toString()
 
+    /**
+     * One designed step card: a number chip (when the title carries the
+     * "NN  /  Name" prefix), the step title and subtitle, and a body the
+     * caller fills. Card chrome is identical for every step — 16dp inner
+     * padding, 16dp gaps, symmetrical 16dp page margins.
+     */
     private fun section(title: String, description: String): LinearLayout {
         val card = MaterialCardView(this).apply {
-            radius = dp(18).toFloat(); cardElevation = 0f
+            radius = dp(20).toFloat(); cardElevation = 0f
             setCardBackgroundColor(color(R.color.nexora_surface)); strokeWidth = dp(1); strokeColor = color(R.color.nexora_line)
         }
-        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(15), dp(14), dp(15), dp(15)) }
-        content.addView(text(title, 14f, R.color.nexora_text, true))
-        content.addView(text(description, 11f, R.color.nexora_muted).apply { setPadding(0, dp(4), 0, dp(10)) })
+        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(16)) }
+        val parts = title.split("  /  ", limit = 2)
+        if (parts.size == 2) {
+            val headerRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+            val chip = text(parts[0].trim(), 13f, R.color.nexora_accent, true).apply {
+                gravity = Gravity.CENTER
+                background = rounded(color(R.color.nexora_accent_soft), 0, 10)
+                setPadding(dp(9), dp(5), dp(9), dp(5))
+                minWidth = dp(36)
+            }
+            headerRow.addView(chip)
+            headerRow.addView(text(parts[1].trim(), 15f, R.color.nexora_text, true).apply { setPadding(dp(10), 0, 0, 0) })
+            content.addView(headerRow)
+        } else {
+            content.addView(text(title, 15f, R.color.nexora_text, true))
+        }
+        content.addView(text(description, 12f, R.color.nexora_muted).apply { setPadding(0, dp(6), 0, dp(12)) })
+        val body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        content.addView(body)
         card.addView(content)
-        root.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(12) })
-        return content
+        root.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(16) })
+        return body
+    }
+
+    /** Designed, typographic empty state (dashed outline, centred text). */
+    private fun emptyState(title: String, body: String): LinearLayout {
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(16), dp(18), dp(16), dp(18))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                cornerRadius = dp(14).toFloat()
+                setColor(android.graphics.Color.TRANSPARENT)
+                setStroke(dp(1), color(R.color.nexora_line), dp(6).toFloat(), dp(4).toFloat())
+            }
+        }
+        box.addView(text(title, 13f, R.color.nexora_text, true).apply { gravity = Gravity.CENTER })
+        box.addView(text(body, 11f, R.color.nexora_muted).apply { gravity = Gravity.CENTER; setPadding(dp(8), dp(4), dp(8), 0) })
+        return box
     }
 
     private fun field(parent: LinearLayout, title: String, hint: String, value: String, inputType: Int): EditText {
-        parent.addView(text(title, 11f, R.color.nexora_muted, true).apply { setPadding(0, dp(7), 0, dp(3)) })
+        parent.addView(text(title, 11f, R.color.nexora_muted, true).apply { letterSpacing = 0.05f; setPadding(0, dp(10), 0, dp(4)) })
         return EditText(this).apply {
             this.hint = hint; setText(value); this.inputType = inputType; textSize = 14f
             setTextColor(color(R.color.nexora_text)); setHintTextColor(color(R.color.nexora_muted))
-            background = rounded(color(R.color.nexora_raised), color(R.color.nexora_line))
-            setPadding(dp(12), dp(10), dp(12), dp(10))
-            parent.addView(this, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(6) })
+            background = rounded(color(R.color.nexora_raised), color(R.color.nexora_line), 14)
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+            parent.addView(this, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50)).apply { bottomMargin = dp(8) })
         }
     }
 
     private fun spinner(parent: LinearLayout, title: String, values: List<String>): Spinner {
-        parent.addView(text(title, 11f, R.color.nexora_muted, true).apply { setPadding(0, dp(7), 0, dp(3)) })
+        parent.addView(text(title, 11f, R.color.nexora_muted, true).apply { letterSpacing = 0.05f; setPadding(0, dp(10), 0, dp(4)) })
         val spinner = Spinner(this)
         spinner.adapter = android.widget.ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, values)
-        parent.addView(spinner, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)))
+        parent.addView(spinner, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50)))
         return spinner
     }
 
-    private fun addButton(parent: LinearLayout, label: String, primary: Boolean = false, action: () -> Unit) {
-        parent.addView(button(label, primary, action), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)).apply { topMargin = dp(6) })
+    private fun addButton(parent: LinearLayout, label: String, primary: Boolean = false, heightDp: Int = 48, action: () -> Unit) {
+        parent.addView(button(label, primary, action), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(heightDp)).apply { topMargin = dp(8) })
     }
 
     private fun button(label: String, primary: Boolean = false, action: () -> Unit): MaterialButton = MaterialButton(
         this, null, if (primary) com.google.android.material.R.attr.materialButtonStyle else com.google.android.material.R.attr.materialButtonOutlinedStyle
     ).apply {
-        text = label; isAllCaps = false; cornerRadius = dp(13); setOnClickListener { action() }
-        if (!primary) { strokeColor = ColorStateList.valueOf(color(R.color.nexora_line)); setTextColor(color(R.color.nexora_text)) }
+        text = label; isAllCaps = false; cornerRadius = dp(14); setOnClickListener { action() }
+        if (primary) {
+            // Explicit accent fill so the primary action reads as the app's
+            // CTA in both day and night palettes, independent of theme tinting.
+            backgroundTintList = ColorStateList.valueOf(color(R.color.nexora_cta))
+            setTextColor(color(R.color.white))
+            setTypeface(null, android.graphics.Typeface.BOLD)
+        } else {
+            strokeColor = ColorStateList.valueOf(color(R.color.nexora_line)); setTextColor(color(R.color.nexora_text))
+            backgroundTintList = ColorStateList.valueOf(color(R.color.nexora_surface))
+        }
     }
 
     private fun addNote(parent: LinearLayout, heading: String, body: String) {
-        parent.addView(text(heading, 11f, R.color.nexora_text, true).apply { setPadding(0, dp(7), 0, dp(2)) })
-        parent.addView(text(body, 10f, R.color.nexora_muted))
+        val block = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = rounded(color(R.color.nexora_accent_soft), 0, 12)
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+        }
+        block.addView(text(heading, 11f, R.color.nexora_text, true))
+        block.addView(text(body, 11f, R.color.nexora_muted).apply { setPadding(0, dp(3), 0, 0) })
+        parent.addView(block, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) })
     }
 
     private fun text(value: String, size: Float, colorId: Int, bold: Boolean = false) = TextView(this).apply {
         text = value; textSize = size; setTextColor(color(colorId)); if (bold) setTypeface(null, android.graphics.Typeface.BOLD)
     }
 
-    private fun rounded(fill: Int, stroke: Int) = android.graphics.drawable.GradientDrawable().apply {
-        shape = android.graphics.drawable.GradientDrawable.RECTANGLE; cornerRadius = dp(12).toFloat(); setColor(fill); setStroke(dp(1), stroke)
+    private fun rounded(fill: Int, stroke: Int, radiusDp: Int = 12) = android.graphics.drawable.GradientDrawable().apply {
+        shape = android.graphics.drawable.GradientDrawable.RECTANGLE; cornerRadius = dp(radiusDp).toFloat(); setColor(fill)
+        if (stroke != 0) setStroke(dp(1), stroke)
     }
 
     private fun watcher(onChanged: (String) -> Unit): TextWatcher = object : TextWatcher {
