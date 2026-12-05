@@ -2,8 +2,40 @@
 
 **Purpose:** Persistent project memory for ChatGPT, coding agents,
 researchers and developers.\
-**Last updated:** 2026-11-25 (website redesign package)\
+**Last updated:** 2026-12-05 (v3 website release deployed)\
 **Status:** Living document --- update after every meaningful milestone.
+
+> **Milestone 2026-12-05 — v3 website release LIVE (verified).** The
+> v3 generator package (built change-by-change in the ChatGPT
+> "User-Agent" project under owner-gated review, every step
+> independently verified by Muse from the downloaded packages) was
+> deployed to https://nexorauser.vercel.app/ as commit `74a084e`:
+> `web/index.html` + `web/app.js` replaced; `web/engine.js`,
+> `web/browser-version-catalog.json`, `web/workbench-v3.css`,
+> `web/workbench-v3.js`, `web/admin.html` added. Live data files were
+> NOT touched (devices 2026.11.28.1, templates 2026.11.28.2, desktop
+> 2026.11.28.2). What v3 brings: verified-only generation enforced in
+> both generators (candidate fallback removed); a standalone
+> `engine.js` at byte parity with the in-page generator (510-test
+> harness, zero unexplained differences); Yandex builders for Windows,
+> macOS, Android and iPhone plus iPhone Opera, all from
+> owner-supplied captures, with versions held as manual-only
+> `unverified` records in `browser-version-catalog.json` (no UI
+> selectors until an official version source exists); Linux
+> HeadlessChrome; iPhone Firefox/Edge Safari-token parity
+> (frozen `Safari/604.1`, EdgiOS `Version/` token). Recorded
+> exceptions (5): 3 frozen-catalog gaps (package catalogs predate the
+> live ones — moot in production), B09 pending evidence (Opera 89
+> engine mapping), B21-1 explained (one candidate Firefox capture
+> ends `Safari/605.1.15`; the general 604.1 rule stands on 5 of 6
+> captures). Post-deploy live verification by Muse: served
+> index/app.js byte-identical to the audited deploy set; generation
+> exercised live in Android/iOS/Windows modes with zero errors.
+> Also 2026-12-05: the staged 97,366-device fingerprint pool was
+> organized into a standard database structure
+> (`nexora-fingerprint-data/database/devices.standard.json` +
+> `SCHEMA.md`, 259 brand groups) — STAGING only, not published;
+> publication needs the catalog gate + owner approval.
 
 > Read this file before planning or changing NEXORA. Distinguish
 > confirmed repository facts from user/agent-reported status. Never
@@ -501,19 +533,3 @@ The ChatGPT "NEXORA Atelier" pack was audited and applied on the owner's order (
 ## Addendum — TestMu AI added as checker-only source (2026-12-05, Muse, owner approved)
 
 New tool `tools/check_testmu_versions.py` (+ `tests/test_testmu_checker.py`, fixture `tests/fixtures/testmu-latest-version.html`): fetches https://www.testmuai.com/latest-version/, reads its headline latest-stable versions for Chrome/Firefox/Safari/Edge/Opera, and compares majors against the top of each train in `web/desktop-catalog.json`. **It never writes data** — it only flags: AHEAD (possible missed release, exit 1), MATCH, BEHIND (expected: their page is a dated snapshot — the captured one is dated 2026-11-12 — and we track early-stable desktop rollouts). First live run against the live catalog: Chrome/Firefox/Edge BEHIND, Safari/Opera MATCH, no flags. This makes TestMu collection source #11 overall and the only checker-only one; the 10 data sources are unchanged (GSMArena, PhoneDB, DeviceSpecifications, source.android.com, ipsw.me, APKMirror, Google Version History API, Mozilla, Microsoft, Apple).
-
-## Addendum — Website catalog consumer gate (2026-12-05, Muse, ChatGPT ruling)
-
-New `web/catalog-remote.js` implements the website side of the signed catalog consumer contract, twin of the Windows app gate (NEXORA-Browser `15e63576`): discovery of the latest GitHub release from the fixed endpoint, accepting exactly the legacy 5-asset shape or the unified 6-asset shape (with `unified-catalog.json`); RFC 8785 canonicalization; Ed25519 manifest signature verification (`nexora-catalog-manifest-v1`, key `nexora-catalog-1`); per-artifact SHA-256 + exact-size checks; uaCatalog schema 1 only; release/dataset identity agreement; and the datasetChecksum three-way agreement (manifest entry, dataset envelope, canonical recomputation) for the unified dataset. A dataset is never accepted merely because its JSON parses.
-
-Verified snapshots are stored in localStorage (the site's existing durable-storage pattern) with per-sequence isolation, atomic activation (pointer written last), last-known-good preservation, and whole-sequence rollback; invalid updates never replace the active snapshot, and removal-bearing sequences are never auto-activated. The generator is unchanged — it keeps consuming the bundled `web/` artifacts, which remain the offline fallback; the unified dataset is discovered, verified, and stored only, not consumed and not displayed differently. Loaded after `app.js` in `web/index.html`; the boot check never writes to the DOM and never blocks the page. Covered by `tests/catalog-remote.test.js` (15 groups: both discovery shapes, invalid asset combinations, manifest mismatch, invalid signature, tampered dataset, checksum mismatch, unsupported schema, storage round-trip, sequence activation, rollback, plus the production 2026.12.05.1 manifest/signature fixture under `tests/fixtures/`).
-
-## Addendum — Dual-path Ed25519 tests for the website gate (2026-12-05, Muse, ChatGPT pre-publication requirement)
-
-ChatGPT accepted the website consumer gate with one additional pre-publication requirement: explicit tests that force BOTH Ed25519 verification paths in `web/catalog-remote.js`, since the verifier dispatches on a runtime probe (WebCrypto where available, pure-JavaScript fallback otherwise) and a test run otherwise exercises only whichever path the host picks. `tests/catalog-remote.test.js` gains two groups (17 total): each loads a fresh module instance under a controlled global WebCrypto — a counting wrapper for the WebCrypto path (asserts the platform verify ran and the fallback's SHA-512 digest never did) and an importKey-rejecting wrapper for the fallback path (asserts the platform verify never ran and the pure verifier's SHA-512 digest did). Both paths verify the genuine production 2026.12.05.1 manifest + signature fixtures under the compiled-in production key, and both reject a one-bit-flipped signature and a one-byte-flipped manifest. Test-only change: `web/catalog-remote.js` is unchanged (the dispatch was already forceable from tests via the global probe). Full suite: catalog-remote 17/17 groups, desktop-ua-smoke pass, `tests/test_ua_templates_pipeline.py` 15/15.
-
-## Addendum — Website catalog transport fix (2026-12-05, Muse, ChatGPT follow-up gate after Stage-3; revised same day)
-
-Stage-3 verified the website consumer end-to-end through the module's injectable fetcher seam, but the production DEFAULT transport still refused redirects (`redirect: "error"`), and GitHub's `browser_download_url` answers 302 to a CDN host — so the deployed default path failed with "manifest download failed". ChatGPT authorized one narrowly scoped fix. The first attempt followed redirects manually (`redirect: "manual"`, per-hop host validation) and passed every Node test including a live Node run, but it was wrong for production: in a real browser `redirect: "manual"` returns an opaqueredirect response (status 0, no readable Location header), so the helper would fail closed in the deployed website. The final implementation replaces it with one internal helper, `fetchDefaultTransport(url, init, allowedHosts)`, backing ONLY the default transport of `fetchAssetBytes` and `discoverCatalogRelease`: it fetches with `redirect: "follow"` and, after the response arrives, validates the FINAL URL — `response.url` must parse, be https, and its host must be in the caller's existing allowlist (the asset allowlist `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` for downloads; `api.github.com` for discovery) — otherwise the call fails closed. The initial-URL allowlist and https checks are unchanged, and injected fetchers keep the historical redirect-refusing behavior byte-for-byte. Honest limit, also stated in the code: browsers cannot expose intermediate redirect hops, so intermediate destinations are not individually validated; content integrity does not rest on the transport — it is enforced independently by the Ed25519 manifest signature, per-artifact SHA-256 + exact-size checks, and the datasetChecksum three-way agreement, all before anything is stored or activated. Signature/checksum/size/whole-snapshot verification, storage, activation, and the module's public API are unchanged; no other production file changed.
-
-Tests: the 4 default-transport groups in `tests/catalog-remote.test.js` were replaced with follow-semantics groups (21 total; the other 17 groups are unmodified): a stubbed fetch whose followed response lands on an allowlisted CDN host returns the bytes and is asserted to have been called with `redirect: "follow"`; a final `response.url` on a non-allowlisted host is rejected; a rejecting fetch (as real fetch does on redirect loops) fails the download closed; the size cap is still enforced on the final response. Full suite: catalog-remote 21/21 groups, desktop-ua-smoke pass. The decisive check ran LIVE against production with no fetcher injected anywhere (harness + output in the uncommitted `stage3-transport-fix` working folder, `live-default-path-output-v2.json`; the first attempt's Node-only record is preserved beside it): starting from the genuine stored sequence-4 snapshot (release `catalog-2026.12.02.1`, staged through the module's own verified pipeline), `checkNow({ store })` with default deps discovered the live release, downloaded all assets through GitHub's real 302 redirects, verified them, and ACTIVATED sequence 5 (`2026.12.05.1`) with datasetChecksum `2cf96186c2ad1b6555fcda45ce0a71dd3165ddb536b0f795041da5dcb5e3e968` and composition 15 verified / 7 candidate / 2 deferred; a second check reported "current". Remaining: none for this gate; generator consumption of the stored unified dataset remains a separate, unauthorized step.
