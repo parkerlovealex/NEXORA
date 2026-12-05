@@ -1,6 +1,7 @@
 package com.nexora.browser.bulk
 
 import com.nexora.browser.data.BrowserProfile
+import com.nexora.browser.data.BrowserVersionLists
 import com.nexora.browser.data.DevicePreset
 import com.nexora.browser.data.ProxyEntry
 import com.nexora.browser.util.UaBuilder
@@ -11,9 +12,13 @@ object BulkProfileValidator {
         draft: BulkProfileDraft,
         existingProfiles: List<BrowserProfile>,
         presets: List<DevicePreset>,
-        proxies: List<ProxyEntry>
+        proxies: List<ProxyEntry>,
+        browserVersions: BrowserVersionLists = BrowserVersionLists.EMPTY
     ): List<String> {
         val errors = mutableListOf<String>()
+        if (draft.androidCount !in 0..50 || draft.iosCount !in 0..50) {
+            errors += "Android and iOS counts must each be between 0 and 50."
+        }
         if (draft.count !in 1..50) errors += "Profile count must be between 1 and 50."
         val safeCount = draft.count.coerceIn(0, 50)
         val prefix = draft.namePrefix.trim()
@@ -28,17 +33,35 @@ object BulkProfileValidator {
         val existingNames = existingProfiles.map { it.name.trim().lowercase() }.toSet()
         if (names.any { it.lowercase() in existingNames }) errors += "A generated name already exists. Change the prefix or profile names."
 
-        if (draft.targetOs !in setOf("ANDROID", "IOS")) errors += "Choose a supported target OS."
         if (draft.globalUserAgentMode !in setOf("AUTO", "CUSTOM")) errors += "Choose a valid global User-Agent mode."
-        val preset = presets.firstOrNull { it.id == draft.deviceId }
-        if (preset == null) errors += "Choose a supported device preset."
-        else {
-            if (draft.targetOs == "ANDROID" && preset.isIos) errors += "Choose an Android device preset for Android mode."
-            if (draft.targetOs == "IOS" && !preset.isIos) errors += "Choose an iOS emulation preset for iOS mode."
-            if (preset.isIos && draft.globalUserAgentMode == "AUTO" && draft.perProfiles.take(safeCount).any { it.userAgentMode == "AUTO" } &&
-                UaBuilder.safariVersion(preset, draft.manualSafariVersion) == null) errors += "Enter a manual Safari version or choose a custom User-Agent."
-            if (draft.osVersion !in preset.osVersions) errors += "Choose a valid OS version for the selected device."
+        val rows = draft.perProfiles.take(safeCount)
+        if (rows.count { it.targetOs == "ANDROID" } != draft.androidCount.coerceIn(0, 50) ||
+            rows.count { it.targetOs == "IOS" } != draft.iosCount.coerceIn(0, 50)
+        ) {
+            errors += "Per-profile settings do not match the Android/iOS batch composition."
         }
+        validateTemplate(
+            platformLabel = "Android",
+            isIos = false,
+            active = draft.androidCount > 0,
+            template = draft.androidTemplate,
+            presets = presets,
+            browserVersions = browserVersions.chromeAndroid,
+            autoRowsPresent = rows.any { it.targetOs == "ANDROID" && it.userAgentMode == "AUTO" },
+            globalAuto = draft.globalUserAgentMode == "AUTO",
+            errors = errors
+        )
+        validateTemplate(
+            platformLabel = "iOS",
+            isIos = true,
+            active = draft.iosCount > 0,
+            template = draft.iosTemplate,
+            presets = presets,
+            browserVersions = browserVersions.safariIos,
+            autoRowsPresent = rows.any { it.targetOs == "IOS" && it.userAgentMode == "AUTO" },
+            globalAuto = draft.globalUserAgentMode == "AUTO",
+            errors = errors
+        )
 
         val startupUrls = parseStartupUrls(draft.startupUrlsText)
         if (startupUrls.size > 20) errors += "A profile can open at most 20 startup tabs in this release."
@@ -93,6 +116,61 @@ object BulkProfileValidator {
             errors += "Enter a valid language tag such as en-US."
         }
         return errors.distinct()
+    }
+
+    /**
+     * Validates one platform's template. Random selectors need no value checks —
+     * creation draws only from the catalog lists validated here for availability.
+     * Pinned selectors must name values that exist in the catalog data.
+     */
+    private fun validateTemplate(
+        platformLabel: String,
+        isIos: Boolean,
+        active: Boolean,
+        template: BulkTemplateDraft,
+        presets: List<DevicePreset>,
+        browserVersions: List<String>,
+        autoRowsPresent: Boolean,
+        globalAuto: Boolean,
+        errors: MutableList<String>
+    ) {
+        if (!active) return
+        val pool = presets.filter { it.isIos == isIos }
+        if (pool.isEmpty()) {
+            errors += "No $platformLabel device presets are available in the catalog."
+            return
+        }
+        if (template.browserMode !in setOf("RANDOM", "INSTALLED", "PINNED")) {
+            errors += "Choose a valid $platformLabel browser version mode."
+        }
+        if (template.browserMode == "PINNED" && template.browserVersion !in browserVersions) {
+            errors += "Choose a $platformLabel browser version from the catalog."
+        }
+        if (!template.deviceRandom) {
+            val preset = pool.firstOrNull { it.id == template.deviceId }
+            if (preset == null) {
+                errors += "Choose a supported $platformLabel device preset."
+                return
+            }
+            if (!template.osRandom && template.osVersion !in preset.osVersions) {
+                errors += "Choose a valid OS version for the selected $platformLabel device."
+            }
+        }
+        if (isIos && globalAuto && autoRowsPresent) {
+            // An AUTO iOS profile needs a resolvable Safari version at creation:
+            // a drawn/pinned catalog browser version, or the preset/manual pair.
+            val browserVersionResolves = when (template.browserMode) {
+                "PINNED" -> UaBuilder.isVersion(template.browserVersion)
+                "RANDOM" -> browserVersions.isNotEmpty()
+                else -> false
+            }
+            if (!browserVersionResolves) {
+                val candidates = if (template.deviceRandom) pool else pool.filter { it.id == template.deviceId }
+                if (candidates.none { UaBuilder.safariVersion(it, template.manualSafariVersion) != null }) {
+                    errors += "Enter a manual Safari version or choose a custom User-Agent."
+                }
+            }
+        }
     }
 
     fun parseStartupUrls(text: String): List<String> = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
