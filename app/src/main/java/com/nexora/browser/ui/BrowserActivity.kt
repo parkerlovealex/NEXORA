@@ -454,7 +454,7 @@ class BrowserActivity : AppCompatActivity() {
                 if (current.id == activeTabId) {
                     binding.progressBar.visibility = View.VISIBLE
                     binding.progressBar.progress = 0
-                    if (!binding.etOmnibox.hasFocus()) binding.etOmnibox.setText(current.url)
+                    if (!binding.etOmnibox.hasFocus()) binding.etOmnibox.setText(OmniboxText.forUrl(current.url))
                     updateToolbar()
                 }
             }
@@ -471,7 +471,7 @@ class BrowserActivity : AppCompatActivity() {
                 }
                 if (current.id == activeTabId) {
                     binding.progressBar.visibility = View.GONE
-                    binding.etOmnibox.setText(current.url)
+                    binding.etOmnibox.setText(OmniboxText.forUrl(current.url))
                     updateToolbar()
                 }
                 persistSession()
@@ -581,7 +581,7 @@ class BrowserActivity : AppCompatActivity() {
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
         )
-        binding.etOmnibox.setText(tab.url)
+        binding.etOmnibox.setText(OmniboxText.forUrl(tab.url))
         updateToolbar()
         persistSession()
     }
@@ -627,7 +627,7 @@ class BrowserActivity : AppCompatActivity() {
             tab.webView.loadUrl(url)
         }
         if (tab.id == activeTabId) {
-            binding.etOmnibox.setText(if (url == HOME_URL) "" else url)
+            binding.etOmnibox.setText(OmniboxText.forUrl(url))
             updateToolbar()
         }
     }
@@ -1823,7 +1823,7 @@ class BrowserActivity : AppCompatActivity() {
                 }
             }
             val label = TextView(this).apply {
-                text = "${index + 1}. ${tab.title}\n$groupName · ${tab.url.ifBlank { "New tab" }}"
+                text = "${index + 1}. ${tab.title}\n$groupName · ${OmniboxText.forUrl(tab.url).ifBlank { "New tab" }}"
                 textSize = 12f
                 setTextColor(getColor(R.color.nexora_browser_text))
                 maxLines = 3
@@ -2482,7 +2482,7 @@ class BrowserActivity : AppCompatActivity() {
         binding.btnBack.alpha = if (binding.btnBack.isEnabled) 1f else 0.38f
         binding.btnForward.alpha = if (binding.btnForward.isEnabled) 1f else 0.38f
         if (tab != null && !binding.etOmnibox.hasFocus()) {
-            binding.etOmnibox.setText(if (tab.url == HOME_URL) "" else tab.url)
+            binding.etOmnibox.setText(OmniboxText.forUrl(tab.url))
         }
     }
 
