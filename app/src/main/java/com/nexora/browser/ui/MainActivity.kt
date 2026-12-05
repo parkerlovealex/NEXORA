@@ -41,6 +41,7 @@ class MainActivity : AppCompatActivity() {
     private var presets: List<DevicePreset> = emptyList()
     private var allProfiles: List<BrowserProfile> = emptyList()
     private var uiReady = false
+    private val homeScrollGate = HomeScrollGate()
     private var filterMode = FILTER_ALL
     private var selectionMode = false
     private val selectedProfileIds = linkedSetOf<String>()
@@ -209,7 +210,9 @@ class MainActivity : AppCompatActivity() {
         binding.bottomNavigation.setOnItemSelectedListener { item ->
             UiFeedback.tap(this, binding.bottomNavigation)
             when (item.itemId) {
-                R.id.nav_home -> binding.mainScroll.smoothScrollTo(0, 0)
+                R.id.nav_home -> if (homeScrollGate.shouldScrollHomeToTop()) {
+                    binding.mainScroll.smoothScrollTo(0, 0)
+                }
                 R.id.nav_profiles -> binding.mainScroll.post {
                     binding.mainScroll.smoothScrollTo(0, binding.profilesSection.top)
                 }
@@ -220,7 +223,9 @@ class MainActivity : AppCompatActivity() {
         }
         binding.bottomNavigation.setOnItemReselectedListener { item ->
             when (item.itemId) {
-                R.id.nav_home -> binding.mainScroll.smoothScrollTo(0, 0)
+                R.id.nav_home -> if (homeScrollGate.shouldScrollHomeToTop()) {
+                    binding.mainScroll.smoothScrollTo(0, 0)
+                }
                 R.id.nav_profiles -> binding.mainScroll.post {
                     binding.mainScroll.smoothScrollTo(0, binding.profilesSection.top)
                 }
@@ -253,7 +258,13 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         if (uiReady) {
             refresh()
+            // Programmatic re-selection: refresh() and the selection
+            // must leave the dashboard at its previous scroll position
+            // (DT-TILES), so the gate suppresses the nav listener's
+            // scroll-to-top for this one event.
+            homeScrollGate.beginProgrammaticHomeSelection()
             binding.bottomNavigation.selectedItemId = R.id.nav_home
+            homeScrollGate.endProgrammaticHomeSelection()
         }
     }
 
