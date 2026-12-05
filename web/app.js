@@ -52,10 +52,13 @@ const BRAND_ICON_MAP = {
   motorola:["motorola","E60000"], oneplus:["oneplus","F5010C"], oppo:["oppo","00A862"],
   vivo:["vivo","415FFF"], realme:["realme","F9C700"], nothing:["nothing","FFFFFF"],
   infinix:["infinix","00B6A5"], tecno:["tecno","00A3E0"], linux:["linux","FCC624"],
-  honor:["honor","FFFFFF"], huawei:["huawei","FF0000"], sony:["sony","FFFFFF"], asus:["asus","00539B"]
+  honor:["honor","FFFFFF"], huawei:["huawei","FF0000"], sony:["sony","FFFFFF"], asus:["asus","00539B"],
+  macos:["apple","FFFFFF"], osx:["apple","FFFFFF"], ios:["apple","FFFFFF"], iphone:["apple","FFFFFF"], ipad:["apple","FFFFFF"],
+  ubuntu:["ubuntu","E95420"], debian:["debian","A81D33"], fedora:["fedora","51A2DA"], archlinux:["archlinux","1793D1"]
 };
 const BRAND_ALIASES = {
-  "google pixel":"googlepixel", "pixel":"googlepixel", "samsung":"samsung", "apple":"apple", "xiaomi":"xiaomi",
+  "google pixel":"googlepixel", "pixel":"googlepixel", "samsung":"samsung", "apple":"apple", "iphone":"apple", "ipad":"apple", "xiaomi":"xiaomi",
+  "mac os":"macos", "macos":"macos", "mac os x":"macos", "ubuntu linux":"ubuntu", "debian linux":"debian", "fedora linux":"fedora", "arch linux":"archlinux",
   "redmi":"xiaomi", "poco":"xiaomi", "motorola":"motorola", "oneplus":"oneplus",
   "oppo":"oppo", "vivo":"vivo", "iqoo":"vivo", "realme":"realme", "nothing":"nothing",
   "infinix":"infinix", "tecno":"tecno", "honor":"honor", "huawei":"huawei", "sony":"sony", "asus":"asus", "hmd":"googlepixel"
@@ -1484,8 +1487,8 @@ async function askAssistant(event) {
 }
 
 function bindEvents() {
-  let savedTheme = "light";
-  try { savedTheme = localStorage.getItem("nexora_theme") || "light"; } catch {}
+  let savedTheme = "dark";
+  try { savedTheme = localStorage.getItem("nexora_theme") || "dark"; } catch {}
   document.body.classList.toggle("theme-light", savedTheme !== "dark");
   const themeToggle = $("themeToggle");
   if (themeToggle) {
@@ -1495,7 +1498,7 @@ function bindEvents() {
       themeToggle.setAttribute("aria-label", light ? "Switch to dark theme" : "Switch to light theme");
       themeToggle.title = light ? "Switch to dark theme" : "Switch to light theme";
       const themeColor = document.querySelector('meta[name="theme-color"]');
-      if (themeColor) themeColor.content = light ? "#F3F7FB" : "#0B1724";
+      if (themeColor) themeColor.content = light ? "#E9F0EF" : "#101C27";
     };
     syncThemeToggle();
     themeToggle.addEventListener("click", () => {
