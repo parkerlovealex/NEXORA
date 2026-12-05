@@ -28,11 +28,14 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.nexora.browser.R
 import com.nexora.browser.util.UiFeedback
+import com.nexora.browser.bulk.BulkIdentityResolver
 import com.nexora.browser.bulk.BulkProfileDraft
 import com.nexora.browser.bulk.BulkProfileValidator
+import com.nexora.browser.bulk.BulkTemplateDraft
 import com.nexora.browser.bulk.PerProfileDraft
 import com.nexora.browser.data.BatchProfileCreation
 import com.nexora.browser.data.BrowserProfile
+import com.nexora.browser.data.BrowserVersionLists
 import com.nexora.browser.data.DeviceDb
 import com.nexora.browser.data.DevicePreset
 import com.nexora.browser.data.ProfileStore
@@ -53,6 +56,7 @@ class BulkCreateActivity : AppCompatActivity() {
     private lateinit var proxyStore: ProxyLibraryStore
     private lateinit var uaStore: UserAgentLibraryStore
     private lateinit var presets: List<DevicePreset>
+    private var browserVersionLists: BrowserVersionLists = BrowserVersionLists.EMPTY
     private var proxyEntries: List<ProxyEntry> = emptyList()
     private var draft = BulkProfileDraft()
     private var step = 0
@@ -74,6 +78,7 @@ class BulkCreateActivity : AppCompatActivity() {
         proxyStore = ProxyLibraryStore(this)
         uaStore = UserAgentLibraryStore(this)
         presets = DeviceDb.load(this)
+        browserVersionLists = DeviceDb.browserVersionLists(this)
         proxyEntries = proxyStore.loadAll()
         if (savedInstanceState != null) {
             draft = try { BulkProfileDraft.fromJson(JSONObject(savedInstanceState.getString(STATE_DRAFT, "{}"))) }
@@ -90,21 +95,10 @@ class BulkCreateActivity : AppCompatActivity() {
                     clearDraft()
                 }
             }
-            if (draft.deviceId.isBlank()) {
-                val preset = presets.firstOrNull { !it.isIos }
-                if (preset != null) {
-                    draft.deviceId = preset.id
-                    draft.osVersion = preset.osVersions.lastOrNull().orEmpty()
-                    draft.ramGb = preset.ramOptions.firstOrNull() ?: 0
-                    draft.storageGb = preset.storageOptions.firstOrNull() ?: 0
-                    draft.globalUserAgent = buildAutoUa(preset, draft.osVersion)
-                }
-            }
         }
+        // Fresh and restored drafts alike keep their template selections as-is:
+        // every identity selector defaults to Random unless the user pinned it.
         draft.ensureProfiles()
-        if (draft.globalUserAgentMode == "AUTO") {
-            presets.firstOrNull { it.id == draft.deviceId }?.let { draft.globalUserAgent = buildAutoUa(it, draft.osVersion) }
-        }
         val resetUnavailable = draft.normalizeUnavailableSelections()
         if (resetUnavailable.isNotEmpty()) {
             toast("Unsupported saved options reset to supported defaults: ${resetUnavailable.joinToString()}")
@@ -329,23 +323,35 @@ class BulkCreateActivity : AppCompatActivity() {
     // Step 1 — General
 
     private fun renderGeneral() {
-        val batch = section("Batch settings", "Choose how many profiles to create and how to name them.")
+        val batch = section("Batch settings", "Choose how many Android and iOS profiles to create in one batch, and how to name them.")
         val namePreview = TextView(this).apply {
             text = buildNamePreview()
             textSize = 12f
             setTextColor(color(R.color.nexora_accent))
             setPadding(0, dp(6), 0, dp(4))
         }
-        val count = addField(batch, "Count (1–50)", "5", draft.count.toString(), InputType.TYPE_CLASS_NUMBER)
-        count.addTextChangedListener(watcher { value ->
-            draft.count = value.toIntOrNull() ?: 0
+        val androidCount = addField(batch, "Android profiles (0–50)", "5", draft.androidCount.toString(), InputType.TYPE_CLASS_NUMBER)
+        androidCount.addTextChangedListener(watcher { value ->
+            draft.androidCount = value.toIntOrNull() ?: 0
             if (draft.count in 1..50) {
                 draft.ensureProfiles()
                 namePreview.text = buildNamePreview()
                 subtitle.text = "Set up ${draft.count} browser profiles in one workspace."
                 nextButton.text = "Continue"
             } else {
-                namePreview.text = "Enter a count from 1 to 50"
+                namePreview.text = "Enter counts that add up to 1–50 profiles"
+            }
+        })
+        val iosCount = addField(batch, "iOS profiles (0–50)", "0", draft.iosCount.toString(), InputType.TYPE_CLASS_NUMBER)
+        iosCount.addTextChangedListener(watcher { value ->
+            draft.iosCount = value.toIntOrNull() ?: 0
+            if (draft.count in 1..50) {
+                draft.ensureProfiles()
+                namePreview.text = buildNamePreview()
+                subtitle.text = "Set up ${draft.count} browser profiles in one workspace."
+                nextButton.text = "Continue"
+            } else {
+                namePreview.text = "Enter counts that add up to 1–50 profiles"
             }
         })
         val oldPrefix = draft.namePrefix
@@ -370,70 +376,29 @@ class BulkCreateActivity : AppCompatActivity() {
         } catch (_: Exception) { "Android System WebView · provider version unavailable" }
         addNote(browser, "Browser engine", provider)
         addNote(browser, "Desktop OS templates", "Windows, macOS and Linux emulation are not available in this Android WebView build. iOS presets are labelled emulation only.")
-        addChoiceRow(browser, listOf("Android" to "ANDROID", "iOS (emulation)" to "IOS"), draft.targetOs) { value ->
-            draft.targetOs = value
-            val selected = presets.firstOrNull { it.isIos == (value == "IOS") }
-            if (selected != null) {
-                draft.deviceId = selected.id
-                draft.osVersion = selected.osVersions.lastOrNull().orEmpty()
-                draft.ramGb = selected.ramOptions.firstOrNull() ?: 0
-                draft.storageGb = selected.storageOptions.firstOrNull() ?: 0
-                if (draft.globalUserAgentMode == "AUTO") draft.globalUserAgent = buildAutoUa(selected, draft.osVersion)
-            }
-            renderStep()
-        }
-        val availablePresets = presets.filter { it.isIos == (draft.targetOs == "IOS") }
-        val deviceLabels = availablePresets.map { it.displayName }
-        val deviceIndex = availablePresets.indexOfFirst { it.id == draft.deviceId }.coerceAtLeast(0)
-        addSpinner(browser, "Device preset", deviceLabels, deviceIndex) { index ->
-            val selected = availablePresets.getOrNull(index) ?: return@addSpinner
-            draft.deviceId = selected.id
-            draft.osVersion = selected.osVersions.lastOrNull().orEmpty()
-            draft.ramGb = selected.ramOptions.firstOrNull() ?: 0
-            draft.storageGb = selected.storageOptions.firstOrNull() ?: 0
-            if (draft.globalUserAgentMode == "AUTO") draft.globalUserAgent = buildAutoUa(selected, draft.osVersion)
-            renderStep()
-        }
-        var globalUaField: EditText? = null
-        val selectedPreset = availablePresets.firstOrNull { it.id == draft.deviceId }
-        if (selectedPreset != null) {
-            addSpinner(browser, "OS version", selectedPreset.osVersions, selectedPreset.osVersions.indexOf(draft.osVersion).coerceAtLeast(0)) { index ->
-                draft.osVersion = selectedPreset.osVersions.getOrNull(index).orEmpty()
-                if (draft.globalUserAgentMode == "AUTO") {
-                    draft.globalUserAgent = buildAutoUa(selectedPreset, draft.osVersion)
-                    globalUaField?.setText(draft.globalUserAgent)
-                }
-            }
-            addSpinner(browser, "RAM hint (approximate browser bucket)", selectedPreset.ramOptions.map { "$it GB" }.ifEmpty { listOf("Unknown") }, selectedPreset.ramOptions.indexOf(draft.ramGb).coerceAtLeast(0)) { draft.ramGb = selectedPreset.ramOptions.getOrElse(it) { 0 } }
-            addSpinner(browser, "Storage label (metadata only)", selectedPreset.storageOptions.map { "$it GB" }.ifEmpty { listOf("Unknown") }, selectedPreset.storageOptions.indexOf(draft.storageGb).coerceAtLeast(0)) { draft.storageGb = selectedPreset.storageOptions.getOrElse(it) { 0 } }
-            if (selectedPreset.isIos && selectedPreset.safariVersion.isBlank() && draft.globalUserAgentMode == "AUTO") {
-                val field = addField(browser, "Safari version (manual)", "Enter the Safari version", draft.manualSafariVersion, InputType.TYPE_CLASS_TEXT)
-                field.addTextChangedListener(watcher {
-                    draft.manualSafariVersion = it
-                    draft.globalUserAgent = buildAutoUa(selectedPreset, draft.osVersion)
-                    globalUaField?.setText(draft.globalUserAgent)
-                })
-            }
-            addDevicePreview(browser, selectedPreset)
-            addNote(browser, "Hardware simulation limits", "RAM is exposed only through coarse navigator.deviceMemory buckets (maximum 8 GB). Storage is profile metadata only; it does not change Android storage capacity or browser quota.")
-        }
-        addSpinner(browser, "Global User-Agent", listOf("Auto — generated from device preset", "Custom — use imported or pasted value"), if (draft.globalUserAgentMode == "CUSTOM") 1 else 0) { index ->
+        renderTemplateSection(isIos = false)
+        renderTemplateSection(isIos = true)
+
+        val globalUa = section("Global User-Agent", "Auto generates each profile's User-Agent from its own template at creation. Custom applies one pasted or imported value to every Auto profile in the batch.")
+        addSpinner(globalUa, "Global User-Agent", listOf("Auto — generated per profile", "Custom — use imported or pasted value"), if (draft.globalUserAgentMode == "CUSTOM") 1 else 0) { index ->
             draft.globalUserAgentMode = if (index == 1) "CUSTOM" else "AUTO"
-            if (draft.globalUserAgentMode == "AUTO") {
-                val p = presets.firstOrNull { it.id == draft.deviceId }
-                if (p != null) draft.globalUserAgent = buildAutoUa(p, draft.osVersion)
-            }
             renderStep()
         }
-        if (draft.globalUserAgentMode == "AUTO" && draft.globalUserAgent.isBlank()) {
-            presets.firstOrNull { it.id == draft.deviceId }?.let { draft.globalUserAgent = buildAutoUa(it, draft.osVersion) }
+        if (draft.globalUserAgentMode == "CUSTOM") {
+            val uaField = addField(globalUa, "User-Agent string", "Mozilla/5.0 …", draft.globalUserAgent, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, multiline = true)
+            uaField.addTextChangedListener(watcher { draft.globalUserAgent = it })
+            addButton(globalUa, "Import User-Agents") { showUserAgentImport() }
+        } else {
+            val preview = pinnedUaPreview()
+            if (preview != null) {
+                draft.globalUserAgent = preview
+                val uaField = addField(globalUa, "User-Agent preview", "Mozilla/5.0 …", preview, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, multiline = true)
+                uaField.isEnabled = false
+                uaField.alpha = 0.62f
+            } else {
+                addNote(globalUa, "Auto User-Agent", "Profiles in this batch use Random or mixed template values, so each profile's User-Agent is generated from its own device, OS version and browser version when the batch is created.")
+            }
         }
-        val uaField = addField(browser, "User-Agent string", "Mozilla/5.0 …", draft.globalUserAgent, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, multiline = true)
-        globalUaField = uaField
-        uaField.isEnabled = draft.globalUserAgentMode == "CUSTOM"
-        uaField.alpha = if (uaField.isEnabled) 1f else 0.62f
-        uaField.addTextChangedListener(watcher { draft.globalUserAgent = it })
-        addButton(browser, "Import User-Agents") { showUserAgentImport() }
 
         val startup = section("Startup tabs", "One HTTP or HTTPS URL per line. Invalid lines are shown before creation.")
         val startupField = addField(startup, "URLs", "https://example.com", draft.startupUrlsText, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, multiline = true, minLines = 3)
@@ -494,6 +459,189 @@ class BulkCreateActivity : AppCompatActivity() {
             proxyManagerOpened = true
             startActivity(Intent(this, ProxyLibraryActivity::class.java))
         }
+    }
+
+    /**
+     * One platform's template card. Every identity selector lists Random first
+     * and Random is the default; pinning a specific device keeps every specific
+     * model selectable, and OS/RAM/storage can then be pinned per selector.
+     */
+    private fun renderTemplateSection(isIos: Boolean) {
+        val template = if (isIos) draft.iosTemplate else draft.androidTemplate
+        val pool = presets.filter { it.isIos == isIos }
+        val platformCount = if (isIos) draft.iosCount else draft.androidCount
+        val section = section(
+            if (isIos) "iOS template (emulation)" else "Android template",
+            if (isIos) {
+                "iOS presets are emulation labels only; the runtime stays the Android System WebView. Random is the default for every selector."
+            } else {
+                "Random is the default for every selector — each profile draws its own device, OS version, RAM, storage and browser version from the catalog."
+            }
+        )
+        addNote(section, "Profiles using this template", platformCount.toString())
+        val deviceLabels = listOf("Random device (per profile)") + pool.map { it.displayName }
+        val deviceIndex = if (template.deviceRandom) 0 else (pool.indexOfFirst { it.id == template.deviceId } + 1).coerceAtLeast(0)
+        addSpinner(section, "Device preset", deviceLabels, deviceIndex) { index ->
+            if (index == 0) {
+                template.deviceRandom = true
+                template.deviceId = ""
+            } else {
+                val selected = pool.getOrNull(index - 1) ?: return@addSpinner
+                template.deviceRandom = false
+                template.deviceId = selected.id
+            }
+            renderStep()
+        }
+        val pinnedPreset = if (template.deviceRandom) null else pool.firstOrNull { it.id == template.deviceId }
+        if (pinnedPreset != null) {
+            val osLabels = listOf("Random version (per profile)") + pinnedPreset.osVersions
+            val osIndex = if (template.osRandom) 0 else (pinnedPreset.osVersions.indexOf(template.osVersion) + 1).coerceAtLeast(0)
+            addSpinner(section, "OS version", osLabels, osIndex) { index ->
+                if (index == 0) {
+                    template.osRandom = true
+                } else {
+                    template.osRandom = false
+                    template.osVersion = pinnedPreset.osVersions.getOrElse(index - 1) { "" }
+                }
+            }
+            addGbSpinner(section, "RAM hint (approximate browser bucket)", pinnedPreset.ramOptions, template.ramRandom, template.ramGb) { random, value ->
+                template.ramRandom = random
+                if (!random) template.ramGb = value
+            }
+            addGbSpinner(section, "Storage label (metadata only)", pinnedPreset.storageOptions, template.storageRandom, template.storageGb) { random, value ->
+                template.storageRandom = random
+                if (!random) template.storageGb = value
+            }
+            if (pinnedPreset.isIos && pinnedPreset.safariVersion.isBlank() && draft.globalUserAgentMode == "AUTO") {
+                val field = addField(section, "Safari version (manual)", "Enter the Safari version", template.manualSafariVersion, InputType.TYPE_CLASS_TEXT)
+                field.addTextChangedListener(watcher { template.manualSafariVersion = it })
+            }
+            addDevicePreview(section, pinnedPreset)
+        } else {
+            addSpinner(section, "OS version", listOf("Random version (per profile)"), 0) {}
+            addSpinner(section, "RAM hint (approximate browser bucket)", listOf("Random (per profile)"), 0) {}
+            addSpinner(section, "Storage label (metadata only)", listOf("Random (per profile)"), 0) {}
+            addNote(section, "Random device", "Each profile draws a device from the ${pool.size} catalog presets, with an OS version, RAM and storage drawn from that device's own catalog options.")
+        }
+        renderBrowserVersionSpinner(section, isIos, template)
+        if (!isIos) {
+            addNote(section, "Hardware simulation limits", "RAM is exposed only through coarse navigator.deviceMemory buckets (maximum 8 GB). Storage is profile metadata only; it does not change Android storage capacity or browser quota.")
+        }
+    }
+
+    private fun addGbSpinner(
+        parent: LinearLayout,
+        fieldLabel: String,
+        options: List<Int>,
+        random: Boolean,
+        pinnedValue: Int,
+        onSelected: (random: Boolean, value: Int) -> Unit
+    ) {
+        val labels = listOf("Random (per profile)") + if (options.isEmpty()) listOf("Unknown") else options.map { "$it GB" }
+        val selected = when {
+            random -> 0
+            options.isEmpty() -> 1
+            else -> (options.indexOf(pinnedValue) + 1).coerceAtLeast(1)
+        }
+        addSpinner(parent, fieldLabel, labels, selected) { index ->
+            when {
+                index == 0 -> onSelected(true, pinnedValue)
+                options.isEmpty() -> onSelected(false, 0)
+                else -> onSelected(false, options.getOrElse(index - 1) { 0 })
+            }
+        }
+    }
+
+    private fun renderBrowserVersionSpinner(parent: LinearLayout, isIos: Boolean, template: BulkTemplateDraft) {
+        val versions = browserVersionLists.forPlatform(isIos)
+        if (isIos) {
+            val labels = listOf("Random (per profile)") + versions
+            val selected = if (template.browserMode == "PINNED") {
+                (versions.indexOf(template.browserVersion) + 1).coerceAtLeast(1)
+            } else 0
+            addSpinner(parent, "Browser version (Safari)", labels, selected) { index ->
+                if (index == 0) {
+                    template.browserMode = "RANDOM"
+                    template.browserVersion = ""
+                } else {
+                    template.browserMode = "PINNED"
+                    template.browserVersion = versions.getOrElse(index - 1) { "" }
+                }
+            }
+            if (versions.isEmpty()) {
+                addNote(parent, "Catalog Safari versions", "None are published in the current catalog data, so Random uses each preset's own Safari version.")
+            }
+        } else {
+            val installed = installedChromeVersion()
+            val labels = listOf(
+                "Random (per profile)",
+                "Installed WebView" + if (installed.isNotBlank()) " · $installed" else ""
+            ) + versions
+            val selected = when (template.browserMode) {
+                "PINNED" -> (versions.indexOf(template.browserVersion) + 2).coerceAtLeast(2)
+                "INSTALLED" -> 1
+                else -> 0
+            }
+            addSpinner(parent, "Browser version (Chrome)", labels, selected) { index ->
+                when {
+                    index == 0 -> {
+                        template.browserMode = "RANDOM"
+                        template.browserVersion = ""
+                    }
+                    index == 1 -> {
+                        template.browserMode = "INSTALLED"
+                        template.browserVersion = ""
+                    }
+                    else -> {
+                        template.browserMode = "PINNED"
+                        template.browserVersion = versions.getOrElse(index - 2) { "" }
+                    }
+                }
+            }
+            if (versions.isEmpty()) {
+                addNote(parent, "Catalog Chrome versions", "None are published in the current catalog data, so Random uses the installed WebView version.")
+            }
+        }
+    }
+
+    private fun installedChromeVersion(): String {
+        val native = try { WebSettings.getDefaultUserAgent(this) } catch (_: Exception) { "" }
+        return Regex("""(?:Chrome|CriOS)/([0-9]+(?:\.[0-9]+){1,3})""").find(native)?.groupValues?.getOrNull(1).orEmpty()
+    }
+
+    /**
+     * The single AUTO User-Agent preview, shown only when the batch has exactly
+     * one active platform whose device, OS and browser version are all pinned —
+     * the one case where a single preview string is truthful.
+     */
+    private fun pinnedUaPreview(): String? {
+        val active = listOf(false to draft.androidCount, true to draft.iosCount).filter { it.second > 0 }
+        if (active.size != 1) return null
+        val isIos = active.single().first
+        val template = if (isIos) draft.iosTemplate else draft.androidTemplate
+        if (template.deviceRandom || template.osRandom || template.browserMode == "RANDOM") return null
+        val preset = presets.firstOrNull { it.id == template.deviceId && it.isIos == isIos } ?: return null
+        return buildAutoUa(
+            preset,
+            template.osVersion,
+            template.manualSafariVersion,
+            if (template.browserMode == "PINNED") template.browserVersion else ""
+        ).takeIf { it.isNotBlank() }
+    }
+
+    private fun describeTemplate(isIos: Boolean): String {
+        val template = if (isIos) draft.iosTemplate else draft.androidTemplate
+        val pool = presets.filter { it.isIos == isIos }
+        val device = if (template.deviceRandom) "Random device" else pool.firstOrNull { it.id == template.deviceId }?.displayName ?: "Random device"
+        val os = if (template.deviceRandom || template.osRandom) "Random OS version" else "OS ${template.osVersion}"
+        val ram = if (template.deviceRandom || template.ramRandom) "Random RAM" else if (template.ramGb > 0) "${template.ramGb} GB RAM" else "Unknown RAM"
+        val storage = if (template.deviceRandom || template.storageRandom) "Random storage" else if (template.storageGb > 0) "${template.storageGb} GB storage" else "Unknown storage"
+        val browser = when (template.browserMode) {
+            "PINNED" -> (if (isIos) "Safari " else "Chrome ") + template.browserVersion
+            "INSTALLED" -> "Installed WebView Chrome"
+            else -> if (isIos) "Random Safari version" else "Random Chrome version"
+        }
+        return "$device · $os · $ram · $storage · $browser"
     }
 
     private fun addDevicePreview(parent: LinearLayout, preset: DevicePreset) {
@@ -610,7 +758,7 @@ class BulkCreateActivity : AppCompatActivity() {
         val proxyLabels = listOf("Inherit global proxy", "No Proxy") + proxyEntries.map { proxyLabel(it) }
         val proxyValues = listOf("GLOBAL", "NONE") + proxyEntries.map { it.id }
         draft.perProfiles.forEachIndexed { index, row ->
-            val card = section("Profile ${index + 1}", "Individual settings override the global defaults.")
+            val card = section("Profile ${index + 1} · ${if (row.targetOs == "IOS") "iOS (emulation)" else "Android"}", "Individual settings override the global defaults.")
             val name = addField(card, "Profile name", "Profile ${index + 1}", row.name, InputType.TYPE_CLASS_TEXT)
             name.addTextChangedListener(watcher { row.name = it })
             addSpinner(card, "User-Agent mode", listOf("Auto — inherit global", "Custom — override this profile"), if (row.userAgentMode == "CUSTOM") 1 else 0) { mode ->
@@ -693,8 +841,9 @@ class BulkCreateActivity : AppCompatActivity() {
 
         val review = section("Review batch", "Check the summary before profiles are written to local storage.")
         val selectedProxy = proxyStore.find(draft.globalProxyId)
-        addNote(review, "Profiles", "${draft.count} profiles · ${draft.perProfiles.firstOrNull()?.name ?: draft.namePrefix + " 1"} → ${draft.perProfiles.lastOrNull()?.name ?: draft.namePrefix + " ${draft.count}"}")
-        addNote(review, "Template", "${draft.targetOs} · ${presets.firstOrNull { it.id == draft.deviceId }?.displayName ?: "No device"} · OS ${draft.osVersion}")
+        addNote(review, "Profiles", "${draft.count} profiles · ${draft.androidCount} Android · ${draft.iosCount} iOS · ${draft.perProfiles.firstOrNull()?.name ?: draft.namePrefix + " 1"} → ${draft.perProfiles.lastOrNull()?.name ?: draft.namePrefix + " ${draft.count}"}")
+        if (draft.androidCount > 0) addNote(review, "Android template", describeTemplate(isIos = false))
+        if (draft.iosCount > 0) addNote(review, "iOS template", describeTemplate(isIos = true))
         addNote(review, "User-Agent", if (draft.globalUserAgentMode == "AUTO") "Preset device tokens with the installed WebView Chromium version" else "Custom global User-Agent")
         addNote(review, "Startup tabs", "${BulkProfileValidator.parseStartupUrls(draft.startupUrlsText).size} URLs")
         addNote(review, "Group", draft.groupName.ifBlank { "No group" })
@@ -828,12 +977,12 @@ class BulkCreateActivity : AppCompatActivity() {
 
     private fun validateDraft(): List<String> {
         val profiles = readLocalStore { store.loadAll() }.getOrElse { return listOf(it.message.orEmpty()) }
-        return BulkProfileValidator.validate(draft, profiles, presets, proxyEntries)
+        return BulkProfileValidator.validate(draft, profiles, presets, proxyEntries, browserVersionLists)
     }
 
     private fun onNext() {
         if (step == 0) {
-            if (draft.count !in 1..50) { toast("Count must be from 1 to 50"); return }
+            if (draft.count !in 1..50) { toast("Profile count must be from 1 to 50"); return }
             draft.namePrefix = draft.namePrefix.trim()
             draft.ensureProfiles()
             // Refresh untouched auto-generated names when the prefix changes.
@@ -858,7 +1007,12 @@ class BulkCreateActivity : AppCompatActivity() {
                 else -> true
             }
         }
-        val summary = "Create ${draft.count} profiles?\n\nNames: ${draft.perProfiles.first().name} → ${draft.perProfiles.last().name}\nDevice: ${presets.first { it.id == draft.deviceId }.displayName}\nProxy assignments: $proxyCount / ${draft.count}\nStartup tabs: ${BulkProfileValidator.parseStartupUrls(draft.startupUrlsText).size}\nGroup: ${draft.groupName.ifBlank { "No group" }}"
+        val summary = buildString {
+            append("Create ${draft.count} profiles?\n\nNames: ${draft.perProfiles.first().name} → ${draft.perProfiles.last().name}")
+            if (draft.androidCount > 0) append("\nAndroid × ${draft.androidCount}: ${describeTemplate(isIos = false)}")
+            if (draft.iosCount > 0) append("\niOS × ${draft.iosCount}: ${describeTemplate(isIos = true)}")
+            append("\nProxy assignments: $proxyCount / ${draft.count}\nStartup tabs: ${BulkProfileValidator.parseStartupUrls(draft.startupUrlsText).size}\nGroup: ${draft.groupName.ifBlank { "No group" }}")
+        }
         AlertDialog.Builder(this)
             .setTitle("Confirm batch creation")
             .setMessage(summary)
@@ -879,7 +1033,6 @@ class BulkCreateActivity : AppCompatActivity() {
         val existing = readLocalStore { store.loadAll() }.getOrElse { return }
         val now = System.currentTimeMillis()
         val startupUrls = BulkProfileValidator.parseStartupUrls(draft.startupUrlsText)
-        val preset = presets.firstOrNull { it.id == draft.deviceId } ?: run { toast("Device preset is missing"); return }
         val newProfiles = mutableListOf<BrowserProfile>()
         try {
             draft.perProfiles.take(draft.count).forEachIndexed { index, row ->
@@ -909,18 +1062,31 @@ class BulkCreateActivity : AppCompatActivity() {
                         )
                     }
                 }
+                val isIosRow = row.targetOs == "IOS"
+                val template = if (isIosRow) draft.iosTemplate else draft.androidTemplate
+                val resolved = BulkIdentityResolver.resolve(
+                    template,
+                    presets.filter { it.isIos == isIosRow },
+                    browserVersionLists.forPlatform(isIosRow),
+                    Random
+                ) ?: throw IllegalStateException(
+                    "${row.name}: no ${if (isIosRow) "iOS" else "Android"} device preset could be resolved. No profiles were created."
+                )
+                val preset = resolved.preset
+                val autoIdentity = row.userAgentMode == "AUTO" && draft.globalUserAgentMode == "AUTO"
                 val ua = if (row.userAgentMode == "CUSTOM") row.userAgent.trim()
                     else if (draft.globalUserAgentMode == "CUSTOM") draft.globalUserAgent.trim()
-                    else buildAutoUa(preset, draft.osVersion)
+                    else buildAutoUa(preset, resolved.osVersion, resolved.manualSafariVersion, resolved.browserVersion)
                 val profile = BrowserProfile(
                     id = id,
                     name = row.name.trim(),
                     deviceId = preset.id,
-                    osVersion = draft.osVersion,
-                    ramGb = draft.ramGb,
-                    storageGb = draft.storageGb,
+                    osVersion = resolved.osVersion,
+                    ramGb = resolved.ramGb,
+                    storageGb = resolved.storageGb,
                     userAgent = ua,
-                    manualSafariVersion = if (row.userAgentMode == "AUTO" && draft.globalUserAgentMode == "AUTO" && preset.isIos && preset.safariVersion.isBlank()) draft.manualSafariVersion.trim() else "",
+                    manualSafariVersion = if (autoIdentity) resolved.manualSafariVersion else "",
+                    browserVersion = if (autoIdentity) resolved.browserVersion else "",
                     proxyType = proxy?.type ?: "NONE",
                     proxyHost = proxy?.host.orEmpty(),
                     proxyPort = proxy?.port ?: 0,
@@ -937,7 +1103,7 @@ class BulkCreateActivity : AppCompatActivity() {
                     startupUrls = startupUrls,
                     groupName = draft.groupName.trim(),
                     remark = draft.remark.trim(),
-                    targetOs = draft.targetOs,
+                    targetOs = row.targetOs,
                     userAgentMode = if (row.userAgentMode == "CUSTOM" || draft.globalUserAgentMode == "CUSTOM") "CUSTOM" else "AUTO",
                     timezoneMode = draft.timezoneMode,
                     languageMode = draft.languageMode,
@@ -1161,39 +1327,9 @@ class BulkCreateActivity : AppCompatActivity() {
         })
     }
 
-    private fun buildAutoUa(preset: DevicePreset, osVersion: String): String {
+    private fun buildAutoUa(preset: DevicePreset, osVersion: String, manualSafariVersion: String, browserVersion: String = ""): String {
         val native = WebSettings.getDefaultUserAgent(this)
-        return runCatching { UaBuilder.build(preset, osVersion, native, draft.manualSafariVersion) }.getOrDefault("")
-    }
-
-    private fun addChoiceRow(parent: LinearLayout, options: List<Pair<String, String>>, selected: String, onSelected: (String) -> Unit) {
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        options.forEach { (label, value) ->
-            val button = MaterialButton(
-                this,
-                null,
-                if (value == selected) com.google.android.material.R.attr.materialButtonStyle
-                else com.google.android.material.R.attr.materialButtonOutlinedStyle
-            ).apply {
-                text = label
-                isAllCaps = false
-                textSize = 11f
-                minHeight = dp(44)
-                cornerRadius = dp(12)
-                setPadding(dp(8), 0, dp(8), 0)
-                if (value == selected) {
-                    backgroundTintList = ColorStateList.valueOf(color(R.color.nexora_accent))
-                    strokeWidth = 0
-                    setTextColor(Color.WHITE)
-                } else {
-                    strokeColor = ColorStateList.valueOf(color(R.color.nexora_line))
-                    setTextColor(color(R.color.nexora_text))
-                }
-                setOnClickListener { onSelected(value); persistDraft() }
-            }
-            row.addView(button, LinearLayout.LayoutParams(0, dp(44), 1f).apply { marginEnd = dp(5) })
-        }
-        parent.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)).apply { bottomMargin = dp(8) })
+        return runCatching { UaBuilder.build(preset, osVersion, native, manualSafariVersion, browserVersion) }.getOrDefault("")
     }
 
     private fun addNote(parent: LinearLayout, heading: String, body: String) {
