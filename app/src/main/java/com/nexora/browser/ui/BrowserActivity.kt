@@ -179,7 +179,7 @@ class BrowserActivity : AppCompatActivity() {
         preset = DeviceDb.find(this, profile.deviceId)
         if (profile.userAgentMode == "AUTO" && (profile.targetOs == "IOS" || preset?.isIos == true)) {
             val device = preset
-            if (device?.isIos != true || !UaBuilder.isVersion(profile.osVersion) || UaBuilder.safariVersion(device, profile.manualSafariVersion) == null) {
+            if (device?.isIos != true || !UaBuilder.isVersion(profile.osVersion) || (UaBuilder.safariVersion(device, profile.manualSafariVersion) == null && !UaBuilder.isVersion(profile.browserVersion))) {
                 AlertDialog.Builder(this).setTitle("Safari template needs a version")
                     .setMessage("Edit this profile to choose a catalog iOS version and enter any missing Safari version manually, or supply a custom User-Agent.")
                     .setPositiveButton("Edit profile") { _, _ ->
@@ -712,7 +712,7 @@ class BrowserActivity : AppCompatActivity() {
         val native = WebSettings.getDefaultUserAgent(this)
         if (profile.userAgentMode == "AUTO") {
             val selectedPreset = preset ?: return native
-            return runCatching { UaBuilder.build(selectedPreset, profile.osVersion, native, profile.manualSafariVersion) }
+            return runCatching { UaBuilder.build(selectedPreset, profile.osVersion, native, profile.manualSafariVersion, profile.browserVersion) }
                 .getOrDefault(native)
         }
         return profile.userAgent.ifBlank { native }
