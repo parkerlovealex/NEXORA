@@ -1078,8 +1078,6 @@
     return out;
   }
 
-  var defaultDiscoveryFetcher = function (url, init) { return fetch(url, init); };
-
   var TAG_PATTERN = /^catalog-(\d{4}\.\d{2}\.\d{2}\.\d+)$/;
   var DIGEST_PATTERN = /^sha256:[0-9a-f]{64}$/;
   var ASSET_HOSTS = new Set([
@@ -1108,17 +1106,54 @@
     return ASSET_HOSTS.has(url.hostname);
   }
 
+  var DISCOVERY_HOSTS = new Set(["api.github.com"]);
+
+  /** Default transport: fetch with redirect: "follow", letting the
+   *  platform follow redirects (GitHub's asset downloads answer 302
+   *  to a CDN host, so refusing redirects breaks the default path).
+   *  Browsers cannot expose intermediate redirect hops — with
+   *  redirect: "manual" they return an opaque redirect response with
+   *  no readable Location — so per-hop validation is impossible in
+   *  the deployed website. Instead the FINAL URL is validated after
+   *  the response arrives: response.url must parse, be https, and
+   *  its host must be in allowedHosts; anything else fails closed.
+   *  Content integrity does not rest on the transport: it is
+   *  enforced independently by signature, SHA-256 and size
+   *  verification of every artifact. The response is returned
+   *  untouched, so status handling and bounded body reads stay with
+   *  the callers. Injected fetchers never pass through here. */
+  async function fetchDefaultTransport(url, init, allowedHosts) {
+    var response = await fetch(url, Object.assign({}, init, { redirect: "follow" }));
+    var finalUrl;
+    try {
+      finalUrl = new URL(response.url);
+    } catch (e) {
+      throw new Error("response final URL is not a valid URL");
+    }
+    if (finalUrl.protocol !== "https:") throw new Error("response final URL is not https");
+    if (!allowedHosts.has(finalUrl.hostname)) {
+      throw new Error("response final host is not allowed: " + finalUrl.hostname);
+    }
+    return response;
+  }
+
   async function discoverCatalogRelease(fetcher) {
     var none = function (reason) { return { status: "none", reason: reason }; };
-    var doFetch = fetcher || defaultDiscoveryFetcher;
+    var init = {
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+      headers: { Accept: "application/vnd.github+json" },
+    };
     var response;
     try {
-      response = await doFetch(CATALOG_RELEASES_ENDPOINT, {
-        redirect: "error",
-        credentials: "omit",
-        referrerPolicy: "no-referrer",
-        headers: { Accept: "application/vnd.github+json" },
-      });
+      if (fetcher) {
+        response = await fetcher(
+          CATALOG_RELEASES_ENDPOINT,
+          Object.assign({ redirect: "error" }, init)
+        );
+      } else {
+        response = await fetchDefaultTransport(CATALOG_RELEASES_ENDPOINT, init, DISCOVERY_HOSTS);
+      }
     } catch (e) {
       return none("discovery request failed");
     }
@@ -1233,18 +1268,25 @@
   }
 
   /** Download one offered asset: the URL is re-validated at download
-   *  time (the offer is untrusted input), redirects are refused, and
-   *  the byte cap is enforced on bytes actually received. Throws on
-   *  any failure; callers fail closed. */
+   *  time (the offer is untrusted input) and the byte cap is enforced
+   *  on bytes actually received. The default transport follows
+   *  redirects and validates the final URL against the asset host
+   *  allowlist; an injected fetcher keeps the historical
+   *  redirect-refusing behavior. Throws on any failure; callers fail
+   *  closed. */
   async function fetchAssetBytes(url, maxBytes, fetcher) {
     if (!isValidCatalogAssetUrl(url)) throw new Error("unacceptable download URL");
-    var doFetch = fetcher || defaultDiscoveryFetcher;
-    var response = await doFetch(url, {
-      redirect: "error",
+    var init = {
       credentials: "omit",
       referrerPolicy: "no-referrer",
       headers: { Accept: "application/octet-stream" },
-    });
+    };
+    var response;
+    if (fetcher) {
+      response = await fetcher(url, Object.assign({ redirect: "error" }, init));
+    } else {
+      response = await fetchDefaultTransport(url, init, ASSET_HOSTS);
+    }
     if (response.status !== 200) throw new Error("unexpected HTTP status " + response.status);
     var bytes = await readBoundedBody(response, maxBytes);
     if (bytes === null) throw new Error("asset exceeds its size cap");
