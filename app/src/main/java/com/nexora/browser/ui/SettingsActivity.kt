@@ -10,11 +10,13 @@ import kotlin.concurrent.thread
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.content.FileProvider
 import com.nexora.browser.NexoraApp
 import com.nexora.browser.R
 import com.nexora.browser.util.UiFeedback
 import com.nexora.browser.data.DeviceDataUpdater
 import com.nexora.browser.data.DeviceDb
+import com.nexora.browser.data.catalogremote.CatalogDiagnosticsExport
 import com.nexora.browser.databinding.ActivitySettingsBinding
 
 class SettingsActivity : AppCompatActivity() {
@@ -154,6 +156,41 @@ class SettingsActivity : AppCompatActivity() {
                 if (restored) "Previous catalog restored."
                 else "No previous catalog is available."
             )
+        }
+
+        binding.btnExportCatalogDiagnostics.setOnClickListener {
+            binding.btnExportCatalogDiagnostics.isEnabled = false
+            thread(name = "nexora-catalog-diagnostics-export") {
+                val file = CatalogDiagnosticsExport.prepare(applicationContext)
+                runOnUiThread {
+                    binding.btnExportCatalogDiagnostics.isEnabled = true
+                    if (file == null) {
+                        Toast.makeText(
+                            this, "Could not prepare catalog diagnostics.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    } else {
+                        try {
+                            val uri = FileProvider.getUriForFile(
+                                this, "$packageName.files", file
+                            )
+                            val intent = Intent(Intent.ACTION_SEND).apply {
+                                type = "application/json"
+                                putExtra(Intent.EXTRA_STREAM, uri)
+                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            }
+                            startActivity(
+                                Intent.createChooser(intent, "Export catalog diagnostics")
+                            )
+                        } catch (e: Exception) {
+                            Toast.makeText(
+                                this, "No app can share the diagnostics file.",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
+                }
+            }
         }
     }
 }

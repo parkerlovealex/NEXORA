@@ -2,4 +2,5 @@
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
     <external-files-path name="profile_downloads" path="Download/" />
     <files-path name="internal_downloads" path="downloads/" />
+    <files-path name="catalog_diagnostics" path="catalog-diagnostics-export/" />
 </paths>

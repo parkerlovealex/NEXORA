@@ -87,7 +87,10 @@ sealed interface CatalogDiscoveryResult {
  */
 object CatalogDiscovery {
 
-    const val RELEASES_ENDPOINT = "https://api.github.com/repos/parkerlovealex/NEXORA/releases/latest"
+    /** The releases endpoint of the compiled-in catalog source; the
+     *  single definition lives in [CatalogSource] so a compile-time
+     *  source override cannot fork away from discovery. */
+    val RELEASES_ENDPOINT: String = CatalogSource.releasesLatestEndpoint
     const val MAX_METADATA_BYTES = 256 * 1024
 
     data class AssetSpec(val role: String, val name: String, val maxBytes: Int)

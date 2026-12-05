@@ -33,6 +33,8 @@ class CatalogRemoteSyncCore(
     private val bundledBaseline: CatalogBaseline? = CATALOG_REMOTE_BUNDLED_BASELINE,
     private val discover: (CatalogHttpFetcher) -> CatalogDiscoveryResult =
         { CatalogDiscovery.discoverCatalogRelease(it) },
+    private val diagnosticsStore: CatalogDiagnosticsStore? = null,
+    private val clock: () -> Long = { System.currentTimeMillis() },
 ) {
     private val started = AtomicBoolean(false)
 
@@ -42,8 +44,15 @@ class CatalogRemoteSyncCore(
 
     fun runOnce(): CatalogCheckStatus {
         if (!started.compareAndSet(false, true)) return lastStatus
+        // Diagnostics observe the check through a fetcher probe and a
+        // post-check recording; both are strictly observational — the
+        // probe passes every response and exception through unchanged,
+        // and a recording failure is contained here so it can never
+        // fault or alter the check it describes.
+        val probe = if (diagnosticsStore != null) CatalogHttpProbe(fetcher) else null
         val status = try {
-            CatalogUpdateChecker(store, slots, fetcher, bundledBaseline, discover).checkNow()
+            CatalogUpdateChecker(store, slots, probe ?: fetcher, bundledBaseline, discover)
+                .checkNow()
         } catch (t: Throwable) {
             // The checker already contains Exceptions; this boundary
             // additionally absorbs Errors so the hook can never fault
@@ -51,6 +60,14 @@ class CatalogRemoteSyncCore(
             CatalogCheckStatus.Error(t.message ?: t.toString())
         }
         lastStatus = status
+        if (diagnosticsStore != null && probe != null) {
+            try {
+                CatalogDiagnosticsRecorder(store, diagnosticsStore, slots, bundledBaseline, clock)
+                    .record(status, probe)
+            } catch (_: Throwable) {
+                // Diagnostics are best-effort only.
+            }
+        }
         return status
     }
 }
@@ -86,14 +103,27 @@ object CatalogRemoteSync {
         }
     }
 
+    /** The persisted diagnostics record for the export action, or
+     *  null when no check has been recorded (or the record cannot be
+     *  read). Read-only; never triggers a check. */
+    fun loadDiagnostics(context: Context): CatalogDiagnosticsState? {
+        return try {
+            CatalogDiagnosticsStore(
+                File(context.applicationContext.filesDir, STORE_DIR_NAME)
+            ).load()
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
     private fun coreFor(context: Context): CatalogRemoteSyncCore {
         core?.let { return it }
         synchronized(this) {
             core?.let { return it }
+            val root = File(context.applicationContext.filesDir, STORE_DIR_NAME)
             val created = CatalogRemoteSyncCore(
-                store = CatalogStore(
-                    File(context.applicationContext.filesDir, STORE_DIR_NAME)
-                ),
+                store = CatalogStore(root),
+                diagnosticsStore = CatalogDiagnosticsStore(root),
             )
             core = created
             return created
