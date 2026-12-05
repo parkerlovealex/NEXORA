@@ -1,7 +1,6 @@
 package com.nexora.browser.util
 
 import java.net.URI
-import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
 import java.util.Locale
 
@@ -136,5 +135,40 @@ object ProxyImporter {
         }
     }
 
-    private fun decode(value: String): String = URLDecoder.decode(value, StandardCharsets.UTF_8.name())
+    private fun decode(value: String): String = percentDecode(value)
+
+    /**
+     * Decodes %XX escapes only (A41). URLDecoder implements form
+     * encoding, where '+' means a space; in URI user information a
+     * literal '+' is a plus sign, so form decoding silently changed
+     * credentials. Invalid or incomplete escapes pass through
+     * literally, preserving passwords that contain a raw '%'.
+     */
+    private fun percentDecode(value: String): String {
+        if ('%' !in value) return value
+        val bytes = mutableListOf<Byte>()
+        val out = StringBuilder(value.length)
+        fun flushBytes() {
+            if (bytes.isNotEmpty()) {
+                out.append(String(bytes.toByteArray(), StandardCharsets.UTF_8))
+                bytes.clear()
+            }
+        }
+        var i = 0
+        while (i < value.length) {
+            val decoded = if (value[i] == '%' && i + 2 < value.length) {
+                value.substring(i + 1, i + 3).toIntOrNull(16)
+            } else null
+            if (decoded != null) {
+                bytes.add(decoded.toByte())
+                i += 3
+            } else {
+                flushBytes()
+                out.append(value[i])
+                i++
+            }
+        }
+        flushBytes()
+        return out.toString()
+    }
 }
