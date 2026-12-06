@@ -792,10 +792,10 @@ function renderUaApps() {
   const verified = templateRecords().filter(x => x.status === "verified");
   const candidateCount = Object.keys(UA_CANDIDATE_FORMATS).length;
   $("uaTemplateSummary").textContent = `${verified.length} verified · ${candidateCount} candidate apps · ${records.length} apps`;
-  const countEl = $("uaSelectedCount");
+  const countEl = $("uaAppSelectedCount");
   if (countEl) {
     const a = state.appSelection.android.length, i2 = state.appSelection.ios.length;
-    countEl.textContent = a + i2 ? `Android ${a} selected · iOS ${i2} selected · Total ${a + i2}` : "";
+    countEl.textContent = `Android ${a} selected · iOS ${i2} selected · Total ${a + i2}`;
   }
   document.querySelectorAll("[data-app-version-mode]").forEach(b => b.classList.toggle("active", b.dataset.appVersionMode === versionSettings(b.dataset.versionOs).mode));
   const q = ($("uaAppSearch")?.value || "").trim().toLowerCase();
@@ -1961,6 +1961,12 @@ function bindEvents() {
   document.querySelectorAll("[data-gen-mode]").forEach(b => b.addEventListener("click", () => setGenMode(b.dataset.genMode)));
   let savedGenMode = "browser";
   try { savedGenMode = localStorage.getItem("nexora-gen-mode") || "browser"; } catch (e) {}
+  try {
+    const savedSel = JSON.parse(localStorage.getItem("nexora-app-selection") || "null");
+    if (savedSel && Array.isArray(savedSel.android) && Array.isArray(savedSel.ios)) {
+      state.appSelection = { android: savedSel.android.filter(id => typeof id === "string"), ios: savedSel.ios.filter(id => typeof id === "string") };
+    }
+  } catch (e) {}
   setGenMode(savedGenMode);
   if (uaRoot) {
     uaRoot.addEventListener("click", event => {
@@ -2042,6 +2048,7 @@ function bindEvents() {
         const list = new Set(selectedAppsFor(appToggle.dataset.appToggle));
         if (list.has(id)) list.delete(id); else list.add(id);
         state.appSelection[appToggle.dataset.appToggle] = [...list];
+        try { localStorage.setItem("nexora-app-selection", JSON.stringify(state.appSelection)); } catch (e) {}
         state.focusedApp = id;
         renderUaApps(); updateUaFlowSummary(); return;
       }
