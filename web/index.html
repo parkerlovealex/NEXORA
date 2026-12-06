@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="./atelier.css?v=20261205-precision">
   <link rel="stylesheet" href="./design-tokens.css?v=20261206-p81">
   <link rel="icon" type="image/svg+xml" href="./icons/nexora.svg">
-  <link rel="stylesheet" href="./workbench-v3.css?v=20261206-p83-1">
+  <link rel="stylesheet" href="./workbench-v3.css?v=20261206-p84-1">
 </head>
 <body>
 <div class="app-shell">
@@ -515,16 +515,12 @@
   <p class="desktop-summary-note">Generated strings are compatibility fixtures. They do not change a real device or browser.</p>
 </div>
 <div class="ua-results-card">
-<div class="results-heading" id="uaResultsHeading"><div><div class="eyebrow">OUTPUT</div><h2>Generated User-Agents</h2><p id="uaResultSubtitle">Your batch will appear here.</p></div><button class="results-edit-setup" id="editConfiguration" type="button">Edit setup</button></div>
+<div class="results-heading" id="uaResultsHeading"><div class="results-heading-copy"><div class="eyebrow">OUTPUT</div><h2>Generated User-Agents</h2><p id="uaResultSubtitle">Your batch will appear here.</p><p class="results-mode-context" id="uaResultsModeContext">Browser profiles</p></div><div class="results-heading-actions"><div class="results-batch-actions hidden" id="resultsBatchActions"><button class="button button-primary copy-all-button" id="copyDataset" type="button">Copy all</button><label class="results-export-control"><span class="visually-hidden">Export format</span><select class="form-control" id="uaExportFormat"><option value="txt">TXT</option><option value="json">JSON</option><option value="csv">CSV</option></select></label><button class="button button-secondary" id="downloadDataset" type="button">Download</button></div><button class="results-edit-setup" id="editConfiguration" type="button">Edit setup</button></div></div>
 <div class="results-summary"><div><span>TOTAL</span><strong id="uaResultTotal">0</strong></div><div><span>ANDROID</span><strong id="uaResultAndroid">0</strong></div><div><span>iOS</span><strong id="uaResultIos">0</strong></div><div><span>WINDOWS</span><strong id="uaResultWindows">0</strong></div><div><span>macOS</span><strong id="uaResultMacos">0</strong></div><div><span>LINUX</span><strong id="uaResultLinux">0</strong></div></div>
 <div class="result-filters" role="group" aria-label="Filter generated profiles"><button class="active" data-result-filter="all" type="button">All</button><button data-result-filter="android" type="button">Android</button><button data-result-filter="ios" type="button">iOS</button><button data-result-filter="windows" type="button">Windows</button><button data-result-filter="macos" type="button">macOS</button><button data-result-filter="apps" type="button">In-app</button><button data-result-filter="linux" type="button">Linux</button></div>
 <div class="ua-results-empty" id="generatorPreview"><div class="empty-orbit"><span>NX</span></div><strong>Ready when you are</strong><p>Choose a platform, device and browser. Generate a batch, edit each string and copy it.</p></div>
 <div class="ua-results-list hidden" id="uaResultsList"></div>
-<div class="ua-result-actions hidden" id="exportActions">
-<button class="button button-primary copy-all-button" id="copyDataset">Copy all User-Agents</button>
-<div class="export-row"><select class="form-control" id="uaExportFormat"><option value="txt">TXT · one UA per line</option><option value="json">JSON · full metadata</option><option value="csv">CSV · spreadsheet</option></select><button class="button button-secondary" id="downloadDataset">Download</button></div>
-<button class="button button-quiet save-set-button" id="saveUaBatch">Save this set on this device</button>
-</div>
+<div class="ua-result-actions hidden" id="exportActions"><button class="button button-quiet save-set-button" id="saveUaBatch">Save this set on this device</button></div>
 <div class="saved-batches"><div class="saved-batches-head"><span>Saved sets</span><small id="savedBatchCount">0 saved</small></div><div class="saved-batches-controls"><select class="form-control" id="uaSavedBatches"><option value="">No saved sets yet</option></select><button class="saved-delete-button hidden" id="deleteSavedBatch" type="button" aria-label="Delete selected saved set" title="Delete selected saved set">×</button></div></div>
 </div>
 </aside><div class="ua-wizard-controls" id="uaWizardControls">
@@ -624,7 +620,7 @@
 </section>
 <div class="toast-region" id="toastRegion" aria-live="polite"></div>
 <script src="./config.js"></script>
-<script src="./app.js?v=20261206-p82-1"></script><script src="./slider-fill.js"></script>
+<script src="./app.js?v=20261206-p84-1"></script><script src="./slider-fill.js"></script>
   <script src="./workbench-v3.js?v=20261205-1" defer></script>
 </body>
 </html>

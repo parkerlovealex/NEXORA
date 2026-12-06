@@ -1500,8 +1500,21 @@ function generateUaBatchInner() {
   return output;
 }
 
+function getFilteredUaRows() {
+  return (state.dataset || []).map((record, index) => ({ record, index })).filter(({ record }) => {
+    if (state.resultFilter === "android") return record.platform === "Android";
+    if (state.resultFilter === "ios") return record.platform === "iOS";
+    if (state.resultFilter === "windows") return record.platform === "Windows";
+    if (state.resultFilter === "macos") return record.platform === "macOS";
+    if (state.resultFilter === "linux") return record.platform === "Linux";
+    if (state.resultFilter === "apps") return Boolean(record.appId);
+    return true;
+  });
+}
+
 function renderUaResultsView() {
   const rows = state.dataset || [];
+  const filtered = getFilteredUaRows();
   $("uaResultTotal").textContent = rows.length;
   $("uaResultAndroid").textContent = rows.filter(x => x.platform === "Android").length;
   $("uaResultIos").textContent = rows.filter(x => x.platform === "iOS").length;
@@ -1512,79 +1525,74 @@ function renderUaResultsView() {
   $("uaResultSubtitle").textContent = rows.length
     ? `${rows.length} generated · ${meta().dataVersion || "local catalog"}${candidateRows ? ` · ${candidateRows} unverified candidate` : ""}${state.duplicatesBlocked ? ` · ${state.duplicatesBlocked} duplicates skipped` : ""}`
     : "Your batch will appear here.";
+  const modeContext = $("uaResultsModeContext");
+  if (modeContext) modeContext.textContent = state.genMode === "social" ? "Social Media · app User-Agent profiles only" : "Browser · browser User-Agent profiles";
   let warnEl = $("uaBatchWarnings");
   if (!warnEl && $("uaResultSubtitle")) {
-    warnEl = document.createElement("div");
-    warnEl.id = "uaBatchWarnings";
-    warnEl.className = "ua-batch-warnings hidden";
-    $("uaResultSubtitle").after(warnEl);
+    warnEl = document.createElement("div"); warnEl.id = "uaBatchWarnings";
+    warnEl.className = "ua-batch-warnings hidden"; $("uaResultSubtitle").after(warnEl);
   }
   if (warnEl) {
     const warns = state.uaWarnings || [];
     warnEl.classList.toggle("hidden", !warns.length);
     warnEl.innerHTML = warns.map(w => `<p>${esc(w)}</p>`).join("");
   }
-  if (!rows.length) {
-    $("generatorPreview").classList.remove("hidden");
-    $("uaResultsList").classList.add("hidden");
-    $("exportActions").classList.add("hidden");
-    return;
-  }
-  $("generatorPreview").classList.add("hidden");
-  $("uaResultsList").classList.remove("hidden");
-  const filtered = rows.map((record,index)=>({record,index})).filter(({record}) => {
-    if (state.resultFilter === "android") return record.platform === "Android";
-    if (state.resultFilter === "ios") return record.platform === "iOS";
-    if (state.resultFilter === "windows") return record.platform === "Windows";
-    if (state.resultFilter === "macos") return record.platform === "macOS";
-    if (state.resultFilter === "linux") return record.platform === "Linux";
-    if (state.resultFilter === "apps") return Boolean(record.appId);
-    return true;
-  });
-  const visible = state.showAllResults ? filtered : filtered.slice(0,30);
-  $("uaResultsList").innerHTML = visible.map(({record:r,index:i}) => {
-    const title = r.appId ? (UA_APP_NAMES[r.appId] || r.appId) : ({chrome:"Chrome",safari:"Safari",firefox:"Firefox",edge:"Edge",opera:"Opera",webview:"Android WebView"}[r.browser] || r.browser);
+  const hasBatch = rows.length > 0;
+  $("generatorPreview").classList.toggle("hidden", hasBatch);
+  $("uaResultsList").classList.toggle("hidden", !hasBatch);
+  $("exportActions").classList.toggle("hidden", !hasBatch);
+  $("resultsBatchActions")?.classList.toggle("hidden", !hasBatch || !filtered.length);
+  const copyAllButton = $("copyDataset");
+  if (copyAllButton) copyAllButton.textContent = state.resultFilter === "all" ? `Copy all (${filtered.length})` : `Copy filtered (${filtered.length})`;
+  const downloadButton = $("downloadDataset");
+  if (downloadButton) downloadButton.setAttribute("aria-label", state.resultFilter === "all" ? `Download all ${filtered.length} results` : `Download ${filtered.length} filtered results`);
+  if (!hasBatch) return;
+
+  const visible = state.showAllResults ? filtered : filtered.slice(0, 30);
+  $("uaResultsList").innerHTML = visible.map(({ record: r, index: i }) => {
+    const title = r.appId ? (UA_APP_NAMES[r.appId] || r.appId) : ({ chrome:"Chrome", safari:"Safari", firefox:"Firefox", edge:"Edge", opera:"Opera", webview:"Android WebView" }[r.browser] || r.browser);
     const iconKey = r.appId || r.browser;
     const platformLogo = r.platform === "Android" ? brandLogo("android","Android","result-platform-logo")
       : r.platform === "iOS" ? brandLogo("apple","Apple","result-platform-logo")
       : r.platform === "Windows" ? brandLogo("windows","Windows","result-platform-logo")
-      : r.platform === "Linux" ? brandLogo("linux","Linux","result-platform-logo")
-      : brandLogo("macos","macOS","result-platform-logo");
+      : r.platform === "Linux" ? brandLogo("linux","Linux","result-platform-logo") : brandLogo("macos","macOS","result-platform-logo");
     const tileLogo = r.platform === "Windows" ? brandLogo("windows","Windows","result-brand-logo")
       : (r.platform !== "Android" && r.platform !== "iOS" && r.platform !== "Linux") ? brandLogo("macos","macOS","result-brand-logo")
       : brandLogo(brandKey(r.brand), r.brand || title, "result-brand-logo");
-    const osLabel = r.osReleaseName || r.osVersion;
+    const osLabel = r.osReleaseName || r.osVersion || "OS version not recorded";
     const buildLabel = r.osBuild ? ` · OS build ${esc(r.osBuild)}${r.osBuildChannel ? ` (${esc(r.osBuildChannel)})` : ""}` : r.buildId ? ` · device build ${esc(r.buildId)}` : "";
     const versionLine = r.appId
       ? `App ${esc(r.appVersion || "—")}${r.appBuild ? ` · build ${esc(r.appBuild)}` : ""}`
       : `${esc(r.browserVersion || "Version not recorded")}${r.browserVersionToken && r.browserVersionToken !== r.browserVersion ? ` · UA token ${esc(r.browserVersionToken)}` : ""}`;
-    const sourceLabel = r.sourceType === "verified-app-template" ? "Verified template" : r.sourceType === "candidate-app-template" ? "Candidate template — unverified" : r.browserVersionSource === "desktop-catalog" ? "Desktop version catalog" : r.browserVersionSource === "manual" ? "Manual browser version" : "Browser template";
-    return `<article class="ua-result-item">
+    const isCandidate = r.templateStatus === "candidate" || r.sourceType === "candidate-app-template";
+    const statusLabel = isCandidate ? "UNVERIFIED CANDIDATE" : r.sourceType === "verified-app-template" ? "VERIFIED TEMPLATE" : "BROWSER PROFILE";
+    const identity = r.appId ? title : (r.deviceModel || r.brand || title);
+    const provenance = r.appId ? `${title} · ${r.platform} app profile` : `${r.platform} · ${title}`;
+    const detailText = [r.sourceType, r.templateId, r.templateFormat, r.formatPreview].filter(Boolean).map(esc).join(" · ") || "No additional template details recorded.";
+    const lines = Math.max(3, Math.min(12, String(r.userAgent || "").split(/(?<=\\s)/).length));
+    return `<article class="ua-result-item ${isCandidate ? "is-candidate" : "is-standard"}">
       <div class="ua-result-head">
         ${tileLogo}
-        <div class="ua-result-title"><strong>${esc(r.brand || "")} ${esc(r.deviceModel)}</strong><small>${platformLogo}<span>${esc(r.platform)} · OS ${esc(osLabel)}${buildLabel}</span></small></div>
-        <button class="copy-one" type="button" data-copy-ua="${i}" aria-label="Copy User-Agent ${i+1}">Copy</button>
+        <div class="ua-result-title"><h3>${esc(identity)}</h3><small>${platformLogo}<span>${esc(provenance)} · OS ${esc(osLabel)}${buildLabel}</span></small></div>
+        <button class="copy-one" type="button" data-copy-ua="${i}" aria-label="Copy ${esc(identity)} User-Agent">Copy</button>
       </div>
       <div class="ua-result-meta">${brandLogo(iconKey, title, "result-sub-logo")}<span><b>${esc(title)}</b> · ${versionLine}</span></div>
-      <textarea class="ua-result-string ua-result-editor" data-edit-ua="${i}" aria-label="Edit generated User-Agent ${i+1}" spellcheck="false">${esc(r.userAgent)}</textarea>
-      <div class="ua-result-foot"><span>${esc(r.modelIdentifier || r.osFamily || "")}</span><span>${esc(sourceLabel)}</span><span class="ua-result-provenance">${r.modified ? '<span class="ua-modified-chip">Modified</span>' : r.templateStatus === "candidate" ? '<span class="ua-candidate-chip">UNVERIFIED CANDIDATE</span>' : '<span class="ua-original-chip">Generated</span>'}<button class="ua-reset-record ${r.modified ? "" : "hidden"}" type="button" data-reset-ua="${i}">Restore original</button></span></div>
+      <div class="ua-result-status ${isCandidate ? "candidate" : "verified"}">${statusLabel}</div>
+      <textarea rows="${lines}" class="ua-result-string ua-result-editor" data-edit-ua="${i}" aria-label="Edit ${esc(identity)} User-Agent" spellcheck="false">${esc(r.userAgent)}</textarea>
+      <details class="ua-result-details"><summary>Template details</summary><p>${detailText}</p></details>
+      <div class="ua-result-foot"><span>${esc(r.modelIdentifier || r.osFamily || "")}</span><span>${r.modified ? '<span class="ua-modified-chip">Modified</span>' : ""}<button class="ua-reset-record ${r.modified ? "" : "hidden"}" type="button" data-reset-ua="${i}">Restore original</button></span></div>
     </article>`;
   }).join("") || '<div class="device-list-empty">No results match this filter.</div>';
-  if (filtered.length > visible.length) {
-    $("uaResultsList").insertAdjacentHTML("beforeend", `<button class="show-more-results" type="button" data-show-all-results>Show all ${filtered.length} results</button>`);
-  } else if (state.showAllResults && filtered.length > 30) {
-    $("uaResultsList").insertAdjacentHTML("beforeend", `<button class="show-more-results" type="button" data-show-all-results>Show first 30</button>`);
-  }
+  if (filtered.length > visible.length) $("uaResultsList").insertAdjacentHTML("beforeend", `<button class="show-more-results" type="button" data-show-all-results>Show all ${filtered.length} results</button>`);
+  else if (state.showAllResults && filtered.length > 30) $("uaResultsList").insertAdjacentHTML("beforeend", `<button class="show-more-results" type="button" data-show-all-results>Show first 30</button>`);
   document.querySelectorAll("[data-result-filter]").forEach(button => {
     const active = button.dataset.resultFilter === state.resultFilter;
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-pressed", String(active));
+    button.classList.toggle("active", active); button.setAttribute("aria-pressed", String(active));
   });
-  $("exportActions").classList.remove("hidden");
   setText("uaDataVersion", meta().dataVersion || "Unversioned");
-  wireLogoFallbacks();
-  updateUaFlowUi();
+  wireLogoFallbacks(); updateUaFlowUi();
 }
+
 function playUiSound(kind = "tap") {
   if (!$("uaSound")?.checked) return;
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1620,7 +1628,7 @@ function downloadText(name, content, type = "text/plain;charset=utf-8") {
 }
 
 function csvValue(value) { const text = typeof value === "object" ? JSON.stringify(value) : String(value ?? ""); return `"${text.replace(/"/g, '""')}"`; }
-function exportDataset() { if (!state.dataset.length) return; const format = $("uaExportFormat").value; if (format === "json") downloadText("nexora-user-agents.json", JSON.stringify({meta:{dataVersion:meta().dataVersion,generatedAt:new Date().toISOString(),count:state.dataset.length},records:state.dataset},null,2), "application/json"); else if (format === "csv") { const keys=Object.keys(state.dataset[0]); const csv=[keys.map(csvValue).join(","),...state.dataset.map(row=>keys.map(key=>csvValue(row[key])).join(","))].join("\n"); downloadText("nexora-user-agents.csv",csv,"text/csv;charset=utf-8"); } else downloadText("nexora-user-agents.txt",state.dataset.map(row=>row.userAgent).join("\n"),"text/plain;charset=utf-8"); }
+function exportDataset() { const records = getFilteredUaRows().map(x => x.record); if (!records.length) return; const filtered = state.resultFilter !== "all"; const suffix = filtered ? `-${state.resultFilter}` : ""; const format = $("uaExportFormat").value; if (format === "json") downloadText(`nexora-user-agents${suffix}.json`, JSON.stringify({meta:{dataVersion:meta().dataVersion,generatedAt:new Date().toISOString(),count:records.length,filter:state.resultFilter},records},null,2), "application/json"); else if (format === "csv") { const keys=Object.keys(records[0]); const csv=[keys.map(csvValue).join(","),...records.map(row=>keys.map(key=>csvValue(row[key])).join(","))].join("\n"); downloadText(`nexora-user-agents${suffix}.csv`,csv,"text/csv;charset=utf-8"); } else downloadText(`nexora-user-agents${suffix}.txt`,records.map(row=>row.userAgent).join("\n"),"text/plain;charset=utf-8"); }
 
 function showToast(message, type = "") {
   const toast = document.createElement("div"); toast.className = `toast ${type}`; toast.textContent = message;
@@ -2094,7 +2102,7 @@ function bindEvents() {
       const copy = event.target.closest("[data-copy-ua]");
       if (copy) {
         const record = state.dataset[Number(copy.dataset.copyUa)];
-        if (record) navigator.clipboard.writeText(record.userAgent).then(() => { showToast("User-Agent copied."); playUiSound("success"); }, () => showToast("Clipboard unavailable.", "error"));
+        if (record) navigator.clipboard.writeText(record.userAgent).then(() => { showToast(`${record.appId ? (UA_APP_NAMES[record.appId] || record.appId) : (record.deviceModel || record.browser)} copied.`); playUiSound("success"); }, () => showToast("Clipboard unavailable.", "error"));
       }
     });
   }
@@ -2127,7 +2135,7 @@ function bindEvents() {
   });
   $("downloadDataset")?.addEventListener("click", exportDataset);
   $("copyDataset")?.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(state.dataset.map(x => x.userAgent).join("\n")); showToast("All User-Agents copied."); playUiSound("success"); }
+    try { const records = getFilteredUaRows().map(x => x.record); await navigator.clipboard.writeText(records.map(x => x.userAgent).join("\n")); showToast(`${records.length} ${state.resultFilter === "all" ? "User-Agents" : `${state.resultFilter} results`} copied.`); playUiSound("success"); }
     catch { showToast("Clipboard access is unavailable in this browser.", "error"); }
   });
   $("saveUaBatch")?.addEventListener("click", () => {
