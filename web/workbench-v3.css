@@ -234,3 +234,7 @@ body{overflow:hidden;background:var(--nx-bg);font-family:system-ui,-apple-system
 /* P6 fix: the status chip in the details strip must size to its text — an older
    card-era rule set it to a full-width flex row, which overflowed the page. */
 .drawer-details-head .app-template-status { flex: none !important; width: auto !important; max-width: 55% !important; text-align: right; }
+/* Skipped-app warnings stay visible above the results until the next batch. */
+.ua-batch-warnings { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--nx-line); border-left: 3px solid var(--nx-copper); border-radius: 8px; background: var(--nx-panel-2); }
+.ua-batch-warnings p { margin: 2px 0; font-size: 11px; line-height: 1.5; color: var(--nx-text); }
+.drawer-preview-note { margin-top: 8px; font-size: 11px; line-height: 1.5; color: var(--nx-copper); }

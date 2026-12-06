@@ -835,6 +835,8 @@ function renderAppDetails() {
     const entries = Object.entries(UA_CANDIDATE_FORMATS[id]).filter(([k]) => k.toLowerCase().startsWith(prefix));
     formats = entries.map(([k, pattern]) => `<div class="candidate-format"><strong>${candidateFormLabel(k)}</strong><pre>${esc(pattern)}</pre></div>`).join("") || '<p class="drawer-nofmt">No format for this platform.</p>';
   }
+  const probeReason = !info.verified && candidateFormsFor(id, state.drawerOs).length ? probeCandidateApp(id, state.drawerOs) : null;
+  const probeLine = probeReason ? `<p class="drawer-preview-note">Preview only on ${state.drawerOs === "android" ? "Android" : "iOS"} — the catalog cannot complete this app's values yet (${esc(probeReason)}). Selecting it will not generate an app User-Agent.</p>` : "";
   let pairList = "";
   if (mode === "select" && Array.isArray(app.versions) && app.versions.length) {
     const active = pick || current;
@@ -843,12 +845,22 @@ function renderAppDetails() {
   host.innerHTML = `
     <div class="drawer-details-head">${brandLogo(id, label, "app-logo")}<span class="drawer-details-name">${esc(label)}</span><span class="app-template-status ${info.kind === "verified" ? "ready" : info.kind}">${info.status}</span></div>
     <div class="drawer-details-meta">${pairLine}</div>
+    ${probeLine}
     <div class="drawer-details-os">${osLine}</div>
     ${pairList}
     ${formats ? `<div class="candidate-format-list">${formats}</div>` : ""}
     ${info.candidate ? '<p class="drawer-note-sm">Unverified candidate format — not observed traffic. Generated strings from candidate formats are marked UNVERIFIED CANDIDATE.</p>' : ""}`;
 }
 let activeAppPairs = null;
+function probeCandidateApp(appId, platform) {
+  try {
+    const schedule = deviceSchedule(platform, 1, "random");
+    const device = schedule && schedule[0];
+    if (!device) return null;
+    buildCandidateAppUa(appId, platform, device, chooseOsVersion(device, platform));
+    return null;
+  } catch (e) { return e.message || "unresolved values"; }
+}
 function computeActiveAppPairs(platform) {
   const map = {};
   if (!$("uaIncludeApps")?.checked) return map;
@@ -874,7 +886,7 @@ function setAppsMode(on) {
   const panel = $("uaInAppPanel");
   const toggle = $("uaIncludeApps");
   const section = toggle?.closest("section");
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const token = ++appsModeAnimToken;
   const blocks = section ? [...section.querySelectorAll(".browser-platform-block")] : [];
   if (on) {
@@ -1452,6 +1464,18 @@ function renderUaResultsView() {
   $("uaResultSubtitle").textContent = rows.length
     ? `${rows.length} generated · ${meta().dataVersion || "local catalog"}${candidateRows ? ` · ${candidateRows} unverified candidate` : ""}${state.duplicatesBlocked ? ` · ${state.duplicatesBlocked} duplicates skipped` : ""}`
     : "Your batch will appear here.";
+  let warnEl = $("uaBatchWarnings");
+  if (!warnEl && $("uaResultSubtitle")) {
+    warnEl = document.createElement("div");
+    warnEl.id = "uaBatchWarnings";
+    warnEl.className = "ua-batch-warnings hidden";
+    $("uaResultSubtitle").after(warnEl);
+  }
+  if (warnEl) {
+    const warns = state.uaWarnings || [];
+    warnEl.classList.toggle("hidden", !warns.length);
+    warnEl.innerHTML = warns.map(w => `<p>${esc(w)}</p>`).join("");
+  }
   if (!rows.length) {
     $("generatorPreview").classList.remove("hidden");
     $("uaResultsList").classList.add("hidden");
