@@ -2775,3 +2775,36 @@ body.theme-light #uaBatchWarnings .ua-warning-tier { color: #6B4E00 !important; 
   object-fit: contain !important;
   opacity: .78 !important;
 }
+
+
+/* P13.7 correction round 2 — keep result-card brand-logo wrappers compact.
+   P12's broad metadata-child flex rule must not turn these icon spans into
+   full-row banners. Image dimensions remain governed by their existing rules. */
+#uaGenerator .ua-results-column .ua-result-item .ua-result-title small > span.brand-logo.result-platform-logo {
+  display: inline-grid !important;
+  place-items: center !important;
+  flex: 0 0 13px !important;
+  width: 13px !important;
+  min-width: 13px !important;
+  max-width: 13px !important;
+  height: 13px !important;
+  min-height: 13px !important;
+  max-height: 13px !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+#uaGenerator .ua-results-column .ua-result-item .ua-result-meta > span.brand-logo.result-sub-logo {
+  display: inline-grid !important;
+  place-items: center !important;
+  flex: 0 0 20px !important;
+  width: 20px !important;
+  min-width: 20px !important;
+  max-width: 20px !important;
+  height: 20px !important;
+  min-height: 20px !important;
+  max-height: 20px !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
