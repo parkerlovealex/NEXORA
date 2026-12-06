@@ -231,3 +231,6 @@ body{overflow:hidden;background:var(--nx-bg);font-family:system-ui,-apple-system
   .drawer-seg-wide { display: flex; width: 100%; margin-right: 0; }
   .drawer-seg-wide button { flex: 1; white-space: nowrap; padding: 7px 4px; font-size: 11px; }
 }
+/* P6 fix: the status chip in the details strip must size to its text — an older
+   card-era rule set it to a full-width flex row, which overflowed the page. */
+.drawer-details-head .app-template-status { flex: none !important; width: auto !important; max-width: 55% !important; text-align: right; }
