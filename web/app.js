@@ -2298,25 +2298,20 @@ async function init() {
     await loadData();
     await verifyAdmin();
     syncUaExperience();
-    // P8.5 correction: preserve the production first-load batch. The default
-    // configuration is generated locally through the same app.js path used by
-    // the Generate action; no alternate generator or altered settings.
-    const actionStatus = $("generateActionStatus");
-    if (actionStatus) { actionStatus.textContent = "Ready — Generate is available."; actionStatus.dataset.state = "idle"; }
-    state.dataset = generateUaBatch().map(record => ({ ...record, originalUserAgent: record.userAgent, modified: false }));
-    state.resultsDisplayMode = state.genMode; state._resultsMode = state.genMode;
+    // P11.1: page load prepares the selected mode's empty results state only.
+    // A batch is created exclusively by the user's Generate action.
+    state.dataset = [];
+    state.uaWarnings = [];
+    state.duplicatesBlocked = 0;
+    state.resultsDisplayMode = state.genMode;
+    state._resultsMode = state.genMode;
     state.resultFilter = "all";
     state.showAllResults = false;
+    state.modeResults[state.genMode] = null;
     renderDatasetPreview();
-    state.modeResults[state.genMode] = {
-      dataset: state.dataset, uaWarnings: state.uaWarnings || [], duplicatesBlocked: state.duplicatesBlocked || 0,
-      resultFilter: state.resultFilter || "all", showAllResults: Boolean(state.showAllResults)
-    };
-    if (actionStatus && state.dataset.length) {
-      actionStatus.textContent = `${state.dataset.length} results generated successfully.`;
-      actionStatus.dataset.state = "complete";
-    }
-    $("generateButton")?.classList.toggle("is-complete", state.dataset.length > 0);
+    const actionStatus = $("generateActionStatus");
+    if (actionStatus) { actionStatus.textContent = "Ready — Generate is available."; actionStatus.dataset.state = "idle"; }
+    $("generateButton")?.classList.remove("is-complete", "is-blocked", "is-loading");
     wireLogoFallbacks();
   } catch (error) {
     showAppFatal(error);

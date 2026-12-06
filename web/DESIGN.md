@@ -238,3 +238,8 @@ Dark semantic contrast after neutralization: verified green `#4ADE80` on raised 
 - P11 is a results presentation/state-ownership change only. `generateUaBatch()` and its eligibility, capacity, allocation, version resolution, status and counting rules are unchanged.
 - On phones, Copy all occupies a full row above the format/Download row. The injected action bar suppresses its Copy all control while the results heading (which owns the in-flow Copy all action) intersects the viewport. Generate's existing visibility rule is unchanged.
 - Result textareas auto-size to their full content on render and edit; resize handles are removed. Metadata wraps at whitespace boundaries and does not split a token. The phone summary is a compact one-row set of equal-width count cells.
+
+
+## P11.1 — Explicit generation (2026-12-06)
+
+A fresh page load does not generate a User-Agent batch. After catalog initialization, the application restores the persisted Browser or Social Media mode, initializes that mode's result dataset as empty, resets its result filter and warning counters, renders the mode-specific empty state, and sets the generation status to `Ready — Generate is available.` with state `idle`. The Generate button and sticky-bar Generate action are the only paths that create a batch. Per-mode result ownership and within-session restoration remain unchanged.
