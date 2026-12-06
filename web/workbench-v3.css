@@ -953,3 +953,59 @@ body:not(.theme-light) #uaGenerator .ua-platform-card > small { color: var(--nx-
     white-space: nowrap !important;
   }
 }
+
+
+/* ===== P11 — app-clean results experience ===== */
+#uaGenerator .results-edit-setup {
+  min-height:44px !important; padding:0 14px !important;
+  color:var(--nx-accent-text) !important;
+  background:color-mix(in srgb,var(--nx-accent) 13%,var(--nx-panel)) !important;
+  border:1px solid color-mix(in srgb,var(--nx-accent) 42%,var(--nx-line)) !important;
+  border-radius:9px !important; font-weight:750 !important; white-space:nowrap !important;
+}
+#uaGenerator .results-edit-setup:hover { border-color:var(--nx-accent) !important; }
+#uaGenerator button { white-space:nowrap; }
+#uaGenerator .ua-result-title small,
+#uaGenerator .ua-result-title small > span,
+#uaGenerator .ua-result-meta,
+#uaGenerator .ua-result-meta > span { overflow-wrap:normal !important; word-break:normal !important; hyphens:none !important; }
+#uaGenerator .ua-result-title small > span,
+#uaGenerator .ua-result-meta > span { min-width:0; }
+#uaGenerator .ua-result-string {
+  height:auto !important; min-height:72px !important; max-height:none !important;
+  overflow:hidden !important; resize:none !important; field-sizing:content;
+  white-space:pre-wrap !important; overflow-wrap:anywhere !important;
+}
+#uaGenerator .ua-result-item .ua-result-string { display:block; }
+@media (max-width:640px) {
+  #uaGenerator .results-batch-actions {
+    display:grid !important; grid-template-columns:minmax(0,1fr) auto !important;
+    grid-template-areas:"copy copy" "format download"; width:100% !important; gap:8px !important;
+  }
+  #uaGenerator .results-batch-actions .copy-all-button { grid-area:copy; width:100% !important; min-height:46px !important; }
+  #uaGenerator .results-batch-actions .results-export-control { grid-area:format; width:100%; }
+  #uaGenerator .results-batch-actions .results-export-control .form-control { width:100% !important; min-width:0 !important; }
+  #uaGenerator .results-batch-actions #downloadDataset { grid-area:download; min-width:104px; min-height:46px !important; }
+  #uaGenerator .results-summary {
+    display:grid !important; grid-template-columns:repeat(6,minmax(0,1fr)) !important;
+    gap:4px !important; margin:8px 0 10px !important; padding:6px !important;
+    border:1px solid var(--nx-line) !important; border-radius:9px !important;
+    background:var(--nx-panel) !important;
+  }
+  #uaGenerator.mode-social .results-summary { grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+  #uaGenerator .results-summary > div {
+    min-width:0 !important; padding:2px 3px !important; gap:1px !important;
+    border:0 !important; background:transparent !important; text-align:center !important;
+  }
+  #uaGenerator .results-summary span { font-size:8px !important; line-height:1.1 !important; letter-spacing:.035em !important; }
+  #uaGenerator .results-summary strong { font-size:13px !important; line-height:1.15 !important; }
+  #uaGenerator .ua-result-string { min-height:72px !important; max-height:none !important; font-size:11px !important; }
+}
+@media (max-width:640px) {
+  .workbench-mobile-actions button { white-space:nowrap !important; }
+}
+
+/* P11 correction: mode-owned empty states must suppress result containers.
+   These ID-scoped selectors intentionally outrank the layout display rules above. */
+#uaGenerator #uaResultsList.hidden { display: none !important; }
+#uaGenerator #resultsBatchActions.hidden { display: none !important; }

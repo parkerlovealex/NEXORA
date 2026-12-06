@@ -14,7 +14,7 @@ const APP_NAMES = {
 const state = {
   data: null, devices: [], desktopCatalog: null, desktopCatalogError: "", browserVersionCatalog: null, browserVersionCatalogError: "", apiOnline: false, apiError: "", token: safeSessionGet("nexora_admin_token") || "",
   isAdmin: false, dataset: [], appFilter: "all", uaTemplates: null, uaTemplateError: "",
-  uaResults: [], selectedDevices: { android: [], ios: [] }, customQuantities: {}, appSelection: { android: [], ios: [] }, platformMode: "android", appMode: false, genMode: "browser", drawerOs: "android", focusedApp: "facebook", appVersionSettings: { android: { mode: "latest", picks: {} }, ios: { mode: "latest", picks: {} } }, resultFilter: "all", showAllResults: false, duplicatesBlocked: 0,
+  uaResults: [], modeResults: { browser: null, social: null }, resultsDisplayMode: "browser", _resultsMode: null, uaWarnings: [], selectedDevices: { android: [], ios: [] }, customQuantities: {}, appSelection: { android: [], ios: [] }, platformMode: "android", appMode: false, genMode: "browser", drawerOs: "android", focusedApp: "facebook", appVersionSettings: { android: { mode: "latest", picks: {} }, ios: { mode: "latest", picks: {} } }, resultFilter: "all", showAllResults: false, duplicatesBlocked: 0,
   deviceTab: "android", adminOverview: null, adminSources: [], adminRuns: [], adminAudit: []
 };
 let uaFlowStep = "target";
@@ -1514,6 +1514,14 @@ function getFilteredUaRows() {
   });
 }
 
+function fitUaResultEditors(root = $("uaResultsList")) {
+  if (!root) return;
+  root.querySelectorAll(".ua-result-editor").forEach(editor => {
+    editor.style.height = "auto";
+    editor.style.height = `${Math.max(editor.scrollHeight, 72)}px`;
+  });
+}
+
 function renderUaResultsView() {
   const rows = state.dataset || [];
   const filtered = getFilteredUaRows();
@@ -1533,7 +1541,8 @@ function renderUaResultsView() {
     ? `${rows.length} generated · ${meta().dataVersion || "local catalog"}${candidateRows ? ` · ${candidateRows} unverified candidate` : ""}${state.duplicatesBlocked ? ` · ${state.duplicatesBlocked} duplicates skipped` : ""}${skippedCount ? ` · ${skippedCount} skipped` : ""}`
     : "Your batch will appear here.";
   const modeContext = $("uaResultsModeContext");
-  if (modeContext) modeContext.textContent = state.genMode === "social" ? "Social Media · app User-Agent profiles only" : "Browser · browser User-Agent profiles";
+  const shownMode = state.resultsDisplayMode || state.genMode;
+  if (modeContext) modeContext.textContent = shownMode === "social" ? "Social Media · app User-Agent profiles only" : "Browser · browser User-Agent profiles";
   let warnEl = $("uaBatchWarnings");
   if (!warnEl && $("uaResultSubtitle")) {
     warnEl = document.createElement("div"); warnEl.id = "uaBatchWarnings";
@@ -1547,6 +1556,10 @@ function renderUaResultsView() {
     warnEl.innerHTML = warns.map(w => `<p class="ua-skipped-item"><span class="ua-warning-tier">SKIPPED</span><span>${esc(w)}</span></p>`).join("");
   }
   const hasBatch = rows.length > 0;
+  const emptyTitle = $("generatorPreview")?.querySelector("strong");
+  const emptyCopy = $("generatorPreview")?.querySelector("p");
+  if (emptyTitle) emptyTitle.textContent = `No ${shownMode === "social" ? "Social Media" : "Browser"} batch yet`;
+  if (emptyCopy) emptyCopy.textContent = "Generate to create this mode's results.";
   $("generatorPreview").classList.toggle("hidden", hasBatch);
   $("uaResultsList").classList.toggle("hidden", !hasBatch);
   $("exportActions").classList.toggle("hidden", !hasBatch);
@@ -1589,11 +1602,12 @@ function renderUaResultsView() {
       </div>
       <div class="ua-result-meta">${brandLogo(iconKey, title, "result-sub-logo")}<span><b>${esc(title)}</b> · ${versionLine}</span></div>
       <div class="ua-result-status ${statusClass}">${statusLabel}</div>
-      <textarea rows="${lines}" class="ua-result-string ua-result-editor" data-edit-ua="${i}" aria-label="Edit ${esc(identity)} User-Agent" spellcheck="false">${esc(r.userAgent)}</textarea>
+      <textarea rows="1" class="ua-result-string ua-result-editor" data-edit-ua="${i}" aria-label="Edit ${esc(identity)} User-Agent" spellcheck="false">${esc(r.userAgent)}</textarea>
       <details class="ua-result-details"><summary>Template details</summary><p>${detailText}</p></details>
       <div class="ua-result-foot"><span>${esc(r.modelIdentifier || r.osFamily || "")}</span><span>${r.modified ? '<span class="ua-modified-chip">Modified</span>' : ""}<button class="ua-reset-record ${r.modified ? "" : "hidden"}" type="button" data-reset-ua="${i}">Restore original</button></span></div>
     </article>`;
   }).join("") || `<div class="ua-filter-empty" role="status"><strong>No results match this filter.</strong><span>Try another result category or return to all results.</span><button type="button" class="ua-filter-reset" data-reset-result-filter>Show all results</button></div>`;
+  fitUaResultEditors();
   if (filtered.length > visible.length) $("uaResultsList").insertAdjacentHTML("beforeend", `<button class="show-more-results" type="button" data-show-all-results>Show all ${filtered.length} results</button>`);
   else if (state.showAllResults && filtered.length > 30) $("uaResultsList").insertAdjacentHTML("beforeend", `<button class="show-more-results" type="button" data-show-all-results>Show first 30</button>`);
   document.querySelectorAll("[data-result-filter]").forEach(button => {
@@ -1967,8 +1981,42 @@ function bindEvents() {
   $("appVersionForm")?.addEventListener("submit", saveAppVersion);
 
   const uaRoot = $("uaGenerator");
+  function saveActiveModeResults() {
+    // resultsDisplayMode is the authoritative owner of the currently visible
+    // batch; do not let a stale transition marker save it under the next mode.
+    const key = state.resultsDisplayMode;
+    if (key !== "browser" && key !== "social") return;
+    state.modeResults[key] = {
+      dataset: state.dataset || [], uaWarnings: state.uaWarnings || [],
+      duplicatesBlocked: state.duplicatesBlocked || 0,
+      resultFilter: state.resultFilter || "all", showAllResults: Boolean(state.showAllResults)
+    };
+  }
+  function restoreModeResults(mode) {
+    const saved = state.modeResults[mode];
+    // A mode with no saved batch owns an explicit empty result state. Never
+    // inherit the currently displayed dataset from the mode being left.
+    if (!saved || !Array.isArray(saved.dataset)) {
+      state.dataset = [];
+      state.uaWarnings = [];
+      state.duplicatesBlocked = 0;
+      state.resultFilter = "all";
+      state.showAllResults = false;
+    } else {
+      state.dataset = saved.dataset;
+      state.uaWarnings = Array.isArray(saved.uaWarnings) ? saved.uaWarnings : [];
+      state.duplicatesBlocked = Number(saved.duplicatesBlocked) || 0;
+      state.resultFilter = saved.resultFilter || "all";
+      state.showAllResults = Boolean(saved.showAllResults);
+    }
+    state.resultsDisplayMode = mode;
+    state._resultsMode = mode;
+  }
   function setGenMode(mode) {
-    state.genMode = mode === "social" ? "social" : "browser";
+    const nextMode = mode === "social" ? "social" : "browser";
+    if (state._resultsMode) saveActiveModeResults();
+    state.genMode = nextMode;
+    restoreModeResults(nextMode);
     try { localStorage.setItem("nexora-gen-mode", state.genMode); } catch (e) {}
     document.querySelectorAll("[data-gen-mode]").forEach(b => b.classList.toggle("active", b.dataset.genMode === state.genMode));
     if (uaRoot) { uaRoot.classList.toggle("mode-social", state.genMode === "social"); uaRoot.classList.toggle("mode-browser", state.genMode !== "social"); }
@@ -1990,7 +2038,7 @@ function bindEvents() {
     if (state.genMode !== "social" && state.resultFilter === "apps") state.resultFilter = "all";
     document.querySelectorAll("[data-result-filter]").forEach(b => b.classList.toggle("active", b.dataset.resultFilter === state.resultFilter));
     if (state.genMode === "social") renderUaApps();
-    if (state.dataset && state.dataset.length) renderUaResultsView();
+    renderUaResultsView();
     updateUaFlowSummary();
   }
   document.querySelectorAll("[data-gen-mode]").forEach(b => b.addEventListener("click", () => setGenMode(b.dataset.genMode)));
@@ -2040,6 +2088,7 @@ function bindEvents() {
       const rangePlatform = ["android","ios","windows","macos","linux"].find(platform => t.id === `ua${platform[0].toUpperCase()+platform.slice(1)}Range`);
       if (rangePlatform) { $(`ua${rangePlatform[0].toUpperCase()+rangePlatform.slice(1)}Qty`).value = t.value; syncPlatformModeFromQuantities(); updateUaTotals(); }
       if (t.hasAttribute("data-edit-ua")) {
+        t.style.height = "auto"; t.style.height = `${Math.max(t.scrollHeight, 72)}px`;
         const record = state.dataset[Number(t.dataset.editUa)];
         if (record) {
           if (!Object.prototype.hasOwnProperty.call(record, "originalUserAgent")) record.originalUserAgent = record.userAgent;
@@ -2153,8 +2202,10 @@ function bindEvents() {
     try {
       await new Promise(resolve => requestAnimationFrame(() => resolve()));
       state.dataset = generateUaBatch().map(record => ({ ...record, originalUserAgent: record.userAgent, modified: false }));
+      state.resultsDisplayMode = state.genMode; state._resultsMode = state.genMode;
       state.resultFilter = "all"; state.showAllResults = false;
       renderDatasetPreview();
+      saveActiveModeResults();
       if (!state.dataset.length) showToast("No unique User-Agent strings matched this configuration.", "error");
       else {
         const requested = ["android","ios","windows","macos","linux"].reduce((sum, platform) => sum + (Number($(`ua${platform[0].toUpperCase()+platform.slice(1)}Qty`).value) || 0), 0);
@@ -2204,7 +2255,7 @@ function bindEvents() {
     const batch = batches.find(x => x.id === id);
     if (batch) {
       state.dataset = (batch.records || []).map(record => ({ ...record, originalUserAgent: record.originalUserAgent || record.userAgent, modified: Boolean(record.modified) }));
-      state.duplicatesBlocked = 0; state.resultFilter = "all"; renderDatasetPreview();
+      state.duplicatesBlocked = 0; state.resultFilter = "all"; state.resultsDisplayMode = state.genMode; state._resultsMode = state.genMode; renderDatasetPreview(); saveActiveModeResults();
       $("deleteSavedBatch")?.classList.remove("hidden");
       setUaFlowStep("results", { scroll: false });
       requestAnimationFrame(() => $("uaResultsHeading")?.scrollIntoView({ behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
@@ -2253,9 +2304,14 @@ async function init() {
     const actionStatus = $("generateActionStatus");
     if (actionStatus) { actionStatus.textContent = "Ready — Generate is available."; actionStatus.dataset.state = "idle"; }
     state.dataset = generateUaBatch().map(record => ({ ...record, originalUserAgent: record.userAgent, modified: false }));
+    state.resultsDisplayMode = state.genMode; state._resultsMode = state.genMode;
     state.resultFilter = "all";
     state.showAllResults = false;
     renderDatasetPreview();
+    state.modeResults[state.genMode] = {
+      dataset: state.dataset, uaWarnings: state.uaWarnings || [], duplicatesBlocked: state.duplicatesBlocked || 0,
+      resultFilter: state.resultFilter || "all", showAllResults: Boolean(state.showAllResults)
+    };
     if (actionStatus && state.dataset.length) {
       actionStatus.textContent = `${state.dataset.length} results generated successfully.`;
       actionStatus.dataset.state = "complete";
