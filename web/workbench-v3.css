@@ -1180,3 +1180,71 @@ body:not(.theme-light) #uaGenerator .ua-platform-card > small { color: var(--nx-
   min-width: 0 !important;
   overflow: visible !important;
 }
+
+
+/* P12 full-sweep correction 4 — browser picker rows need usable text width at desktop sizes.
+   The earlier two-column grid squeezed each label's text span to ~27px inside the
+   narrow platform block. Use one full-width choice per row at every breakpoint. */
+#uaConfigColumn .browser-choice-grid {
+  grid-template-columns: minmax(0, 1fr) !important;
+  align-items: stretch !important;
+  gap: 7px !important;
+}
+#uaConfigColumn .browser-choice-grid > .browser-choice,
+#uaConfigColumn .browser-choice-grid > .browser-choice:last-child:nth-child(odd) {
+  grid-column: 1 / -1 !important;
+  justify-self: stretch !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+#uaConfigColumn .browser-choice > span:last-child {
+  flex: 1 1 120px !important;
+  min-width: 120px !important;
+  width: auto !important;
+}
+/* Device choices retain their two-column grid: each cell already has a wide text
+   measure, but protect the copy block from flex shrink and mid-word wrapping. */
+#uaConfigColumn .device-option-copy {
+  flex: 1 1 120px !important;
+  min-width: 120px !important;
+}
+
+
+/* P12 full-sweep correction 5 — device picker cards must size to their container.
+   auto-fit keeps a single full-width column until two 205px cards genuinely fit;
+   the copy block is allowed to shrink/wrap within its card, never overflow it.
+   Browser picker rules from correction 4 are intentionally untouched. */
+#uaConfigColumn .ua-device-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr)) !important;
+  align-items: stretch !important;
+  min-width: 0 !important;
+}
+#uaConfigColumn .ua-device-list > .device-option {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+#uaConfigColumn .device-option-label {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+#uaConfigColumn .device-option-copy {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+#uaConfigColumn .device-option-copy b,
+#uaConfigColumn .device-option-copy small {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+  hyphens: none !important;
+}
