@@ -245,7 +245,7 @@ body{background:var(--nx-bg);font-family:system-ui,-apple-system,"Segoe UI",sans
 .gen-mode-btn strong { font-size: 15px; color: var(--nx-text); }
 .gen-mode-btn small { font-size: 10px; color: var(--nx-muted); }
 .gen-mode-btn.active { background: var(--nx-accent); border-color: var(--nx-accent); }
-.gen-mode-btn.active strong, .gen-mode-btn.active small { color: #16222E; }
+.gen-mode-btn.active strong, .gen-mode-btn.active small { color: var(--nx-on-accent, #fff); }
 .mode-social [data-platform-mode="windows"], .mode-social [data-platform-mode="macos"], .mode-social [data-platform-mode="linux"], .mode-social [data-platform-mode="desktop"], .mode-social [data-platform-mode="all"] { display: none !important; }
 .mode-social .platform-switch { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
 .mode-social [data-platform-card="windows"], .mode-social [data-platform-card="macos"], .mode-social [data-platform-card="linux"] { display: none !important; }
@@ -705,3 +705,49 @@ body { overflow-y: auto !important; }
 #uaGenerator .ua-filter-reset { min-height:44px; padding:0 14px; border:1px solid var(--nx-accent); border-radius:8px; background:transparent; color:var(--nx-accent); font-weight:700; }
 #uaGenerator .saved-sets-empty-note { margin:7px 0 0; color:var(--nx-muted); font-size:11px; line-height:1.45; }
 #uaGenerator .saved-sets-empty-note.hidden { display:none !important; }
+
+
+/* P9.3 — measured text-contrast corrections; geometry and generation are unchanged. */
+/* Brand blue remains the fill/border colour; text uses a theme-specific readable tint. */
+#uaGenerator .ua-total-row strong,
+#uaGenerator #uaAppSelectedCount,
+#uaGenerator .results-mode-context,
+#uaGenerator .batch-presets button.active,
+#uaGenerator .logo-fallback { color: var(--nx-accent-text, var(--nx-accent-strong)) !important; }
+
+/* The selected Browser / Social Media tile is a solid brand-blue surface. */
+#uaGenerator .gen-mode-btn.active,
+#uaGenerator .gen-mode-btn.active strong,
+#uaGenerator .gen-mode-btn.active small { color: #ffffff !important; }
+
+/* Light-theme ready/success and catalog captions need dark semantic text. */
+body.theme-light #uaGenerator .app-template-option.ready .app-template-status,
+body.theme-light #uaGenerator .app-template-status.ready,
+body.theme-light #uaGenerator #uaReadySummary { color: #247a43 !important; }
+body.theme-light #uaGenerator .platform-live,
+body.theme-light #uaGenerator .ua-platform-card > small { color: #246f63 !important; }
+
+/* Keep the established dark-theme semantic success colours; both already exceed AA. */
+
+/* P9.3 re-audit correction: active filter and NX text marks use readable
+   theme-specific brand-text colours; selected mode text is fixed at its source rule. */
+/* Result-filter active labels are text, not decorative brand graphics. */
+#view-generator .result-filters button.active {
+  color: var(--nx-accent-text, var(--nx-accent-strong)) !important;
+}
+
+/* NX/fallback letter marks use the readable brand-text token on either theme. */
+.workspace-icon,
+.step-rail-mark,
+.summary-signal,
+.empty-orbit,
+.logo-fallback {
+  color: var(--nx-accent-text, var(--nx-accent-strong)) !important;
+}
+
+/* P9.4 — brand-letter fallbacks sit on neutral light logo tiles in both themes.
+   Keep them on the strong brand ink; this selector outranks the broad
+   #view-generator .logo-fallback theme-text rule above (one extra class). */
+#view-generator .brand-logo .logo-fallback {
+  color: #414BD6 !important;
+}

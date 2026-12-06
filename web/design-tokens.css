@@ -19,6 +19,7 @@ body:not(.theme-light) {
   --nexora-color-brand: #535efd;
   --nexora-color-brand-strong: #414bd6;
   --nexora-color-brand-ink: #ffffff;
+  --nexora-color-brand-text: #8fa6ff;
   
   
   --nexora-color-verified: #8fa6bc;
@@ -41,6 +42,7 @@ body:not(.theme-light) {
   --nx-muted: var(--nexora-color-text-muted);
   --nx-soft: var(--nexora-color-text-subtle);
   --nx-accent: var(--nexora-color-brand);
+  --nx-accent-text: var(--nexora-color-brand-text);
   --nx-accent-strong: var(--nexora-color-brand-strong);
   --nx-on-accent: var(--nexora-color-brand-ink);
   --nx-accent-soft: color-mix(in srgb, var(--nexora-color-brand) 13%, transparent);
@@ -131,6 +133,8 @@ body.theme-light {
   --nexora-color-brand: #535efd;
   --nexora-color-brand-strong: #414bd6;
   --nexora-color-brand-ink: #ffffff;
+  --nexora-color-brand-text: #414bd6;
+  --nx-accent-text: var(--nexora-color-brand-text);
   
   
   --nexora-color-verified: #647d92;
