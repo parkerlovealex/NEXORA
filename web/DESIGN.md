@@ -167,15 +167,15 @@ Theme switching continues to use `body.theme-light`. Both themes use identical s
 
 | Role | Dark | Light | Use |
 |---|---|---|---|
-| Canvas | `#0B1224` | `#F3F6FF` | Page background |
-| Surface | `#111D35` | `#FFFFFF` | Main cards and panels |
-| Raised surface | `#172747` | `#E8EDFC` | Inputs and nested surfaces |
-| High surface | `#22365A` | `#DCE4FA` | Hover and elevated controls |
-| Border | `#35496E` | `#C6D1EF` | Default separators |
-| Strong border | `#536487` | `#9CADD4` | Emphasized boundaries |
-| Primary text | `#EEF2FF` | `#17213B` | Body and headings |
-| Muted text | `#B8C5E2` | `#465675` | Supporting copy |
-| Subtle text | `#8EA0C5` | `#536487` | Secondary metadata |
+| Canvas | `#0E0E0E` | `#F3F6FF` | Page background |
+| Surface | `#161616` | `#FFFFFF` | Main cards and panels |
+| Raised surface | `#1F1F1F` | `#E8EDFC` | Inputs and nested surfaces |
+| High surface | `#292929` | `#DCE4FA` | Hover and elevated controls |
+| Border | `rgb(255 255 255 / 8%)` | `#C6D1EF` | Default separators |
+| Strong border | `rgb(255 255 255 / 14%)` | `#9CADD4` | Emphasized boundaries |
+| Primary text | `#F2F2F2` | `#17213B` | Body and headings |
+| Muted text | `#C2C2C2` | `#465675` | Supporting copy |
+| Subtle text | `#A6A6A6` | `#536487` | Secondary metadata |
 | Brand accent | `#535EFD` | `#535EFD` | Selection, slider fill, active indicators, decorative accents |
 | Primary action fill | `#414BD6` | `#414BD6` | Generate, Copy all and high-priority filled actions |
 | Candidate | `#E8B04B` | `#8A5A00` | Unverified candidate provenance |
@@ -185,7 +185,7 @@ Theme switching continues to use `body.theme-light`. Both themes use identical s
 
 The brand logo blue `#535EFD` is retained for accent graphics and selected-state indicators. Filled primary actions use logo blue `#535EFD` with white text (`4.79:1`, WCAG AA). The deeper sibling `#414BD6` is reserved for stronger hover/focus emphasis. Candidate chips remain amber, never brand blue. Semantic success, warning, and danger hues remain separate from the brand accent.
 
-Body text contrast is at least 4.5:1 on the declared canvas and surface colours. The measured ratios for the palette's normal text pairs are: dark primary text on canvas `16.68:1`; dark muted text on canvas `10.76:1` and surface `9.69:1`; light primary text on canvas `14.76:1`; light muted text on canvas `6.82:1` and white surface `7.37:1`; light subtle text on the darkest raised surface `4.67:1`. White text on the primary action fill `#535EFD` is `4.79:1`, passing AA for normal text.
+Body text contrast is at least 4.5:1 on the declared canvas and surface colours. The measured ratios for the palette's normal text pairs are: dark primary text on canvas `17.24:1`; dark muted text on canvas `10.84:1` and surface `10.16:1`; dark subtle text on the raised surface `6.78:1`; light primary text on canvas `14.76:1`; light muted text on canvas `6.82:1` and white surface `7.37:1`; light subtle text on the darkest raised surface `4.67:1`. White text on the primary action fill `#535EFD` is `4.79:1`, passing AA for normal text.
 
 Standard state feedback is 120–180ms; surface transitions are 240ms. Use the standard or emphasized easing tokens for entrances and state changes, and exit easing for dismissals. No looping or decorative motion. `prefers-reduced-motion: reduce` sets motion duration tokens to zero. Keyboard focus uses a 2px brand-aligned outline with a 3px offset and must remain visible in both themes.
 
@@ -219,6 +219,15 @@ Borders use a faint white 8% line in dark mode and `#DCE3F4` in light mode. Nest
 
 Semantic status roles are separated: the VERIFIED TEMPLATE badge alone uses green (`#4ADE80` dark, `#176B3A` light); workflow/live indicators and catalog labels are neutral. Candidate and warning notes use amber (`#FFD166` text on `#3B2C16` dark, `#805000` text on `#FFF3D6` light); browser-profile provenance uses neutral slate. The Android quantity glyph and CATALOG caption are neutral, not success indicators.
 
-Measured palette pairs: muted dark text `#B8C5E2` on surface `#111D35` is 9.69:1 and on raised `#172747` is 8.55:1; muted light text `#465675` on raised `#E8EDFC` is 6.30:1. Selected-state dark text `#8FA6FF` on the 12% blue tint over `#172747` is 5.65:1; light text `#414BD6` on the corresponding tint over `#E8EDFC` is 4.84:1. Verified green is 8.50:1 dark on `#172747` and 5.61:1 light on `#E8EDFC`. Amber warning text is 9.35:1 dark and 6.21:1 light on its warning surfaces.
+Measured palette pairs: muted dark text `#C2C2C2` on surface `#161616` is 10.16:1 and on raised `#1F1F1F` is 9.25:1; muted light text `#465675` on raised `#E8EDFC` is 6.34:1. Selected-state dark text `#8FA6FF` on the 12% blue tint over `#1F1F1F` (computed tint `#25273A`) is 6.34:1; light text `#414BD6` on the corresponding tint over `#E8EDFC` is 4.84:1. Verified green `#4ADE80` on its actual 12% green-tinted badge background `#24362B` is `7.36:1`; on the neutral raised surface `#1F1F1F` it is `9.42:1`. Light verified remains 5.61:1 on `#E8EDFC`. Amber warning text is 9.35:1 dark and 6.21:1 light on its warning surfaces.
 
 The only JavaScript change in P10 is display-only: `app.js` formats the total breakdown as Android/iOS only while Social mode is active. It does not alter quantities, scheduling, selection, generation, or result data.
+
+
+### P10 dark-surface neutralization — owner amendment
+
+The dark workbench surface family is neutral grayscale, not blue-gray. The same dark compatibility aliases are also updated in `atelier.css` so the admin page, which does not load `design-tokens.css`, inherits the neutral dark surface family where it uses those aliases. The canonical dark tokens are canvas `#0E0E0E`, surface `#161616`, raised `#1F1F1F`, and high `#292929`. Each surface is neutral RGB (R=G=B). The default border is white at 8% opacity and the strong border is white at 14%; both are neutral. Every dark surface and neutral text token uses exact grayscale RGB values (R=G=B). Dark primary, muted and subtle text are `#F2F2F2`, `#C2C2C2` and `#A6A6A6`. Light-theme values are unchanged.
+
+The brand/action system is unchanged: solid primary blue `#535EFD`, selected tint and border, focus colour, ghost logo tile, and all semantic status colours retain their existing roles. Dark platform/app icon backplates use the neutral raised gray `#1F1F1F`; light icon backplates retain their previous `#16222E` treatment. The blue selected tint over raised dark `#1F1F1F` computes to `#25273A`; selected text `#8FA6FF` on it is `6.34:1`. Brand-text tint on the neutral dark canvas/surface/raised/high backgrounds is respectively `8.33:1`, `7.81:1`, `7.12:1` and `6.28:1`.
+
+Dark semantic contrast after neutralization: verified green `#4ADE80` on raised `#1F1F1F` is `9.46:1` (and on surface `#161616` is `10.38:1`); amber warning text `#FFD166` on warning background `#3B2C16` is `9.35:1`; candidate amber text `#FFD166` on its dark amber treatment `#3B2C16` is `9.35:1`; error red `#F87171` on raised `#1F1F1F` is `5.96:1` and on high `#292929` is `5.26:1`. Muted informational text `#C2C2C2` is `10.84:1` on canvas, `10.16:1` on surface, `9.25:1` on raised and `8.17:1` on high surface. These are colour-token changes only; the quantity-row mobile clearance correction remains in `workbench-v3.css`.

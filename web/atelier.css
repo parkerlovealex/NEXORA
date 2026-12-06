@@ -1,19 +1,19 @@
 
 /* NEXORA Atelier — precision browser-lab interface
-   Distinctive material language: deep blue-ink, instrument slate, porcelain, brand-blue signal.
+   Distinctive material language: neutral graphite, instrument slate, porcelain, brand-blue signal.
    Configuration and output stay visible together on wide screens. */
 
 :root {
   color-scheme: dark;
-  --nx-bg: #0b1224;
-  --nx-panel: #111d35;
-  --nx-panel-2: #172747;
-  --nx-panel-3: #22365a;
-  --nx-line: #35496e;
-  --nx-line-strong: #536487;
-  --nx-text: #eef2ff;
-  --nx-muted: #b8c5e2;
-  --nx-soft: #8ea0c5;
+  --nx-bg: #0E0E0E;
+  --nx-panel: #161616;
+  --nx-panel-2: #1F1F1F;
+  --nx-panel-3: #292929;
+  --nx-line: rgb(255 255 255 / 8%);
+  --nx-line-strong: rgb(255 255 255 / 14%);
+  --nx-text: #F2F2F2;
+  --nx-muted: #C2C2C2;
+  --nx-soft: #A6A6A6;
   --nx-accent: #535efd;
   --nx-on-accent: #ffffff;
   --nx-accent-strong: #414bd6;
@@ -29,15 +29,15 @@
 }
 body:not(.theme-light) {
   color-scheme: dark;
-  --nx-bg: #0b1224;
-  --nx-panel: #111d35;
-  --nx-panel-2: #172747;
-  --nx-panel-3: #22365a;
-  --nx-line: #35496e;
-  --nx-line-strong: #536487;
-  --nx-text: #eef2ff;
-  --nx-muted: #b8c5e2;
-  --nx-soft: #8ea0c5;
+  --nx-bg: #0E0E0E;
+  --nx-panel: #161616;
+  --nx-panel-2: #1F1F1F;
+  --nx-panel-3: #292929;
+  --nx-line: rgb(255 255 255 / 8%);
+  --nx-line-strong: rgb(255 255 255 / 14%);
+  --nx-text: #F2F2F2;
+  --nx-muted: #C2C2C2;
+  --nx-soft: #A6A6A6;
   --nx-accent: #535efd;
   --nx-on-accent: #ffffff;
   --nx-accent-strong: #414bd6;

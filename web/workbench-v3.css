@@ -110,7 +110,7 @@ body{background:var(--nx-bg);font-family:system-ui,-apple-system,"Segoe UI",sans
 /* Brand marks: light neutral chip in both themes so dark wordmarks read. */
 .brand-logo { background: #E9EEF3 !important; color: #22303C !important; }
 /* Platform symbol: fixed deep chip so white glyphs read in both themes. */
-.platform-symbol { background: #16222E !important; border-color: rgba(127, 160, 190, .35) !important; }
+.platform-symbol { background: var(--nexora-color-icon-tile) !important; border-color: var(--nexora-color-icon-tile-border) !important; }
 /* Typography floors: technical labels >= 10px, metadata >= 11px. */
 .platform-name { font-size: 11px !important; }
 .platform-live { font-size: 10px !important; }
@@ -272,7 +272,7 @@ body{background:var(--nx-bg);font-family:system-ui,-apple-system,"Segoe UI",sans
 .drawer-app.pending .drawer-app-main { cursor: default; }
 
 /* Dark icon canvas for app logos (both themes) */
-.drawer-app .app-logo, .drawer-details-head .app-logo { background: #16222E !important; color: #F5F5F7 !important; }
+.drawer-app .app-logo, .drawer-details-head .app-logo { background: var(--nexora-color-icon-tile) !important; color: #F5F5F7 !important; }
 
 /* Details strip per-OS blocks */
 .drawer-os-block { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--nx-line); }
@@ -914,3 +914,42 @@ body:not(.theme-light) #uaGenerator .ua-platform-card > small { color: var(--nx-
 
 /* P10 correction: placeholder tokens inside disclosed template details use the brand text tint. */
 #uaGenerator .ua-result-details .template-placeholder { color: var(--nx-accent-text) !important; font-weight: 700; }
+
+
+/* P10 micro-correction: keep the platform source label grouped with its name
+   and reserve a real column gap before the quantity stepper on narrow phones.
+   This targets only the single-visible-platform card layout; desktop is untouched. */
+@media (min-width: 320px) and (max-width: 640px) {
+  #uaGenerator .ua-platform-grid:not(:has(> .ua-platform-card:not(.hidden) ~ .ua-platform-card:not(.hidden))) > .ua-platform-card:not(.hidden) {
+    column-gap: 12px !important;
+  }
+  #uaGenerator .ua-platform-grid:not(:has(> .ua-platform-card:not(.hidden) ~ .ua-platform-card:not(.hidden))) > .ua-platform-card:not(.hidden) .platform-card-head {
+    display: grid !important;
+    grid-template-columns: 24px minmax(0, 1fr) !important;
+    grid-template-rows: auto auto !important;
+    column-gap: 8px !important;
+    row-gap: 2px !important;
+    min-width: 0 !important;
+    align-items: center !important;
+  }
+  #uaGenerator .ua-platform-grid:not(:has(> .ua-platform-card:not(.hidden) ~ .ua-platform-card:not(.hidden))) > .ua-platform-card:not(.hidden) .platform-card-head .platform-symbol {
+    grid-column: 1 !important;
+    grid-row: 1 / span 2 !important;
+  }
+  #uaGenerator .ua-platform-grid:not(:has(> .ua-platform-card:not(.hidden) ~ .ua-platform-card:not(.hidden))) > .ua-platform-card:not(.hidden) .platform-card-head .platform-name {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    min-width: 0 !important;
+    white-space: normal !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+  }
+  #uaGenerator .ua-platform-grid:not(:has(> .ua-platform-card:not(.hidden) ~ .ua-platform-card:not(.hidden))) > .ua-platform-card:not(.hidden) .platform-card-head .platform-live {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    justify-self: start !important;
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+    white-space: nowrap !important;
+  }
+}
