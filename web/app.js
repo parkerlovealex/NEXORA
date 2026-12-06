@@ -87,6 +87,107 @@ const UA_CANDIDATE_FORMATS = {
     ios: "Mozilla/5.0 (iPhone; CPU iPhone OS {iosVersion} like Mac OS X) AppleWebKit/{webkitVersion} (KHTML, like Gecko) Mobile/{iosBuild} Instagram {appVersion} ({deviceModel}; iOS {iosVersion}; {locale}; scale={scale}; {resolution}; IABMV/1 {appBuildId})"
   }
 };
+const UA_COLLECTED_FORMATS = {
+ "messenger": {
+  "androidNative": "Dalvik/2.1.0 (Linux; U; Android {osVersion}; {model} Build/{buildId}) [FBAN/Orca-Android;FBAV/{appVersion};FBPN/com.facebook.orca;FBLC/{locale};FBBV/{appBuild};FBCR/{carrier};FBMF/{manufacturer};FBBD/{brand};FBDV/{deviceModel};FBSV/{osVersion};FBCA/{abi};FBDM/{densityWidthHeight};FB_FW/1;] FBBK/1",
+  "androidWebview": "Mozilla/5.0 (Linux; Android 13; K) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.0.0 Mobile Safari/537.36 [FB_IAB/Orca-Android;FBAV/{appVersion};]",
+  "androidWebviewLegacy": "Mozilla/5.0 (Linux; U; Android 4.3; es-us; SM-G710 Build/JLS36C) AppleWebKit/534.30 (KHTML, like Gecko) Version/4.0 Mobile Safari/534.30 [FB_IAB/Orca-Android;FBAV/229.1.0.17.118;]/FB_MEXT_IAB",
+  "ios": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/MessengerForiOS;FBAV/{appVersion};FBBV/600000000;FBDV/iPhone16,2;FBMD/iPhone;FBSN/iOS;FBSV/18.2;FBSS/3;FBID/phone;FBLC/en_US;FBOP/5]",
+  "desktop": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_12_6 like [FBAN/MessengerForiOS;FBDV/iPad4,1]; MacBookPro7,1) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/12.1.2 Safari/605.1.15"
+ },
+ "facebook": {
+  "androidCollected": "Mozilla/5.0 (Linux; Android 13; K) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.0.0 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/{appVersion};]",
+  "iosCollected": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/FBIOS;FBAV/{appVersion};FBBV/600000000;FBDV/iPhone16,2;FBMD/iPhone;FBSN/iOS;FBSV/18.2;FBSS/3;FBID/phone;FBLC/en_US;FBOP/5]"
+ },
+ "fb_lite": {
+  "android": "Mozilla/5.0 (Linux; Android 7.1.1; CPH1801 Build/NMF26F; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/90.0.6045.193 Mobile Safari/537.36[FBAN/EMA;FBLC/id_ID;FBAV/500.0.0.8.103;FBCX/modulariab;]Android"
+ },
+ "tiktok": {
+  "androidMusicalLy": "Mozilla/5.0 (Linux; Android {osVersion}; {model} Build/{buildId}; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/{chromeVersion} Mobile Safari/537.36 musical_ly_{appBuild} AppName/musical_ly ByteLocale/{locale}",
+  "androidTrillFull": "Mozilla/5.0 (Linux; Android 13; K) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.0.0 Mobile Safari/537.36 trill_{appBuild} JsSdk/1.0 NetType/WIFI Channel/googleplay AppName/musical_ly app_version/{appVersion} ByteLocale/en ByteFullLocale/en Region/US BytedanceWebview/d8a21c6",
+  "androidTrillDevice": "Mozilla/5.0 (Linux; Android 8.1.0; Pixel C Build/OPM8.190605.005; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/88.0.4324.152 Safari/537.36 trill_2021805060 JsSdk/1.0 NetType/WIFI Channel/googleplay AppName/musical_ly app_version/18.5.6 ByteLocale/en-US ByteFullLocale/en-US Region/US",
+  "androidTrillShort": "Mozilla/5.0 (Linux; Android 16; SM-A155F Build/BP2A.250605.031.A3; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/122.0.6225.0 Mobile Safari/537.36 trill_460403 AppName/trill ByteLocale/en",
+  "androidTiktok": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/47.4.2 Mobile Safari/537.36 TikTok/39.2.3",
+  "iosMusicalLyFull": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Musical_ly/33.0.0 JsSdk/1.0 NetType/WIFI Channel/App_Store_BundleId/com.zhiliaoapp.musically Language/zh-Hans-CN ByteLocale/zh_CN#0.0.0.0",
+  "iosTrill": "Mozilla/5.0 (iPhone; CPU iPhone OS {iosVersion} like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 trill_2021805060 JsSdk/1.0 NetType/WIFI Channel/AppStore AppName/musical_ly app_version/18.5.6 ByteLocale/en-US ByteFullLocale/en-US Region/US",
+  "iosMusicalLyShort": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 musical_ly_38.0.0 JsSdk/2.0 NetType/WIFI Channel/App Store ByteLocale/en Region/US",
+  "iosMusicalLy": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 musical_ly_{appVersion} JsSdk/2.0 NetType/WIFI Channel/App Store ByteLocale/en Region/US isDarkMode/0 WKWebView/1 BytedanceWebview/d8a21c6"
+ },
+ "x": {
+  "ios": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Twitter for iPhone/10.62",
+  "android": "Mozilla/5.0 (Linux; Android 13; K) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.0.0 Mobile Safari/537.36 Twitter for Android/10.61.0-release.0"
+ },
+ "snapchat": {
+  "ios": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Snapchat/13.20.0.36 (like Safari/604.1)",
+  "android": "Mozilla/5.0 (Linux; Android 13; K) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.0.0 Mobile Safari/537.36 Snapchat/13.19.0.44 (like Chrome/120.0.0.0 Mobile Safari/537.36)"
+ },
+ "telegram": {
+  "androidWebview": "Mozilla/5.0 (Linux; Android 14; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.6998.135 Mobile Safari/537.36 Telegram-Android/11.9.0 (Samsung SM-A155M; Android 14; SDK 34; AVERAGE)",
+  "androidStripped": "Mozilla/5.0 (Linux; Android 10; K) Telegram-Android/11.7.3 (Samsung SM-A750F; Android 10; SDK 29; LOW)",
+  "ios": "Telegram/34474 CFNetwork/3860.700.1 Darwin/25.6.0"
+ },
+ "threads": {
+  "android": "Mozilla/5.0 (Linux; Android {osVersion}; {model} Build/{buildId}; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/{chromeVersion} Mobile Safari/537.36 Barcelona {appVersion} Android ({sdkVersion}/{osVersion}; {density}dpi; {resolution}; {brand}; {model}; {codename}; {chipset}; {locale}; {installId})",
+  "iosWebview": "Mozilla/5.0 (iPhone; CPU iPhone OS 26_6_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/23G83 Barcelona 449.0.0.31.70 (iPhone15,3; iOS 26_6_1; en_US; en; scale=3.00; 1290x2796; IABMV/1; 1077561780)",
+  "iosNative": "Barcelona 413.1.0.23.79 (iPhone12,5; iOS 26_6; en_GB; en-GB; scale=3.00; 1125x2436; 865807478) AppleWebKit/420+"
+ },
+ "discord": {
+  "desktop": "Mozilla/5.0 ({osPlatform}) AppleWebKit/537.36 (KHTML, like Gecko) discord/{appVersion} Chrome/{chromeVersion} Electron/{electronVersion} Safari/537.36",
+  "desktopClassic": "Mozilla/5.0 ({osPlatform}) AppleWebKit/537.36 (KHTML, like Gecko) Discord/0.0.75 Chrome/120.0.0.0 Electron/28.0.0 Safari/537.36",
+  "android": "Mozilla/5.0 (Linux; Android 12; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/109.0.5414.86 mobile Discord/150.0"
+ },
+ "reddit": {
+  "ios": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Reddit/Version 2024.42.0/Build 1892000",
+  "iosWebview": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148",
+  "iosIpadWebview": "Mozilla/5.0 (iPad; CPU OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148",
+  "android": "Mozilla/5.0 (Linux; Android 13; K) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.0.0 Mobile Safari/537.36 Reddit/Version 2024.42.0",
+  "androidWebview": "Mozilla/5.0 (Linux; Android 15; Pixel 9 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.135 Mobile Safari/537.36"
+ },
+ "linkedin": {
+  "iosWebview": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [LinkedInApp]/{appVersion}",
+  "iosNative": "Mozilla/5.0 (iPhone; CPU iPhone OS 16_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) LinkedIn/9.0 Mobile/15E148 Safari/604.1",
+  "android": "Mozilla/5.0 (Linux; Android {osVersion}; {model} Build/{buildId}; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/{chromeVersion} Mobile Safari/537.36 [LinkedInApp]/{appVersion}",
+  "desktop": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [LinkedInApp]/9.32.3870"
+ },
+ "line": {
+  "ios": "Mozilla/5.0 (iPhone; CPU iPhone OS {iosVersion} like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Safari Line/{appVersion}",
+  "iosNative": "Mozilla/5.0 (iPhone; CPU iPhone OS 16_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) LINE/13.0 Mobile/15E148 Safari/604.1",
+  "android": "Mozilla/5.0 (Linux; Android {osVersion}; {model} Build/{buildId}; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/{chromeVersion} Mobile Safari/537.36 Line/{appVersion}/IAB",
+  "androidStripped": "Mozilla/5.0 (Linux;) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/153.0.8010.36 Mobile Safari/537.36 Line/26.15.1/IAB"
+ },
+ "viber": {
+  "desktop": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{chromeVersion} Safari/537.36 OPR/{operaVersion} (Edition Viber)",
+  "ios": "Mozilla/5.0 (iPhone; CPU iPhone OS 16_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Viber/20.0 Mobile/15E148 Safari/604.1",
+  "iosModelToken": "Mozilla/5.0 (iPhone; CPU iPhone OS 26_2_1 like Mac OS X) AppleWebKit/604.3.5 (KHTML, like Gecko) Mobile/iPhone13,1 Viber/27.5.0.4",
+  "iosNative": "Viber/28.0.2.6 CFNetwork/3860.300.31 Darwin/25.2.0",
+  "android": "Mozilla/5.0 (Linux; Android 9; Redmi 7A Build/PKQ1.190319.001; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/76.0.3809.132 Mobile Safari/537.36 Viber/12.8.0.19"
+ },
+ "wechat": {
+  "ios": "Mozilla/5.0 (iPhone; CPU iPhone OS {iosVersion} like Mac OS X) AppleWebKit/{webkitVersion} (KHTML, like Gecko) Mobile/{iosBuild} MicroMessenger/{appVersion}({appBuildHex}) NetType/{netType} Language/{locale}",
+  "androidXweb": "Mozilla/5.0 (Linux; Android {osVersion}; {model} Build/{buildId}; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/{chromeVersion} Mobile Safari/537.36 XWEB/{xwebVersion} MMWEBSDK/{mmwebSdkVersion} MMWEBID/{mmwebId} REV/{revHash} MicroMessenger/{appVersion}({appBuildHex}) WeChat/arm64 Weixin NetType/WIFI Language/zh_CN ABI/arm64",
+  "androidMmwebid": "Mozilla/5.0 (Linux; Android 13; SM-S918B Build/TP1A.220624.014; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/107.0.5304.107 Mobile Safari/537.36 MMWEBID/1234 MicroMessenger/{appVersion}(0x28000037) WeChat/arm64 Weixin NetType/WIFI Language/en ABI/arm64",
+  "androidLegacy": "Mozilla/5.0 (Linux; Android 7.1.1; OPPO R11st Build/NMF26X; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/57.0.2987.132 MQQBrowser/6.2 TBS/044109 Mobile Safari/537.36 MicroMessenger/6.6.6.1300(0x26060638) NetType/4G Language/zh_CN"
+ },
+ "kik": {
+  "androidNative": "Kik/17.8.3.33653 (Android 12) Dalvik/2.1.0 (Linux; U; Android 12; Sparx Neo 5 Plus Build/SP1A.210812.016)",
+  "androidWebview": "Kik/{appVersion} (Android {osVersion}) Mozilla/5.0 (Linux; Android {osVersion}; {model} Build/{buildId}) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/{chromeVersion} Mobile Safari/537.36",
+  "androidWebviewLegacy": "Kik/{appVersion} (Android {osVersion}) Mozilla/5.0 (Linux; U; Android {osVersion}; en-us; {model} Build/{buildId}) AppleWebKit/534.30 (KHTML, like Gecko) Version/4.0 Mobile Safari/534.30",
+  "androidWebviewLegacy533": "Kik/8.7.0.1643 (Android 2.3.4) Mozilla/5.0 (Linux; U; Android 2.3.4; en-us; LG-LG855 Build/GRJ22) AppleWebKit/533.1 (KHTML, like Gecko) Version/4.0 Mobile Safari/533.1"
+ }
+};
+for (const [id, forms] of Object.entries(UA_COLLECTED_FORMATS)) {
+  UA_CANDIDATE_FORMATS[id] = { ...(UA_CANDIDATE_FORMATS[id] || {}), ...forms };
+}
+const UA_CANDIDATE_KIND = { facebook: "SCRIPT CANDIDATE", instagram: "SCRIPT CANDIDATE" };
+function candidateKind(id) { return UA_CANDIDATE_KIND[id] || "COLLECTED CANDIDATE"; }
+function candidateFormLabel(key) {
+  const exact = { androidSamsung: "Android · Samsung script", androidMotorola: "Android · Motorola script", androidCollected: "Android · Collected", iosCollected: "iOS · Collected", androidNative: "Android · Native app", androidWebview: "Android · In-app WebView", androidWebviewLegacy: "Android · In-app WebView (legacy)", iosNative: "iOS · Native app", iosWebview: "iOS · In-app WebView", desktop: "Desktop", desktopClassic: "Desktop · Classic" };
+  if (exact[key]) return exact[key];
+  if (key.startsWith("android")) return "Android";
+  if (key.startsWith("ios")) return "iOS";
+  return key;
+}
+
 
 const dateText = (value) => value ? new Date(value).toLocaleString() : "Not checked";
 const numberText = (value) => Number(value || 0).toLocaleString();
@@ -296,7 +397,7 @@ function validateUaStep(step) {
       const chosen = getSelectedBrowsers(platform);
       const usable = chosen.filter(browser => browserUsable(platform, browser));
       const appSelection = ["android", "ios"].includes(platform) && $("uaIncludeApps")?.checked
-        ? state.selectedApps.filter(id => verifiedTemplates(id, platform).length > 0) : [];
+        ? state.selectedApps.filter(id => appGeneratable(id, platform)) : [];
       if (!usable.length && !appSelection.length) return `Choose at least one browser with a usable version for ${platform}.`;
     }
   }
@@ -465,6 +566,42 @@ function templateRecords() {
 function verifiedTemplates(appId, platform) {
   const aliases = appId === "fb_lite" ? ["fb_lite", "fblite", "facebook_lite"] : [appId];
   return templateRecords().filter(row => aliases.includes(row.app) && row.platform === platform && row.status === "verified");
+}
+const CANDIDATE_FORM_PREFERENCE = {
+  android: ["androidWebview", "android", "androidNative", "androidCollected"],
+  ios: ["iosWebview", "ios", "iosNative", "iosCollected"]
+};
+function candidateFormsFor(appId, platform) {
+  const all = UA_CANDIDATE_FORMATS[appId] || {};
+  const pref = CANDIDATE_FORM_PREFERENCE[platform] || [];
+  return Object.keys(all)
+    .filter(k => k.toLowerCase().startsWith(platform))
+    .sort((a, b) => {
+      const ia = pref.indexOf(a), ib = pref.indexOf(b);
+      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib) || a.localeCompare(b);
+    })
+    .map(k => ({ form: k, pattern: all[k] }));
+}
+function appGeneratable(appId, platform) {
+  return verifiedTemplates(appId, platform).length > 0 || candidateFormsFor(appId, platform).length > 0;
+}
+function buildCandidateAppUa(appId, platform, device, osVersion) {
+  const context = uaSlotContext(device, osVersion, appId);
+  context.manufacturer = device.manufacturer || device.brand || "";
+  if (platform === "ios") {
+    context.iosVersion = osVersion;
+    context.deviceModel = context.model;
+    context.iosBuild = context.buildId;
+  }
+  let lastError = null;
+  for (const { form, pattern } of candidateFormsFor(appId, platform)) {
+    if (!/\{[A-Za-z0-9_]+\}/.test(pattern)) continue;
+    try {
+      const ua = fillUaTemplate(pattern, context, appId, platform);
+      return { ua, appVersion: context.appVersion, appBuild: context.appBuild, templateId: `candidate-${appId}-${form}`, evidence: [] };
+    } catch (e) { lastError = e; }
+  }
+  throw lastError || new Error(`No completable candidate format for ${appId}/${platform}.`);
 }
 function uaSlotContext(device, osVersion, appId) {
   const app = apps()[appId] || {};
@@ -637,7 +774,7 @@ function renderUaApps() {
   const records = Object.entries(apps()).sort((a,b) => (UA_APP_NAMES[a[0]] || a[0]).localeCompare(UA_APP_NAMES[b[0]] || b[0]));
   const verified = templateRecords().filter(x => x.status === "verified");
   const candidateCount = Object.keys(UA_CANDIDATE_FORMATS).length;
-  $("uaTemplateSummary").textContent = `${verified.length} verified · ${candidateCount} script-candidate apps · ${records.length} apps`;
+  $("uaTemplateSummary").textContent = `${verified.length} verified · ${candidateCount} candidate apps · ${records.length} apps`;
   const q = ($("uaAppSearch")?.value || "").trim().toLowerCase();
   $("uaAppGrid").innerHTML = records.map(([id, raw]) => {
     const label = UA_APP_NAMES[id] || id;
@@ -647,19 +784,19 @@ function renderUaApps() {
     const ready = readyRows.length > 0;
     const candidate = UA_CANDIDATE_FORMATS[id] || null;
     const checked = state.selectedApps.includes(id);
-    const status = ready ? "READY" : candidate ? "SCRIPT CANDIDATE" : "TEMPLATE PENDING";
+    const status = ready ? "READY" : candidate ? candidateKind(id) : "TEMPLATE PENDING";
     if (q && !(label + " " + id).toLowerCase().includes(q)) return "";
     const previews = candidate ? Object.entries(candidate).map(([platform, pattern]) =>
-      `<div class="candidate-format"><strong>${platform === "androidSamsung" ? "Android · Samsung script" : platform === "androidMotorola" ? "Android · Motorola script" : platform === "android" ? "Android" : "iOS"}</strong><pre>${esc(pattern)}</pre></div>`
+      `<div class="candidate-format"><strong>${candidateFormLabel(platform)}</strong><pre>${esc(pattern)}</pre></div>`
     ).join("") : "";
     return `<article class="app-template-option ${ready ? "ready" : "pending"}">
       <label class="app-template-select">
-        <input type="checkbox" data-app-template="${esc(id)}" ${checked && ready ? "checked" : ""} ${ready ? "" : "disabled"}>
+        <input type="checkbox" data-app-template="${esc(id)}" ${checked && (ready || candidate) ? "checked" : ""} ${ready || candidate ? "" : "disabled"}>
         ${brandLogo(id, label, "app-logo")}
         <span class="app-template-copy"><b>${esc(label)}</b><small>${esc(version)}${build ? ` · build ${esc(build)}` : ""}</small></span>
         <span class="app-template-status ${ready ? "ready" : candidate ? "candidate" : "pending"}">${status}</span>
       </label>
-      ${candidate ? `<details class="app-format-preview"><summary>View supplied format (research only)</summary><div class="candidate-format-list">${previews}</div><p>Unverified candidate format retained for research and review only. It cannot be selected or used to generate User-Agent strings.</p></details>` : ""}
+      ${candidate ? `<details class="app-format-preview"><summary>View supplied format</summary><div class="candidate-format-list">${previews}</div><p>Unverified candidate format — not observed traffic. Where the catalog can complete its values it can be selected and generated, and every generated string is marked UNVERIFIED CANDIDATE. Forms the catalog cannot complete stay display-only.</p></details>` : ""}
     </article>`;
   }).join("") || '<div class="device-list-empty">No matching applications.</div>';
 }
@@ -1089,7 +1226,7 @@ function generateUaBatch() {
     const browsers = selectedBrowsers.filter(b => browserUsable(platform, b));
     const skippedBrowsers = selectedBrowsers.filter(b => !browserUsable(platform, b));
     const selectedAppIds = !isDesktop && $("uaIncludeApps").checked
-      ? state.selectedApps.filter(id => verifiedTemplates(id, platform).length > 0)
+      ? state.selectedApps.filter(id => appGeneratable(id, platform))
       : [];
     if (!browsers.length && !selectedAppIds.length) {
       if (skippedBrowsers.length) warnings.push(...skippedBrowsers.map(b => `${BROWSER_LABELS[b] || b} ${platformLabel} version is required. Open Advanced options.`));
@@ -1120,9 +1257,24 @@ function generateUaBatch() {
       let ua, browser, selectedBrowserVersion = null, appId = null, appVersion = null, appBuild = null, templateId = null, templateEvidence = [], appSource = null;
       if (useApp) {
         appId = selectedAppIds[i % selectedAppIds.length];
-        appSource = "verified-app-template";
-        const built = buildVerifiedAppUa(appId, platform, device, osVersion);
-        ua = built.ua; appVersion = built.appVersion; appBuild = built.appBuild; templateId = built.templateId; templateEvidence = built.evidence; browser = "In-app";
+        if (verifiedTemplates(appId, platform).length > 0) {
+          appSource = "verified-app-template";
+          const built = buildVerifiedAppUa(appId, platform, device, osVersion);
+          ua = built.ua; appVersion = built.appVersion; appBuild = built.appBuild; templateId = built.templateId; templateEvidence = built.evidence; browser = "In-app";
+        } else {
+          try {
+            appSource = "candidate-app-template";
+            const built = buildCandidateAppUa(appId, platform, device, osVersion);
+            ua = built.ua; appVersion = built.appVersion; appBuild = built.appBuild; templateId = built.templateId; templateEvidence = built.evidence; browser = "In-app";
+          } catch (e) {
+            warnings.push(`${UA_APP_NAMES[appId] || appId} candidate skipped — the catalog cannot complete its values (${e.message}).`);
+            appId = null; appSource = null;
+            if (!browsers.length) continue;
+            browser = browsers[i % browsers.length];
+            selectedBrowserVersion = browserVersion(platform, browser);
+            ua = buildBrowserUa(platform, device, osVersion, browser, selectedBrowserVersion);
+          }
+        }
       } else {
         browser = browsers[i % browsers.length];
         selectedBrowserVersion = browserVersion(platform, browser);
@@ -1163,8 +1315,8 @@ function generateUaBatch() {
         browser,
         browserVersion: browserVersionValue,
         browserVersionToken: isDesktop ? resolvedBrowserVersion : null,
-        browserVersionSource: appId ? "verified-template" : (isDesktop ? (desktopBrowser ? "desktop-catalog" : "manual") : (platform === "android" && ["chrome","webview"].includes(browser) && !$(versionInputId)?.dataset.manual ? "database" : "manual")),
-        appId, appVersion, appBuild, templateId, templateEvidence, userAgent: ua,
+        browserVersionSource: appId ? (appSource === "candidate-app-template" ? "candidate-template" : "verified-template") : (isDesktop ? (desktopBrowser ? "desktop-catalog" : "manual") : (platform === "android" && ["chrome","webview"].includes(browser) && !$(versionInputId)?.dataset.manual ? "database" : "manual")),
+        appId, appVersion, appBuild, templateId, templateEvidence, templateStatus: appId ? (appSource === "candidate-app-template" ? "candidate" : "verified") : null, userAgent: ua,
         country: locale.country, language: locale.language, acceptLanguage: locale.acceptLanguage,
         catalogDataVersion: meta().dataVersion || null,
         desktopCatalogDate: isDesktop ? state.desktopCatalog?.collectedAt || null : null,
@@ -1174,7 +1326,7 @@ function generateUaBatch() {
     }
   }
   state.duplicatesBlocked = duplicatesBlocked;
-  state.uaWarnings = warnings;
+  state.uaWarnings = [...new Set(warnings)];
   if (!output.length && warnings.length) throw new Error(warnings.join(" "));
   return output;
 }
@@ -1187,8 +1339,9 @@ function renderUaResultsView() {
   $("uaResultWindows").textContent = rows.filter(x => x.platform === "Windows").length;
   $("uaResultMacos").textContent = rows.filter(x => x.platform === "macOS").length;
   if ($("uaResultLinux")) $("uaResultLinux").textContent = rows.filter(x => x.platform === "Linux").length;
+  const candidateRows = rows.filter(x => x.templateStatus === "candidate").length;
   $("uaResultSubtitle").textContent = rows.length
-    ? `${rows.length} generated · ${meta().dataVersion || "local catalog"}${state.duplicatesBlocked ? ` · ${state.duplicatesBlocked} duplicates skipped` : ""}`
+    ? `${rows.length} generated · ${meta().dataVersion || "local catalog"}${candidateRows ? ` · ${candidateRows} unverified candidate` : ""}${state.duplicatesBlocked ? ` · ${state.duplicatesBlocked} duplicates skipped` : ""}`
     : "Your batch will appear here.";
   if (!rows.length) {
     $("generatorPreview").classList.remove("hidden");
@@ -1224,7 +1377,7 @@ function renderUaResultsView() {
     const versionLine = r.appId
       ? `App ${esc(r.appVersion || "—")}${r.appBuild ? ` · build ${esc(r.appBuild)}` : ""}`
       : `${esc(r.browserVersion || "Version not recorded")}${r.browserVersionToken && r.browserVersionToken !== r.browserVersion ? ` · UA token ${esc(r.browserVersionToken)}` : ""}`;
-    const sourceLabel = r.sourceType === "verified-app-template" ? "Verified template" : r.browserVersionSource === "desktop-catalog" ? "Desktop version catalog" : r.browserVersionSource === "manual" ? "Manual browser version" : "Browser template";
+    const sourceLabel = r.sourceType === "verified-app-template" ? "Verified template" : r.sourceType === "candidate-app-template" ? "Candidate template — unverified" : r.browserVersionSource === "desktop-catalog" ? "Desktop version catalog" : r.browserVersionSource === "manual" ? "Manual browser version" : "Browser template";
     return `<article class="ua-result-item">
       <div class="ua-result-head">
         ${tileLogo}
@@ -1233,7 +1386,7 @@ function renderUaResultsView() {
       </div>
       <div class="ua-result-meta">${brandLogo(iconKey, title, "result-sub-logo")}<span><b>${esc(title)}</b> · ${versionLine}</span></div>
       <textarea class="ua-result-string ua-result-editor" data-edit-ua="${i}" aria-label="Edit generated User-Agent ${i+1}" spellcheck="false">${esc(r.userAgent)}</textarea>
-      <div class="ua-result-foot"><span>${esc(r.modelIdentifier || r.osFamily || "")}</span><span>${esc(sourceLabel)}</span><span class="ua-result-provenance">${r.modified ? '<span class="ua-modified-chip">Modified</span>' : '<span class="ua-original-chip">Generated</span>'}<button class="ua-reset-record ${r.modified ? "" : "hidden"}" type="button" data-reset-ua="${i}">Restore original</button></span></div>
+      <div class="ua-result-foot"><span>${esc(r.modelIdentifier || r.osFamily || "")}</span><span>${esc(sourceLabel)}</span><span class="ua-result-provenance">${r.modified ? '<span class="ua-modified-chip">Modified</span>' : r.templateStatus === "candidate" ? '<span class="ua-candidate-chip">UNVERIFIED CANDIDATE</span>' : '<span class="ua-original-chip">Generated</span>'}<button class="ua-reset-record ${r.modified ? "" : "hidden"}" type="button" data-reset-ua="${i}">Restore original</button></span></div>
     </article>`;
   }).join("") || '<div class="device-list-empty">No results match this filter.</div>';
   if (filtered.length > visible.length) {

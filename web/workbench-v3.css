@@ -64,3 +64,8 @@ body{overflow:hidden;background:var(--nx-bg);font-family:system-ui,-apple-system
 /* Original NEXORA app icon in brand spots (owner request, 2026-12-05). */
 .brand-mark,.topbar-brand-mark{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
 .brand-mark img,.topbar-brand-mark img{width:100%!important;height:100%!important;display:block}
+.ua-candidate-chip { display: inline-flex; padding: 3px 7px; border: 1px solid color-mix(in srgb,var(--nx-warn) 55%,var(--nx-line)); border-radius: 5px; background: color-mix(in srgb,var(--nx-warn) 14%,var(--nx-panel)); color: var(--nx-warn); font-size: 9px; font-weight: 700; letter-spacing: .02em; }
+/* Candidate status labels (COLLECTED CANDIDATE) are longer than the old
+   one-line slot allows: give the status its own full-width line in the card. */
+.app-template-select { flex-wrap: wrap; }
+.app-template-status { max-width: none; flex: 1 0 100%; text-align: left; font-size: 7px; }

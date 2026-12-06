@@ -1,7 +1,7 @@
 {
  "uaTemplatesSchema": 1,
- "dataVersion": "2026.11.28.2",
- "updatedAt": "2026-11-28",
+ "dataVersion": "2026.12.06.1",
+ "updatedAt": "2026-12-06",
  "deviceCatalogVersion": "2026.11.28.1",
  "catalogReleaseId": "2026.11.28.3",
  "sourcePolicy": "Observed strings and candidate source formats remain distinct; collector never promotes status.",
@@ -9,7 +9,7 @@
   {
    "app": "discord",
    "platforms": {
-    "android": "not-collected",
+    "android": "candidate",
     "ios": "not-collected"
    }
   },
@@ -23,7 +23,7 @@
   {
    "app": "fb_lite",
    "platforms": {
-    "android": "not-collected",
+    "android": "candidate",
     "ios": "not-collected"
    }
   },
@@ -37,29 +37,29 @@
   {
    "app": "kik",
    "platforms": {
-    "android": "not-collected",
+    "android": "candidate",
     "ios": "not-collected"
    }
   },
   {
    "app": "line",
    "platforms": {
-    "android": "not-collected",
-    "ios": "not-collected"
+    "android": "candidate",
+    "ios": "candidate"
    }
   },
   {
    "app": "linkedin",
    "platforms": {
-    "android": "not-collected",
-    "ios": "not-collected"
+    "android": "candidate",
+    "ios": "candidate"
    }
   },
   {
    "app": "messenger",
    "platforms": {
     "android": "candidate",
-    "ios": "not-collected"
+    "ios": "candidate"
    }
   },
   {
@@ -72,50 +72,50 @@
   {
    "app": "reddit",
    "platforms": {
-    "android": "not-collected",
-    "ios": "not-collected"
+    "android": "candidate",
+    "ios": "candidate"
    }
   },
   {
    "app": "snapchat",
    "platforms": {
-    "android": "not-collected",
-    "ios": "not-collected"
+    "android": "candidate",
+    "ios": "candidate"
    }
   },
   {
    "app": "telegram",
    "platforms": {
-    "android": "not-collected",
-    "ios": "not-collected"
+    "android": "candidate",
+    "ios": "candidate"
    }
   },
   {
    "app": "threads",
    "platforms": {
-    "android": "not-collected",
-    "ios": "not-collected"
+    "android": "candidate",
+    "ios": "candidate"
    }
   },
   {
    "app": "tiktok",
    "platforms": {
-    "android": "not-collected",
-    "ios": "not-collected"
+    "android": "candidate",
+    "ios": "candidate"
    }
   },
   {
    "app": "viber",
    "platforms": {
-    "android": "not-collected",
-    "ios": "not-collected"
+    "android": "candidate",
+    "ios": "candidate"
    }
   },
   {
    "app": "wechat",
    "platforms": {
-    "android": "not-collected",
-    "ios": "not-collected"
+    "android": "candidate",
+    "ios": "candidate"
    }
   },
   {
@@ -128,8 +128,8 @@
   {
    "app": "x",
    "platforms": {
-    "android": "not-collected",
-    "ios": "not-collected"
+    "android": "candidate",
+    "ios": "candidate"
    }
   }
  ],
@@ -549,6 +549,1495 @@
      "observed_at": null,
      "kind": "candidate-script",
      "fetched_at": "2026-11-25"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-messenger-androidNative-v1",
+   "app": "messenger",
+   "platform": "android",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Dalvik/2.1.0 (Linux; U; Android {osVersion}; {model} Build/{buildId}) [FBAN/Orca-Android;FBAV/{appVersion};FBPN/com.facebook.orca;FBLC/{locale};FBBV/{appBuild};FBCR/{carrier};FBMF/{manufacturer};FBBD/{brand};FBDV/{deviceModel};FBSV/{osVersion};FBCA/{abi};FBDM/{densityWidthHeight};FB_FW/1;] FBBK/1",
+   "slots": {},
+   "unresolved_slots": [
+    "osVersion",
+    "model",
+    "buildId",
+    "appVersion",
+    "locale",
+    "appBuild",
+    "carrier",
+    "manufacturer",
+    "brand",
+    "deviceModel",
+    "abi",
+    "densityWidthHeight"
+   ],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 6 examples, 6 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "FBSV value equals the parenthesised Android version in all 6 examples.",
+    "FBDV value equals the parenthesised device model in all 6 examples.",
+    "FBDM slot {densityWidthHeight} covers the whole braced composite, e.g. {density=2.0,width=720,height=1460}.",
+    "FBCA values as supplied include a colon suffix (arm64-v8a:null / armeabi-v7a:armeabi)."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Dalvik/2.1.0 (Linux; U; Android {osVersion}; {model} Build/{buildId}) [FBAN/Orca-Android;FBAV/{appVersion};FBPN/com.facebook.orca;FBLC/{locale};FBBV/{appBuild};FBCR/{carrier};FBMF/{manufacturer};FBBD/{brand};FBDV/{deviceModel};FBSV/{osVersion};FBCA/{abi};FBDM/{densityWidthHeight};FB_FW/1;] FBBK/1",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-messenger-androidWebview-v1",
+   "app": "messenger",
+   "platform": "android",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (Linux; Android 13; K) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.0.0 Mobile Safari/537.36 [FB_IAB/Orca-Android;FBAV/{appVersion};]",
+   "slots": {},
+   "unresolved_slots": [
+    "appVersion"
+   ],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 5 examples, 3 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Values constant across all examples of this form are kept literal per the derivation rule (only varying spans became slots). (Android 13 and Chrome/120.0.0.0 are literal.)",
+    "Two further Android WebView rows in the file are truncated mid-string and match no derivable pattern; they are listed under unmatchedExamples."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (Linux; Android 13; K) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.0.0 Mobile Safari/537.36 [FB_IAB/Orca-Android;FBAV/{appVersion};]",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-messenger-androidWebviewLegacy-v1",
+   "app": "messenger",
+   "platform": "android",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (Linux; U; Android 4.3; es-us; SM-G710 Build/JLS36C) AppleWebKit/534.30 (KHTML, like Gecko) Version/4.0 Mobile Safari/534.30 [FB_IAB/Orca-Android;FBAV/229.1.0.17.118;]/FB_MEXT_IAB",
+   "slots": {},
+   "unresolved_slots": [],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 1 examples, 1 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Single example in the file for this structure; pattern kept verbatim — no slot derivation is possible from one example.",
+    "Legacy structure: locale inside the platform comment, AppleWebKit/534.30, and a trailing /FB_MEXT_IAB token as supplied."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (Linux; U; Android 4.3; es-us; SM-G710 Build/JLS36C) AppleWebKit/534.30 (KHTML, like Gecko) Version/4.0 Mobile Safari/534.30 [FB_IAB/Orca-Android;FBAV/229.1.0.17.118;]/FB_MEXT_IAB",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-messenger-ios-v1",
+   "app": "messenger",
+   "platform": "ios",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/MessengerForiOS;FBAV/{appVersion};FBBV/600000000;FBDV/iPhone16,2;FBMD/iPhone;FBSN/iOS;FBSV/18.2;FBSS/3;FBID/phone;FBLC/en_US;FBOP/5]",
+   "slots": {},
+   "unresolved_slots": [
+    "appVersion"
+   ],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 3 examples, 3 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "PLACEHOLDER KEPT LITERAL: FBBV/600000000 is identical in all 3 examples and looks like a placeholder build; it is NOT turned into a slot.",
+    "Values constant across all examples of this form are kept literal per the derivation rule (only varying spans became slots). (iPhone OS 18_2, FBSV/18.2, iPhone16,2 and en_US are literal.)"
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/MessengerForiOS;FBAV/{appVersion};FBBV/600000000;FBDV/iPhone16,2;FBMD/iPhone;FBSN/iOS;FBSV/18.2;FBSS/3;FBID/phone;FBLC/en_US;FBOP/5]",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-messenger-desktop-v1",
+   "app": "messenger",
+   "platform": "desktop",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_12_6 like [FBAN/MessengerForiOS;FBDV/iPad4,1]; MacBookPro7,1) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/12.1.2 Safari/605.1.15",
+   "slots": {},
+   "unresolved_slots": [],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 1 examples, 1 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Single example in the file for this structure; pattern kept verbatim — no slot derivation is possible from one example.",
+    "ANOMALOUS ROW as supplied: a Macintosh Safari 12.1.2 string with [FBAN/MessengerForiOS;FBDV/iPad4,1] injected mid-string and a stray MacBookPro7,1 token; the source labels it iOS / MacBook Pro. Kept byte-for-byte."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_12_6 like [FBAN/MessengerForiOS;FBDV/iPad4,1]; MacBookPro7,1) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/12.1.2 Safari/605.1.15",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-facebook-android-v1",
+   "app": "facebook",
+   "platform": "android",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (Linux; Android 13; K) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.0.0 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/{appVersion};]",
+   "slots": {},
+   "unresolved_slots": [
+    "appVersion"
+   ],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 6 examples, 6 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Values constant across all examples of this form are kept literal per the derivation rule (only varying spans became slots). (Android 13 and Chrome/120.0.0.0 are literal.)"
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (Linux; Android 13; K) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.0.0 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/{appVersion};]",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-facebook-ios-v1",
+   "app": "facebook",
+   "platform": "ios",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/FBIOS;FBAV/{appVersion};FBBV/600000000;FBDV/iPhone16,2;FBMD/iPhone;FBSN/iOS;FBSV/18.2;FBSS/3;FBID/phone;FBLC/en_US;FBOP/5]",
+   "slots": {},
+   "unresolved_slots": [
+    "appVersion"
+   ],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 6 examples, 6 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "PLACEHOLDER KEPT LITERAL: FBBV/600000000 is identical in all 6 examples and looks like a placeholder build; it is NOT turned into a slot.",
+    "Values constant across all examples of this form are kept literal per the derivation rule (only varying spans became slots). (iPhone OS 18_2, FBSV/18.2, iPhone16,2 and en_US are literal.)"
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/FBIOS;FBAV/{appVersion};FBBV/600000000;FBDV/iPhone16,2;FBMD/iPhone;FBSN/iOS;FBSV/18.2;FBSS/3;FBID/phone;FBLC/en_US;FBOP/5]",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-fb_lite-android-v1",
+   "app": "fb_lite",
+   "platform": "android",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (Linux; Android 7.1.1; CPH1801 Build/NMF26F; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/90.0.6045.193 Mobile Safari/537.36[FBAN/EMA;FBLC/id_ID;FBAV/500.0.0.8.103;FBCX/modulariab;]Android",
+   "slots": {},
+   "unresolved_slots": [],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 2 examples, 1 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Only complete Facebook Lite example in the file; pattern kept verbatim (note: no space before the [FBAN/EMA bracket, and the string ends with ];Android — both as supplied).",
+    "The second row in the file is truncated and structurally different; it is listed under unmatchedExamples."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (Linux; Android 7.1.1; CPH1801 Build/NMF26F; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/90.0.6045.193 Mobile Safari/537.36[FBAN/EMA;FBLC/id_ID;FBAV/500.0.0.8.103;FBCX/modulariab;]Android",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-tiktok-androidMusicalLy-v1",
+   "app": "tiktok",
+   "platform": "android",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (Linux; Android {osVersion}; {model} Build/{buildId}; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/{chromeVersion} Mobile Safari/537.36 musical_ly_{appBuild} AppName/musical_ly ByteLocale/{locale}",
+   "slots": {},
+   "unresolved_slots": [
+    "osVersion",
+    "model",
+    "buildId",
+    "chromeVersion",
+    "appBuild",
+    "locale"
+   ],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 3 examples, 3 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "The musical_ly_ number is a build-style code as supplied (e.g. 2024802000), slotted as {appBuild}."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (Linux; Android {osVersion}; {model} Build/{buildId}; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/{chromeVersion} Mobile Safari/537.36 musical_ly_{appBuild} AppName/musical_ly ByteLocale/{locale}",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-tiktok-androidTrillFull-v1",
+   "app": "tiktok",
+   "platform": "android",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (Linux; Android 13; K) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.0.0 Mobile Safari/537.36 trill_{appBuild} JsSdk/1.0 NetType/WIFI Channel/googleplay AppName/musical_ly app_version/{appVersion} ByteLocale/en ByteFullLocale/en Region/US BytedanceWebview/d8a21c6",
+   "slots": {},
+   "unresolved_slots": [
+    "appBuild",
+    "appVersion"
+   ],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 5 examples, 5 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Values constant across all examples of this form are kept literal per the derivation rule (only varying spans became slots). (Android 13 and Chrome/120.0.0.0 are literal.)",
+    "The trill_ code is the compact form of the app version in every example (3754 <-> 37.5.4, 3495 <-> 34.9.5, 3243 <-> 32.4.3, 3012 <-> 30.1.2, 2774 <-> 27.7.4); the two are slotted independently as they appear."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (Linux; Android 13; K) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.0.0 Mobile Safari/537.36 trill_{appBuild} JsSdk/1.0 NetType/WIFI Channel/googleplay AppName/musical_ly app_version/{appVersion} ByteLocale/en ByteFullLocale/en Region/US BytedanceWebview/d8a21c6",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-tiktok-androidTrillDevice-v1",
+   "app": "tiktok",
+   "platform": "android",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (Linux; Android 8.1.0; Pixel C Build/OPM8.190605.005; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/88.0.4324.152 Safari/537.36 trill_2021805060 JsSdk/1.0 NetType/WIFI Channel/googleplay AppName/musical_ly app_version/18.5.6 ByteLocale/en-US ByteFullLocale/en-US Region/US",
+   "slots": {},
+   "unresolved_slots": [],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 1 examples, 1 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Single example in the file for this structure; pattern kept verbatim — no slot derivation is possible from one example.",
+    "Differs from androidTrillFull: full device comment, no Mobile token before Safari/537.36, no BytedanceWebview suffix."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (Linux; Android 8.1.0; Pixel C Build/OPM8.190605.005; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/88.0.4324.152 Safari/537.36 trill_2021805060 JsSdk/1.0 NetType/WIFI Channel/googleplay AppName/musical_ly app_version/18.5.6 ByteLocale/en-US ByteFullLocale/en-US Region/US",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-tiktok-androidTrillShort-v1",
+   "app": "tiktok",
+   "platform": "android",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (Linux; Android 16; SM-A155F Build/BP2A.250605.031.A3; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/122.0.6225.0 Mobile Safari/537.36 trill_460403 AppName/trill ByteLocale/en",
+   "slots": {},
+   "unresolved_slots": [],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 1 examples, 1 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Single example in the file for this structure; pattern kept verbatim — no slot derivation is possible from one example.",
+    "Short trill form with AppName/trill (other trill examples carry AppName/musical_ly plus the full JsSdk/NetType tail)."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (Linux; Android 16; SM-A155F Build/BP2A.250605.031.A3; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/122.0.6225.0 Mobile Safari/537.36 trill_460403 AppName/trill ByteLocale/en",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-tiktok-androidTiktok-v1",
+   "app": "tiktok",
+   "platform": "android",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/47.4.2 Mobile Safari/537.36 TikTok/39.2.3",
+   "slots": {},
+   "unresolved_slots": [],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 1 examples, 1 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Single example in the file for this structure; pattern kept verbatim — no slot derivation is possible from one example.",
+    "Only example carrying a TikTok/ token (TikTok/39.2.3) instead of musical_ly_/trill_ tokens."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/47.4.2 Mobile Safari/537.36 TikTok/39.2.3",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-tiktok-iosMusicalLyFull-v1",
+   "app": "tiktok",
+   "platform": "ios",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Musical_ly/33.0.0 JsSdk/1.0 NetType/WIFI Channel/App_Store_BundleId/com.zhiliaoapp.musically Language/zh-Hans-CN ByteLocale/zh_CN#0.0.0.0",
+   "slots": {},
+   "unresolved_slots": [],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 1 examples, 1 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Single example in the file for this structure; pattern kept verbatim — no slot derivation is possible from one example.",
+    "Long Musical_ly/ form with Channel/App_Store_BundleId/... and a ByteLocale value ending in #0.0.0.0, all as supplied. Note capitalised Musical_ly/ here versus musical_ly_ elsewhere."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Musical_ly/33.0.0 JsSdk/1.0 NetType/WIFI Channel/App_Store_BundleId/com.zhiliaoapp.musically Language/zh-Hans-CN ByteLocale/zh_CN#0.0.0.0",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-tiktok-iosTrill-v1",
+   "app": "tiktok",
+   "platform": "ios",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (iPhone; CPU iPhone OS {iosVersion} like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 trill_2021805060 JsSdk/1.0 NetType/WIFI Channel/AppStore AppName/musical_ly app_version/18.5.6 ByteLocale/en-US ByteFullLocale/en-US Region/US",
+   "slots": {},
+   "unresolved_slots": [
+    "iosVersion"
+   ],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 2 examples, 2 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Values constant across all examples of this form are kept literal per the derivation rule (only varying spans became slots). (trill_2021805060 and app_version/18.5.6 are literal.)"
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (iPhone; CPU iPhone OS {iosVersion} like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 trill_2021805060 JsSdk/1.0 NetType/WIFI Channel/AppStore AppName/musical_ly app_version/18.5.6 ByteLocale/en-US ByteFullLocale/en-US Region/US",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-tiktok-iosMusicalLyShort-v1",
+   "app": "tiktok",
+   "platform": "ios",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 musical_ly_38.0.0 JsSdk/2.0 NetType/WIFI Channel/App Store ByteLocale/en Region/US",
+   "slots": {},
+   "unresolved_slots": [],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 1 examples, 1 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Single example in the file for this structure; pattern kept verbatim — no slot derivation is possible from one example.",
+    "Short musical_ly_ form without the isDarkMode/WKWebView/BytedanceWebview suffix carried by iosMusicalLy."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 musical_ly_38.0.0 JsSdk/2.0 NetType/WIFI Channel/App Store ByteLocale/en Region/US",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-tiktok-iosMusicalLy-v1",
+   "app": "tiktok",
+   "platform": "ios",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 musical_ly_{appVersion} JsSdk/2.0 NetType/WIFI Channel/App Store ByteLocale/en Region/US isDarkMode/0 WKWebView/1 BytedanceWebview/d8a21c6",
+   "slots": {},
+   "unresolved_slots": [
+    "appVersion"
+   ],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 5 examples, 5 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Values constant across all examples of this form are kept literal per the derivation rule (only varying spans became slots). (iPhone OS 18_2 is literal.)"
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 musical_ly_{appVersion} JsSdk/2.0 NetType/WIFI Channel/App Store ByteLocale/en Region/US isDarkMode/0 WKWebView/1 BytedanceWebview/d8a21c6",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-x-ios-v1",
+   "app": "x",
+   "platform": "ios",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Twitter for iPhone/10.62",
+   "slots": {},
+   "unresolved_slots": [],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 1 examples, 1 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Single example in the file for this structure; pattern kept verbatim — no slot derivation is possible from one example."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Twitter for iPhone/10.62",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-x-android-v1",
+   "app": "x",
+   "platform": "android",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (Linux; Android 13; K) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.0.0 Mobile Safari/537.36 Twitter for Android/10.61.0-release.0",
+   "slots": {},
+   "unresolved_slots": [],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 1 examples, 1 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Single example in the file for this structure; pattern kept verbatim — no slot derivation is possible from one example."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (Linux; Android 13; K) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.0.0 Mobile Safari/537.36 Twitter for Android/10.61.0-release.0",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-snapchat-ios-v1",
+   "app": "snapchat",
+   "platform": "ios",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Snapchat/13.20.0.36 (like Safari/604.1)",
+   "slots": {},
+   "unresolved_slots": [],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 1 examples, 1 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Single example in the file for this structure; pattern kept verbatim — no slot derivation is possible from one example."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Snapchat/13.20.0.36 (like Safari/604.1)",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-snapchat-android-v1",
+   "app": "snapchat",
+   "platform": "android",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (Linux; Android 13; K) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.0.0 Mobile Safari/537.36 Snapchat/13.19.0.44 (like Chrome/120.0.0.0 Mobile Safari/537.36)",
+   "slots": {},
+   "unresolved_slots": [],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 1 examples, 1 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Single example in the file for this structure; pattern kept verbatim — no slot derivation is possible from one example."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (Linux; Android 13; K) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.0.0 Mobile Safari/537.36 Snapchat/13.19.0.44 (like Chrome/120.0.0.0 Mobile Safari/537.36)",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-telegram-androidWebview-v1",
+   "app": "telegram",
+   "platform": "android",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (Linux; Android 14; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.6998.135 Mobile Safari/537.36 Telegram-Android/11.9.0 (Samsung SM-A155M; Android 14; SDK 34; AVERAGE)",
+   "slots": {},
+   "unresolved_slots": [],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 1 examples, 1 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Single example in the file for this structure; pattern kept verbatim — no slot derivation is possible from one example.",
+    "WebView form as supplied: no Version/4.0 token, and the Telegram-Android parenthetical carries the device comment (Samsung SM-A155M; Android 14; SDK 34; AVERAGE)."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (Linux; Android 14; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.6998.135 Mobile Safari/537.36 Telegram-Android/11.9.0 (Samsung SM-A155M; Android 14; SDK 34; AVERAGE)",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-telegram-androidStripped-v1",
+   "app": "telegram",
+   "platform": "android",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (Linux; Android 10; K) Telegram-Android/11.7.3 (Samsung SM-A750F; Android 10; SDK 29; LOW)",
+   "slots": {},
+   "unresolved_slots": [],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 1 examples, 1 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Single example in the file for this structure; pattern kept verbatim — no slot derivation is possible from one example.",
+    "Stripped/custom WebView form per the source heading: no AppleWebKit/KHTML tail at all, as supplied."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (Linux; Android 10; K) Telegram-Android/11.7.3 (Samsung SM-A750F; Android 10; SDK 29; LOW)",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-telegram-ios-v1",
+   "app": "telegram",
+   "platform": "ios",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Telegram/34474 CFNetwork/3860.700.1 Darwin/25.6.0",
+   "slots": {},
+   "unresolved_slots": [],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 1 examples, 1 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Single example in the file for this structure; pattern kept verbatim — no slot derivation is possible from one example.",
+    "Native-request (CFNetwork/Darwin) form, not a browser string."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Telegram/34474 CFNetwork/3860.700.1 Darwin/25.6.0",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-threads-android-v1",
+   "app": "threads",
+   "platform": "android",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (Linux; Android {osVersion}; {model} Build/{buildId}; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/{chromeVersion} Mobile Safari/537.36 Barcelona {appVersion} Android ({sdkVersion}/{osVersion}; {density}dpi; {resolution}; {brand}; {model}; {codename}; {chipset}; {locale}; {installId})",
+   "slots": {},
+   "unresolved_slots": [
+    "osVersion",
+    "model",
+    "buildId",
+    "chromeVersion",
+    "appVersion",
+    "sdkVersion",
+    "density",
+    "resolution",
+    "brand",
+    "codename",
+    "chipset",
+    "locale",
+    "installId"
+   ],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 8 examples, 8 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "The Android version and the device model each appear twice (platform comment and Barcelona parenthetical) and are equal in all 8 examples.",
+    "The {brand} value is sometimes composite as supplied (Xiaomi/POCO, INFINIX/Infinix).",
+    "The {chipset} position carries a brand-like value in one example (Samsung) exactly as supplied.",
+    "{installId} is the trailing numeric token of the Barcelona parenthetical as supplied."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (Linux; Android {osVersion}; {model} Build/{buildId}; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/{chromeVersion} Mobile Safari/537.36 Barcelona {appVersion} Android ({sdkVersion}/{osVersion}; {density}dpi; {resolution}; {brand}; {model}; {codename}; {chipset}; {locale}; {installId})",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-threads-iosWebview-v1",
+   "app": "threads",
+   "platform": "ios",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (iPhone; CPU iPhone OS 26_6_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/23G83 Barcelona 449.0.0.31.70 (iPhone15,3; iOS 26_6_1; en_US; en; scale=3.00; 1290x2796; IABMV/1; 1077561780)",
+   "slots": {},
+   "unresolved_slots": [],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 1 examples, 1 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Single example in the file for this structure; pattern kept verbatim — no slot derivation is possible from one example."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (iPhone; CPU iPhone OS 26_6_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/23G83 Barcelona 449.0.0.31.70 (iPhone15,3; iOS 26_6_1; en_US; en; scale=3.00; 1290x2796; IABMV/1; 1077561780)",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-threads-iosNative-v1",
+   "app": "threads",
+   "platform": "ios",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Barcelona 413.1.0.23.79 (iPhone12,5; iOS 26_6; en_GB; en-GB; scale=3.00; 1125x2436; 865807478) AppleWebKit/420+",
+   "slots": {},
+   "unresolved_slots": [],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 1 examples, 1 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Single example in the file for this structure; pattern kept verbatim — no slot derivation is possible from one example.",
+    "Native-request form: no Mozilla/5.0 prefix, and it ends with the token AppleWebKit/420+ as supplied."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Barcelona 413.1.0.23.79 (iPhone12,5; iOS 26_6; en_GB; en-GB; scale=3.00; 1125x2436; 865807478) AppleWebKit/420+",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-discord-desktop-v1",
+   "app": "discord",
+   "platform": "desktop",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 ({osPlatform}) AppleWebKit/537.36 (KHTML, like Gecko) discord/{appVersion} Chrome/{chromeVersion} Electron/{electronVersion} Safari/537.36",
+   "slots": {},
+   "unresolved_slots": [
+    "osPlatform",
+    "appVersion",
+    "chromeVersion",
+    "electronVersion"
+   ],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 9 examples, 9 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Lowercase discord/ token. {osPlatform} covers the whole platform comment; observed values: Windows NT 10.0; Win64; x64 / X11; Linux x86_64 / Macintosh; Intel Mac OS X 10_15_7."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 ({osPlatform}) AppleWebKit/537.36 (KHTML, like Gecko) discord/{appVersion} Chrome/{chromeVersion} Electron/{electronVersion} Safari/537.36",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-discord-desktopClassic-v1",
+   "app": "discord",
+   "platform": "desktop",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 ({osPlatform}) AppleWebKit/537.36 (KHTML, like Gecko) Discord/0.0.75 Chrome/120.0.0.0 Electron/28.0.0 Safari/537.36",
+   "slots": {},
+   "unresolved_slots": [
+    "osPlatform"
+   ],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 3 examples, 3 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Capital-D Discord/ token (the other desktop form uses lowercase discord/).",
+    "Values constant across all examples of this form are kept literal per the derivation rule (only varying spans became slots). (Discord/0.0.75, Chrome/120.0.0.0 and Electron/28.0.0 are literal.)"
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 ({osPlatform}) AppleWebKit/537.36 (KHTML, like Gecko) Discord/0.0.75 Chrome/120.0.0.0 Electron/28.0.0 Safari/537.36",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-discord-android-v1",
+   "app": "discord",
+   "platform": "android",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (Linux; Android 12; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/109.0.5414.86 mobile Discord/150.0",
+   "slots": {},
+   "unresolved_slots": [],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 1 examples, 1 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Single example in the file for this structure; pattern kept verbatim — no slot derivation is possible from one example.",
+    "Note the lowercase mobile token before Discord/150.0, as supplied."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (Linux; Android 12; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/109.0.5414.86 mobile Discord/150.0",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-reddit-ios-v1",
+   "app": "reddit",
+   "platform": "ios",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Reddit/Version 2024.42.0/Build 1892000",
+   "slots": {},
+   "unresolved_slots": [],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 1 examples, 1 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Single example in the file for this structure; pattern kept verbatim — no slot derivation is possible from one example."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Reddit/Version 2024.42.0/Build 1892000",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-reddit-iosWebview-v1",
+   "app": "reddit",
+   "platform": "ios",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148",
+   "slots": {},
+   "unresolved_slots": [],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 1 examples, 1 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Single example in the file for this structure; pattern kept verbatim — no slot derivation is possible from one example.",
+    "Generic WKWebView string from the file's Reddit prose section: it carries NO Reddit token. Included because the file presents it as the iOS in-app WebView UA for links opened from Reddit."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-reddit-iosIpadWebview-v1",
+   "app": "reddit",
+   "platform": "ios",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (iPad; CPU OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148",
+   "slots": {},
+   "unresolved_slots": [],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 1 examples, 1 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Single example in the file for this structure; pattern kept verbatim — no slot derivation is possible from one example.",
+    "Generic iPad WKWebView string from the file's Reddit prose section: it carries NO Reddit token."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (iPad; CPU OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-reddit-android-v1",
+   "app": "reddit",
+   "platform": "android",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (Linux; Android 13; K) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.0.0 Mobile Safari/537.36 Reddit/Version 2024.42.0",
+   "slots": {},
+   "unresolved_slots": [],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 1 examples, 1 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Single example in the file for this structure; pattern kept verbatim — no slot derivation is possible from one example."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (Linux; Android 13; K) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.0.0 Mobile Safari/537.36 Reddit/Version 2024.42.0",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-reddit-androidWebview-v1",
+   "app": "reddit",
+   "platform": "android",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (Linux; Android 15; Pixel 9 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.135 Mobile Safari/537.36",
+   "slots": {},
+   "unresolved_slots": [],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 1 examples, 1 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Single example in the file for this structure; pattern kept verbatim — no slot derivation is possible from one example.",
+    "Generic Chrome Custom Tab string from the file's Reddit prose section: it carries NO Reddit token and no Version/4.0 token."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (Linux; Android 15; Pixel 9 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.135 Mobile Safari/537.36",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-linkedin-iosWebview-v1",
+   "app": "linkedin",
+   "platform": "ios",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [LinkedInApp]/{appVersion}",
+   "slots": {},
+   "unresolved_slots": [
+    "appVersion"
+   ],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 3 examples, 3 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Values constant across all examples of this form are kept literal per the derivation rule (only varying spans became slots). (iPhone OS 18_7 is literal.)"
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [LinkedInApp]/{appVersion}",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-linkedin-iosNative-v1",
+   "app": "linkedin",
+   "platform": "ios",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (iPhone; CPU iPhone OS 16_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) LinkedIn/9.0 Mobile/15E148 Safari/604.1",
+   "slots": {},
+   "unresolved_slots": [],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 1 examples, 1 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Single example in the file for this structure; pattern kept verbatim — no slot derivation is possible from one example.",
+    "Older LinkedIn/9.0 token form with trailing Safari/604.1; structurally distinct from the [LinkedInApp]/ form."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (iPhone; CPU iPhone OS 16_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) LinkedIn/9.0 Mobile/15E148 Safari/604.1",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-linkedin-android-v1",
+   "app": "linkedin",
+   "platform": "android",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (Linux; Android {osVersion}; {model} Build/{buildId}; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/{chromeVersion} Mobile Safari/537.36 [LinkedInApp]/{appVersion}",
+   "slots": {},
+   "unresolved_slots": [
+    "osVersion",
+    "model",
+    "buildId",
+    "chromeVersion",
+    "appVersion"
+   ],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 5 examples, 5 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (Linux; Android {osVersion}; {model} Build/{buildId}; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/{chromeVersion} Mobile Safari/537.36 [LinkedInApp]/{appVersion}",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-linkedin-desktop-v1",
+   "app": "linkedin",
+   "platform": "desktop",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [LinkedInApp]/9.32.3870",
+   "slots": {},
+   "unresolved_slots": [],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 1 examples, 1 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Single example in the file for this structure; pattern kept verbatim — no slot derivation is possible from one example."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [LinkedInApp]/9.32.3870",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-line-ios-v1",
+   "app": "line",
+   "platform": "ios",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (iPhone; CPU iPhone OS {iosVersion} like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Safari Line/{appVersion}",
+   "slots": {},
+   "unresolved_slots": [
+    "iosVersion",
+    "appVersion"
+   ],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 5 examples, 5 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Token is Line/ after a bare Safari token (no Safari version number), as supplied."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (iPhone; CPU iPhone OS {iosVersion} like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Safari Line/{appVersion}",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-line-iosNative-v1",
+   "app": "line",
+   "platform": "ios",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (iPhone; CPU iPhone OS 16_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) LINE/13.0 Mobile/15E148 Safari/604.1",
+   "slots": {},
+   "unresolved_slots": [],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 1 examples, 1 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Single example in the file for this structure; pattern kept verbatim — no slot derivation is possible from one example.",
+    "Older LINE/13.0 token form (capital LINE/ before Mobile/15E148, trailing Safari/604.1); structurally distinct from the Safari Line/ form."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (iPhone; CPU iPhone OS 16_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) LINE/13.0 Mobile/15E148 Safari/604.1",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-line-android-v1",
+   "app": "line",
+   "platform": "android",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (Linux; Android {osVersion}; {model} Build/{buildId}; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/{chromeVersion} Mobile Safari/537.36 Line/{appVersion}/IAB",
+   "slots": {},
+   "unresolved_slots": [
+    "osVersion",
+    "model",
+    "buildId",
+    "chromeVersion",
+    "appVersion"
+   ],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 3 examples, 3 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (Linux; Android {osVersion}; {model} Build/{buildId}; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/{chromeVersion} Mobile Safari/537.36 Line/{appVersion}/IAB",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-line-androidStripped-v1",
+   "app": "line",
+   "platform": "android",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (Linux;) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/153.0.8010.36 Mobile Safari/537.36 Line/26.15.1/IAB",
+   "slots": {},
+   "unresolved_slots": [],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 1 examples, 1 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Single example in the file for this structure; pattern kept verbatim — no slot derivation is possible from one example.",
+    "Bare (Linux;) platform comment with no Android version, device or ; wv token, as supplied; the source lists its platform as GNU/Linux."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (Linux;) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/153.0.8010.36 Mobile Safari/537.36 Line/26.15.1/IAB",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-viber-desktop-v1",
+   "app": "viber",
+   "platform": "desktop",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{chromeVersion} Safari/537.36 OPR/{operaVersion} (Edition Viber)",
+   "slots": {},
+   "unresolved_slots": [
+    "chromeVersion",
+    "operaVersion"
+   ],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 6 examples, 6 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Opera-edition strings: the Viber marker is the trailing (Edition Viber) token. Chrome and OPR versions step down together across the 6 examples (152/136 ... 147/131)."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{chromeVersion} Safari/537.36 OPR/{operaVersion} (Edition Viber)",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-viber-ios-v1",
+   "app": "viber",
+   "platform": "ios",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (iPhone; CPU iPhone OS 16_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Viber/20.0 Mobile/15E148 Safari/604.1",
+   "slots": {},
+   "unresolved_slots": [],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 1 examples, 1 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Single example in the file for this structure; pattern kept verbatim — no slot derivation is possible from one example."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (iPhone; CPU iPhone OS 16_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Viber/20.0 Mobile/15E148 Safari/604.1",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-viber-iosModelToken-v1",
+   "app": "viber",
+   "platform": "ios",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (iPhone; CPU iPhone OS 26_2_1 like Mac OS X) AppleWebKit/604.3.5 (KHTML, like Gecko) Mobile/iPhone13,1 Viber/27.5.0.4",
+   "slots": {},
+   "unresolved_slots": [],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 1 examples, 1 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Single example in the file for this structure; pattern kept verbatim — no slot derivation is possible from one example.",
+    "Odd token placement as supplied: the device model sits in the Mobile/ token position (Mobile/iPhone13,1) and AppleWebKit is 604.3.5. Kept byte-for-byte."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (iPhone; CPU iPhone OS 26_2_1 like Mac OS X) AppleWebKit/604.3.5 (KHTML, like Gecko) Mobile/iPhone13,1 Viber/27.5.0.4",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-viber-iosNative-v1",
+   "app": "viber",
+   "platform": "ios",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Viber/28.0.2.6 CFNetwork/3860.300.31 Darwin/25.2.0",
+   "slots": {},
+   "unresolved_slots": [],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 1 examples, 1 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Single example in the file for this structure; pattern kept verbatim — no slot derivation is possible from one example.",
+    "Native-request (CFNetwork/Darwin) form, not a browser string."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Viber/28.0.2.6 CFNetwork/3860.300.31 Darwin/25.2.0",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-viber-android-v1",
+   "app": "viber",
+   "platform": "android",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (Linux; Android 9; Redmi 7A Build/PKQ1.190319.001; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/76.0.3809.132 Mobile Safari/537.36 Viber/12.8.0.19",
+   "slots": {},
+   "unresolved_slots": [],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 1 examples, 1 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Single example in the file for this structure; pattern kept verbatim — no slot derivation is possible from one example."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (Linux; Android 9; Redmi 7A Build/PKQ1.190319.001; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/76.0.3809.132 Mobile Safari/537.36 Viber/12.8.0.19",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-wechat-ios-v1",
+   "app": "wechat",
+   "platform": "ios",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (iPhone; CPU iPhone OS {iosVersion} like Mac OS X) AppleWebKit/{webkitVersion} (KHTML, like Gecko) Mobile/{iosBuild} MicroMessenger/{appVersion}({appBuildHex}) NetType/{netType} Language/{locale}",
+   "slots": {},
+   "unresolved_slots": [
+    "iosVersion",
+    "webkitVersion",
+    "iosBuild",
+    "appVersion",
+    "appBuildHex",
+    "netType",
+    "locale"
+   ],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 10 examples, 10 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "{appBuildHex} is the parenthesised hex build token exactly as supplied (e.g. 0x1800362D); it does not track {appVersion} one-to-one (0x1800362D appears with five different MicroMessenger versions)."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (iPhone; CPU iPhone OS {iosVersion} like Mac OS X) AppleWebKit/{webkitVersion} (KHTML, like Gecko) Mobile/{iosBuild} MicroMessenger/{appVersion}({appBuildHex}) NetType/{netType} Language/{locale}",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-wechat-androidXweb-v1",
+   "app": "wechat",
+   "platform": "android",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (Linux; Android {osVersion}; {model} Build/{buildId}; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/{chromeVersion} Mobile Safari/537.36 XWEB/{xwebVersion} MMWEBSDK/{mmwebSdkVersion} MMWEBID/{mmwebId} REV/{revHash} MicroMessenger/{appVersion}({appBuildHex}) WeChat/arm64 Weixin NetType/WIFI Language/zh_CN ABI/arm64",
+   "slots": {},
+   "unresolved_slots": [
+    "osVersion",
+    "model",
+    "buildId",
+    "chromeVersion",
+    "xwebVersion",
+    "mmwebSdkVersion",
+    "mmwebId",
+    "revHash",
+    "appVersion",
+    "appBuildHex"
+   ],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 5 examples, 5 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "{revHash} is the 40-character hex REV/ token as supplied; it differs even between two examples with the same app version and build.",
+    "NetType/WIFI, Language/zh_CN and ABI/arm64 are constant across these 5 examples and stay literal."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (Linux; Android {osVersion}; {model} Build/{buildId}; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/{chromeVersion} Mobile Safari/537.36 XWEB/{xwebVersion} MMWEBSDK/{mmwebSdkVersion} MMWEBID/{mmwebId} REV/{revHash} MicroMessenger/{appVersion}({appBuildHex}) WeChat/arm64 Weixin NetType/WIFI Language/zh_CN ABI/arm64",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-wechat-androidMmwebid-v1",
+   "app": "wechat",
+   "platform": "android",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (Linux; Android 13; SM-S918B Build/TP1A.220624.014; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/107.0.5304.107 Mobile Safari/537.36 MMWEBID/1234 MicroMessenger/{appVersion}(0x28000037) WeChat/arm64 Weixin NetType/WIFI Language/en ABI/arm64",
+   "slots": {},
+   "unresolved_slots": [
+    "appVersion"
+   ],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 5 examples, 5 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Values constant across all examples of this form are kept literal per the derivation rule (only varying spans became slots). (Android 13, SM-S918B, Chrome/107.0.5304.107 and the hex 0x28000037 are literal.)",
+    "MMWEBID/1234 is constant across all 5 examples and looks like a placeholder value; kept literal, NOT turned into a slot.",
+    "In this form the MicroMessenger version carries a 4th numeric component (e.g. 8.0.54.2560) as supplied."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (Linux; Android 13; SM-S918B Build/TP1A.220624.014; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/107.0.5304.107 Mobile Safari/537.36 MMWEBID/1234 MicroMessenger/{appVersion}(0x28000037) WeChat/arm64 Weixin NetType/WIFI Language/en ABI/arm64",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-wechat-androidLegacy-v1",
+   "app": "wechat",
+   "platform": "android",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Mozilla/5.0 (Linux; Android 7.1.1; OPPO R11st Build/NMF26X; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/57.0.2987.132 MQQBrowser/6.2 TBS/044109 Mobile Safari/537.36 MicroMessenger/6.6.6.1300(0x26060638) NetType/4G Language/zh_CN",
+   "slots": {},
+   "unresolved_slots": [],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 1 examples, 1 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Single example in the file for this structure; pattern kept verbatim — no slot derivation is possible from one example.",
+    "Legacy form with MQQBrowser/6.2 and TBS/044109 tokens and no XWEB/MMWEBSDK/REV tokens."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Mozilla/5.0 (Linux; Android 7.1.1; OPPO R11st Build/NMF26X; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/57.0.2987.132 MQQBrowser/6.2 TBS/044109 Mobile Safari/537.36 MicroMessenger/6.6.6.1300(0x26060638) NetType/4G Language/zh_CN",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-kik-androidNative-v1",
+   "app": "kik",
+   "platform": "android",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Kik/17.8.3.33653 (Android 12) Dalvik/2.1.0 (Linux; U; Android 12; Sparx Neo 5 Plus Build/SP1A.210812.016)",
+   "slots": {},
+   "unresolved_slots": [],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 1 examples, 1 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Single example in the file for this structure; pattern kept verbatim — no slot derivation is possible from one example."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Kik/17.8.3.33653 (Android 12) Dalvik/2.1.0 (Linux; U; Android 12; Sparx Neo 5 Plus Build/SP1A.210812.016)",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-kik-androidWebview-v1",
+   "app": "kik",
+   "platform": "android",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Kik/{appVersion} (Android {osVersion}) Mozilla/5.0 (Linux; Android {osVersion}; {model} Build/{buildId}) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/{chromeVersion} Mobile Safari/537.36",
+   "slots": {},
+   "unresolved_slots": [
+    "appVersion",
+    "osVersion",
+    "model",
+    "buildId",
+    "chromeVersion"
+   ],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 3 examples, 3 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "The Android version appears twice (Kik parenthetical and platform comment) and is equal in all 3 examples."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Kik/{appVersion} (Android {osVersion}) Mozilla/5.0 (Linux; Android {osVersion}; {model} Build/{buildId}) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/{chromeVersion} Mobile Safari/537.36",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-kik-androidWebviewLegacy-v1",
+   "app": "kik",
+   "platform": "android",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Kik/{appVersion} (Android {osVersion}) Mozilla/5.0 (Linux; U; Android {osVersion}; en-us; {model} Build/{buildId}) AppleWebKit/534.30 (KHTML, like Gecko) Version/4.0 Mobile Safari/534.30",
+   "slots": {},
+   "unresolved_slots": [
+    "appVersion",
+    "osVersion",
+    "model",
+    "buildId"
+   ],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 5 examples, 5 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "No Chrome token in this form (Version/4.0 is followed directly by Mobile Safari/534.30).",
+    "The locale span en-us is identical in all 5 examples and stays literal.",
+    "The Android version appears twice and is equal in all 5 examples."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Kik/{appVersion} (Android {osVersion}) Mozilla/5.0 (Linux; U; Android {osVersion}; en-us; {model} Build/{buildId}) AppleWebKit/534.30 (KHTML, like Gecko) Version/4.0 Mobile Safari/534.30",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
+    }
+   ]
+  },
+  {
+   "id": "owner-examples-kik-androidWebviewLegacy533-v1",
+   "app": "kik",
+   "platform": "android",
+   "status": "candidate",
+   "template": null,
+   "source_format": "Kik/8.7.0.1643 (Android 2.3.4) Mozilla/5.0 (Linux; U; Android 2.3.4; en-us; LG-LG855 Build/GRJ22) AppleWebKit/533.1 (KHTML, like Gecko) Version/4.0 Mobile Safari/533.1",
+   "slots": {},
+   "unresolved_slots": [],
+   "review_notes": [
+    "Candidate from owner-collected examples (In_App_User_agent.txt, 2026-12-05), not observed traffic. Derived from 1 examples, 1 matched this pattern exactly. May generate on the website with an UNVERIFIED CANDIDATE mark where the catalog can complete its values; otherwise display-only.",
+    "Single example in the file for this structure; pattern kept verbatim — no slot derivation is possible from one example.",
+    "Same legacy structure as androidWebviewLegacy but AppleWebKit/533.1 (and Mobile Safari/533.1); kept as its own form because the WebKit literal differs."
+   ],
+   "schemaVersion": 1,
+   "evidence": [
+    {
+     "source_id": "owner-inapp-examples-2026-12-05",
+     "source_ref": "In_App_User_agent.txt (owner-supplied, received 2026-12-05)",
+     "quoted_text": "Kik/8.7.0.1643 (Android 2.3.4) Mozilla/5.0 (Linux; U; Android 2.3.4; en-us; LG-LG855 Build/GRJ22) AppleWebKit/533.1 (KHTML, like Gecko) Version/4.0 Mobile Safari/533.1",
+     "observed_at": null,
+     "kind": "candidate-owner-examples"
     }
    ]
   }
