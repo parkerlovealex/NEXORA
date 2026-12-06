@@ -1515,6 +1515,10 @@ function getFilteredUaRows() {
 function renderUaResultsView() {
   const rows = state.dataset || [];
   const filtered = getFilteredUaRows();
+  const copyAll = $("copyDataset");
+  if (copyAll) { copyAll.textContent = state.resultFilter === "all" ? `Copy all (${filtered.length})` : `Copy filtered (${filtered.length})`; copyAll.disabled = !filtered.length; copyAll.setAttribute("aria-label", `Copy ${filtered.length} ${state.resultFilter === "all" ? "all" : "filtered"} User-Agents`); }
+  const downloadAll = $("downloadDataset");
+  if (downloadAll) downloadAll.disabled = !filtered.length;
   $("uaResultTotal").textContent = rows.length;
   $("uaResultAndroid").textContent = rows.filter(x => x.platform === "Android").length;
   $("uaResultIos").textContent = rows.filter(x => x.platform === "iOS").length;
@@ -2109,9 +2113,11 @@ function bindEvents() {
 
   $("generateButton")?.addEventListener("click", async () => {
     const validation = ["target", "coverage", "browsers"].map(validateUaStep).find(Boolean);
-    if (validation) { showUaFlowMessage(validation); showToast(validation, "error"); return; }
+    const button = $("generateButton"), actionStatus = $("generateActionStatus");
+    if (validation) { showUaFlowMessage(validation); if (actionStatus) { actionStatus.textContent = `Not generated: ${validation}`; actionStatus.dataset.state = "blocked"; } button?.classList.add("is-blocked"); showToast(validation, "error"); return; }
     showUaFlowMessage("");
-    const button = $("generateButton");
+    if (actionStatus) { actionStatus.textContent = "Generating your batch…"; actionStatus.dataset.state = "generating"; }
+    button?.classList.remove("is-blocked", "is-complete");
     button.disabled = true; button.classList.add("is-loading");
     const original = button.innerHTML;
     button.innerHTML = '<span class="button-spinner"></span><span>Generating…</span>';
@@ -2127,11 +2133,13 @@ function bindEvents() {
           ? `Generated ${state.dataset.length} of ${requested}; ${state.duplicatesBlocked} duplicates skipped.`
           : `Generated ${state.dataset.length} User-Agents.`) + (state.uaWarnings?.length ? " " + state.uaWarnings.join(" ") : ""));
         playUiSound("success");
+        if (actionStatus) { actionStatus.textContent = `${state.dataset.length} results generated successfully.`; actionStatus.dataset.state = "complete"; }
+        button?.classList.add("is-complete");
         setUaFlowStep("results", { scroll: false });
         requestAnimationFrame(() => $("uaResultsHeading")?.scrollIntoView({ behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
       }
-    } catch (error) { showUaFlowMessage(error.message); showToast(error.message, "error"); playUiSound("error"); }
-    finally { button.innerHTML = original; button.classList.remove("is-loading"); updateUaTotals(); }
+    } catch (error) { showUaFlowMessage(error.message); if (actionStatus) { actionStatus.textContent = `Not generated: ${error.message}`; actionStatus.dataset.state = "blocked"; } button?.classList.add("is-blocked"); showToast(error.message, "error"); playUiSound("error"); }
+    finally { button.innerHTML = original; button.classList.remove("is-loading"); button.disabled = false; updateUaTotals(); }
   });
   $("downloadDataset")?.addEventListener("click", exportDataset);
   $("copyDataset")?.addEventListener("click", async () => {
@@ -2201,6 +2209,20 @@ async function init() {
     await loadData();
     await verifyAdmin();
     syncUaExperience();
+    // P8.5 correction: preserve the production first-load batch. The default
+    // configuration is generated locally through the same app.js path used by
+    // the Generate action; no alternate generator or altered settings.
+    const actionStatus = $("generateActionStatus");
+    if (actionStatus) { actionStatus.textContent = "Ready — Generate is available."; actionStatus.dataset.state = "idle"; }
+    state.dataset = generateUaBatch().map(record => ({ ...record, originalUserAgent: record.userAgent, modified: false }));
+    state.resultFilter = "all";
+    state.showAllResults = false;
+    renderDatasetPreview();
+    if (actionStatus && state.dataset.length) {
+      actionStatus.textContent = `${state.dataset.length} results generated successfully.`;
+      actionStatus.dataset.state = "complete";
+    }
+    $("generateButton")?.classList.toggle("is-complete", state.dataset.length > 0);
     wireLogoFallbacks();
   } catch (error) {
     showAppFatal(error);

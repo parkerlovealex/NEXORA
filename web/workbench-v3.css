@@ -645,3 +645,51 @@ body { overflow-y: auto !important; }
   .ua-results-column .ua-result-string { font-size:11px !important; }
   .toast-region { bottom:calc(104px + env(safe-area-inset-bottom)) !important; }
 }
+
+/* ===== P8.5: primary-action ladder and mobile interaction ===== */
+#uaGenerator .ua-generate-button { min-height: 48px !important; }
+#uaGenerator #copyDataset { min-height: 48px !important; }
+#uaGenerator .ua-result-item .copy-one { min-height: 44px !important; min-width: 88px !important; padding: 0 16px !important; background: var(--nx-panel-2) !important; color: var(--nx-text) !important; border: 1px solid var(--nx-line) !important; box-shadow: none !important; font-weight: 700 !important; }
+#uaGenerator .ua-result-item .copy-one:hover { border-color: var(--nx-copper) !important; color: var(--nx-copper) !important; }
+#uaGenerator #downloadDataset, #uaGenerator #editConfiguration, #uaGenerator .save-set-button { min-height: 42px !important; }
+#uaGenerator .platform-mode, #uaGenerator .browser-choice, #uaGenerator [data-result-filter], #uaGenerator .app-os-toggle, #uaGenerator .drawer-detail-disclosure > summary, #uaGenerator .form-control, #uaGenerator .stepper button, #uaGenerator .qty-stepper button, #uaGenerator .device-picker-actions button { min-height: 44px !important; }
+#uaGenerator .generate-action-status { margin: 6px 0 0; font-size: 11px; line-height: 1.45; color: var(--nx-muted); }
+#uaGenerator .generate-action-status:empty { display: none; }
+#uaGenerator .generate-action-status[data-state="blocked"] { color: var(--nx-danger, #bd514b); font-weight: 700; }
+#uaGenerator .generate-action-status[data-state="complete"] { color: var(--nx-success, #54876f); }
+#uaGenerator .generate-action-status[data-state="generating"] { color: var(--nx-copper); }
+#uaGenerator #generateButton.is-blocked { box-shadow: 0 0 0 2px color-mix(in srgb, var(--nx-danger, #bd514b) 45%, transparent) !important; }
+#uaGenerator #generateButton.is-complete { box-shadow: 0 0 0 2px color-mix(in srgb, var(--nx-success, #54876f) 35%, transparent) !important; }
+#uaGenerator :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--nx-copper) !important; outline-offset: 3px !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--nx-copper) 20%, transparent) !important; }
+.workbench-mobile-actions button { min-height: 48px !important; }
+.workbench-mobile-actions [hidden] { display: none !important; }
+@media (max-width: 1023px) { .workbench-mobile-actions { gap: 8px !important; } .workbench-mobile-actions [data-wb-generate], .workbench-mobile-actions [data-wb-copy] { min-width: 0; } }
+@media (prefers-reduced-motion: reduce) { #uaGenerator *, .workbench-mobile-actions * { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+
+/* Mode selection is navigation, not a competing batch action. */
+#uaGenerator .mode-switch button, #uaGenerator [data-gen-mode] { box-shadow: none !important; }
+#uaGenerator .mode-switch button.active, #uaGenerator [data-gen-mode].active { background: color-mix(in srgb, var(--nx-copper) 10%, var(--nx-panel)) !important; color: var(--nx-copper) !important; border-color: color-mix(in srgb, var(--nx-copper) 55%, var(--nx-line)) !important; }
+.workbench-mobile-actions :where(button):focus-visible { outline: 2px solid var(--nx-copper) !important; outline-offset: 3px !important; }
+
+#uaGenerator .ua-generate-bar .generate-action-status { flex: 0 0 100%; width: 100%; }
+
+
+/* P8.5 correction: enforce the promised 44px phone touch target across the
+   complete workbench, including the stacked Android/iOS drawer controls. */
+@media (max-width: 1023px) {
+  #uaGenerator :where(button, select, input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), summary, [role="button"], [role="tab"], .os-toggle, .drawer-app-main, .qty-control button, .stepper button, .qty-stepper button, .device-picker-actions button, [data-result-filter], [data-platform-mode], [data-app-version-mode], [data-pair-pick]) {
+    min-height: 44px !important;
+    box-sizing: border-box;
+  }
+  #uaGenerator .drawer-app-toggles .os-toggle {
+    min-height: 44px !important;
+    height: 44px !important;
+    padding: 0 6px !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+  }
+  #uaGenerator .qty-control button, #uaGenerator .stepper button, #uaGenerator .qty-stepper button {
+    min-width: 44px !important;
+  }
+}
