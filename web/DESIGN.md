@@ -153,3 +153,78 @@ Motion is feedback, not decoration. Selection changes are immediate; drawers and
 - Keep status updates in live regions and errors adjacent to the relevant step.
 - Dialogs move focus in, contain Tab navigation, close on Escape, and restore focus on close.
 - Reflow without horizontal page scrolling at an effective 320px viewport width.
+
+
+# P8.1 — NEXORA Atelier canonical foundation
+
+This section supersedes the earlier Polar Signal colour and component guidance above for the current generator workbench. The NEXORA ghost mark, Atelier visual character, dark/light theme geometry, and copper primary action remain the product identity.
+
+## Token source and ownership
+
+`design-tokens.css` is the canonical token source. It is loaded after `atelier.css` and before `workbench-v3.css` in `index.html`. New and migrated component rules must consume the `--nexora-*` design tokens. The existing `--nx-*` variables are compatibility aliases to those canonical tokens; they must not become a second independent palette. Legacy stylesheets remain in place during the staged migration and are not considered canonical token sources.
+
+Theme switching continues to use `body.theme-light`. Both themes use identical spacing, typography, radius, elevation, and motion geometry. Only colour values change. Copper is the sole primary action/selection accent; success, warning, error, verified, candidate, and pending colours are semantic status colours, not competing brand accents.
+
+## Canonical colour roles
+
+| Role | Dark | Light | Use |
+|---|---|---|---|
+| Canvas | `#101c27` | `#e9f0ef` | Application background |
+| Surface | `#172532` | `#f7faf8` | Main cards and work areas |
+| Raised surface | `#1c2b38` | `#e1ebe8` | Nested cards and controls |
+| High surface | `#223542` | `#d5e2de` | Selected/raised sub-surfaces |
+| Border | `#304452` | `#cbd8d4` | Component boundaries |
+| Primary text | `#e9f0ef` | `#172932` | Headings and essential content |
+| Muted text | `#a3b6b8` | `#526a70` | Supporting content |
+| Copper | `#d98b65` | `#a95635` | Primary actions, selection and focus |
+| Verified | `#8fa6bc` | `#647d92` | Verified provenance |
+| Candidate | `#d98b65` | `#a95635` | Unverified candidate provenance |
+| Pending | `#87939d` | `#78858b` | Unavailable/pending state |
+| Success | `#78b7a7` | `#287d70` | Successful completion |
+| Warning | `#e5bc79` | `#8b641e` | Non-blocking warning |
+| Danger | `#ed8e86` | `#b84e4b` | Blocking error |
+
+Status must never be communicated by colour alone. Keep the visible text labels `Verified`, `Unverified candidate`, and `Pending` wherever provenance or availability is relevant.
+
+## Type scale
+
+UI type uses Manrope with IBM Plex Sans/system fallbacks. User-Agent strings, build identifiers, and version pairs use IBM Plex Mono with system monospace fallbacks. Canonical sizes are 12, 13, 14, 16, 18, 22, 28, and 32px. Body copy targets 14px; compact metadata may use 12px where it remains legible. Use 1.2 tight, 1.5 normal, and 1.65 relaxed line-height tokens.
+
+## Spacing, shape and elevation
+
+Spacing uses a 4px base scale: 4, 8, 12, 16, 20, 24, 32, 40, and 48px. Control, card, panel and dialog radii are 8, 10, 12 and 16px respectively; compact controls may use 6px and pill controls use 999px. Elevation is restrained: none for flat surfaces, then 1px/2px, 6px/18px, and 14px/34px shadow levels. Borders and surface contrast should establish hierarchy before shadows.
+
+## Motion and focus
+
+Standard state feedback is 120–180ms; surface transitions are 240ms. Use the standard or emphasized easing tokens for entrances and state changes, and exit easing for dismissals. No looping or decorative motion. `prefers-reduced-motion: reduce` sets motion duration tokens to zero. Keyboard focus uses a 2px copper outline with a 3px offset and must remain visible in both themes.
+
+## Component state specifications
+
+| Component | Default | Hover / focus | Selected / active | Disabled / feedback |
+|---|---|---|---|---|
+| Primary button — Generate, Copy all | Copper fill, high-contrast text, 48px action height | Slightly stronger copper; visible focus outline | Pressed state with no layout shift | Disabled uses muted surface/text and remains readable; success uses adjacent toast/live feedback |
+| Secondary button — per-result Copy, Download | Raised surface, visible border, primary text; minimum 44px touch target on phone | Copper border/text emphasis | Brief copied confirmation, then returns to normal | Disabled is visibly unavailable, not merely low opacity |
+| Result card | Surface background, border, 12px internal rhythm, clear title/metadata/string hierarchy | Border may strengthen | Focus/selection does not obscure copy action | Candidate provenance stays explicit; long strings wrap safely |
+| Configuration card | Surface background, border, consistent 16px padding token | No decorative lift required | Selected sub-options use copper border and restrained copper tint | Errors/warnings appear adjacent to the relevant control |
+| Inputs and steppers | Raised surface, border, readable value, 40px standard / 44px touch height | Border strengthens | Focus uses copper outline; active stepper gives immediate feedback | Disabled state retains readable label and value |
+| Browser / Social mode switch | Two equal, clearly named choices | Surface/border emphasis | Copper fill or copper-tinted selected surface; semantic pressed state | Never communicate mode only by colour |
+| Per-app Android / iOS toggles | Explicit OS labels and equal hit areas | Copper border emphasis | Copper selected treatment with visible label and pressed state | Unsupported OS/app combination is disabled with an explanation |
+| Status badges | Compact text badge with semantic colour and text | No hover-only meaning | Verified / Unverified candidate / Pending remain distinct | Pending is readable while non-interactive |
+| Warnings | Inline surface with warning border, readable heading and named affected app/platform | No motion required | Persistent while the condition remains | Blocking capacity errors must be distinguishable from non-blocking preview-only notices |
+| Focus state | Not hidden by overflow or sticky elements | N/A | 2px copper outline, 3px offset | Must pass both themes and keyboard navigation |
+
+## P8 migration rule
+
+P8 stages migrate one component group at a time. Existing stylesheets are not deleted or rewritten wholesale. A legacy declaration is retired only after the replacement is verified at 393px phone and 1440px desktop, in dark and light themes, plus the relevant functional and admin regression checks. The legacy generator remains isolated. Data files, SVG assets, `engine.js`, and `config.js` are protected from visual-stage changes.
+
+## P8.2 — Structural layout redesign
+
+The generator workspace now uses a results-led two-column desktop composition: a narrower, single-column configuration rail and a wider results surface. At phone and tablet widths the same content becomes one vertical document flow, with configuration first and results second. The document is the only workspace scroll owner at every width; the configuration column, results column, and result list do not create nested scroll regions.
+
+The results heading is the post-generation navigation target. The Edit setup action returns the user to configuration without clearing the current generated dataset. App format/version previews remain available in a closed-by-default native disclosure, rather than occupying the default drawer flow.
+
+On phone widths, the injected `workbench-v3.js` action bar is the sole sticky Generate / Copy all bar. The in-flow Generate bar and in-flow Copy all button are hidden at phone widths to avoid duplicate primary actions; Download remains in the results export area. On desktop the injected bar is hidden and the normal in-flow Generate and export controls remain available.
+
+Social-mode result metrics omit Windows, macOS, and Linux because those platforms are not part of the Social Media generation mode. This is presentation-only and does not change generated records.
+
+P8.2 changes only layout, disclosure presentation, navigation scroll targeting, and cache versions. It does not change generator algorithms, selection state, version resolution, candidate policy, catalog contents, or export formats.

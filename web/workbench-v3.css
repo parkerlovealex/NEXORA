@@ -291,3 +291,109 @@ body{overflow:hidden;background:var(--nx-bg);font-family:system-ui,-apple-system
 /* P7 fix: version-panel segments fit their half-width panels on desktop. */
 .drawer-version-panel .drawer-seg { min-width: 0; }
 .drawer-version-panel .drawer-seg button { min-width: 0; padding-left: 6px; padding-right: 6px; font-size: 11px; white-space: nowrap; overflow: hidden; }
+
+/* P8.2 — results-led, single-scroll workspace. This is a structural override;
+   legacy component styling remains in place until its later migration stage. */
+:root { --p82-config-min: 330px; --p82-results-min: 0px; }
+html, body { height: auto !important; min-height: 100%; overflow-x: clip !important; overflow-y: auto !important; }
+body { overflow-y: auto !important; }
+.app-shell { height: auto !important; min-height: 100dvh !important; overflow: visible !important; }
+.main-column { height: auto !important; min-height: 100dvh !important; overflow: visible !important; }
+.content { height: auto !important; min-height: calc(100dvh - var(--wb-bar)) !important; overflow: visible !important; }
+#view-generator { height: auto !important; min-height: 0 !important; overflow: visible !important; }
+.ua-workspace {
+  display: grid !important;
+  grid-template-columns: minmax(var(--p82-config-min), .78fr) minmax(var(--p82-results-min), 1.42fr) !important;
+  grid-template-rows: auto !important;
+  align-items: start !important;
+  gap: 16px !important;
+  width: 100%; height: auto !important; min-height: 0 !important; overflow: visible !important;
+}
+.ua-config-column {
+  display: flex !important; flex-direction: column !important; align-content: initial !important;
+  gap: 12px !important; min-width: 0 !important; min-height: 0 !important;
+  height: auto !important; max-height: none !important; overflow: visible !important;
+  padding: 0 !important;
+}
+.ua-config-column > [data-ua-step] { width: 100%; }
+.ua-results-column {
+  position: relative !important; display: block !important; flex: none !important;
+  width: 100%; height: auto !important; min-width: 0 !important; min-height: 0 !important;
+  max-height: none !important; overflow: visible !important; align-self: start !important;
+}
+.ua-results-card {
+  display: flex !important; flex-direction: column !important; height: auto !important;
+  min-height: 0 !important; max-height: none !important; overflow: visible !important;
+}
+.ua-results-column .ua-results-list {
+  display: grid !important; grid-template-columns: minmax(0, 1fr) !important;
+  gap: 10px !important; flex: none !important; min-height: 0 !important;
+  max-height: none !important; height: auto !important; overflow: visible !important; padding: 8px 0 !important;
+}
+.ua-results-column .ua-result-item { min-width: 0; margin: 0 !important; padding: 14px !important; border-radius: 12px !important; }
+.ua-results-column .ua-result-string { max-height: 120px !important; min-height: 68px !important; overflow: auto !important; font-size: 12px !important; line-height: 1.5 !important; }
+.ua-results-column .copy-one {
+  display: inline-flex !important; align-items: center; justify-content: center;
+  min-width: 76px !important; min-height: 42px !important; padding: 9px 14px !important;
+  border: 1px solid var(--nx-accent) !important; border-radius: 9px !important;
+  background: var(--nx-accent) !important; color: var(--nexora-color-copper-ink, #24150f) !important;
+  font-size: 12px !important; font-weight: 750 !important; opacity: 1 !important;
+}
+.ua-results-column .copy-one:hover { filter: brightness(1.06); transform: translateY(-1px); }
+.ua-results-column .ua-result-head { gap: 12px !important; }
+.ua-results-column .ua-result-title { min-width: 0; flex: 1 1 auto; }
+.ua-results-column .ua-result-title > strong { font-size: 14px !important; }
+.ua-results-column .ua-result-meta { font-size: 12px !important; }
+.ua-results-column .results-heading { scroll-margin-top: calc(var(--wb-bar) + 16px); }
+.ua-config-column { scroll-margin-top: calc(var(--wb-bar) + 16px); }
+.ua-results-column .results-summary > div { min-width: 0; }
+.ua-results-column .results-summary strong { font-size: 19px !important; }
+.ua-results-column .results-summary span { font-size: 10px !important; }
+.ua-results-column .ua-batch-warnings { margin: 10px 0 !important; padding: 10px 12px !important; font-size: 12px !important; }
+/* Social mode has no desktop-platform metrics: show only its meaningful totals. */
+#uaGenerator.mode-social .results-summary > div:nth-child(n+4) { display: none !important; }
+#uaGenerator.mode-social .results-summary { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+/* App format previews stay available, but no longer occupy the default flow. */
+.drawer-detail-disclosure { margin-top: 10px; border: 1px solid var(--nx-line); border-radius: 9px; background: var(--nx-panel-2); }
+.drawer-detail-disclosure > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; cursor: pointer; color: var(--nx-text); font-size: 12px; font-weight: 700; list-style: none; }
+.drawer-detail-disclosure > summary::-webkit-details-marker { display: none; }
+.drawer-detail-disclosure > summary::after { content: "+"; color: var(--nx-accent); font-size: 18px; line-height: 1; }
+.drawer-detail-disclosure[open] > summary::after { content: "−"; }
+.drawer-detail-disclosure > summary span { margin-left: auto; color: var(--nx-muted); font-size: 10px; font-weight: 500; text-align: right; }
+.drawer-detail-disclosure .drawer-details { margin: 0 12px 12px !important; }
+/* Desktop owns the document scroll. No nested configuration or result scrollers. */
+@media (min-width: 1024px) {
+  .topbar { position: sticky !important; top: 0; z-index: 50; }
+  .ua-workspace { grid-template-columns: minmax(330px, .78fr) minmax(0, 1.42fr) !important; }
+  .ua-generate-bar { position: static !important; }
+  .workbench-mobile-actions { display: none !important; }
+}
+/* Phone/tablet: one document scroll, configuration first, results second. */
+@media (max-width: 1023px) {
+  .app-shell, .main-column { height: auto !important; min-height: 100dvh !important; overflow: visible !important; }
+  .content { height: auto !important; min-height: calc(100dvh - var(--wb-bar)) !important; overflow: visible !important; padding: 8px 8px calc(88px + env(safe-area-inset-bottom)) !important; }
+  #view-generator { height: auto !important; overflow: visible !important; }
+  .ua-workspace { display: flex !important; flex-direction: column !important; gap: 14px !important; height: auto !important; overflow: visible !important; }
+  .ua-config-column { display: flex !important; flex-direction: column !important; width: 100%; overflow: visible !important; }
+  .ua-results-column { order: 2; width: 100%; height: auto !important; min-height: 0 !important; overflow: visible !important; }
+  .ua-results-column .ua-results-list { max-height: none !important; overflow: visible !important; }
+  .ua-generate-bar { display: none !important; }
+  .ua-wizard-controls { display: none !important; }
+  .workbench-mobile-actions { display: flex !important; }
+  /* The injected sticky bar is the single phone Copy all / Generate bar. */
+  #exportActions .copy-all-button { display: none !important; }
+  .ua-results-column .results-summary { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .ua-results-column .ua-result-item { padding: 12px !important; }
+  .ua-results-column .ua-result-string { min-height: 64px !important; max-height: 96px !important; }
+}
+@media (max-width: 380px) {
+  .ua-workspace { gap: 12px !important; }
+  .ua-results-column .results-heading { gap: 8px !important; }
+  .ua-results-column .results-heading h2 { font-size: 16px !important; }
+  .ua-results-column .copy-one { min-width: 68px !important; }
+  .drawer-detail-disclosure > summary { align-items: flex-start; flex-direction: column; }
+  .drawer-detail-disclosure > summary span { margin-left: 0; text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ua-results-column .copy-one { transition: none !important; }
+}

@@ -10,8 +10,9 @@
   <link rel="stylesheet" href="./v2.css?v=20261204-v2">
   <link rel="stylesheet" href="./premium.css?v=20261205-atelier">
   <link rel="stylesheet" href="./atelier.css?v=20261205-precision">
+  <link rel="stylesheet" href="./design-tokens.css?v=20261206-p81">
   <link rel="icon" type="image/svg+xml" href="./icons/nexora.svg">
-  <link rel="stylesheet" href="./workbench-v3.css?v=20261206-17">
+  <link rel="stylesheet" href="./workbench-v3.css?v=20261206-p82-1">
 </head>
 <body>
 <div class="app-shell">
@@ -156,7 +157,7 @@
   </div>
   <p class="ua-rail-footnote">Test fixtures only. This does not change a device's real identity.</p>
 </nav>
-<div class="ua-config-column"><section class="ua-card" data-ua-step="target">
+<div class="ua-config-column" id="uaConfigColumn"><section class="ua-card" data-ua-step="target">
 <div class="ua-section-head">
 <div class="ua-section-title"><span class="ua-step">01</span><div><h2>Choose your environment</h2><p>Pick one platform or combine device and desktop profiles.</p></div></div>
 <span class="step-note">UP TO 500</span>
@@ -293,7 +294,7 @@
 <p class="drawer-legend-note">Every app has two buttons — Android and iOS. Tap one to select the app for that platform; both can be on at the same time.</p>
 <input autocomplete="off" class="form-control drawer-search" id="uaAppSearch" placeholder="Search apps…"/>
 <div class="drawer-grid" id="uaAppGrid"></div>
-<div class="drawer-details" id="uaAppDetails"></div>
+<details class="drawer-detail-disclosure"><summary>App format details <span>Version, status and format preview</span></summary><div class="drawer-details" id="uaAppDetails"></div></details>
 <p class="drawer-note">Social Media mode generates app User-Agents only — no browser User-Agents.</p>
 </div>
 <div class="browser-platform-block" data-desktop-browser-platform="linux">
@@ -514,7 +515,7 @@
   <p class="desktop-summary-note">Generated strings are compatibility fixtures. They do not change a real device or browser.</p>
 </div>
 <div class="ua-results-card">
-<div class="results-heading"><div><div class="eyebrow">OUTPUT</div><h2>Generated User-Agents</h2><p id="uaResultSubtitle">Your batch will appear here.</p></div><button class="results-edit-setup" id="editConfiguration" type="button">Edit setup</button></div>
+<div class="results-heading" id="uaResultsHeading"><div><div class="eyebrow">OUTPUT</div><h2>Generated User-Agents</h2><p id="uaResultSubtitle">Your batch will appear here.</p></div><button class="results-edit-setup" id="editConfiguration" type="button">Edit setup</button></div>
 <div class="results-summary"><div><span>TOTAL</span><strong id="uaResultTotal">0</strong></div><div><span>ANDROID</span><strong id="uaResultAndroid">0</strong></div><div><span>iOS</span><strong id="uaResultIos">0</strong></div><div><span>WINDOWS</span><strong id="uaResultWindows">0</strong></div><div><span>macOS</span><strong id="uaResultMacos">0</strong></div><div><span>LINUX</span><strong id="uaResultLinux">0</strong></div></div>
 <div class="result-filters" role="group" aria-label="Filter generated profiles"><button class="active" data-result-filter="all" type="button">All</button><button data-result-filter="android" type="button">Android</button><button data-result-filter="ios" type="button">iOS</button><button data-result-filter="windows" type="button">Windows</button><button data-result-filter="macos" type="button">macOS</button><button data-result-filter="apps" type="button">In-app</button><button data-result-filter="linux" type="button">Linux</button></div>
 <div class="ua-results-empty" id="generatorPreview"><div class="empty-orbit"><span>NX</span></div><strong>Ready when you are</strong><p>Choose a platform, device and browser. Generate a batch, edit each string and copy it.</p></div>
@@ -623,7 +624,7 @@
 </section>
 <div class="toast-region" id="toastRegion" aria-live="polite"></div>
 <script src="./config.js"></script>
-<script src="./app.js?v=20261206-5"></script><script src="./slider-fill.js"></script>
+<script src="./app.js?v=20261206-p82-1"></script><script src="./slider-fill.js"></script>
   <script src="./workbench-v3.js?v=20261205-1" defer></script>
 </body>
 </html>

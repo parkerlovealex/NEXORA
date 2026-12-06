@@ -1,0 +1,157 @@
+/* NEXORA P8.1 — canonical design tokens
+   This file is the single source of truth for the current Atelier foundation.
+   Component rules consume these tokens; later P8 stages migrate ownership by group. */
+
+:root,
+body:not(.theme-light) {
+  color-scheme: dark;
+
+  /* Colour primitives — dark theme */
+  --nexora-color-canvas: #101c27;
+  --nexora-color-surface: #172532;
+  --nexora-color-surface-raised: #1c2b38;
+  --nexora-color-surface-high: #223542;
+  --nexora-color-border: #304452;
+  --nexora-color-border-strong: #49616d;
+  --nexora-color-text: #e9f0ef;
+  --nexora-color-text-muted: #a3b6b8;
+  --nexora-color-text-subtle: #789096;
+  --nexora-color-copper: #d98b65;
+  --nexora-color-copper-strong: #e8a07b;
+  --nexora-color-copper-ink: #24150f;
+  --nexora-color-verified: #8fa6bc;
+  --nexora-color-candidate: #d98b65;
+  --nexora-color-pending: #87939d;
+  --nexora-color-success: #78b7a7;
+  --nexora-color-warning: #e5bc79;
+  --nexora-color-danger: #ed8e86;
+  --nexora-color-focus: #e8a07b;
+  --nexora-color-overlay: rgb(5 12 18 / 68%);
+
+  /* Semantic aliases — existing Atelier components use these names. */
+  --nx-bg: var(--nexora-color-canvas);
+  --nx-panel: var(--nexora-color-surface);
+  --nx-panel-2: var(--nexora-color-surface-raised);
+  --nx-panel-3: var(--nexora-color-surface-high);
+  --nx-line: var(--nexora-color-border);
+  --nx-line-strong: var(--nexora-color-border-strong);
+  --nx-text: var(--nexora-color-text);
+  --nx-muted: var(--nexora-color-text-muted);
+  --nx-soft: var(--nexora-color-text-subtle);
+  --nx-accent: var(--nexora-color-copper);
+  --nx-accent-strong: var(--nexora-color-copper-strong);
+  --nx-on-accent: var(--nexora-color-copper-ink);
+  --nx-accent-soft: color-mix(in srgb, var(--nexora-color-copper) 13%, transparent);
+  --nx-teal: var(--nexora-color-success);
+  --nx-good: var(--nexora-color-success);
+  --nx-warn: var(--nexora-color-warning);
+  --nx-bad: var(--nexora-color-danger);
+  --nx-shadow: 0 14px 34px rgb(0 0 0 / 18%);
+  --nx-glow: 0 0 0 1px color-mix(in srgb, var(--nexora-color-copper) 8%, transparent);
+  --nx-radius: 12px;
+
+  /* Typography */
+  --nexora-font-ui: "Manrope", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --nexora-font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+  --nexora-type-xs: 12px;
+  --nexora-type-sm: 13px;
+  --nexora-type-body: 14px;
+  --nexora-type-md: 16px;
+  --nexora-type-lg: 18px;
+  --nexora-type-xl: 22px;
+  --nexora-type-2xl: 28px;
+  --nexora-type-display: 32px;
+  --nexora-leading-tight: 1.2;
+  --nexora-leading-normal: 1.5;
+  --nexora-leading-relaxed: 1.65;
+  --nexora-weight-regular: 400;
+  --nexora-weight-medium: 500;
+  --nexora-weight-semibold: 600;
+  --nexora-weight-bold: 700;
+
+  /* Spacing — 4px base unit */
+  --nexora-space-1: 4px;
+  --nexora-space-2: 8px;
+  --nexora-space-3: 12px;
+  --nexora-space-4: 16px;
+  --nexora-space-5: 20px;
+  --nexora-space-6: 24px;
+  --nexora-space-8: 32px;
+  --nexora-space-10: 40px;
+  --nexora-space-12: 48px;
+
+  /* Shape */
+  --nexora-radius-sm: 6px;
+  --nexora-radius-control: 8px;
+  --nexora-radius-card: 10px;
+  --nexora-radius-panel: 12px;
+  --nexora-radius-dialog: 16px;
+  --nexora-radius-pill: 999px;
+
+  /* Elevation */
+  --nexora-elevation-0: none;
+  --nexora-elevation-1: 0 1px 2px rgb(0 0 0 / 12%);
+  --nexora-elevation-2: 0 6px 18px rgb(0 0 0 / 14%);
+  --nexora-elevation-3: 0 14px 34px rgb(0 0 0 / 18%);
+
+  /* Motion */
+  --nexora-motion-fast: 120ms;
+  --nexora-motion-standard: 180ms;
+  --nexora-motion-surface: 240ms;
+  --nexora-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --nexora-ease-emphasized: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --nexora-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Interaction geometry */
+  --nexora-focus-width: 2px;
+  --nexora-focus-offset: 3px;
+  --nexora-control-height: 40px;
+  --nexora-control-height-touch: 44px;
+  --nexora-action-height: 48px;
+  --nexora-card-padding: 16px;
+  --nexora-panel-padding: 20px;
+  --nexora-layout-gap: 16px;
+}
+
+body.theme-light {
+  color-scheme: light;
+
+  /* Colour primitives — light theme; geometry and semantic roles stay identical. */
+  --nexora-color-canvas: #e9f0ef;
+  --nexora-color-surface: #f7faf8;
+  --nexora-color-surface-raised: #e1ebe8;
+  --nexora-color-surface-high: #d5e2de;
+  --nexora-color-border: #cbd8d4;
+  --nexora-color-border-strong: #9fb3ad;
+  --nexora-color-text: #172932;
+  --nexora-color-text-muted: #526a70;
+  --nexora-color-text-subtle: #72888a;
+  --nexora-color-copper: #a95635;
+  --nexora-color-copper-strong: #91482d;
+  --nexora-color-copper-ink: #fffaf7;
+  --nexora-color-verified: #647d92;
+  --nexora-color-candidate: #a95635;
+  --nexora-color-pending: #78858b;
+  --nexora-color-success: #287d70;
+  --nexora-color-warning: #8b641e;
+  --nexora-color-danger: #b84e4b;
+  --nexora-color-focus: #91482d;
+  --nexora-color-overlay: rgb(23 41 50 / 42%);
+
+  --nx-shadow: 0 12px 30px rgb(24 49 53 / 8%);
+  --nx-glow: 0 0 0 1px color-mix(in srgb, var(--nexora-color-copper) 8%, transparent);
+}
+
+/* Shared interaction tokens; component selectors are migrated in later stages. */
+:where(button, input, select, textarea, a, [tabindex]):focus-visible {
+  outline: var(--nexora-focus-width) solid var(--nexora-color-focus);
+  outline-offset: var(--nexora-focus-offset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --nexora-motion-fast: 0ms;
+    --nexora-motion-standard: 0ms;
+    --nexora-motion-surface: 0ms;
+  }
+}

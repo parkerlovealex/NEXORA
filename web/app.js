@@ -1986,7 +1986,10 @@ function bindEvents() {
     $("uaWizardNext")?.addEventListener("click", advanceUaFlow);
     $("uaWizardGenerate")?.addEventListener("click", () => $("generateButton")?.click());
     $("uaWizardEdit")?.addEventListener("click", () => setUaFlowStep("options"));
-    $("editConfiguration")?.addEventListener("click", () => setUaFlowStep("options"));
+    $("editConfiguration")?.addEventListener("click", () => {
+      setUaFlowStep("options", { scroll: false });
+      requestAnimationFrame(() => $("uaConfigColumn")?.scrollIntoView({ behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
+    });
     $("desktopSummaryAction")?.addEventListener("click", () => {
       if (uaFlowStep === "options") $("generateButton")?.click();
       else if (uaFlowStep === "results") setUaFlowStep("options");
@@ -2117,6 +2120,7 @@ function bindEvents() {
           : `Generated ${state.dataset.length} User-Agents.`) + (state.uaWarnings?.length ? " " + state.uaWarnings.join(" ") : ""));
         playUiSound("success");
         setUaFlowStep("results", { scroll: false });
+        requestAnimationFrame(() => $("uaResultsHeading")?.scrollIntoView({ behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
       }
     } catch (error) { showUaFlowMessage(error.message); showToast(error.message, "error"); playUiSound("error"); }
     finally { button.innerHTML = original; button.classList.remove("is-loading"); updateUaTotals(); }
@@ -2149,6 +2153,7 @@ function bindEvents() {
       state.duplicatesBlocked = 0; state.resultFilter = "all"; renderDatasetPreview();
       $("deleteSavedBatch")?.classList.remove("hidden");
       setUaFlowStep("results", { scroll: false });
+      requestAnimationFrame(() => $("uaResultsHeading")?.scrollIntoView({ behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
       showToast(batch.dataVersion && batch.dataVersion !== meta().dataVersion ? "Saved set loaded from an older catalog version." : "Saved User-Agent set loaded.");
     }
   });
