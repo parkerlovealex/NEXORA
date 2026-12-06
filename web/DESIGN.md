@@ -228,3 +228,7 @@ On phone widths, the injected `workbench-v3.js` action bar is the sole sticky Ge
 Social-mode result metrics omit Windows, macOS, and Linux because those platforms are not part of the Social Media generation mode. This is presentation-only and does not change generated records.
 
 P8.2 changes only layout, disclosure presentation, navigation scroll targeting, and cache versions. It does not change generator algorithms, selection state, version resolution, candidate policy, catalog contents, or export formats.
+
+## P8.3 — Configuration UX
+
+Configuration sections use a compact, consistent card rhythm and explicit section hierarchy. Platform quantities, device coverage, browser choices, and Social Media app controls remain grouped by their existing functional boundaries. Advanced browser options remain behind the existing native disclosure. Social mode presents only Android/iOS quantities, mobile device coverage, the app drawer, and the two per-OS app-version panels; browser controls and desktop-only controls are removed from display. Browser mode hides the Social Media drawer. Hidden mode-specific controls use `display:none`, so they are not keyboard-focusable. No application state, version resolver, generation, candidate policy, or catalog logic is changed in P8.3.

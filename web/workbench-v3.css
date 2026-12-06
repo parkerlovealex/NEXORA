@@ -397,3 +397,191 @@ body { overflow-y: auto !important; }
 @media (prefers-reduced-motion: reduce) {
   .ua-results-column .copy-one { transition: none !important; }
 }
+
+/* ===== P8.3: compact, mode-aware configuration UX ===== */
+/* Configuration cards share one compact rhythm; hierarchy comes from section heads, not extra panels. */
+#uaConfigColumn { gap: 10px !important; }
+#uaConfigColumn > .ua-card { padding: 14px !important; border-radius: 12px !important; }
+#uaConfigColumn .ua-section-head { margin-bottom: 9px !important; padding-bottom: 8px !important; }
+#uaConfigColumn .ua-section-title h2 { font-size: 14px !important; line-height: 1.3 !important; }
+#uaConfigColumn .ua-section-title p { margin-top: 3px !important; font-size: 11px !important; line-height: 1.4 !important; }
+#uaConfigColumn .platform-switch { display: grid !important; grid-template-columns: repeat(auto-fit,minmax(82px,1fr)); gap: 6px !important; }
+#uaConfigColumn .platform-mode { min-width: 0; min-height: 38px !important; }
+#uaConfigColumn .ua-platform-grid { gap: 8px !important; margin-top: 10px !important; }
+#uaConfigColumn .ua-platform-card { padding: 10px !important; border-radius: 10px !important; }
+#uaConfigColumn .browser-platform-block { padding: 10px 0 0 !important; margin-top: 9px !important; border-top: 1px solid var(--nx-line); }
+#uaConfigColumn .browser-platform-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px !important; }
+#uaConfigColumn .browser-platform-title small { margin-left: auto; }
+#uaConfigColumn .browser-choice-grid { gap: 7px !important; }
+#uaConfigColumn .browser-choice { min-height: 48px !important; padding: 8px !important; }
+#uaConfigColumn .drawer-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 10px; margin-bottom: 10px !important; }
+#uaConfigColumn .drawer-head > strong { font-size: 15px !important; }
+#uaConfigColumn .drawer-versions { gap: 8px !important; margin-bottom: 10px !important; }
+#uaConfigColumn .drawer-version-panel { padding: 10px !important; border: 1px solid var(--nx-line); border-radius: 10px; background: var(--nx-panel-2); }
+#uaConfigColumn .drawer-grid { gap: 8px !important; }
+#uaConfigColumn .drawer-app { min-width: 0; }
+#uaConfigColumn .advanced-card > summary { min-height: 48px; }
+#uaConfigColumn :is(button,input,select,summary,a):focus-visible { outline: 2px solid var(--nx-accent) !important; outline-offset: 3px !important; }
+
+/* Mode isolation: hidden controls are removed from layout and keyboard navigation. */
+#uaGenerator.mode-social .browser-platform-block,
+#uaGenerator.mode-social .advanced-card,
+#uaGenerator.mode-social #uaDesktopOsCard,
+#uaGenerator.mode-social .ua-rail-summary,
+#uaGenerator.mode-browser #uaInAppPanel { display: none !important; }
+#uaGenerator.mode-social .platform-switch { grid-template-columns: repeat(3,minmax(0,1fr)) !important; }
+#uaGenerator.mode-social [data-platform-mode="windows"],
+#uaGenerator.mode-social [data-platform-mode="macos"],
+#uaGenerator.mode-social [data-platform-mode="linux"],
+#uaGenerator.mode-social [data-platform-mode="desktop"],
+#uaGenerator.mode-social [data-platform-mode="all"] { display: none !important; }
+#uaGenerator.mode-social [data-platform-card="windows"],
+#uaGenerator.mode-social [data-platform-card="macos"],
+#uaGenerator.mode-social [data-platform-card="linux"] { display: none !important; }
+#uaGenerator.mode-browser #uaInAppPanel { display: none !important; }
+
+@media (max-width: 640px) {
+  #uaConfigColumn { gap: 9px !important; }
+  #uaConfigColumn > .ua-card { padding: 12px !important; }
+  #uaConfigColumn .platform-switch { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+  #uaGenerator.mode-social #uaConfigColumn .platform-switch { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+  #uaConfigColumn .drawer-versions { grid-template-columns: minmax(0,1fr) !important; }
+  #uaConfigColumn .browser-platform-title small { width: 100%; margin-left: 34px; }
+}
+
+/* P8.3 correction: social mode uses the app drawer's OS-version controls only.
+   Browser OS-version selects remain available in Browser mode. */
+#uaGenerator.mode-social #uaMobileDeviceCard > .ua-os-grid { display: none !important; }
+
+/* P8.3 correction: the configuration column is intentionally narrow on desktop.
+   Keep Android and iOS app-version panels stacked and full-width at every width. */
+#uaConfigColumn .drawer-versions {
+  grid-template-columns: minmax(0, 1fr) !important;
+  width: 100%;
+  min-width: 0;
+}
+#uaConfigColumn .drawer-version-panel,
+#uaConfigColumn .drawer-version-panel > * {
+  min-width: 0;
+  max-width: 100%;
+}
+#uaConfigColumn .drawer-version-panel .drawer-seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+}
+
+/* P8.3 correction 3: make the Social app drawer a single full-width stack
+   inside the narrow configuration column. Keep the app grid four columns;
+   each cell owns its name and full-width OS controls. */
+#uaGenerator.mode-social #uaConfigColumn #uaInAppPanel {
+  display: block !important;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+#uaGenerator.mode-social #uaConfigColumn #uaInAppPanel > .drawer-head,
+#uaGenerator.mode-social #uaConfigColumn #uaInAppPanel > .drawer-versions,
+#uaGenerator.mode-social #uaConfigColumn #uaInAppPanel > .drawer-legend,
+#uaGenerator.mode-social #uaConfigColumn #uaInAppPanel > .drawer-legend-note,
+#uaGenerator.mode-social #uaConfigColumn #uaInAppPanel > .drawer-search,
+#uaGenerator.mode-social #uaConfigColumn #uaInAppPanel > .drawer-grid,
+#uaGenerator.mode-social #uaConfigColumn #uaInAppPanel > .drawer-detail-disclosure,
+#uaGenerator.mode-social #uaConfigColumn #uaInAppPanel > .drawer-note {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+#uaGenerator.mode-social #uaConfigColumn #uaInAppPanel > .drawer-versions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+#uaGenerator.mode-social #uaConfigColumn #uaInAppPanel > .drawer-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 8px;
+}
+#uaGenerator.mode-social #uaConfigColumn .drawer-app {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: visible;
+}
+#uaGenerator.mode-social #uaConfigColumn .drawer-app-main {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+}
+#uaGenerator.mode-social #uaConfigColumn .drawer-name {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.5em;
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  -webkit-line-clamp: unset;
+  -webkit-box-orient: initial;
+}
+#uaGenerator.mode-social #uaConfigColumn .drawer-app-toggles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  min-width: 0;
+  gap: 5px;
+}
+#uaGenerator.mode-social #uaConfigColumn .drawer-app-toggles .os-toggle {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: visible;
+  font-size: 10px;
+  padding-inline: 3px;
+}
+
+
+/* P8.3 correction 4: the browser-selection card was assigned grid column 2
+   by the P8.2 two-column configuration layout. In Social mode it becomes the
+   app drawer, so it must span the complete configuration-card grid width. */
+@media (min-width: 1024px) {
+  #uaGenerator.mode-social .ua-config-column > [data-ua-step="browsers"] {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+}
+
+/* Keep app names readable: wrap at spaces, never split words mid-token. */
+#uaGenerator.mode-social #uaConfigColumn .drawer-name {
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+  hyphens: none !important;
+  white-space: normal !important;
+}
+
+/* Give the drawer title, catalog summary and OS counts separate, readable rows. */
+#uaGenerator.mode-social #uaConfigColumn #uaInAppPanel > .drawer-head {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  gap: 5px !important;
+  width: 100% !important;
+  margin-bottom: 12px !important;
+}
+#uaGenerator.mode-social #uaConfigColumn #uaInAppPanel > .drawer-head > * {
+  display: block;
+  max-width: 100%;
+  margin: 0 !important;
+  line-height: 1.4;
+}
