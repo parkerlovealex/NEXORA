@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="./premium.css?v=20261205-atelier">
   <link rel="stylesheet" href="./atelier.css?v=20261205-precision">
   <link rel="icon" type="image/svg+xml" href="./icons/nexora.svg">
-  <link rel="stylesheet" href="./workbench-v3.css?v=20261206-9">
+  <link rel="stylesheet" href="./workbench-v3.css?v=20261206-11">
 </head>
 <body>
 <div class="app-shell">
@@ -280,8 +280,15 @@
 </div>
 <label class="include-apps-toggle" id="uaIncludeAppsToggle"><span class="include-apps-copy"><strong>Include in-app User-Agents</strong><small>Facebook, Instagram and other app formats</small></span><input id="uaIncludeApps" type="checkbox"/><i></i></label>
 <div class="in-app-panel hidden" id="uaInAppPanel">
-<div class="app-template-toolbar"><span id="uaTemplateSummary">Checking app template catalog…</span><input autocomplete="off" class="form-control" id="uaAppSearch" placeholder="Search apps…"/></div>
-<div class="app-template-grid" id="uaAppGrid"></div>
+<div class="drawer-head"><strong>Applications</strong><span id="uaTemplateSummary">Checking app template catalog…</span><span class="drawer-selected" id="uaSelectedCount"></span></div>
+<div class="drawer-seg" role="group" aria-label="App platform"><button class="active" data-drawer-os="android" type="button">Android</button><button data-drawer-os="ios" type="button">iOS</button></div>
+<div class="drawer-seg drawer-seg-wide" role="group" aria-label="App version mode"><button class="active" data-app-version-mode="latest" type="button">Latest version</button><button data-app-version-mode="random" type="button">Random version</button><button data-app-version-mode="select" type="button">Select version</button></div>
+<div class="drawer-legend"><span><i class="dot dot-verified"></i>Verified</span><span><i class="dot dot-candidate"></i>Candidate</span><span><i class="dot dot-pending"></i>Template pending</span></div>
+<p class="drawer-legend-note">The two small dots under each app name show where it is selected: left dot Android · right dot iOS. The Android / iOS switch above chooses which side you are editing.</p>
+<input autocomplete="off" class="form-control drawer-search" id="uaAppSearch" placeholder="Search apps…"/>
+<div class="drawer-grid" id="uaAppGrid"></div>
+<div class="drawer-details" id="uaAppDetails"></div>
+<p class="drawer-note">App User-Agents are added to your selected browser User-Agents.</p>
 </div>
 <div class="browser-platform-block" data-desktop-browser-platform="linux">
 <div class="browser-platform-title"><span class="mini-platform windows-mini"><img alt="Linux" src="./icons/linux.svg"/></span><strong>Linux browsers</strong><small>Stable desktop release versions</small></div>

@@ -14,7 +14,7 @@ const APP_NAMES = {
 const state = {
   data: null, devices: [], desktopCatalog: null, desktopCatalogError: "", browserVersionCatalog: null, browserVersionCatalogError: "", apiOnline: false, apiError: "", token: safeSessionGet("nexora_admin_token") || "",
   isAdmin: false, dataset: [], appFilter: "all", uaTemplates: null, uaTemplateError: "",
-  uaResults: [], selectedDevices: { android: [], ios: [] }, customQuantities: {}, selectedApps: [], platformMode: "android", appMode: false, resultFilter: "all", showAllResults: false, duplicatesBlocked: 0,
+  uaResults: [], selectedDevices: { android: [], ios: [] }, customQuantities: {}, appSelection: { android: [], ios: [] }, platformMode: "android", appMode: false, drawerOs: "android", focusedApp: "facebook", appVersionSettings: { android: { mode: "latest", picks: {} }, ios: { mode: "latest", picks: {} } }, resultFilter: "all", showAllResults: false, duplicatesBlocked: 0,
   deviceTab: "android", adminOverview: null, adminSources: [], adminRuns: [], adminAudit: []
 };
 let uaFlowStep = "target";
@@ -397,7 +397,7 @@ function validateUaStep(step) {
       const chosen = getSelectedBrowsers(platform);
       const usable = chosen.filter(browser => browserUsable(platform, browser));
       const appSelection = ["android", "ios"].includes(platform) && $("uaIncludeApps")?.checked
-        ? state.selectedApps.filter(id => appGeneratable(id, platform)) : [];
+        ? selectedAppsFor(platform).filter(id => appGeneratable(id, platform)) : [];
       if (!usable.length && !appSelection.length) return `Choose at least one browser with a usable version for ${platform}.`;
     }
   }
@@ -586,7 +586,7 @@ function appGeneratable(appId, platform) {
   return verifiedTemplates(appId, platform).length > 0 || candidateFormsFor(appId, platform).length > 0;
 }
 function buildCandidateAppUa(appId, platform, device, osVersion) {
-  const context = uaSlotContext(device, osVersion, appId);
+  const context = uaSlotContext(device, osVersion, appId, platform);
   context.manufacturer = device.manufacturer || device.brand || "";
   if (platform === "ios") {
     context.iosVersion = osVersion;
@@ -603,10 +603,11 @@ function buildCandidateAppUa(appId, platform, device, osVersion) {
   }
   throw lastError || new Error(`No completable candidate format for ${appId}/${platform}.`);
 }
-function uaSlotContext(device, osVersion, appId) {
+function uaSlotContext(device, osVersion, appId, platform) {
   const app = apps()[appId] || {};
-  const appVersion = typeof app === "string" ? app : app.version || "";
-  const appBuild = typeof app === "object" ? app.build || "" : "";
+  const pair = activeAppPairs && platform && activeAppPairs[platform] && activeAppPairs[platform][appId] ? activeAppPairs[platform][appId] : null;
+  const appVersion = pair ? pair.version : typeof app === "string" ? app : app.version || "";
+  const appBuild = pair ? pair.build || "" : typeof app === "object" ? app.build || "" : "";
   const display = device.display || {};
   const loc = localeMeta();
   return {
@@ -770,37 +771,132 @@ function renderUaDevicePicker() {
       : "Only selected models are used. Standard iPhone User-Agent strings do not expose the exact iPhone model.";
 }
 
+function selectedAppsFor(platform) { return state.appSelection[platform] || []; }
+function versionSettings(platform) { return state.appVersionSettings[platform] || state.appVersionSettings.android; }
+function appStatusInfo(id) {
+  const ready = verifiedTemplates(id, "android").concat(verifiedTemplates(id, "ios")).length > 0;
+  const candidate = UA_CANDIDATE_FORMATS[id] || null;
+  const status = ready ? "READY" : candidate ? candidateKind(id) : "TEMPLATE PENDING";
+  return { ready, candidate, status, kind: ready ? "verified" : candidate ? "candidate" : "pending" };
+}
 function renderUaApps() {
   const records = Object.entries(apps()).sort((a,b) => (UA_APP_NAMES[a[0]] || a[0]).localeCompare(UA_APP_NAMES[b[0]] || b[0]));
   const verified = templateRecords().filter(x => x.status === "verified");
   const candidateCount = Object.keys(UA_CANDIDATE_FORMATS).length;
   $("uaTemplateSummary").textContent = `${verified.length} verified · ${candidateCount} candidate apps · ${records.length} apps`;
+  const countEl = $("uaSelectedCount");
+  if (countEl) {
+    const a = state.appSelection.android.length, i2 = state.appSelection.ios.length;
+    countEl.textContent = a + i2 ? `Android ${a} selected · iOS ${i2} selected · Total ${a + i2}` : "";
+  }
+  document.querySelectorAll("[data-drawer-os]").forEach(b => b.classList.toggle("active", b.dataset.drawerOs === state.drawerOs));
+  document.querySelectorAll("[data-app-version-mode]").forEach(b => b.classList.toggle("active", b.dataset.appVersionMode === versionSettings(state.drawerOs).mode));
   const q = ($("uaAppSearch")?.value || "").trim().toLowerCase();
-  $("uaAppGrid").innerHTML = records.map(([id, raw]) => {
+  const cells = records.map(([id]) => {
     const label = UA_APP_NAMES[id] || id;
-    const version = typeof raw === "string" ? raw : raw?.version || "Version unavailable";
-    const build = typeof raw === "object" ? raw?.build : "";
-    const readyRows = verifiedTemplates(id, "android").concat(verifiedTemplates(id, "ios"));
-    const ready = readyRows.length > 0;
-    const candidate = UA_CANDIDATE_FORMATS[id] || null;
-    const checked = state.selectedApps.includes(id);
-    const status = ready ? "READY" : candidate ? candidateKind(id) : "TEMPLATE PENDING";
     if (q && !(label + " " + id).toLowerCase().includes(q)) return "";
-    const previews = candidate ? Object.entries(candidate).map(([platform, pattern]) =>
-      `<div class="candidate-format"><strong>${candidateFormLabel(platform)}</strong><pre>${esc(pattern)}</pre></div>`
-    ).join("") : "";
-    return `<article class="app-template-option ${ready ? "ready" : "pending"}">
-      <label class="app-template-select">
-        <input type="checkbox" data-app-template="${esc(id)}" ${checked && (ready || candidate) ? "checked" : ""} ${ready || candidate ? "" : "disabled"}>
-        ${brandLogo(id, label, "app-logo")}
-        <span class="app-template-copy"><b>${esc(label)}</b><small>${esc(version)}${build ? ` · build ${esc(build)}` : ""}</small></span>
-        <span class="app-template-status ${ready ? "ready" : candidate ? "candidate" : "pending"}">${status}</span>
-      </label>
-      ${candidate ? `<details class="app-format-preview"><summary>View supplied format</summary><div class="candidate-format-list">${previews}</div><p>Unverified candidate format — not observed traffic. Where the catalog can complete its values it can be selected and generated, and every generated string is marked UNVERIFIED CANDIDATE. Forms the catalog cannot complete stay display-only.</p></details>` : ""}
-    </article>`;
-  }).join("") || '<div class="device-list-empty">No matching applications.</div>';
+    const info = appStatusInfo(id);
+    const selected = selectedAppsFor(state.drawerOs).includes(id);
+    const selA = state.appSelection.android.includes(id);
+    const selI = state.appSelection.ios.includes(id);
+    const pending = info.kind === "pending";
+    return `<button type="button" class="drawer-app ${selected ? "selected" : ""} ${pending ? "pending" : ""}" data-app-cell="${esc(id)}" ${pending ? "disabled" : ""} aria-pressed="${selected ? "true" : "false"}" title="${esc(label)} — ${esc(info.status)}">
+      <span class="drawer-icon">${brandLogo(id, label, "app-logo")}<i class="dot dot-${info.kind}"></i></span>
+      <span class="drawer-name">${esc(label)}</span>
+      <span class="drawer-sel-dots"><i class="${selA ? "on" : ""}"></i><i class="${selI ? "on" : ""}"></i></span>
+    </button>`;
+  }).join("");
+  $("uaAppGrid").innerHTML = cells || '<div class="device-list-empty">No matching applications.</div>';
+  renderAppDetails();
 }
-
+function renderAppDetails() {
+  const host = $("uaAppDetails");
+  if (!host) return;
+  const id = state.focusedApp && apps()[state.focusedApp] ? state.focusedApp : (selectedAppsFor(state.drawerOs)[0] || "facebook");
+  const label = UA_APP_NAMES[id] || id;
+  const info = appStatusInfo(id);
+  const app = apps()[id] || {};
+  const current = { version: app.version || "", build: app.build || "" };
+  const settings = versionSettings(state.drawerOs);
+  const mode = settings.mode;
+  const pick = settings.picks[id];
+  const pairLine = mode === "random"
+    ? "Random version — one real collected pair per app in each batch"
+    : `Version ${esc((pick || current).version)} · build ${esc((pick || current).build)}${mode === "select" && pick ? " (your pick)" : ""}`;
+  const osLine = ["android", "ios"].map(p => {
+    const has = verifiedTemplates(id, p).length ? "Verified format" : candidateFormsFor(id, p).length ? "Candidate format" : "No format";
+    return `<span class="${state.drawerOs === p ? "os-on" : ""}">${p === "android" ? "Android" : "iOS"}: ${has}</span>`;
+  }).join("");
+  let formats = "";
+  if (info.ready) {
+    formats = verifiedTemplates(id, state.drawerOs).map(r => `<div class="candidate-format"><strong>Verified format · ${state.drawerOs === "android" ? "Android" : "iOS"}</strong><pre>${esc(r.template || r.source_format || "")}</pre></div>`).join("");
+  } else if (info.candidate) {
+    const prefix = state.drawerOs === "ios" ? "ios" : "android";
+    const entries = Object.entries(UA_CANDIDATE_FORMATS[id]).filter(([k]) => k.toLowerCase().startsWith(prefix));
+    formats = entries.map(([k, pattern]) => `<div class="candidate-format"><strong>${candidateFormLabel(k)}</strong><pre>${esc(pattern)}</pre></div>`).join("") || '<p class="drawer-nofmt">No format for this platform.</p>';
+  }
+  let pairList = "";
+  if (mode === "select" && Array.isArray(app.versions) && app.versions.length) {
+    const active = pick || current;
+    pairList = `<div class="drawer-pairs"><strong>Choose app version</strong>${app.versions.map(v => `<button type="button" class="pair-row ${v.version === active.version && String(v.build) === String(active.build) ? "active" : ""}" data-pair-pick="${esc(id)}" data-version="${esc(v.version)}" data-build="${esc(v.build || "")}"><span>${esc(v.version)}</span><small>build ${esc(v.build || "")}</small></button>`).join("")}</div>`;
+  }
+  host.innerHTML = `
+    <div class="drawer-details-head">${brandLogo(id, label, "app-logo")}<span class="drawer-details-name">${esc(label)}</span><span class="app-template-status ${info.kind === "verified" ? "ready" : info.kind}">${info.status}</span></div>
+    <div class="drawer-details-meta">${pairLine}</div>
+    <div class="drawer-details-os">${osLine}</div>
+    ${pairList}
+    ${formats ? `<div class="candidate-format-list">${formats}</div>` : ""}
+    ${info.candidate ? '<p class="drawer-note-sm">Unverified candidate format — not observed traffic. Generated strings from candidate formats are marked UNVERIFIED CANDIDATE.</p>' : ""}`;
+}
+let activeAppPairs = null;
+function computeActiveAppPairs(platform) {
+  const map = {};
+  if (!$("uaIncludeApps")?.checked) return map;
+  const settings = versionSettings(platform);
+  for (const id of selectedAppsFor(platform)) {
+    const app = apps()[id];
+    if (!app || typeof app !== "object") continue;
+    const history = Array.isArray(app.versions) ? app.versions.filter(v => v && v.version) : [];
+    const current = { version: app.version || "", build: app.build || "" };
+    if (settings.mode === "random" && history.length) {
+      const chosen = history[Math.floor(Math.random() * history.length)];
+      map[id] = { version: chosen.version, build: chosen.build || "" };
+    } else if (settings.mode === "select" && settings.picks[id]) {
+      map[id] = settings.picks[id];
+    } else {
+      map[id] = current;
+    }
+  }
+  return map;
+}
+let appsModeAnimToken = 0;
+function setAppsMode(on) {
+  const panel = $("uaInAppPanel");
+  const toggle = $("uaIncludeApps");
+  const section = toggle?.closest("section");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const token = ++appsModeAnimToken;
+  const blocks = section ? [...section.querySelectorAll(".browser-platform-block")] : [];
+  if (on) {
+    panel?.classList.remove("hidden");
+    renderUaApps();
+    if (!reduce && typeof panel?.animate === "function") panel.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "translateY(0)" }], { duration: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+    const visible = blocks.filter(b => !b.classList.contains("hidden"));
+    if (reduce || !visible.length) { section?.classList.add("apps-mode"); return; }
+    const anims = visible.filter(b => typeof b.animate === "function").map(b => b.animate([{ height: b.offsetHeight + "px", opacity: 1 }, { height: "0px", opacity: 0 }], { duration: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }));
+    if (!anims.length) { section?.classList.add("apps-mode"); return; }
+    Promise.all(anims.map(a => a.finished.catch(() => {}))).then(() => {
+      if (token !== appsModeAnimToken) return;
+      anims.forEach(a => a.cancel());
+      section?.classList.add("apps-mode");
+    });
+  } else {
+    panel?.classList.add("hidden");
+    section?.classList.remove("apps-mode");
+    updatePlatformCards();
+    if (!reduce) blocks.filter(b => !b.classList.contains("hidden") && typeof b.animate === "function").forEach(b => b.animate([{ opacity: 0, transform: "translateY(-6px)" }, { opacity: 1, transform: "translateY(0)" }], { duration: 240, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }));
+  }
+}
 
 
 function wireLogoFallbacks() {
@@ -1143,7 +1239,7 @@ function buildBrowserUa(platform, device, osVersion, browser, versionOverride = 
 function buildVerifiedAppUa(appId, platform, device, osVersion) {
   const row = verifiedTemplates(appId, platform)[0];
   if (!row) throw new Error(`${UA_APP_NAMES[appId] || appId} has no verified ${platform} template.`);
-  const context = uaSlotContext(device, osVersion, appId);
+  const context = uaSlotContext(device, osVersion, appId, platform);
   const ua = fillUaTemplate(row.template || "", context, appId, platform);
   return { ua, appVersion: context.appVersion, appBuild: context.appBuild, templateId: row.id || `${appId}-${platform}`, evidence: row.evidence || [] };
 }
@@ -1209,9 +1305,20 @@ function deviceSchedule(platform, quantity, mode) {
 }
 
 function generateUaBatch() {
+  activeAppPairs = { android: computeActiveAppPairs("android"), ios: computeActiveAppPairs("ios") };
+  try { return generateUaBatchInner(); } finally { activeAppPairs = null; }
+}
+function generateUaBatchInner() {
   const qty = currentPlatformQuantities();
   const total = Object.values(qty).reduce((sum, value) => sum + value, 0);
   if (!total || total > 500) throw new Error("Choose a total between 1 and 500.");
+  if ($("uaIncludeApps")?.checked) {
+    for (const p of ["android", "ios"]) {
+      if (!qty[p]) continue;
+      const appCount = selectedAppsFor(p).filter(id => appGeneratable(id, p)).length;
+      if (appCount > qty[p]) throw new Error(`${p === "android" ? "Android" : "iOS"}: ${appCount} apps are selected for generation but the ${p === "android" ? "Android" : "iOS"} quantity is ${qty[p]}. Increase the quantity or remove some apps.`);
+    }
+  }
   const mode = document.querySelector('input[name="uaDistribution"]:checked')?.value || "random";
   const locale = localeMeta();
   const dedupe = $("uaDeduplicate").checked;
@@ -1226,7 +1333,7 @@ function generateUaBatch() {
     const browsers = selectedBrowsers.filter(b => browserUsable(platform, b));
     const skippedBrowsers = selectedBrowsers.filter(b => !browserUsable(platform, b));
     const selectedAppIds = !isDesktop && $("uaIncludeApps").checked
-      ? state.selectedApps.filter(id => appGeneratable(id, platform))
+      ? selectedAppsFor(platform).filter(id => appGeneratable(id, platform))
       : [];
     if (!browsers.length && !selectedAppIds.length) {
       if (skippedBrowsers.length) warnings.push(...skippedBrowsers.map(b => `${BROWSER_LABELS[b] || b} ${platformLabel} version is required. Open Advanced options.`));
@@ -1237,6 +1344,7 @@ function generateUaBatch() {
     const schedule = isDesktop
       ? Array.from({length: qty[platform]}, () => null)
       : deviceSchedule(platform, qty[platform], mode);
+    let browserCursor = 0;
     for (let i=0;i<schedule.length;i++) {
       let device, osVersion, desktopOs = null;
       if (isDesktop) {
@@ -1253,10 +1361,10 @@ function generateUaBatch() {
         device = schedule[i];
         osVersion = chooseOsVersion(device, platform);
       }
-      const useApp = !isDesktop && selectedAppIds.length && (browsers.length === 0 || (i % (browsers.length + selectedAppIds.length)) >= browsers.length);
+      const useApp = !isDesktop && i < selectedAppIds.length;
       let ua, browser, selectedBrowserVersion = null, appId = null, appVersion = null, appBuild = null, templateId = null, templateEvidence = [], appSource = null;
       if (useApp) {
-        appId = selectedAppIds[i % selectedAppIds.length];
+        appId = selectedAppIds[i];
         if (verifiedTemplates(appId, platform).length > 0) {
           appSource = "verified-app-template";
           const built = buildVerifiedAppUa(appId, platform, device, osVersion);
@@ -1270,13 +1378,14 @@ function generateUaBatch() {
             warnings.push(`${UA_APP_NAMES[appId] || appId} candidate skipped — the catalog cannot complete its values (${e.message}).`);
             appId = null; appSource = null;
             if (!browsers.length) continue;
-            browser = browsers[i % browsers.length];
+            browser = browsers[browserCursor++ % browsers.length];
             selectedBrowserVersion = browserVersion(platform, browser);
             ua = buildBrowserUa(platform, device, osVersion, browser, selectedBrowserVersion);
           }
         }
       } else {
-        browser = browsers[i % browsers.length];
+        if (!browsers.length) continue;
+        browser = browsers[browserCursor++ % browsers.length];
         selectedBrowserVersion = browserVersion(platform, browser);
         ua = buildBrowserUa(platform, device, osVersion, browser, selectedBrowserVersion);
       }
@@ -1825,17 +1934,30 @@ function bindEvents() {
         state.selectedDevices[platform] = [...list];
         renderUaDevicePicker();
       }
-      if (t.hasAttribute("data-app-template")) {
-        const id = t.dataset.appTemplate, list = new Set(state.selectedApps);
-        if (t.checked) list.add(id); else list.delete(id);
-        state.selectedApps = [...list]; renderUaApps();
-      }
-      if (t.id === "uaIncludeApps") $("uaInAppPanel").classList.toggle("hidden", !t.checked);
+      if (t.id === "uaIncludeApps") setAppsMode(t.checked);
       if (t.id === "uaCountry") { $("uaLanguage").value = "auto"; renderGeneratorFilters(); }
       if (t.id === "uaSound") playUiSound("tap");
       updateUaFlowSummary();
     });
     uaRoot.addEventListener("click", event => {
+      const appCell = event.target.closest("[data-app-cell]");
+      if (appCell && !appCell.disabled) {
+        const id = appCell.dataset.appCell;
+        const list = new Set(selectedAppsFor(state.drawerOs));
+        if (list.has(id)) list.delete(id); else list.add(id);
+        state.appSelection[state.drawerOs] = [...list];
+        state.focusedApp = id;
+        renderUaApps(); updateUaFlowSummary(); return;
+      }
+      const osButton = event.target.closest("[data-drawer-os]");
+      if (osButton) { state.drawerOs = osButton.dataset.drawerOs; renderUaApps(); return; }
+      const vmButton = event.target.closest("[data-app-version-mode]");
+      if (vmButton) { versionSettings(state.drawerOs).mode = vmButton.dataset.appVersionMode; renderUaApps(); return; }
+      const pairButton = event.target.closest("[data-pair-pick]");
+      if (pairButton) {
+        versionSettings(state.drawerOs).picks[pairButton.dataset.pairPick] = { version: pairButton.dataset.version, build: pairButton.dataset.build };
+        renderUaApps(); return;
+      }
       const platformButton = event.target.closest("[data-platform-mode]");
       if (platformButton) { setPlatformMode(platformButton.dataset.platformMode); return; }
       const preset = event.target.closest("[data-batch-preset]");
