@@ -2647,3 +2647,131 @@ body.theme-light #uaBatchWarnings .ua-warning-tier { color: #6B4E00 !important; 
     box-sizing: border-box !important;
   }
 }
+
+
+/* P13.7 live-spot-check corrections — desktop platform cards, topbar cluster,
+   and result provenance logo. Presentation-only; no generation/state changes. */
+@media (min-width: 1024px) {
+  #uaGenerator .ua-platform-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  #uaGenerator .ua-platform-card {
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    column-gap: 12px !important;
+  }
+  #uaGenerator .platform-card-head {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    min-width: 0 !important;
+  }
+  #uaGenerator .platform-card-head .platform-symbol {
+    flex: 0 0 29px !important;
+  }
+  #uaGenerator .platform-card-head .platform-name {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+  }
+  #uaGenerator .qty-control {
+    flex: 0 0 auto !important;
+  }
+}
+
+/* Reserve independent, non-shrinking slots for every desktop topbar control.
+   The theme button remains icon-only visually; its accessible name is retained. */
+@media (min-width: 1024px) {
+  .topbar-left {
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+  }
+  .topbar-actions {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 10px !important;
+    min-width: max-content !important;
+    margin-left: auto !important;
+  }
+  .topbar-actions > * {
+    position: relative !important;
+    flex-shrink: 0 !important;
+  }
+  .topbar .theme-toggle {
+    flex: 0 0 36px !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    max-width: 36px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    font-size: 0 !important;
+    line-height: 0 !important;
+  }
+  .topbar .theme-toggle::before,
+  .topbar .theme-toggle::after {
+    content: none !important;
+    display: none !important;
+  }
+  .topbar .theme-toggle svg {
+    width: 18px !important;
+    height: 18px !important;
+    flex: 0 0 18px !important;
+  }
+  .topbar .catalog-status {
+    flex: 0 0 auto !important;
+    min-width: 147px !important;
+  }
+  .topbar .data-status {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+  .topbar .admin-chip {
+    flex: 0 1 168px !important;
+    min-width: 0 !important;
+    max-width: 210px !important;
+    white-space: nowrap !important;
+  }
+  .topbar .admin-chip #adminLabel {
+    min-width: 0 !important;
+    max-width: 112px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+  .topbar .admin-chip #authButton {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+}
+
+/* The result-platform logo is a 13px provenance mark, not an unconstrained
+   full-size source SVG. Bound both wrapper and image in the result-card head. */
+#uaGenerator .ua-results-column .result-platform-logo {
+  display: inline-grid !important;
+  place-items: center !important;
+  flex: 0 0 13px !important;
+  width: 13px !important;
+  min-width: 13px !important;
+  max-width: 13px !important;
+  height: 13px !important;
+  min-height: 13px !important;
+  max-height: 13px !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+#uaGenerator .ua-results-column .result-platform-logo img {
+  display: block !important;
+  width: 13px !important;
+  min-width: 13px !important;
+  max-width: 13px !important;
+  height: 13px !important;
+  min-height: 13px !important;
+  max-height: 13px !important;
+  object-fit: contain !important;
+  opacity: .78 !important;
+}
