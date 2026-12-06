@@ -9,11 +9,577 @@
   <link rel="preconnect" href="https://cdn.simpleicons.org" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css?v=20261204-ux1">
   <link rel="stylesheet" href="./v2.css?v=20261204-v2">
   <link rel="stylesheet" href="./premium.css?v=20261205-atelier">
   <link rel="stylesheet" href="./atelier.css?v=20261206-p10-gray-1">
+  <style id="nexora-p136-admin-theme">
+/* NEXORA P13.6 — JellyKit token theme for the existing admin experience.
+   Presentation-only layer: no markup, layout, routing, or application behaviour changes. */
+:root {
+  --admin-paper:#161513;
+  --admin-paper-2:#2A2723;
+  --admin-surface:#1E1D1B;
+  --admin-field:#161513;
+  --admin-ink:#F7F5F0;
+  --admin-ink-2:#EFEBE3;
+  --admin-ink-3:#A9B5EF;
+  --admin-edge:rgba(247,245,240,.10);
+  --admin-edge-strong:rgba(247,245,240,.23);
+  --admin-action:#1C1917;
+  --admin-action-text:#FFFFFF;
+  --admin-yellow:#FACC15;
+  --admin-link:#A9B5EF;
+  --admin-success:#AEE3C6;
+  --admin-warning:#F6DC84;
+  --admin-danger:#F3B1A8;
+  --admin-shadow:0 4px 14px rgba(0,0,0,.16);
+}
+body.theme-light {
+  --admin-paper:#F7F5F0;
+  --admin-paper-2:#EFEBE3;
+  --admin-surface:#FFFFFF;
+  --admin-field:#FFFFFF;
+  --admin-ink:#2A2723;
+  --admin-ink-2:#4D4943;
+  --admin-ink-3:#5E5A53;
+  --admin-edge:rgba(42,39,35,.10);
+  --admin-edge-strong:rgba(42,39,35,.23);
+  --admin-action:#1C1917;
+  --admin-action-text:#FFFFFF;
+  --admin-yellow:#FACC15;
+  --admin-link:#2945D5;
+  --admin-success:#12804A;
+  --admin-warning:#6B4E00;
+  --admin-danger:#D4291B;
+  --admin-shadow:0 4px 14px rgba(42,39,35,.07);
+}
+html,body { background:var(--admin-paper) !important; color:var(--admin-ink) !important; }
+body,body button,body input,body select,body textarea {
+  font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif !important;
+  letter-spacing:normal;
+}
+body { font-size:14px; line-height:1.5; }
+a { color:var(--admin-link); }
+a:hover { color:var(--admin-ink); }
+::selection { background:#F6DC84; color:#2A2723; }
+:focus-visible { outline:2px solid var(--admin-link) !important; outline-offset:3px !important; }
+
+/* Existing admin layout remains intact; only its surfaces and typography are themed. */
+.sidebar,.main-column,.topbar,.content,.workspace-switcher,.api-health,
+.panel,.stat-card,.review-summary-card,.assistant-panel,.prompt-panel,
+.table-panel,.notice,.application-card,.review-card,.audit-card,
+.modal,.dialog,.drawer,.toolbar,.application-toolbar,.review-summary,
+.assistant-head,.assistant-compose,.assistant-messages,.prompt-suggestion,
+.table-scroll,.table-footer,.page-intro,.stats-grid > *,
+.policy-grid > div,.activity-note,.update-note-panel {
+  background-color:var(--admin-surface) !important;
+  color:var(--admin-ink) !important;
+  border-color:var(--admin-edge) !important;
+  box-shadow:var(--admin-shadow);
+}
+.sidebar { background:var(--admin-paper) !important; border-right:1px solid var(--admin-edge) !important; box-shadow:none !important; }
+.topbar { background:var(--admin-surface) !important; border-bottom:1px solid var(--admin-edge) !important; box-shadow:none !important; }
+.content { background:var(--admin-paper) !important; }
+.brand-mark,.topbar-brand-mark {
+  background:#535EFD !important; color:#FFFFFF !important;
+  border:1px solid rgba(255,255,255,.18) !important;
+  box-shadow:none !important; border-radius:10px !important;
+}
+.brand-mark svg,.topbar-brand-mark svg { color:#FFFFFF !important; fill:currentColor !important; }
+.brand-copy strong,.topbar-brand strong { color:var(--admin-ink) !important; }
+.brand-copy small,.topbar-brand small,.sidebar-foot,.nav-label,.eyebrow,
+.stat-top,.policy-number,.table-panel th,.toolbar > strong {
+  color:var(--admin-ink-3) !important;
+  font-family:"JetBrains Mono",ui-monospace,monospace !important;
+  font-size:11px !important; font-weight:600 !important;
+  letter-spacing:.08em !important; text-transform:uppercase;
+}
+.workspace-switcher,.api-health,.sidebar-help { border:1px solid var(--admin-edge) !important; border-radius:12px !important; }
+.nav-item { color:var(--admin-ink-2) !important; border:1px solid transparent !important; border-radius:10px !important; }
+.nav-item:hover { background:var(--admin-paper-2) !important; color:var(--admin-ink) !important; }
+.nav-item.active {
+  background:var(--admin-action) !important; color:#FFFFFF !important;
+  border-color:var(--admin-action) !important; box-shadow:inset 3px 0 0 var(--admin-yellow) !important;
+}
+.nav-item.active * { color:#FFFFFF !important; }
+.nav-count,.nav-pill,.tag,.status-chip,.status-badge {
+  border-radius:999px !important; box-shadow:none !important;
+}
+h1,h2,h3,h4,strong,b,label,th { color:var(--admin-ink); }
+p,small,.muted,.stat-foot,.page-intro p,.table-footer,.breadcrumbs,
+.workspace-switcher small,.api-health small { color:var(--admin-ink-2) !important; }
+.page-intro h1,.panel h2,.page-intro h2 { color:var(--admin-ink) !important; }
+input,select,textarea,.search-wrap,.form-control,.select-control {
+  background:var(--admin-field) !important; color:var(--admin-ink) !important;
+  border:1px solid var(--admin-edge-strong) !important; border-radius:10px !important;
+  box-shadow:none !important;
+}
+input::placeholder,textarea::placeholder { color:var(--admin-ink-3) !important; opacity:1; }
+button,.button,.icon-button,.sidebar-help,.prompt-suggestion,.results-edit-setup {
+  box-shadow:none !important; text-shadow:none !important;
+}
+.button-primary,button.button-primary,.intro-actions .button-primary,
+.page-intro .button-primary,.assistant-compose .button-primary {
+  background:var(--admin-action) !important; color:var(--admin-action-text) !important;
+  border:1px solid var(--admin-action) !important; border-bottom:3px solid var(--admin-yellow) !important;
+  border-radius:12px !important; font-weight:700 !important;
+}
+.button-primary:hover,button.button-primary:hover {
+  background:#2A2723 !important; color:#FFFFFF !important;
+  border-color:#2A2723 !important; border-bottom-color:var(--admin-yellow) !important;
+}
+.button-secondary,.button-quiet,.icon-button,.sidebar-help,.prompt-suggestion {
+  background:var(--admin-surface) !important; color:var(--admin-ink) !important;
+  border:1px solid var(--admin-edge-strong) !important; border-radius:10px !important;
+}
+.button-secondary:hover,.button-quiet:hover,.icon-button:hover,.prompt-suggestion:hover {
+  background:var(--admin-paper-2) !important; color:var(--admin-ink) !important;
+}
+button:disabled { opacity:.55; }
+.theme-toggle { color:var(--admin-ink) !important; }
+.admin-chip { background:var(--admin-paper-2) !important; color:var(--admin-ink) !important; border:1px solid var(--admin-edge) !important; }
+.admin-chip button { color:var(--admin-link) !important; }
+.catalog-status,.data-status,.breadcrumbs { color:var(--admin-ink-2) !important; }
+.status-dot,.health-dot { box-shadow:none !important; }
+.stat-value,.review-summary-card strong { color:var(--admin-ink) !important; }
+.stat-icon { background:var(--admin-paper-2) !important; color:var(--admin-ink-2) !important; }
+table { color:var(--admin-ink) !important; border-color:var(--admin-edge) !important; }
+th { background:var(--admin-paper-2) !important; color:var(--admin-ink-2) !important; }
+td { color:var(--admin-ink-2) !important; border-color:var(--admin-edge) !important; }
+tr:hover td { background:var(--admin-paper-2) !important; }
+.tag,.nav-count,.assistant-model { background:var(--admin-paper-2) !important; color:var(--admin-ink) !important; border:1px solid var(--admin-edge) !important; }
+.tag.good,.status-good,.status-success,.health-good,.mini-dot.good { color:var(--admin-success) !important; }
+.tag.warning,.status-warning,.status-pending,.mini-dot.warning { color:var(--admin-warning) !important; }
+.tag.bad,.status-danger,.status-error,.mini-dot.bad { color:var(--admin-danger) !important; }
+.notice,.activity-note { border:1px solid var(--admin-edge-strong) !important; border-left:3px solid var(--admin-yellow) !important; border-radius:12px !important; }
+.notice p,.notice strong,.activity-note span { color:var(--admin-ink-2) !important; }
+.notice-warning { background:var(--admin-paper-2) !important; }
+.notice-warning > span { color:var(--admin-warning) !important; }
+.application-toolbar,.filter-pills { background:transparent !important; box-shadow:none !important; }
+.filter-pill,.filter-pills button { background:var(--admin-surface) !important; color:var(--admin-ink-2) !important; border:1px solid var(--admin-edge-strong) !important; border-radius:999px !important; }
+.filter-pill.active,.filter-pills button.active { background:var(--admin-action) !important; color:#FFFFFF !important; border-color:var(--admin-action) !important; }
+.assistant-message,.message-avatar,.assistant-avatar { background:var(--admin-paper-2) !important; color:var(--admin-ink) !important; border-color:var(--admin-edge) !important; }
+hr,.divider { border-color:var(--admin-edge) !important; }
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none !important; animation:none !important; } }
+
+
+/* Contrast normalization for legacy components embedded in admin.html.
+   This stylesheet is admin.html-only; index.html and the accepted workbench
+   stylesheets are not modified. */
+body :where(*) { color:var(--admin-ink-2) !important; }
+body :where(h1,h2,h3,h4,strong,b,th,.stat-value,.review-summary-card strong) {
+  color:var(--admin-ink) !important;
+}
+body :where(.eyebrow,.nav-label,.brand-copy small,.topbar-brand small,
+  .sidebar-foot,.policy-number,.stat-top,.table-panel th,kbd,
+  .sidebar-foot span,.catalog-status small,.page-intro .eyebrow) {
+  color:var(--admin-ink-3) !important;
+}
+body :where(a,.text-link,.quick-arrow) { color:var(--admin-link) !important; }
+body :where(.brand-mark,.topbar-brand-mark,.workspace-icon,.avatar,.panel-mark,
+  .activity-version,.nav-pill) {
+  background:#535EFD !important; color:#FFFFFF !important;
+  border-color:rgba(255,255,255,.2) !important;
+}
+body :where(.brand-mark,.topbar-brand-mark,.workspace-icon,.avatar,.panel-mark,
+  .activity-version,.nav-pill) :where(*) { color:#FFFFFF !important; }
+body :where(.quick-icon,.distribution-icon,.stat-icon,.info-icon) {
+  color:var(--admin-ink-2) !important;
+}
+body :where(.ua-platform-card,.distribution-option,.browser-choice,.device-option,
+  .app-template-option,.drawer-app,.ua-config-summary,.ua-results-card,
+  .ua-results-empty,.ua-result-card,.saved-batches,.batch-presets,
+  .platform-mode,.device-tab,.pair-row,.drawer-seg,.drawer-version-panel,
+  .drawer-versions,.ua-wizard-controls,.ua-wizard-panel) {
+  background:var(--admin-surface) !important;
+  color:var(--admin-ink-2) !important;
+  border-color:var(--admin-edge) !important;
+  box-shadow:none !important;
+}
+body :where(#uaGenerator .active,#uaGenerator .ua-step-link.active,
+  #uaGenerator .platform-mode.active,#uaGenerator .batch-presets button.active,
+  #uaGenerator .distribution-option.active,#uaGenerator .device-tab.active,
+  #uaGenerator .drawer-seg button.active,#uaGenerator .os-toggle.on,
+  #uaGenerator .pair-row.active,#uaGenerator .drawer-app.focused,
+  #uaGenerator .result-filters button.active) {
+  background:var(--admin-action) !important;
+  color:#FFFFFF !important;
+  border-color:var(--admin-action) !important;
+}
+body :where(#uaGenerator .active,#uaGenerator .ua-step-link.active,
+  #uaGenerator .platform-mode.active,#uaGenerator .batch-presets button.active,
+  #uaGenerator .distribution-option.active,#uaGenerator .device-tab.active,
+  #uaGenerator .drawer-seg button.active,#uaGenerator .os-toggle.on,
+  #uaGenerator .pair-row.active,#uaGenerator .drawer-app.focused,
+  #uaGenerator .result-filters button.active) :where(*) { color:#FFFFFF !important; }
+body :where(#uaGenerator .ua-step,.ua-step,.distribution-icon) {
+  color:var(--admin-ink-3) !important;
+}
+body :where(#uaGenerator .qty-control button,#uaGenerator .results-edit-setup,
+  #uaGenerator .result-filters button,#uaGenerator .batch-presets button,
+  #uaGenerator .platform-mode,#uaGenerator .distribution-option,
+  #uaGenerator .device-tab,#uaGenerator .drawer-seg button,
+  #uaGenerator .os-toggle) {
+  color:var(--admin-ink-2) !important;
+  background:var(--admin-surface) !important;
+  border-color:var(--admin-edge-strong) !important;
+}
+body :where(#uaGenerator .qty-control button) {
+  background:var(--admin-paper-2) !important;
+  color:var(--admin-ink) !important;
+}
+body :where(#uaGenerator .button-primary,#uaGenerator .ua-generate-button,
+  #uaGenerator #copyDataset,#uaGenerator .wizard-next,#uaGenerator .wizard-generate,
+  #uaGenerator .desktop-summary-action) {
+  background:var(--admin-action) !important;
+  color:#FFFFFF !important;
+  border:1px solid var(--admin-action) !important;
+  border-bottom:3px solid var(--admin-yellow) !important;
+}
+body :where(#uaGenerator .button-primary,#uaGenerator .ua-generate-button,
+  #uaGenerator #copyDataset,#uaGenerator .wizard-next,#uaGenerator .wizard-generate,
+  #uaGenerator .desktop-summary-action) :where(*) { color:#FFFFFF !important; }
+body :where(.platform-name,.platform-live,.ua-step-link strong,.ua-step-link small,
+  .browser-choice b,.browser-choice small,.device-option-copy b,
+  .device-option-copy small,.app-template-option b,.app-template-option small,
+  .batch-presets span,.ua-total-row,.total-label,.total-unit) {
+  color:var(--admin-ink-2) !important;
+}
+body :where(.status-good,.status-success,.tag.good,.mini-dot.good,.platform-live.good) {
+  color:var(--admin-success) !important;
+}
+body :where(.status-warning,.status-pending,.tag.warning,.mini-dot.warning) {
+  color:var(--admin-warning) !important;
+}
+body :where(.status-danger,.status-error,.tag.bad,.mini-dot.bad) {
+  color:var(--admin-danger) !important;
+}
+body :where(.result-filters button,.filter-pill,.filter-pills button,
+  .saved-delete-button,.text-button,.quick-action,.prompt-suggestion) {
+  color:var(--admin-ink-2) !important;
+}
+body :where(.result-filters button.active,.filter-pill.active,.filter-pills button.active) {
+  background:var(--admin-action) !important; color:#FFFFFF !important;
+  border-color:var(--admin-action) !important;
+}
+body :where(.result-filters button.active,.filter-pill.active,.filter-pills button.active) :where(*) {
+  color:#FFFFFF !important;
+}
+body :where(.app-fatal-mark,.warning-mark,.error-mark) {
+  background:var(--admin-paper-2) !important; color:var(--admin-danger) !important;
+}
+body :where(.quick-action,.text-button,.sidebar-help,.prompt-suggestion) {
+  color:var(--admin-ink) !important;
+}
+
+
+/* Final specificity layer: win over the legacy !important palette in admin.html. */
+body *:not(svg):not(path) { color:var(--admin-ink-2) !important; }
+body h1,body h2,body h3,body h4,body strong,body b,body th,
+body .stat-value,body .review-summary-card strong { color:var(--admin-ink) !important; }
+body .eyebrow,body .nav-label,body .brand-copy small,body .topbar-brand small,
+body .sidebar-foot,body .policy-number,body .stat-top,body kbd,
+body .catalog-status small,body .page-intro .eyebrow { color:var(--admin-ink-3) !important; }
+body a,body .text-link,body .quick-arrow { color:var(--admin-link) !important; }
+body .brand-mark,body .topbar-brand-mark,body .workspace-icon,body .avatar,
+body .panel-mark,body .activity-version,body .nav-pill {
+  background:#535EFD !important;color:#FFFFFF !important;border-color:rgba(255,255,255,.2) !important;
+}
+body .brand-mark *,body .topbar-brand-mark *,body .workspace-icon *,
+body .avatar *,body .panel-mark *,body .activity-version *,body .nav-pill * {color:#FFFFFF !important;}
+body .quick-icon,body .distribution-icon,body .stat-icon,body .info-icon {color:var(--admin-ink-2) !important;}
+body .nav-item.active,body .nav-item.active * {background:var(--admin-action) !important;color:#FFFFFF !important;border-color:var(--admin-action) !important;}
+body #uaGenerator *:not(svg):not(path) { color:var(--admin-ink-2) !important; }
+body #uaGenerator .ua-platform-card,body #uaGenerator .distribution-option,
+body #uaGenerator .browser-choice,body #uaGenerator .device-option,
+body #uaGenerator .app-template-option,body #uaGenerator .drawer-app,
+body #uaGenerator .ua-config-summary,body #uaGenerator .ua-results-card,
+body #uaGenerator .ua-results-empty,body #uaGenerator .ua-result-card,
+body #uaGenerator .saved-batches,body #uaGenerator .batch-presets,
+body #uaGenerator .platform-mode,body #uaGenerator .device-tab,
+body #uaGenerator .pair-row,body #uaGenerator .drawer-seg,
+body #uaGenerator .drawer-version-panel,body #uaGenerator .drawer-versions,
+body #uaGenerator .ua-wizard-controls {
+  background:var(--admin-surface) !important;color:var(--admin-ink-2) !important;
+  border-color:var(--admin-edge) !important;box-shadow:none !important;
+}
+body #uaGenerator .ua-step-link.active,body #uaGenerator .platform-mode.active,
+body #uaGenerator .batch-presets button.active,body #uaGenerator .distribution-option.active,
+body #uaGenerator .device-tab.active,body #uaGenerator .drawer-seg button.active,
+body #uaGenerator .os-toggle.on,body #uaGenerator .pair-row.active,
+body #uaGenerator .drawer-app.focused,body #uaGenerator .result-filters button.active,
+body #uaGenerator .browser-choice:has(input:checked),
+body #uaGenerator .device-option:has(input:checked),
+body #uaGenerator .app-template-option:has(input:checked) {
+  background:var(--admin-action) !important;color:#FFFFFF !important;
+  border-color:var(--admin-action) !important;
+}
+body #uaGenerator .ua-step-link.active *,
+body #uaGenerator .platform-mode.active *,
+body #uaGenerator .batch-presets button.active *,
+body #uaGenerator .distribution-option.active *,
+body #uaGenerator .device-tab.active *,
+body #uaGenerator .drawer-seg button.active *,
+body #uaGenerator .os-toggle.on *,
+body #uaGenerator .pair-row.active *,
+body #uaGenerator .drawer-app.focused *,
+body #uaGenerator .result-filters button.active *,
+body #uaGenerator .browser-choice:has(input:checked) *,
+body #uaGenerator .device-option:has(input:checked) *,
+body #uaGenerator .app-template-option:has(input:checked) { color:#FFFFFF !important; }
+body #uaGenerator .ua-step,body #uaGenerator .distribution-icon {color:var(--admin-ink-3) !important;}
+body #uaGenerator .qty-control button,body #uaGenerator .results-edit-setup,
+body #uaGenerator .result-filters button,body #uaGenerator .batch-presets button,
+body #uaGenerator .platform-mode,body #uaGenerator .distribution-option,
+body #uaGenerator .device-tab,body #uaGenerator .drawer-seg button,
+body #uaGenerator .os-toggle {
+  color:var(--admin-ink-2) !important;background:var(--admin-surface) !important;
+  border-color:var(--admin-edge-strong) !important;
+}
+body #uaGenerator .qty-control button {background:var(--admin-paper-2) !important;color:var(--admin-ink) !important;}
+body #uaGenerator .button-primary,body #uaGenerator .ua-generate-button,
+body #uaGenerator #copyDataset,body #uaGenerator .wizard-next,
+body #uaGenerator .wizard-generate,body #uaGenerator .desktop-summary-action {
+  background:var(--admin-action) !important;color:#FFFFFF !important;
+  border:1px solid var(--admin-action) !important;border-bottom:3px solid var(--admin-yellow) !important;
+}
+body #uaGenerator .button-primary *,body #uaGenerator .ua-generate-button *,
+body #uaGenerator #copyDataset *,body #uaGenerator .wizard-next *,
+body #uaGenerator .wizard-generate *,body #uaGenerator .desktop-summary-action * {color:#FFFFFF !important;}
+body #uaGenerator .platform-name,body #uaGenerator .platform-live,
+body #uaGenerator .ua-step-link strong,body #uaGenerator .ua-step-link small,
+body #uaGenerator .browser-choice b,body #uaGenerator .browser-choice small,
+body #uaGenerator .device-option-copy b,body #uaGenerator .device-option-copy small,
+body #uaGenerator .app-template-option b,body #uaGenerator .app-template-option small,
+body #uaGenerator .batch-presets span,body #uaGenerator .ua-total-row,
+body #uaGenerator .total-label,body #uaGenerator .total-unit {color:var(--admin-ink-2) !important;}
+body #uaGenerator .status-good,body #uaGenerator .status-success,
+body #uaGenerator .tag.good,body #uaGenerator .mini-dot.good {color:var(--admin-success) !important;}
+body #uaGenerator .status-warning,body #uaGenerator .status-pending,
+body #uaGenerator .tag.warning,body #uaGenerator .mini-dot.warning {color:var(--admin-warning) !important;}
+body #uaGenerator .status-danger,body #uaGenerator .status-error,
+body #uaGenerator .tag.bad,body #uaGenerator .mini-dot.bad {color:var(--admin-danger) !important;}
+body #uaResultsColumn .result-filters button,
+body #uaResultsColumn .result-filters button.active {color:var(--admin-ink-2) !important;background:var(--admin-surface) !important;}
+body #uaResultsColumn .result-filters button.active {color:#FFFFFF !important;background:var(--admin-action) !important;}
+body #uaResultsColumn .result-filters button.active * {color:#FFFFFF !important;}
+body .text-button,body .quick-action,body .sidebar-help,body .prompt-suggestion {color:var(--admin-ink) !important;}
+body .app-fatal-mark,body .warning-mark,body .error-mark {background:var(--admin-paper-2) !important;color:var(--admin-danger) !important;}
+
+
+/* Light-theme specificity fixes for legacy admin generator widgets. */
+body.theme-light #uaGenerator .ua-platform-card,
+body.theme-light #uaGenerator .ua-platform-card.android-card,
+body.theme-light #uaGenerator .ua-platform-card.ios-card,
+body.theme-light #uaGenerator .ua-platform-card.windows-card,
+body.theme-light #uaGenerator .ua-platform-card.macos-card,
+body.theme-light #uaGenerator .ua-platform-card.linux-card,
+body.theme-light #uaGenerator .browser-choice,
+body.theme-light #uaGenerator .device-option,
+body.theme-light #uaGenerator .app-template-option,
+body.theme-light #uaGenerator .drawer-app,
+body.theme-light #uaGenerator .ua-config-summary,
+body.theme-light #uaGenerator .ua-results-card,
+body.theme-light #uaGenerator .ua-results-empty,
+body.theme-light #uaGenerator .ua-result-card,
+body.theme-light #uaGenerator .saved-batches,
+body.theme-light #uaGenerator .batch-presets,
+body.theme-light #uaGenerator .drawer-version-panel,
+body.theme-light #uaGenerator .drawer-versions,
+body.theme-light #uaGenerator .ua-wizard-controls {
+  background:#FFFFFF !important;color:#4D4943 !important;border-color:rgba(42,39,35,.14) !important;
+}
+body.theme-light #uaGenerator .platform-mode:not(.active),
+body.theme-light #uaGenerator .device-tab:not(.active),
+body.theme-light #uaGenerator .drawer-seg button:not(.active),
+body.theme-light #uaGenerator .os-toggle:not(.on),
+body.theme-light #uaGenerator .result-filters button:not(.active),
+body.theme-light #uaGenerator .batch-presets button:not(.active) {
+  background:#FFFFFF !important;color:#2A2723 !important;border-color:rgba(42,39,35,.18) !important;
+}
+body.theme-light #uaGenerator .platform-mode:not(.active) *,
+body.theme-light #uaGenerator .device-tab:not(.active) *,
+body.theme-light #uaGenerator .drawer-seg button:not(.active) *,
+body.theme-light #uaGenerator .os-toggle:not(.on) *,
+body.theme-light #uaGenerator .result-filters button:not(.active) *,
+body.theme-light #uaGenerator .batch-presets button:not(.active) * {color:#2A2723 !important;}
+body.theme-light #uaGenerator .platform-mode.active,
+body.theme-light #uaGenerator .device-tab.active,
+body.theme-light #uaGenerator .batch-presets button.active,
+body.theme-light #uaGenerator .distribution-option.selected,
+body.theme-light #uaGenerator .drawer-seg button.active,
+body.theme-light #uaGenerator .os-toggle.on,
+body.theme-light #uaGenerator .pair-row.active,
+body.theme-light #uaGenerator .drawer-app.focused,
+body.theme-light #uaGenerator .ua-step-link.active,
+body.theme-light #uaGenerator .result-filters button.active {
+  background:#1C1917 !important;color:#FFFFFF !important;border-color:#1C1917 !important;
+}
+body.theme-light #uaGenerator .platform-mode.active *,
+body.theme-light #uaGenerator .device-tab.active *,
+body.theme-light #uaGenerator .batch-presets button.active *,
+body.theme-light #uaGenerator .distribution-option.selected *,
+body.theme-light #uaGenerator .drawer-seg button.active *,
+body.theme-light #uaGenerator .os-toggle.on *,
+body.theme-light #uaGenerator .pair-row.active *,
+body.theme-light #uaGenerator .drawer-app.focused *,
+body.theme-light #uaGenerator .ua-step-link.active *,
+body.theme-light #uaGenerator .result-filters button.active * {color:#FFFFFF !important;}
+body.theme-light #uaGenerator .qty-control button {
+  background:#EFEBE3 !important;color:#2A2723 !important;border-color:rgba(42,39,35,.2) !important;
+}
+body.theme-light #uaGenerator .ua-step,
+body.theme-light #uaGenerator .distribution-icon {
+  background:#EFEBE3 !important;color:#4D4943 !important;
+}
+body.theme-light #uaGenerator .platform-name,
+body.theme-light #uaGenerator .platform-live,
+body.theme-light #uaGenerator .ua-platform-card small,
+body.theme-light #uaGenerator .distribution-option strong,
+body.theme-light #uaGenerator .distribution-option small,
+body.theme-light #uaGenerator .browser-choice b,
+body.theme-light #uaGenerator .browser-choice small,
+body.theme-light #uaGenerator .device-option-copy b,
+body.theme-light #uaGenerator .device-option-copy small,
+body.theme-light #uaGenerator .app-template-option b,
+body.theme-light #uaGenerator .app-template-option small {color:#2A2723 !important;}
+body.theme-light #uaGenerator .ua-platform-card .platform-live {color:#176B3A !important;}
+body.theme-light #uaGenerator .ua-platform-card .platform-card-head *,
+body.theme-light #uaGenerator .ua-platform-card .qty-control * {color:#2A2723 !important;}
+body.theme-light #uaGenerator .ua-platform-card .qty-control button {background:#EFEBE3 !important;color:#2A2723 !important;}
+body.theme-light #uaGenerator .studio-limit,
+body.theme-light #uaGenerator .step-rail-mark {background:#535EFD !important;color:#FFFFFF !important;}
+body.theme-light #uaGenerator .activity-version {background:#535EFD !important;color:#FFFFFF !important;}
+body.theme-light #uaGenerator .batch-ready,
+body.theme-light #uaGenerator .batch-status,
+body.theme-light #uaGenerator .ua-batch-ready,
+body.theme-light #uaGenerator .ua-total-row,
+body.theme-light #uaGenerator .ua-generation-status {background:#EFEBE3 !important;color:#2A2723 !important;}
+body.theme-light #uaGenerator .eyebrow {color:#5E5A53 !important;}
+body.theme-light #uaGenerator .ua-total-row strong,
+body.theme-light #uaGenerator .ua-total-row span {color:#2A2723 !important;}
+body.theme-light #uaGenerator .ua-step-link.active .ua-step,
+body.theme-light #uaGenerator .ua-step-link.active .ua-step-number {background:transparent !important;color:#FFFFFF !important;}
+body.theme-light #uaGenerator .ua-step-link:not(.active) .ua-step,
+body.theme-light #uaGenerator .ua-step-link:not(.active) .ua-step-number {background:#EFEBE3 !important;color:#4D4943 !important;}
+body.theme-light #uaGenerator .ua-card {background:#FFFFFF !important;color:#2A2723 !important;border-color:rgba(42,39,35,.12) !important;}
+body.theme-light #uaGenerator .ua-card :is(h1,h2,h3,h4,strong,b,label,span,small,p) {color:#2A2723 !important;}
+body.theme-light #uaGenerator .ua-card .eyebrow {color:#5E5A53 !important;}
+body.theme-light #uaGenerator .ua-card .button-primary,
+body.theme-light #uaGenerator .ua-card .ua-generate-button,
+body.theme-light #uaGenerator .ua-card #copyDataset {background:#1C1917 !important;color:#FFFFFF !important;}
+body.theme-light #uaGenerator .ua-card .button-primary *,
+body.theme-light #uaGenerator .ua-card .ua-generate-button *,
+body.theme-light #uaGenerator .ua-card #copyDataset * {color:#FFFFFF !important;}
+body.theme-light #uaGenerator input,
+body.theme-light #uaGenerator select,
+body.theme-light #uaGenerator textarea {background:#FFFFFF !important;color:#2A2723 !important;}
+body.theme-light #uaGenerator input::placeholder,
+body.theme-light #uaGenerator textarea::placeholder {color:#5E5A53 !important;}
+body.theme-light #uaGenerator .result-filters button:not(.active) {background:#FFFFFF !important;color:#2A2723 !important;}
+body.theme-light #uaGenerator .result-filters button.active {background:#1C1917 !important;color:#FFFFFF !important;}
+body.theme-light #uaGenerator .result-filters button.active * {color:#FFFFFF !important;}
+body.theme-light #uaGenerator .empty-cell {color:#4D4943 !important;}
+body.theme-light #uaGenerator .saved-delete-button {color:#B02016 !important;}
+body.theme-light #uaGenerator .app-fatal-mark {color:#B02016 !important;background:#FFF0ED !important;}
+body:not(.theme-light) #uaGenerator .studio-limit,
+body:not(.theme-light) #uaGenerator .step-rail-mark {background:#535EFD !important;color:#FFFFFF !important;}
+body:not(.theme-light) #uaGenerator .step-rail-mark * {color:#FFFFFF !important;}
+body:not(.theme-light) #uaGenerator .studio-limit {color:#FFFFFF !important;}
+
+
+/* Light palette: remove legacy gradient/image fills that otherwise muddy
+   the new paper surfaces, while retaining the existing component geometry. */
+body.theme-light #uaGenerator .ua-platform-card,
+body.theme-light #uaGenerator .platform-mode:not(.active),
+body.theme-light #uaGenerator .browser-choice,
+body.theme-light #uaGenerator .device-option,
+body.theme-light #uaGenerator .app-template-option,
+body.theme-light #uaGenerator .distribution-option:not(.selected),
+body.theme-light #uaGenerator .batch-presets button:not(.active),
+body.theme-light #uaGenerator .device-tab:not(.active),
+body.theme-light #uaGenerator .drawer-seg button:not(.active),
+body.theme-light #uaGenerator .os-toggle:not(.on),
+body.theme-light #uaGenerator .result-filters button:not(.active),
+body.theme-light #uaGenerator .toggle-line {
+  background:#FFFFFF !important;
+  background-color:#FFFFFF !important;
+  background-image:none !important;
+  color:#2A2723 !important;
+}
+body.theme-light #uaGenerator .ua-platform-card *,
+body.theme-light #uaGenerator .browser-choice *,
+body.theme-light #uaGenerator .device-option *,
+body.theme-light #uaGenerator .app-template-option *,
+body.theme-light #uaGenerator .distribution-option:not(.selected) * {
+  color:#2A2723 !important;
+}
+body.theme-light #uaGenerator .platform-mode:not(.active) *,
+body.theme-light #uaGenerator .batch-presets button:not(.active) *,
+body.theme-light #uaGenerator .device-tab:not(.active) *,
+body.theme-light #uaGenerator .drawer-seg button:not(.active) *,
+body.theme-light #uaGenerator .os-toggle:not(.on) *,
+body.theme-light #uaGenerator .result-filters button:not(.active) * {
+  color:#2A2723 !important;
+}
+body.theme-light #uaGenerator .distribution-option.selected,
+body.theme-light #uaGenerator .browser-choice:has(input:checked),
+body.theme-light #uaGenerator .device-option:has(input:checked),
+body.theme-light #uaGenerator .app-template-option:has(input:checked) {
+  background:#1C1917 !important;background-color:#1C1917 !important;
+  background-image:none !important;color:#FFFFFF !important;border-color:#1C1917 !important;
+}
+body.theme-light #uaGenerator .distribution-option.selected *,
+body.theme-light #uaGenerator .browser-choice:has(input:checked) *,
+body.theme-light #uaGenerator .device-option:has(input:checked) *,
+body.theme-light #uaGenerator .app-template-option:has(input:checked) * {color:#FFFFFF !important;}
+body.theme-light #uaGenerator .distribution-option:not(.selected) .distribution-icon {
+  background:#EFEBE3 !important;color:#4D4943 !important;
+}
+body.theme-light #uaGenerator .distribution-option.selected .distribution-icon {
+  background:transparent !important;color:#FFFFFF !important;
+}
+body.theme-light #uaGenerator .qty-control button {
+  background:#EFEBE3 !important;background-color:#EFEBE3 !important;
+  background-image:none !important;color:#2A2723 !important;
+}
+body.theme-light #uaGenerator .ua-step {
+  background:#EFEBE3 !important;background-color:#EFEBE3 !important;
+  color:#4D4943 !important;
+}
+body.theme-light #uaGenerator .ua-generate-bar {
+  background:#FFFFFF !important;background-color:#FFFFFF !important;
+  background-image:none !important;color:#2A2723 !important;
+}
+body.theme-light #uaGenerator .ua-generate-bar * {color:#2A2723 !important;}
+body.theme-light #uaGenerator .ua-generate-bar .button-primary,
+body.theme-light #uaGenerator .ua-generate-bar .ua-generate-button {
+  background:#1C1917 !important;color:#FFFFFF !important;
+}
+body.theme-light #uaGenerator .ua-generate-bar .button-primary *,
+body.theme-light #uaGenerator .ua-generate-bar .ua-generate-button * {color:#FFFFFF !important;}
+body.theme-light #uaGenerator .summary-signal,
+body.theme-light .summary-signal {
+  background:#535EFD !important;background-color:#535EFD !important;color:#FFFFFF !important;
+}
+body.theme-light .assistant-message,body.theme-light .assistant-message *,
+body.theme-light .message-bubble {
+  background:#FFFFFF !important;color:#2A2723 !important;border-color:rgba(42,39,35,.12) !important;
+}
+body.theme-light .empty-cell {color:#4D4943 !important;}
+body.theme-light .app-fatal-mark {color:#B02016 !important;}
+body:not(.theme-light) #uaGenerator .studio-limit,
+body:not(.theme-light) #uaGenerator .step-rail-mark,
+body:not(.theme-light) #uaGenerator .summary-signal {
+  background:#535EFD !important;background-color:#535EFD !important;color:#FFFFFF !important;
+}
+body:not(.theme-light) #uaGenerator .studio-limit *,
+body:not(.theme-light) #uaGenerator .step-rail-mark *,
+body:not(.theme-light) #uaGenerator .summary-signal * {color:#FFFFFF !important;}
+
+  </style>
   <link rel="icon" type="image/svg+xml" href="./icons/nexora.svg">
 </head>
 <body>

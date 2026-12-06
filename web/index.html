@@ -6,13 +6,16 @@
   <meta name="theme-color" content="#101c27">
   <meta name="description" content="Build and edit accurate browser User-Agent test fixtures across Android, iOS, Windows, macOS and Linux.">
   <title>NEXORA — UA Workbench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css?v=20261204-ux1">
   <link rel="stylesheet" href="./v2.css?v=20261204-v2">
   <link rel="stylesheet" href="./premium.css?v=20261205-atelier">
   <link rel="stylesheet" href="./atelier.css?v=20261206-p10-gray-1">
-  <link rel="stylesheet" href="./design-tokens.css?v=20261206-p10-gray-2">
+  <link rel="stylesheet" href="./design-tokens.css?v=20261206-p13-2">
   <link rel="icon" type="image/svg+xml" href="./icons/nexora.svg">
-  <link rel="stylesheet" href="./workbench-v3.css?v=20261206-p12-5">
+  <link rel="stylesheet" href="./workbench-v3.css?v=20261206-p13-5">
 </head>
 <body>
 <div class="app-shell">
@@ -21,14 +24,11 @@
       <div class="brand-mark"><img src="./icons/nexora.svg" alt="" aria-hidden="true"/></div>
       <div class="brand-copy"><strong>NEXORA</strong><small>BROWSER TESTING LAB</small></div>
     </div>
-    <div class="workspace-switcher">
-      <span class="workspace-icon">NX</span>
-      <span><strong>Public workspace</strong><small>Compatibility data</small></span>
-      <span class="chevron">⌄</span>
-    </div>
     <nav class="nav" aria-label="Main navigation">
-      <div class="nav-label">GENERATION</div>
-      <button class="nav-item active" data-view="generator"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8m0-12.8L5.6 18.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>User-Agent Studio</button>
+      <div class="nav-label">WORKBENCH</div>
+      <button class="nav-item active" type="button" data-gen-mode="browser" aria-current="page"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 21h8M12 18v3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span>Browser</span></button>
+      <button class="nav-item" type="button" data-gen-mode="social"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10 18.5h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span>Social Media</span></button>
+      <a class="nav-item saved-sets-nav" href="#savedSetsPanel"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 3v6h8V3M8 21v-7h8v7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span><span>Saved sets</span></a>
       <button class="nav-item admin-only hidden" data-view="devices"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 18.5h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>Device Catalog</button>
       <button class="nav-item admin-only hidden" data-view="applications"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7 8h10M7 12h6M7 16h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>App Versions</button>
       <div class="nav-label admin-nav-label admin-only hidden">SYSTEM ADMIN</div>
@@ -40,6 +40,10 @@
       <button class="nav-item admin-only hidden" data-view="audit"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>Audit Log</button>
       <button class="nav-item admin-only hidden" data-view="settings"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 0 0-1.8.1l-.2.1h-3.4l-.1-.2a1.7 1.7 0 0 0-1.5-1l-.2-.1-2.9 1.7-.1-.2a1.7 1.7 0 0 0-1.8-.4l-.2.1-2.9-1.7.1-.2a1.7 1.7 0 0 0-.1-1.8l-.1-.2v-3.4l.2-.1a1.7 1.7 0 0 0 1-1.5l.1-.2-1.7-2.9.2-.1a1.7 1.7 0 0 0 .4-1.8l-.1-.2 1.7-2.9.2.1a1.7 1.7 0 0 0 1.8-.1l.2-.1h3.4l.1.2a1.7 1.7 0 0 0 1.5 1l.2.1 2.9-1.7.1.2a1.7 1.7 0 0 0 1.8.4l.2-.1 2.9 1.7-.1.2a1.7 1.7 0 0 0 .1 1.8l.1.2v3.4l-.2.1a1.7 1.7 0 0 0-1 1.5Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></span>System Settings</button>
     </nav>
+    <div class="sidebar-catalog-status" aria-live="polite">
+      <span class="health-dot" id="sidebarCatalogDot"></span>
+      <span><strong>Catalog status</strong><small id="sidebarCatalogText">Waiting for catalog</small></span>
+    </div>
     <div class="sidebar-bottom">
       <div class="api-health"><span class="health-dot" id="healthDot"></span><span><strong id="healthText">Checking API</strong><small id="healthSub">Connecting to data service</small></span></div>
       <button class="sidebar-help admin-only hidden" data-view="about"><span>ⓘ</span>Platform information <kbd>INFO</kbd></button>
@@ -54,10 +58,6 @@
         <button class="icon-button mobile-menu" id="mobileMenu" aria-label="Open navigation">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         </button>
-        <a class="topbar-brand" href="./" aria-label="NEXORA User-Agent Studio home">
-          <span class="topbar-brand-mark"><img src="./icons/nexora.svg" alt="" aria-hidden="true"/></span>
-          <span><strong>NEXORA</strong><small>USER-AGENT STUDIO</small></span>
-        </a>
         <div class="breadcrumbs"><span>NEXORA</span><b>/</b><strong id="breadcrumbCurrent">User-Agent Studio</strong></div>
       </div>
       <div class="topbar-actions">
@@ -135,11 +135,7 @@
 <span class="studio-live"><i></i> <span id="uaStudioStatus">CATALOG CONNECTING</span></span>
 <span class="studio-limit">500 profiles per batch</span>
 </div>
-</div><div class="ua-catalog-notice hidden" id="uaCatalogNotice" role="status" aria-live="polite"></div><div class="gen-mode-switch" role="group" aria-label="Generator mode">
-<button type="button" class="gen-mode-btn active" data-gen-mode="browser"><strong>Browser</strong><small>Web browser profiles</small></button>
-<button type="button" class="gen-mode-btn" data-gen-mode="social"><strong>Social Media</strong><small>In-app User-Agent profiles</small></button>
-</div>
-<div class="ua-workspace" id="uaGenerator" data-experience="desktop" data-current-step="desktop"><nav class="ua-step-rail" aria-label="User-Agent generation steps">
+</div><div class="ua-catalog-notice hidden" id="uaCatalogNotice" role="status" aria-live="polite"></div><div class="ua-workspace" id="uaGenerator" data-experience="desktop" data-current-step="desktop"><nav class="ua-step-rail" aria-label="User-Agent generation steps">
   <div class="step-rail-heading"><span class="step-rail-mark">NX</span><div><strong>Build a dataset</strong><small>Configuration flow</small></div></div>
   <div class="step-rail-list">
     <button class="ua-step-link active" type="button" data-ua-nav-step="target" aria-current="step"><span class="ua-step-link-number">01</span><span><strong>Target &amp; quantity</strong><small>Platforms and batch size</small></span><i>✓</i></button>
@@ -522,7 +518,7 @@
 <div class="ua-results-list hidden" id="uaResultsList"></div>
 <div class="ua-result-actions hidden" id="exportActions"><button class="button button-quiet save-set-button" id="saveUaBatch">Save this set on this device</button></div>
 </div>
-<div class="saved-batches is-empty"><div class="saved-batches-head"><span>Saved sets</span><small id="savedBatchCount">0 saved</small></div><div class="saved-batches-controls"><select class="form-control" id="uaSavedBatches"><option value="">No saved sets yet</option></select><button class="saved-delete-button hidden" id="deleteSavedBatch" type="button" aria-label="Delete selected saved set" title="Delete selected saved set">×</button></div><p class="saved-sets-empty-note" id="savedSetsEmptyNote">Save the current generated batch on this device to reopen it later.</p></div>
+<div class="saved-batches is-empty" id="savedSetsPanel"><div class="saved-batches-head"><span>Saved sets</span><small id="savedBatchCount">0 saved</small></div><div class="saved-batches-controls"><select class="form-control" id="uaSavedBatches"><option value="">No saved sets yet</option></select><button class="saved-delete-button hidden" id="deleteSavedBatch" type="button" aria-label="Delete selected saved set" title="Delete selected saved set">×</button></div><p class="saved-sets-empty-note" id="savedSetsEmptyNote">Save the current generated batch on this device to reopen it later.</p></div>
 </aside><div class="ua-wizard-controls" id="uaWizardControls">
   <button class="wizard-back" id="uaWizardBack" type="button" disabled><span aria-hidden="true">←</span> Back</button>
   <div class="wizard-progress-copy"><strong id="uaWizardStepTitle">Choose your target</strong><span id="uaWizardStepCount" aria-live="polite">Step 1 of 4</span><span class="wizard-validation" id="uaFlowMessage" role="status" aria-live="polite"></span></div>
@@ -620,7 +616,7 @@
 </section>
 <div class="toast-region" id="toastRegion" aria-live="polite"></div>
 <script src="./config.js"></script>
-<script src="./app.js?v=20261206-p12-1"></script><script src="./slider-fill.js"></script>
-  <script src="./workbench-v3.js?v=20261206-p11-1" defer></script>
+<script src="./app.js?v=20261206-p13-2"></script><script src="./slider-fill.js"></script>
+  <script src="./workbench-v3.js?v=20261206-p13-3" defer></script>
 </body>
 </html>

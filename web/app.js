@@ -451,6 +451,8 @@ function updateHealth() {
     $("topStatusText").textContent = "BUNDLED DATA";
   }
   $("catalogStatusDot")?.classList.toggle("good", Boolean(state.data));
+  $("sidebarCatalogDot")?.classList.toggle("good", Boolean(state.data));
+  setText("sidebarCatalogText", state.data ? `DATA ${meta().dataVersion || "LOCAL"}` : "Waiting for catalog");
   $("activityHealth").textContent = state.apiOnline ? "Central data service connected" : "Local catalog loaded";
   $("activityHealthDetail").textContent = state.apiOnline ? "API is responding normally" : "Admin editing and source automation require the API";
   updateCatalogNotice();
@@ -2020,7 +2022,14 @@ function bindEvents() {
     state.genMode = nextMode;
     restoreModeResults(nextMode);
     try { localStorage.setItem("nexora-gen-mode", state.genMode); } catch (e) {}
-    document.querySelectorAll("[data-gen-mode]").forEach(b => b.classList.toggle("active", b.dataset.genMode === state.genMode));
+    document.querySelectorAll("[data-gen-mode]").forEach(b => {
+      const selected = b.dataset.genMode === state.genMode;
+      b.classList.toggle("active", selected);
+      if (selected) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
+    });
+    const breadcrumb = $("breadcrumbCurrent");
+    if (breadcrumb) breadcrumb.textContent = state.genMode === "social" ? "Social Media" : "Browser";
     if (uaRoot) { uaRoot.classList.toggle("mode-social", state.genMode === "social"); uaRoot.classList.toggle("mode-browser", state.genMode !== "social"); }
     const toggle = $("uaIncludeApps");
     if (toggle) toggle.checked = state.genMode === "social";

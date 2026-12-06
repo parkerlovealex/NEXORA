@@ -252,3 +252,60 @@ A fresh page load does not generate a User-Agent batch. After catalog initializa
 - Saved sets are placed after the results card; when no sets exist, the utility collapses to a 46px desktop / 44px phone bar.
 - Configuration cards and the Generate panel share a consistent 16px desktop / 14px phone padding, border and radius treatment.
 - Generation eligibility, accounting, candidate policy, output construction and catalog data are unchanged.
+
+
+## P13.1 — JellyKit-inspired token foundation (2026-12-06)
+
+P13.1 is a theme/token and font-loading stage only. The existing DOM, shell structure, navigation, layout, generation pipeline, state ownership, picker markup, and result rendering are intentionally unchanged. Later P13 stages apply the app-shell and component treatments.
+
+### Canonical palette
+
+The canonical primitives live in `design-tokens.css`; existing `--nx-*` aliases remain available so the P12 component styles continue to resolve while ownership migrates stage by stage.
+
+| Role | Light | Dark |
+|---|---|---|
+| Canvas / paper | `#F7F5F0` | `#161513` |
+| Surface | `#FFFFFF` | `#1E1D1B` |
+| Raised / surface-2 | `#EFEBE3` | `#2A2723` |
+| Field | `#FFFFFF` | `#161513` |
+| Primary text | `#2A2723` | `#F7F5F0` |
+| Muted text | `#4D4943` | `#EFEBE3` |
+| Subtle text | `#6E6A62` | `#A9B5EF` |
+| Accent / focus | `#3554F5` | `#A9B5EF` |
+| Accent foreground | `#FFFFFF` | `#161513` |
+| NEXORA logo tile | `#535EFD` | `#535EFD` |
+
+Edges use ink-derived 8%, 14%, and 23% mixes. The palette is flat: no gradients or glows. Radii are 6px small, 10px control/base, 14px card/panel, and 999px pill. Elevation tokens are 0 1px 2px at 8%, 0 4px 14px at 8%, and 0 12px 28px at 12%.
+
+### Action and selection roles
+
+- Primary-action tokens are near-black `#1C1917` with white `#FFFFFF` text and a restrained yellow `#FACC15` lower edge.
+- Secondary-action tokens use the theme surface, hairline edge, and ink text.
+- Selected segmented controls use the ink treatment (`#1C1917` / white); accent blue remains for links, focus, and accent-level interaction affordances.
+- `#FDE68A` and `#FACC15` are the restrained highlighter family.
+- The NEXORA ghost remains on its own `#535EFD` brand tile; this mark blue is distinct from the JellyKit interaction accent.
+
+P13.1 applies the ink/yellow primary treatment to the existing Generate and Copy all controls (including the injected phone actions), and the ink-selected treatment to the existing Browser/Social segmented switch. This is a CSS/token-layer application only; it does not restructure or rewire components. Secondary, card-hover, eyebrow, and final component treatments are refined in later stages.
+
+### Status semantics
+
+| Meaning | Light | Dark |
+|---|---|---|
+| Verified text | `#12804A` | `#AEE3C6` |
+| Verified background | `#FFFFFF` | `#1E1D1B` |
+| Candidate text | `#6B4E00` | `#F6DC84` |
+| Candidate background | `#F6DC84` | `#3A321F` |
+| Browser profile | neutral `#4D4943` | neutral `#EFEBE3` |
+| Warning text | `#6B4E00` | `#F6DC84` |
+| Warning background | `#FFF3D6` | `#3A321F` |
+| Danger text | `#D4291B` | `#F3B1A8` |
+
+The semantic success family is mint, candidate/warning is warm yellow/amber, browser-profile is neutral, and danger is coral/red. Semantic colours do not inherit the interaction accent.
+
+### Typography
+
+The workbench loads Inter weights 400–800 for interface text and JetBrains Mono weights 400–700 for UA/code surfaces. Existing UA editor/result-string surfaces use the mono token. The mono eyebrow hierarchy and final component typography are applied in later P13 stages.
+
+### P13.1 scope and protected behaviour
+
+Changed files: `design-tokens.css`, `index.html`, and this document. `index.html` adds the Inter/JetBrains Mono font stylesheet and updates the design-token cache key. No DOM structure or JavaScript changes are made. All JSON data, all 48 SVGs, `engine.js`, `config.js`, picker logic, saved sets, mode-owned result state, blocked/partial routing, and P12 generation behaviour remain untouched.
