@@ -69,3 +69,102 @@ body{overflow:hidden;background:var(--nx-bg);font-family:system-ui,-apple-system
    one-line slot allows: give the status its own full-width line in the card. */
 .app-template-select { flex-wrap: wrap; }
 .app-template-status { max-width: none; flex: 1 0 100%; text-align: left; font-size: 7px; }
+/* P0 — layout symmetry (ChatGPT polish plan, 2026-12-06) */
+/* Tile glyphs: one icon per environment tile, same weight as the brand marks. */
+.platform-mode .tile-glyph { width: 18px; height: 18px; color: var(--nx-muted); flex: none; }
+.platform-mode.active .tile-glyph { color: var(--nx-accent); }
+/* Orphan centring: the browser grid is two columns at every width in this
+   layout; a lone last-row card keeps its column width and centres. */
+.browser-choice-grid > .browser-choice:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc((100% - 5px) / 2); }
+@media (max-width: 1023px) {
+  .ua-platform-grid:has(> .ua-platform-card:not(.hidden) ~ .ua-platform-card:not(.hidden)) > .ua-platform-card:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc((100% - 7px) / 2); }
+}
+/* Single-platform quantity card: full width — head left, stepper right, slider under. */
+.ua-platform-grid:not(:has(> .ua-platform-card:not(.hidden) ~ .ua-platform-card:not(.hidden))) > .ua-platform-card:not(.hidden) { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; grid-template-areas: "head stepper" "range range" "note note"; align-items: center; }
+.ua-platform-grid:not(:has(> .ua-platform-card:not(.hidden) ~ .ua-platform-card:not(.hidden))) > .ua-platform-card:not(.hidden) .platform-card-head { grid-area: head; }
+.ua-platform-grid:not(:has(> .ua-platform-card:not(.hidden) ~ .ua-platform-card:not(.hidden))) > .ua-platform-card:not(.hidden) .qty-control { grid-area: stepper; margin: 0; }
+.ua-platform-grid:not(:has(> .ua-platform-card:not(.hidden) ~ .ua-platform-card:not(.hidden))) > .ua-platform-card:not(.hidden) .qty-range { grid-area: range; }
+.ua-platform-grid:not(:has(> .ua-platform-card:not(.hidden) ~ .ua-platform-card:not(.hidden))) > .ua-platform-card:not(.hidden) > small { grid-area: note; }
+/* One alignment system: QUICK BATCH label left everywhere; TOTAL summary follows the total. */
+.batch-presets { display: block !important; }
+.batch-presets > span { display: block; text-align: left; margin-bottom: 8px; }
+.ua-total-row { justify-content: flex-start !important; gap: 18px; }
+/* P1 — slider repair (ChatGPT polish plan, 2026-12-06): copper fill tracks the
+   value via the --p variable set by slider-fill.js; touch-sized thumb. */
+.qty-range { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 3px; margin: 8px 0 4px; background: linear-gradient(to right, var(--nx-accent) 0%, var(--nx-accent) var(--p, 0%), var(--nx-line) var(--p, 0%), var(--nx-line) 100%); outline: none; cursor: pointer; }
+.qty-range::-webkit-slider-runnable-track { background: transparent; height: 6px; }
+.qty-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--nx-panel); border: 2px solid var(--nx-accent); box-shadow: 0 1px 4px rgba(0, 0, 0, .35); margin-top: -7px; cursor: pointer; }
+.qty-range::-moz-range-track { background: var(--nx-line); height: 6px; border-radius: 3px; }
+.qty-range::-moz-range-progress { background: var(--nx-accent); height: 6px; border-radius: 3px; }
+.qty-range::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--nx-panel); border: 2px solid var(--nx-accent); box-shadow: 0 1px 4px rgba(0, 0, 0, .35); cursor: pointer; }
+.qty-range:focus-visible { box-shadow: 0 0 0 2px var(--nx-accent-soft), 0 0 0 3px var(--nx-accent); }
+.ua-platform-card > small { margin-top: 6px; }
+/* P2 — readability & contrast (ChatGPT polish plan, 2026-12-06). */
+/* Platform cards: one variable-driven background in both themes (retires the
+   hardcoded green-dark gradients that made light-theme cards render dark). */
+.ua-platform-card { background: var(--nx-panel-2) !important; }
+/* Selected states: copper system everywhere (retires the legacy green tint). */
+.browser-choice:has(input:checked), .device-option:has(input:checked), .app-template-option:has(input:checked) { border-color: var(--nx-accent) !important; background: color-mix(in srgb, var(--nx-accent) 9%, var(--nx-panel-2)) !important; }
+/* Device picker actions: readable in both themes. */
+.device-picker-actions button { background: var(--nx-panel-3) !important; color: var(--nx-text) !important; border: 1px solid var(--nx-line-strong) !important; font-size: 12px !important; padding: 7px 10px !important; border-radius: 7px; }
+/* Brand marks: light neutral chip in both themes so dark wordmarks read. */
+.brand-logo { background: #E9EEF3 !important; color: #22303C !important; }
+/* Platform symbol: fixed deep chip so white glyphs read in both themes. */
+.platform-symbol { background: #16222E !important; border-color: rgba(127, 160, 190, .35) !important; }
+/* Typography floors: technical labels >= 10px, metadata >= 11px. */
+.platform-name { font-size: 11px !important; }
+.platform-live { font-size: 10px !important; }
+.app-template-status { font-size: 10px !important; }
+.ua-candidate-chip { font-size: 10px !important; }
+.device-option small, .device-meta { font-size: 11px !important; }
+.ua-result-meta { font-size: 11px !important; }
+.toast { font-size: 12px !important; }
+/* Toast clears the sticky action bar on phone. */
+@media (max-width: 1023px) {
+  .toast-region { bottom: calc(86px + env(safe-area-inset-bottom)) !important; right: 12px !important; left: 12px !important; }
+  .toast { max-width: none !important; }
+}
+/* P2 surface consistency: generator surfaces follow the theme variables
+   (retires the remaining hardcoded dark backgrounds in the older sheets). */
+.ua-platform-card { background-image: none !important; }
+.distribution-option { background: var(--nx-panel-2) !important; color: var(--nx-text) !important; }
+.distribution-option.selected { border-color: var(--nx-accent) !important; background: color-mix(in srgb, var(--nx-accent) 9%, var(--nx-panel-2)) !important; }
+.form-control, .select-control { background: var(--nx-panel) !important; color: var(--nx-text) !important; }
+.device-option { background: var(--nx-panel-2) !important; }
+.browser-choice { background: var(--nx-panel-2) !important; }
+.app-template-select { background: var(--nx-panel-2) !important; }
+/* P3 — selectors & spacing (ChatGPT polish plan, 2026-12-06). */
+/* Version selectors: full-width stacked at every width — no truncation. */
+.ua-os-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 12px !important; }
+.ua-os-grid .form-control { min-width: 0; }
+/* One inner-card padding rhythm. */
+.ua-platform-card { padding: 12px !important; }
+.browser-choice { padding: 12px !important; }
+.distribution-option { padding: 12px !important; }
+.app-template-select { padding: 12px !important; }
+.device-option { padding: 10px 12px !important; }
+/* One section-head and field-label system. */
+.ua-section-head { margin-bottom: 12px !important; }
+.field > label { font-size: 10px !important; letter-spacing: .08em; color: var(--nx-muted); margin-bottom: 6px; }
+.ua-config-column { gap: 12px !important; }
+/* P4 — output polish (ChatGPT polish plan, 2026-12-06). */
+/* The UA string is the product: readable mono, comfortable leading, clean wrap. */
+.ua-result-string { font-size: 12px !important; line-height: 1.6 !important; padding: 10px 12px !important; }
+/* Result cards: one rhythm. */
+.ua-result-item { padding: 12px !important; }
+.ua-result-title { font-size: 13px !important; }
+/* Summary tiles: labels at the type floor, numerals prominent. */
+.results-summary span { font-size: 10px !important; letter-spacing: .08em; }
+.results-summary strong { font-size: 16px !important; }
+/* Filters: copper selected state, consistent sizing. */
+.result-filters { gap: 6px !important; }
+.filter-pill { font-size: 12px !important; padding: 7px 12px !important; }
+.filter-pill.active { border-color: var(--nx-accent) !important; color: var(--nx-accent) !important; background: color-mix(in srgb, var(--nx-accent) 10%, var(--nx-panel-2)) !important; }
+/* Export controls: one height, one gap. */
+.export-row { gap: 10px !important; }
+.export-row .button, .export-row .form-control, .export-row select { min-height: 42px; }
+/* Saved sets: breathing room and a clear head. */
+.saved-batches { margin-top: 14px !important; }
+.saved-batches-head { margin-bottom: 8px !important; }
+/* Empty state follows the theme. */
+.empty-art { background: var(--nx-panel-2) !important; color: var(--nx-accent) !important; border-color: var(--nx-line) !important; }
