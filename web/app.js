@@ -1111,7 +1111,9 @@ function renderSavedBatches() {
   try { batches = JSON.parse(localStorage.getItem("nexora_ua_batches") || "[]"); } catch {}
   if (!Array.isArray(batches)) batches = [];
   $("savedBatchCount").textContent = `${batches.length} saved`;
-  $("uaSavedBatches").innerHTML = '<option value="">Open a saved set…</option>' + batches.map(b => `<option value="${esc(b.id)}">${esc(b.name)} · ${Array.isArray(b.records) ? b.records.length : 0} records</option>`).join("");
+  $("uaSavedBatches").innerHTML = `<option value="">${batches.length ? "Open a saved set…" : "No saved sets yet"}</option>` + batches.map(b => `<option value="${esc(b.id)}">${esc(b.name)} · ${Array.isArray(b.records) ? b.records.length : 0} records</option>`).join("");
+  const emptyNote = $("savedSetsEmptyNote");
+  if (emptyNote) emptyNote.classList.toggle("hidden", batches.length > 0);
   $("deleteSavedBatch")?.classList.toggle("hidden", !$("uaSavedBatches")?.value);
 }
 function getSelectedBrowsers(platform) {
@@ -1526,8 +1528,9 @@ function renderUaResultsView() {
   $("uaResultMacos").textContent = rows.filter(x => x.platform === "macOS").length;
   if ($("uaResultLinux")) $("uaResultLinux").textContent = rows.filter(x => x.platform === "Linux").length;
   const candidateRows = rows.filter(x => x.templateStatus === "candidate").length;
+  const skippedCount = (state.uaWarnings || []).length;
   $("uaResultSubtitle").textContent = rows.length
-    ? `${rows.length} generated · ${meta().dataVersion || "local catalog"}${candidateRows ? ` · ${candidateRows} unverified candidate` : ""}${state.duplicatesBlocked ? ` · ${state.duplicatesBlocked} duplicates skipped` : ""}`
+    ? `${rows.length} generated · ${meta().dataVersion || "local catalog"}${candidateRows ? ` · ${candidateRows} unverified candidate` : ""}${state.duplicatesBlocked ? ` · ${state.duplicatesBlocked} duplicates skipped` : ""}${skippedCount ? ` · ${skippedCount} skipped` : ""}`
     : "Your batch will appear here.";
   const modeContext = $("uaResultsModeContext");
   if (modeContext) modeContext.textContent = state.genMode === "social" ? "Social Media · app User-Agent profiles only" : "Browser · browser User-Agent profiles";
@@ -1539,7 +1542,9 @@ function renderUaResultsView() {
   if (warnEl) {
     const warns = state.uaWarnings || [];
     warnEl.classList.toggle("hidden", !warns.length);
-    warnEl.innerHTML = warns.map(w => `<p>${esc(w)}</p>`).join("");
+    warnEl.dataset.tier = "skipped";
+    warnEl.setAttribute("aria-label", `${warns.length} skipped item${warns.length === 1 ? "" : "s"}`);
+    warnEl.innerHTML = warns.map(w => `<p class="ua-skipped-item"><span class="ua-warning-tier">SKIPPED</span><span>${esc(w)}</span></p>`).join("");
   }
   const hasBatch = rows.length > 0;
   $("generatorPreview").classList.toggle("hidden", hasBatch);
@@ -1586,7 +1591,7 @@ function renderUaResultsView() {
       <details class="ua-result-details"><summary>Template details</summary><p>${detailText}</p></details>
       <div class="ua-result-foot"><span>${esc(r.modelIdentifier || r.osFamily || "")}</span><span>${r.modified ? '<span class="ua-modified-chip">Modified</span>' : ""}<button class="ua-reset-record ${r.modified ? "" : "hidden"}" type="button" data-reset-ua="${i}">Restore original</button></span></div>
     </article>`;
-  }).join("") || '<div class="device-list-empty">No results match this filter.</div>';
+  }).join("") || `<div class="ua-filter-empty" role="status"><strong>No results match this filter.</strong><span>Try another result category or return to all results.</span><button type="button" class="ua-filter-reset" data-reset-result-filter>Show all results</button></div>`;
   if (filtered.length > visible.length) $("uaResultsList").insertAdjacentHTML("beforeend", `<button class="show-more-results" type="button" data-show-all-results>Show all ${filtered.length} results</button>`);
   else if (state.showAllResults && filtered.length > 30) $("uaResultsList").insertAdjacentHTML("beforeend", `<button class="show-more-results" type="button" data-show-all-results>Show first 30</button>`);
   document.querySelectorAll("[data-result-filter]").forEach(button => {
@@ -1632,7 +1637,17 @@ function downloadText(name, content, type = "text/plain;charset=utf-8") {
 }
 
 function csvValue(value) { const text = typeof value === "object" ? JSON.stringify(value) : String(value ?? ""); return `"${text.replace(/"/g, '""')}"`; }
-function exportDataset() { const records = getFilteredUaRows().map(x => x.record); if (!records.length) return; const filtered = state.resultFilter !== "all"; const suffix = filtered ? `-${state.resultFilter}` : ""; const format = $("uaExportFormat").value; if (format === "json") downloadText(`nexora-user-agents${suffix}.json`, JSON.stringify({meta:{dataVersion:meta().dataVersion,generatedAt:new Date().toISOString(),count:records.length,filter:state.resultFilter},records},null,2), "application/json"); else if (format === "csv") { const keys=Object.keys(records[0]); const csv=[keys.map(csvValue).join(","),...records.map(row=>keys.map(key=>csvValue(row[key])).join(","))].join("\n"); downloadText(`nexora-user-agents${suffix}.csv`,csv,"text/csv;charset=utf-8"); } else downloadText(`nexora-user-agents${suffix}.txt`,records.map(row=>row.userAgent).join("\n"),"text/plain;charset=utf-8"); }
+function exportDataset() {
+  const records = getFilteredUaRows().map(x => x.record);
+  if (!records.length) { showToast("Nothing to download: this result filter is empty.", "error"); return; }
+  const filtered = state.resultFilter !== "all", suffix = filtered ? `-${state.resultFilter}` : "";
+  const format = $("uaExportFormat").value;
+  const filename = `nexora-user-agents${suffix}.${format}`;
+  if (format === "json") downloadText(filename, JSON.stringify({meta:{dataVersion:meta().dataVersion,generatedAt:new Date().toISOString(),count:records.length,filter:state.resultFilter},records},null,2), "application/json");
+  else if (format === "csv") { const keys=Object.keys(records[0]); const csv=[keys.map(csvValue).join(","),...records.map(row=>keys.map(key=>csvValue(row[key])).join(","))].join("\n"); downloadText(filename,csv,"text/csv;charset=utf-8"); }
+  else downloadText(filename,records.map(row=>row.userAgent).join("\n"),"text/plain;charset=utf-8");
+  showToast(`Download started: ${filename} · ${records.length} ${records.length === 1 ? "result" : "results"}.`);
+}
 
 function showToast(message, type = "") {
   const toast = document.createElement("div"); toast.className = `toast ${type}`; toast.textContent = message;
@@ -2102,11 +2117,17 @@ function bindEvents() {
       if (tab) { state.deviceTab = tab.dataset.deviceTab; renderUaDevicePicker(); playUiSound("tap"); return; }
       const filter = event.target.closest("[data-result-filter]");
       if (filter) { state.resultFilter = filter.dataset.resultFilter; state.showAllResults = false; renderUaResultsView(); return; }
+      if (event.target.closest("[data-reset-result-filter]")) { state.resultFilter = "all"; state.showAllResults = false; renderUaResultsView(); return; }
       if (event.target.closest("[data-show-all-results]")) { state.showAllResults = !state.showAllResults; renderUaResultsView(); return; }
       const copy = event.target.closest("[data-copy-ua]");
       if (copy) {
         const record = state.dataset[Number(copy.dataset.copyUa)];
-        if (record) navigator.clipboard.writeText(record.userAgent).then(() => { showToast(`${record.appId ? (UA_APP_NAMES[record.appId] || record.appId) : (record.deviceModel || record.browser)} copied.`); playUiSound("success"); }, () => showToast("Clipboard unavailable.", "error"));
+        if (record) {
+          const label = record.appId ? (UA_APP_NAMES[record.appId] || record.appId) : (record.deviceModel || record.browser);
+          const copyFallback = () => { const editor = document.querySelector(`[data-edit-ua="${Number(copy.dataset.copyUa)}"]`); editor?.focus(); editor?.select(); showToast(`Clipboard unavailable. ${label}'s User-Agent is selected; use Copy to copy it manually.`, "error"); };
+          if (navigator.clipboard?.writeText) navigator.clipboard.writeText(record.userAgent).then(() => { showToast(`${label} copied.`); playUiSound("success"); }, copyFallback);
+          else copyFallback();
+        }
       }
     });
   }
@@ -2114,7 +2135,7 @@ function bindEvents() {
   $("generateButton")?.addEventListener("click", async () => {
     const validation = ["target", "coverage", "browsers"].map(validateUaStep).find(Boolean);
     const button = $("generateButton"), actionStatus = $("generateActionStatus");
-    if (validation) { showUaFlowMessage(validation); if (actionStatus) { actionStatus.textContent = `Not generated: ${validation}`; actionStatus.dataset.state = "blocked"; } button?.classList.add("is-blocked"); showToast(validation, "error"); return; }
+    if (validation) { showUaFlowMessage(""); if (actionStatus) { actionStatus.textContent = `Not generated: ${validation}`; actionStatus.dataset.state = "blocked"; } button?.classList.add("is-blocked"); return; }
     showUaFlowMessage("");
     if (actionStatus) { actionStatus.textContent = "Generating your batch…"; actionStatus.dataset.state = "generating"; }
     button?.classList.remove("is-blocked", "is-complete");
@@ -2129,22 +2150,31 @@ function bindEvents() {
       if (!state.dataset.length) showToast("No unique User-Agent strings matched this configuration.", "error");
       else {
         const requested = ["android","ios","windows","macos","linux"].reduce((sum, platform) => sum + (Number($(`ua${platform[0].toUpperCase()+platform.slice(1)}Qty`).value) || 0), 0);
-        showToast((state.duplicatesBlocked
-          ? `Generated ${state.dataset.length} of ${requested}; ${state.duplicatesBlocked} duplicates skipped.`
-          : `Generated ${state.dataset.length} User-Agents.`) + (state.uaWarnings?.length ? " " + state.uaWarnings.join(" ") : ""));
+        showToast(state.duplicatesBlocked
+          ? `Generated ${state.dataset.length} of ${requested} User-Agents; ${state.duplicatesBlocked} duplicates skipped.`
+          : `Generated ${state.dataset.length} User-Agents.`);
         playUiSound("success");
         if (actionStatus) { actionStatus.textContent = `${state.dataset.length} results generated successfully.`; actionStatus.dataset.state = "complete"; }
         button?.classList.add("is-complete");
         setUaFlowStep("results", { scroll: false });
         requestAnimationFrame(() => $("uaResultsHeading")?.scrollIntoView({ behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
       }
-    } catch (error) { showUaFlowMessage(error.message); if (actionStatus) { actionStatus.textContent = `Not generated: ${error.message}`; actionStatus.dataset.state = "blocked"; } button?.classList.add("is-blocked"); showToast(error.message, "error"); playUiSound("error"); }
+    } catch (error) { showUaFlowMessage(""); if (actionStatus) { actionStatus.textContent = `Not generated: ${error.message}`; actionStatus.dataset.state = "blocked"; } button?.classList.add("is-blocked"); playUiSound("error"); }
     finally { button.innerHTML = original; button.classList.remove("is-loading"); button.disabled = false; updateUaTotals(); }
   });
   $("downloadDataset")?.addEventListener("click", exportDataset);
   $("copyDataset")?.addEventListener("click", async () => {
-    try { const records = getFilteredUaRows().map(x => x.record); await navigator.clipboard.writeText(records.map(x => x.userAgent).join("\n")); showToast(`${records.length} ${state.resultFilter === "all" ? "User-Agents" : `${state.resultFilter} results`} copied.`); playUiSound("success"); }
-    catch { showToast("Clipboard access is unavailable in this browser.", "error"); }
+    const records = getFilteredUaRows().map(x => x.record);
+    const text = records.map(x => x.userAgent).join("\n");
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error("clipboard-unavailable");
+      await navigator.clipboard.writeText(text);
+      showToast(`${records.length} ${state.resultFilter === "all" ? "User-Agents" : `${state.resultFilter} results`} copied.`); playUiSound("success");
+    } catch {
+      const firstEditor = document.querySelector("[data-edit-ua]");
+      firstEditor?.focus(); firstEditor?.select();
+      showToast("Clipboard access was denied or unavailable. The first User-Agent is selected; use manual copy, or download the batch.", "error");
+    }
   });
   $("saveUaBatch")?.addEventListener("click", () => {
     if (!state.dataset.length) return;

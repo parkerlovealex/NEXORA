@@ -232,3 +232,28 @@ P8.2 changes only layout, disclosure presentation, navigation scroll targeting, 
 ## P8.3 — Configuration UX
 
 Configuration sections use a compact, consistent card rhythm and explicit section hierarchy. Platform quantities, device coverage, browser choices, and Social Media app controls remain grouped by their existing functional boundaries. Advanced browser options remain behind the existing native disclosure. Social mode presents only Android/iOS quantities, mobile device coverage, the app drawer, and the two per-OS app-version panels; browser controls and desktop-only controls are removed from display. Browser mode hides the Social Media drawer. Hidden mode-specific controls use `display:none`, so they are not keyboard-focusable. No application state, version resolver, generation, candidate policy, or catalog logic is changed in P8.3.
+
+
+## P8.6 — Warning, empty-state and feedback rules
+
+### Warning hierarchy
+- **BLOCKING** means generation did not run. The persistent Generate status region is the primary explanation; the existing validation/capacity warning may remain as the contextual detail. Do not repeat the same sentence in a toast.
+- **SKIPPED** means generation ran but a requested item was omitted. Show compact, one-line-per-item entries in the batch warning list, each labelled `SKIPPED`; include the skipped-item count in the result subtitle. This includes a platform with no selected social apps when another platform produced output.
+- **INFO** is transient toast feedback only. It is not persistent page furniture.
+
+### Empty states and action feedback
+- A filter with no matching rows says so and provides a one-tap return to All.
+- An empty Saved sets area explains that saving stores the current batch on this device for later reopening.
+- Download feedback names the format, file and record count. Copy failures explain that clipboard access was denied/unavailable, select a User-Agent for manual copying where possible, and point to Download as a fallback.
+- Do not repeat skipped-item detail in a success toast when it is already present in the persistent SKIPPED list.
+
+## Standing scroll-ownership rule (P8.2, reaffirmed P8.6)
+The **document owns scrolling** throughout the public workbench at desktop and phone widths. Configuration, results, and the results list must expand in normal document flow; no workbench pane should become an independent vertical scroll container. The top bar may remain sticky and the phone action bar fixed, but neither changes scroll ownership. Admin views are separate: their scroll behaviour is not governed by this workbench rule and must be audited independently before changing it.
+
+### Known CSS scroll-rule contradictions retained for separate ruling
+The following legacy declarations remain in `workbench-v3.css`; P8.6 does not silently alter their behaviour:
+1. Initial shell rules set `body`, `.app-shell`, `.main-column`, `.content`, `#view-generator`, and `.ua-workspace` to hidden/contained overflow. Later P8.2 rules override them for the public workbench. They remain legacy cascade declarations, not the effective workbench scroll owner.
+2. Initial `.ua-config-column { overflow:auto }` remains in the opening shell block; the later P8.2 `.ua-config-column { overflow:visible !important }` supersedes it.
+3. Initial `.ua-results-column .ua-results-list { overflow:auto }` likewise remains in the opening shell block; P8.2 later sets it to visible.
+4. `.ua-results-column .ua-result-string { max-height:120px; overflow:auto }` is a legacy declaration in the earlier P8.2 block. The later P8.4 result-editor rule overrides it with `max-height:none` and `overflow:hidden`; it is not an effective inner scroller in the current cascade. Both declarations remain visible in source and are left for the planned stylesheet consolidation rather than deleted here.
+5. The admin pages share global styles and have separate layouts; their scroll ownership is explicitly outside this workbench rule and is not changed here.

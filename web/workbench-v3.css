@@ -693,3 +693,15 @@ body { overflow-y: auto !important; }
     min-width: 44px !important;
   }
 }
+
+
+/* P8.6 — compact warning ladder and honest empty states. */
+#uaGenerator .ua-batch-warnings[data-tier="skipped"] { display:flex; flex-direction:column; gap:5px; margin:8px 0 !important; padding:8px 10px !important; border:1px solid var(--nx-line); border-left:3px solid var(--nx-warn); border-radius:9px; background:var(--nx-panel-2); }
+#uaGenerator .ua-batch-warnings[data-tier="skipped"] .ua-skipped-item { display:grid; grid-template-columns:64px minmax(0,1fr); align-items:start; gap:8px; margin:0; font-size:11px; line-height:1.45; }
+#uaGenerator .ua-warning-tier { color:var(--nx-warn); font-size:9px; font-weight:800; letter-spacing:.07em; }
+#uaGenerator .ua-filter-empty { display:flex; flex-direction:column; align-items:flex-start; gap:7px; padding:22px 16px; border:1px dashed var(--nx-line); border-radius:11px; background:var(--nx-panel-2); }
+#uaGenerator .ua-filter-empty strong { color:var(--nx-text); font-size:14px; }
+#uaGenerator .ua-filter-empty span { color:var(--nx-muted); font-size:12px; }
+#uaGenerator .ua-filter-reset { min-height:44px; padding:0 14px; border:1px solid var(--nx-accent); border-radius:8px; background:transparent; color:var(--nx-accent); font-weight:700; }
+#uaGenerator .saved-sets-empty-note { margin:7px 0 0; color:var(--nx-muted); font-size:11px; line-height:1.45; }
+#uaGenerator .saved-sets-empty-note.hidden { display:none !important; }
