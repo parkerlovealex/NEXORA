@@ -1,45 +1,47 @@
 
 /* NEXORA Atelier — precision browser-lab interface
-   Distinctive material language: deep ink, instrument slate, porcelain, copper signal.
+   Distinctive material language: deep blue-ink, instrument slate, porcelain, brand-blue signal.
    Configuration and output stay visible together on wide screens. */
 
 :root {
   color-scheme: dark;
-  --nx-bg: #101c27;
-  --nx-panel: #172532;
-  --nx-panel-2: #1c2b38;
-  --nx-panel-3: #223542;
-  --nx-line: #304452;
-  --nx-line-strong: #49616d;
-  --nx-text: #e9f0ef;
-  --nx-muted: #a3b6b8;
-  --nx-soft: #789096;
-  --nx-accent: #d98b65;
-  --nx-accent-strong: #e8a07b;
-  --nx-accent-soft: rgba(217, 139, 101, .13);
+  --nx-bg: #0b1224;
+  --nx-panel: #111d35;
+  --nx-panel-2: #172747;
+  --nx-panel-3: #22365a;
+  --nx-line: #35496e;
+  --nx-line-strong: #536487;
+  --nx-text: #eef2ff;
+  --nx-muted: #b8c5e2;
+  --nx-soft: #8ea0c5;
+  --nx-accent: #535efd;
+  --nx-on-accent: #ffffff;
+  --nx-accent-strong: #414bd6;
+  --nx-accent-soft: rgba(83, 94, 253, .13);
   --nx-teal: #78b7a7;
   --nx-good: #78b7a7;
   --nx-warn: #e5bc79;
   --nx-bad: #ed8e86;
   --nx-shadow: 0 14px 34px rgba(0, 0, 0, .18);
-  --nx-glow: 0 0 0 1px rgba(217, 139, 101, .08);
+  --nx-glow: 0 0 0 1px rgba(83, 94, 253, .08);
   --nx-radius: 12px;
   font-family: "Manrope", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
 }
 body:not(.theme-light) {
   color-scheme: dark;
-  --nx-bg: #101c27;
-  --nx-panel: #172532;
-  --nx-panel-2: #1c2b38;
-  --nx-panel-3: #223542;
-  --nx-line: #304452;
-  --nx-line-strong: #49616d;
-  --nx-text: #e9f0ef;
-  --nx-muted: #a3b6b8;
-  --nx-soft: #789096;
-  --nx-accent: #d98b65;
-  --nx-accent-strong: #e8a07b;
-  --nx-accent-soft: rgba(217, 139, 101, .13);
+  --nx-bg: #0b1224;
+  --nx-panel: #111d35;
+  --nx-panel-2: #172747;
+  --nx-panel-3: #22365a;
+  --nx-line: #35496e;
+  --nx-line-strong: #536487;
+  --nx-text: #eef2ff;
+  --nx-muted: #b8c5e2;
+  --nx-soft: #8ea0c5;
+  --nx-accent: #535efd;
+  --nx-on-accent: #ffffff;
+  --nx-accent-strong: #414bd6;
+  --nx-accent-soft: rgba(83, 94, 253, .13);
   --nx-teal: #78b7a7;
   --nx-good: #78b7a7;
   --nx-warn: #e5bc79;
@@ -48,18 +50,19 @@ body:not(.theme-light) {
 }
 body.theme-light {
   color-scheme: light;
-  --nx-bg: #e9f0ef;
-  --nx-panel: #f7faf8;
-  --nx-panel-2: #e1ebe8;
-  --nx-panel-3: #d5e2de;
-  --nx-line: #cbd8d4;
-  --nx-line-strong: #9fb3ad;
-  --nx-text: #172932;
-  --nx-muted: #526a70;
-  --nx-soft: #72888a;
-  --nx-accent: #a95635;
-  --nx-accent-strong: #91482d;
-  --nx-accent-soft: rgba(169, 86, 53, .11);
+  --nx-bg: #f3f6ff;
+  --nx-panel: #ffffff;
+  --nx-panel-2: #e8edfc;
+  --nx-panel-3: #dce4fa;
+  --nx-line: #c6d1ef;
+  --nx-line-strong: #9cadd4;
+  --nx-text: #17213b;
+  --nx-muted: #465675;
+  --nx-soft: #536487;
+  --nx-accent: #535efd;
+  --nx-on-accent: #ffffff;
+  --nx-accent-strong: #414bd6;
+  --nx-accent-soft: rgba(83, 94, 253, .11);
   --nx-teal: #287d70;
   --nx-good: #287d70;
   --nx-warn: #8b641e;
@@ -517,7 +520,7 @@ button { cursor: pointer; }
 .ua-generate-bar strong { color: var(--nx-text); font: 650 9px "IBM Plex Mono", monospace; }
 .ua-generate-button {
   min-height: 33px; padding: 0 13px; border: 1px solid var(--nx-accent);
-  border-radius: 6px; background: var(--nx-accent); color: #211b18;
+  border-radius: 6px; background: var(--nx-accent); color: var(--nx-on-accent, #ffffff);
   box-shadow: none; font-size: 9px;
 }
 .ua-generate-button:hover { background: var(--nx-accent-strong); border-color: var(--nx-accent-strong); transform: none; }
@@ -528,7 +531,7 @@ button { cursor: pointer; }
   min-height: 36px; padding: 8px 12px; border-radius: 7px;
   font-size: 10px; font-weight: 750; box-shadow: none;
 }
-.button-primary { background: var(--nx-accent); border-color: var(--nx-accent); color: #211b18; box-shadow: none; }
+.button-primary { background: var(--nx-accent); border-color: var(--nx-accent); color: var(--nx-on-accent, #ffffff); box-shadow: none; }
 .button-primary:hover { background: var(--nx-accent-strong); border-color: var(--nx-accent-strong); transform: none; }
 .button-secondary { background: var(--nx-panel-2); border-color: var(--nx-line-strong); color: var(--nx-text); }
 .button-secondary:hover { background: var(--nx-accent-soft); border-color: var(--nx-accent); color: var(--nx-accent); }
@@ -610,7 +613,7 @@ button { cursor: pointer; }
   .ua-results-list { max-height: 48vh; overflow: auto; }
   .ua-result-item { background: var(--nx-panel-2); border-color: var(--nx-line); }
   .ua-result-string { background: var(--nx-bg); color: var(--nx-text); font: 10px/1.5 "IBM Plex Mono", monospace; }
-  .ua-result-actions .button-primary { background: var(--nx-accent); border-color: var(--nx-accent); color: #211b18; }
+  .ua-result-actions .button-primary { background: var(--nx-accent); border-color: var(--nx-accent); color: var(--nx-on-accent, #ffffff); }
   .export-row .form-control, .saved-batches select { background: var(--nx-panel-2); color: var(--nx-text); border-color: var(--nx-line-strong); }
 }
 @media (max-width: 767px) {

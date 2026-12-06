@@ -1,5 +1,5 @@
-/* NEXORA P8.1 — canonical design tokens
-   This file is the single source of truth for the current Atelier foundation.
+/* NEXORA P9 — canonical logo-aligned design tokens
+   This file is the single source of truth for the current NEXORA brand-blue foundation.
    Component rules consume these tokens; later P8 stages migrate ownership by group. */
 
 :root,
@@ -7,25 +7,27 @@ body:not(.theme-light) {
   color-scheme: dark;
 
   /* Colour primitives — dark theme */
-  --nexora-color-canvas: #101c27;
-  --nexora-color-surface: #172532;
-  --nexora-color-surface-raised: #1c2b38;
-  --nexora-color-surface-high: #223542;
-  --nexora-color-border: #304452;
-  --nexora-color-border-strong: #49616d;
-  --nexora-color-text: #e9f0ef;
-  --nexora-color-text-muted: #a3b6b8;
-  --nexora-color-text-subtle: #789096;
-  --nexora-color-copper: #d98b65;
-  --nexora-color-copper-strong: #e8a07b;
-  --nexora-color-copper-ink: #24150f;
+  --nexora-color-canvas: #0b1224;
+  --nexora-color-surface: #111d35;
+  --nexora-color-surface-raised: #172747;
+  --nexora-color-surface-high: #22365a;
+  --nexora-color-border: #35496e;
+  --nexora-color-border-strong: #536487;
+  --nexora-color-text: #eef2ff;
+  --nexora-color-text-muted: #b8c5e2;
+  --nexora-color-text-subtle: #8ea0c5;
+  --nexora-color-brand: #535efd;
+  --nexora-color-brand-strong: #414bd6;
+  --nexora-color-brand-ink: #ffffff;
+  
+  
   --nexora-color-verified: #8fa6bc;
-  --nexora-color-candidate: #d98b65;
+  --nexora-color-candidate: #e8b04b;
   --nexora-color-pending: #87939d;
   --nexora-color-success: #78b7a7;
   --nexora-color-warning: #e5bc79;
   --nexora-color-danger: #ed8e86;
-  --nexora-color-focus: #e8a07b;
+  --nexora-color-focus: #8992ff;
   --nexora-color-overlay: rgb(5 12 18 / 68%);
 
   /* Semantic aliases — existing Atelier components use these names. */
@@ -38,16 +40,16 @@ body:not(.theme-light) {
   --nx-text: var(--nexora-color-text);
   --nx-muted: var(--nexora-color-text-muted);
   --nx-soft: var(--nexora-color-text-subtle);
-  --nx-accent: var(--nexora-color-copper);
-  --nx-accent-strong: var(--nexora-color-copper-strong);
-  --nx-on-accent: var(--nexora-color-copper-ink);
-  --nx-accent-soft: color-mix(in srgb, var(--nexora-color-copper) 13%, transparent);
+  --nx-accent: var(--nexora-color-brand);
+  --nx-accent-strong: var(--nexora-color-brand-strong);
+  --nx-on-accent: var(--nexora-color-brand-ink);
+  --nx-accent-soft: color-mix(in srgb, var(--nexora-color-brand) 13%, transparent);
   --nx-teal: var(--nexora-color-success);
   --nx-good: var(--nexora-color-success);
   --nx-warn: var(--nexora-color-warning);
   --nx-bad: var(--nexora-color-danger);
   --nx-shadow: 0 14px 34px rgb(0 0 0 / 18%);
-  --nx-glow: 0 0 0 1px color-mix(in srgb, var(--nexora-color-copper) 8%, transparent);
+  --nx-glow: 0 0 0 1px color-mix(in srgb, var(--nexora-color-brand) 8%, transparent);
   --nx-radius: 12px;
 
   /* Typography */
@@ -117,29 +119,31 @@ body.theme-light {
   color-scheme: light;
 
   /* Colour primitives — light theme; geometry and semantic roles stay identical. */
-  --nexora-color-canvas: #e9f0ef;
-  --nexora-color-surface: #f7faf8;
-  --nexora-color-surface-raised: #e1ebe8;
-  --nexora-color-surface-high: #d5e2de;
-  --nexora-color-border: #cbd8d4;
-  --nexora-color-border-strong: #9fb3ad;
-  --nexora-color-text: #172932;
-  --nexora-color-text-muted: #526a70;
-  --nexora-color-text-subtle: #72888a;
-  --nexora-color-copper: #a95635;
-  --nexora-color-copper-strong: #91482d;
-  --nexora-color-copper-ink: #fffaf7;
+  --nexora-color-canvas: #f3f6ff;
+  --nexora-color-surface: #ffffff;
+  --nexora-color-surface-raised: #e8edfc;
+  --nexora-color-surface-high: #dce4fa;
+  --nexora-color-border: #c6d1ef;
+  --nexora-color-border-strong: #9cadd4;
+  --nexora-color-text: #17213b;
+  --nexora-color-text-muted: #465675;
+  --nexora-color-text-subtle: #536487;
+  --nexora-color-brand: #535efd;
+  --nexora-color-brand-strong: #414bd6;
+  --nexora-color-brand-ink: #ffffff;
+  
+  
   --nexora-color-verified: #647d92;
-  --nexora-color-candidate: #a95635;
+  --nexora-color-candidate: #8a5a00;
   --nexora-color-pending: #78858b;
   --nexora-color-success: #287d70;
   --nexora-color-warning: #8b641e;
   --nexora-color-danger: #b84e4b;
-  --nexora-color-focus: #91482d;
+  --nexora-color-focus: #414bd6;
   --nexora-color-overlay: rgb(23 41 50 / 42%);
 
   --nx-shadow: 0 12px 30px rgb(24 49 53 / 8%);
-  --nx-glow: 0 0 0 1px color-mix(in srgb, var(--nexora-color-copper) 8%, transparent);
+  --nx-glow: 0 0 0 1px color-mix(in srgb, var(--nexora-color-brand) 8%, transparent);
 }
 
 /* Shared interaction tokens; component selectors are migrated in later stages. */

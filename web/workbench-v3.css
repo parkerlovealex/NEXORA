@@ -89,7 +89,7 @@ body{background:var(--nx-bg);font-family:system-ui,-apple-system,"Segoe UI",sans
 .batch-presets { display: block !important; }
 .batch-presets > span { display: block; text-align: left; margin-bottom: 8px; }
 .ua-total-row { justify-content: flex-start !important; gap: 18px; }
-/* P1 — slider repair (ChatGPT polish plan, 2026-12-06): copper fill tracks the
+/* P1 — slider repair (ChatGPT polish plan, 2026-12-06): brand-blue fill tracks the
    value via the --p variable set by slider-fill.js; touch-sized thumb. */
 .qty-range { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 3px; margin: 8px 0 4px; background: linear-gradient(to right, var(--nx-accent) 0%, var(--nx-accent) var(--p, 0%), var(--nx-line) var(--p, 0%), var(--nx-line) 100%); outline: none; cursor: pointer; }
 .qty-range::-webkit-slider-runnable-track { background: transparent; height: 6px; }
@@ -103,7 +103,7 @@ body{background:var(--nx-bg);font-family:system-ui,-apple-system,"Segoe UI",sans
 /* Platform cards: one variable-driven background in both themes (retires the
    hardcoded green-dark gradients that made light-theme cards render dark). */
 .ua-platform-card { background: var(--nx-panel-2) !important; }
-/* Selected states: copper system everywhere (retires the legacy green tint). */
+/* Selected states: brand-blue system everywhere (retires the legacy green tint). */
 .browser-choice:has(input:checked), .device-option:has(input:checked), .app-template-option:has(input:checked) { border-color: var(--nx-accent) !important; background: color-mix(in srgb, var(--nx-accent) 9%, var(--nx-panel-2)) !important; }
 /* Device picker actions: readable in both themes. */
 .device-picker-actions button { background: var(--nx-panel-3) !important; color: var(--nx-text) !important; border: 1px solid var(--nx-line-strong) !important; font-size: 12px !important; padding: 7px 10px !important; border-radius: 7px; }
@@ -156,7 +156,7 @@ body{background:var(--nx-bg);font-family:system-ui,-apple-system,"Segoe UI",sans
 /* Summary tiles: labels at the type floor, numerals prominent. */
 .results-summary span { font-size: 10px !important; letter-spacing: .08em; }
 .results-summary strong { font-size: 16px !important; }
-/* Filters: copper selected state, consistent sizing. */
+/* Filters: brand-blue selected state, consistent sizing. */
 .result-filters { gap: 6px !important; }
 .filter-pill { font-size: 12px !important; padding: 7px 12px !important; }
 .filter-pill.active { border-color: var(--nx-accent) !important; color: var(--nx-accent) !important; background: color-mix(in srgb, var(--nx-accent) 10%, var(--nx-panel-2)) !important; }
@@ -195,7 +195,7 @@ body{background:var(--nx-bg);font-family:system-ui,-apple-system,"Segoe UI",sans
 .drawer-legend .dot { position: static; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
 .dot { position: absolute; right: -3px; bottom: -3px; width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--nx-panel-2); }
 .dot-verified { background: #8FA6BC; }
-.dot-candidate { background: var(--nx-accent); }
+.dot-candidate { background: var(--nexora-color-candidate); }
 .dot-pending { background: #79828D; }
 .drawer-search { margin-bottom: 10px; }
 .drawer-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
@@ -336,7 +336,7 @@ body { overflow-y: auto !important; }
   display: inline-flex !important; align-items: center; justify-content: center;
   min-width: 76px !important; min-height: 42px !important; padding: 9px 14px !important;
   border: 1px solid var(--nx-accent) !important; border-radius: 9px !important;
-  background: var(--nx-accent) !important; color: var(--nexora-color-copper-ink, #24150f) !important;
+  background: var(--nx-accent) !important; color: var(--nx-on-accent, #ffffff) !important;
   font-size: 12px !important; font-weight: 750 !important; opacity: 1 !important;
 }
 .ua-results-column .copy-one:hover { filter: brightness(1.06); transform: translateY(-1px); }
@@ -598,7 +598,7 @@ body { overflow-y: auto !important; }
 .results-heading-actions { display:flex; flex-direction:column; align-items:flex-end; gap:8px; min-width:0; }
 .results-batch-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
 .results-batch-actions .button { min-height:42px !important; padding:9px 14px !important; font-size:12px !important; font-weight:750 !important; }
-.results-batch-actions .copy-all-button { background:var(--nx-accent) !important; color:var(--nexora-color-copper-ink,#24150f) !important; }
+.results-batch-actions .copy-all-button { background:var(--nx-accent) !important; color:var(--nx-on-accent,#ffffff) !important; }
 .results-export-control .form-control { min-height:42px !important; min-width:66px; width:auto; }
 .ua-results-column .ua-result-item {
   display:flex !important; flex-direction:column !important; align-items:stretch !important;
@@ -650,17 +650,17 @@ body { overflow-y: auto !important; }
 #uaGenerator .ua-generate-button { min-height: 48px !important; }
 #uaGenerator #copyDataset { min-height: 48px !important; }
 #uaGenerator .ua-result-item .copy-one { min-height: 44px !important; min-width: 88px !important; padding: 0 16px !important; background: var(--nx-panel-2) !important; color: var(--nx-text) !important; border: 1px solid var(--nx-line) !important; box-shadow: none !important; font-weight: 700 !important; }
-#uaGenerator .ua-result-item .copy-one:hover { border-color: var(--nx-copper) !important; color: var(--nx-copper) !important; }
+#uaGenerator .ua-result-item .copy-one:hover { border-color: var(--nx-accent) !important; color: var(--nx-accent) !important; }
 #uaGenerator #downloadDataset, #uaGenerator #editConfiguration, #uaGenerator .save-set-button { min-height: 42px !important; }
 #uaGenerator .platform-mode, #uaGenerator .browser-choice, #uaGenerator [data-result-filter], #uaGenerator .app-os-toggle, #uaGenerator .drawer-detail-disclosure > summary, #uaGenerator .form-control, #uaGenerator .stepper button, #uaGenerator .qty-stepper button, #uaGenerator .device-picker-actions button { min-height: 44px !important; }
 #uaGenerator .generate-action-status { margin: 6px 0 0; font-size: 11px; line-height: 1.45; color: var(--nx-muted); }
 #uaGenerator .generate-action-status:empty { display: none; }
 #uaGenerator .generate-action-status[data-state="blocked"] { color: var(--nx-danger, #bd514b); font-weight: 700; }
 #uaGenerator .generate-action-status[data-state="complete"] { color: var(--nx-success, #54876f); }
-#uaGenerator .generate-action-status[data-state="generating"] { color: var(--nx-copper); }
+#uaGenerator .generate-action-status[data-state="generating"] { color: var(--nx-accent); }
 #uaGenerator #generateButton.is-blocked { box-shadow: 0 0 0 2px color-mix(in srgb, var(--nx-danger, #bd514b) 45%, transparent) !important; }
 #uaGenerator #generateButton.is-complete { box-shadow: 0 0 0 2px color-mix(in srgb, var(--nx-success, #54876f) 35%, transparent) !important; }
-#uaGenerator :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--nx-copper) !important; outline-offset: 3px !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--nx-copper) 20%, transparent) !important; }
+#uaGenerator :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--nx-accent) !important; outline-offset: 3px !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--nx-accent) 20%, transparent) !important; }
 .workbench-mobile-actions button { min-height: 48px !important; }
 .workbench-mobile-actions [hidden] { display: none !important; }
 @media (max-width: 1023px) { .workbench-mobile-actions { gap: 8px !important; } .workbench-mobile-actions [data-wb-generate], .workbench-mobile-actions [data-wb-copy] { min-width: 0; } }
@@ -668,8 +668,8 @@ body { overflow-y: auto !important; }
 
 /* Mode selection is navigation, not a competing batch action. */
 #uaGenerator .mode-switch button, #uaGenerator [data-gen-mode] { box-shadow: none !important; }
-#uaGenerator .mode-switch button.active, #uaGenerator [data-gen-mode].active { background: color-mix(in srgb, var(--nx-copper) 10%, var(--nx-panel)) !important; color: var(--nx-copper) !important; border-color: color-mix(in srgb, var(--nx-copper) 55%, var(--nx-line)) !important; }
-.workbench-mobile-actions :where(button):focus-visible { outline: 2px solid var(--nx-copper) !important; outline-offset: 3px !important; }
+#uaGenerator .mode-switch button.active, #uaGenerator [data-gen-mode].active { background: color-mix(in srgb, var(--nx-accent) 10%, var(--nx-panel)) !important; color: var(--nx-accent) !important; border-color: color-mix(in srgb, var(--nx-accent) 55%, var(--nx-line)) !important; }
+.workbench-mobile-actions :where(button):focus-visible { outline: 2px solid var(--nx-accent) !important; outline-offset: 3px !important; }
 
 #uaGenerator .ua-generate-bar .generate-action-status { flex: 0 0 100%; width: 100%; }
 
