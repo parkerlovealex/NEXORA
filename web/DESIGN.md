@@ -209,3 +209,16 @@ Standard state feedback is 120–180ms; surface transitions are 240ms. Use the s
 ### P9 follow-up — legacy Atelier fallback neutralization
 
 `atelier.css` is loaded by both `index.html` and `admin.html`. The workbench loads `design-tokens.css` after it, which overrides the legacy `--nx-*` palette for the main workbench. The admin page does not load `design-tokens.css`, so the old Atelier copper accent was still active there. P9.1 replaces the legacy Atelier accent fallback in both dark and light rules with the NEXORA brand blue (`#535EFD`, strong `#414BD6`, blue-tinted soft/glow values). This closes the remaining active copper path in the shared stylesheet without changing layout or generation behaviour. The isolated `legacy-atelier.css` remains unchanged because it is loaded only by `generator-legacy.html`, outside the current workbench/admin surfaces.
+
+
+### P10 — hierarchy and semantic colour roles
+
+P10 keeps the established canvas/surface/raised palette and makes the visual roles stricter. Brand blue is reserved for actions and selected states; informational counts, context lines and helper captions use theme-muted text. Selected controls share one restrained blue-tint background with a blue border. Solid brand-blue fill is reserved for the primary action in each context: Generate in configuration and Copy all in the results action area. Copy all remains a contextual primary because it is the main next action after a batch exists; it is not shown as a competing action during configuration.
+
+Borders use a faint white 8% line in dark mode and `#DCE3F4` in light mode. Nested interactive items use smaller 7px radii than their parent section cards. The environment selector's enclosing panel treatment is flattened without changing the page structure.
+
+Semantic status roles are separated: the VERIFIED TEMPLATE badge alone uses green (`#4ADE80` dark, `#176B3A` light); workflow/live indicators and catalog labels are neutral. Candidate and warning notes use amber (`#FFD166` text on `#3B2C16` dark, `#805000` text on `#FFF3D6` light); browser-profile provenance uses neutral slate. The Android quantity glyph and CATALOG caption are neutral, not success indicators.
+
+Measured palette pairs: muted dark text `#B8C5E2` on surface `#111D35` is 9.69:1 and on raised `#172747` is 8.55:1; muted light text `#465675` on raised `#E8EDFC` is 6.30:1. Selected-state dark text `#8FA6FF` on the 12% blue tint over `#172747` is 5.65:1; light text `#414BD6` on the corresponding tint over `#E8EDFC` is 4.84:1. Verified green is 8.50:1 dark on `#172747` and 5.61:1 light on `#E8EDFC`. Amber warning text is 9.35:1 dark and 6.21:1 light on its warning surfaces.
+
+The only JavaScript change in P10 is display-only: `app.js` formats the total breakdown as Android/iOS only while Social mode is active. It does not alter quantities, scheduling, selection, generation, or result data.

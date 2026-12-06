@@ -11,8 +11,8 @@ body:not(.theme-light) {
   --nexora-color-surface: #111d35;
   --nexora-color-surface-raised: #172747;
   --nexora-color-surface-high: #22365a;
-  --nexora-color-border: #35496e;
-  --nexora-color-border-strong: #536487;
+  --nexora-color-border: rgb(255 255 255 / 8%);
+  --nexora-color-border-strong: rgb(255 255 255 / 14%);
   --nexora-color-text: #eef2ff;
   --nexora-color-text-muted: #b8c5e2;
   --nexora-color-text-subtle: #8ea0c5;
@@ -22,13 +22,18 @@ body:not(.theme-light) {
   --nexora-color-brand-text: #8fa6ff;
   
   
-  --nexora-color-verified: #8fa6bc;
-  --nexora-color-candidate: #e8b04b;
+  --nexora-color-verified: #4ade80;
+  --nexora-color-candidate: #fbbf24;
   --nexora-color-pending: #87939d;
-  --nexora-color-success: #78b7a7;
-  --nexora-color-warning: #e5bc79;
-  --nexora-color-danger: #ed8e86;
+  --nexora-color-success: #4ade80;
+  --nexora-color-warning: #fbbf24;
+  --nexora-color-danger: #f87171;
   --nexora-color-focus: #8992ff;
+  --nexora-color-warning-bg: #3b2c16;
+  --nexora-color-warning-border: #8a6425;
+  --nexora-color-warning-text: #ffd166;
+  --nexora-color-success-text: #4ade80;
+  --nexora-color-neutral-status: #b8c5e2;
   --nexora-color-overlay: rgb(5 12 18 / 68%);
 
   /* Semantic aliases — existing Atelier components use these names. */
@@ -49,6 +54,11 @@ body:not(.theme-light) {
   --nx-teal: var(--nexora-color-success);
   --nx-good: var(--nexora-color-success);
   --nx-warn: var(--nexora-color-warning);
+  --nx-warn-bg: var(--nexora-color-warning-bg);
+  --nx-warn-border: var(--nexora-color-warning-border);
+  --nx-warn-text: var(--nexora-color-warning-text);
+  --nx-success-text: var(--nexora-color-success-text);
+  --nx-neutral-status: var(--nexora-color-neutral-status);
   --nx-bad: var(--nexora-color-danger);
   --nx-shadow: 0 14px 34px rgb(0 0 0 / 18%);
   --nx-glow: 0 0 0 1px color-mix(in srgb, var(--nexora-color-brand) 8%, transparent);
@@ -125,8 +135,8 @@ body.theme-light {
   --nexora-color-surface: #ffffff;
   --nexora-color-surface-raised: #e8edfc;
   --nexora-color-surface-high: #dce4fa;
-  --nexora-color-border: #c6d1ef;
-  --nexora-color-border-strong: #9cadd4;
+  --nexora-color-border: #dce3f4;
+  --nexora-color-border-strong: #bdc9e3;
   --nexora-color-text: #17213b;
   --nexora-color-text-muted: #465675;
   --nexora-color-text-subtle: #536487;
@@ -137,14 +147,31 @@ body.theme-light {
   --nx-accent-text: var(--nexora-color-brand-text);
   
   
-  --nexora-color-verified: #647d92;
-  --nexora-color-candidate: #8a5a00;
-  --nexora-color-pending: #78858b;
-  --nexora-color-success: #287d70;
+  --nexora-color-verified: #14532d;
+  --nexora-color-candidate: #805000;
+  --nexora-color-pending: #465675;
+  --nexora-color-success: #14532d;
   --nexora-color-warning: #8b641e;
-  --nexora-color-danger: #b84e4b;
+  --nexora-color-danger: #a52d35;
   --nexora-color-focus: #414bd6;
+  --nexora-color-warning-bg: #fff3d6;
+  --nexora-color-warning-border: #d6a94d;
+  --nexora-color-warning-text: #805000;
+  --nexora-color-success-text: #14532d;
+  --nexora-color-neutral-status: #465675;
   --nexora-color-overlay: rgb(23 41 50 / 42%);
+
+  /* Rebind Atelier semantic aliases to the LIGHT palette. The primitives above
+     were already light, but these aliases otherwise retained their dark values. */
+  --nx-teal: var(--nexora-color-success);
+  --nx-good: var(--nexora-color-success);
+  --nx-warn: var(--nexora-color-warning);
+  --nx-warn-bg: var(--nexora-color-warning-bg);
+  --nx-warn-border: var(--nexora-color-warning-border);
+  --nx-warn-text: var(--nexora-color-warning-text);
+  --nx-success-text: var(--nexora-color-success-text);
+  --nx-neutral-status: var(--nexora-color-neutral-status);
+  --nx-bad: var(--nexora-color-danger);
 
   --nx-shadow: 0 12px 30px rgb(24 49 53 / 8%);
   --nx-glow: 0 0 0 1px color-mix(in srgb, var(--nexora-color-brand) 8%, transparent);

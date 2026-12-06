@@ -1086,7 +1086,7 @@ function updateUaTotals() {
     qty[platform] = capped;
   }
   const total = Object.values(qty).reduce((sum, value) => sum + value, 0);
-  const summary = `Android ${qty.android} · iOS ${qty.ios} · Windows ${qty.windows} · macOS ${qty.macos} · Linux ${qty.linux}`;
+  const summary = state.genMode === "social" ? `Android ${qty.android} · iOS ${qty.ios}` : `Android ${qty.android} · iOS ${qty.ios} · Windows ${qty.windows} · macOS ${qty.macos} · Linux ${qty.linux}`;
   $("uaTotal").textContent = total;
   $("uaReadySummary").textContent = summary;
   if ($("uaBatchSummary")) $("uaBatchSummary").textContent = summary;
@@ -1575,9 +1575,11 @@ function renderUaResultsView() {
       : `${esc(r.browserVersion || "Version not recorded")}${r.browserVersionToken && r.browserVersionToken !== r.browserVersion ? ` · UA token ${esc(r.browserVersionToken)}` : ""}`;
     const isCandidate = r.templateStatus === "candidate" || r.sourceType === "candidate-app-template";
     const statusLabel = isCandidate ? "UNVERIFIED CANDIDATE" : r.sourceType === "verified-app-template" ? "VERIFIED TEMPLATE" : "BROWSER PROFILE";
+    const statusClass = isCandidate ? "candidate" : r.sourceType === "verified-app-template" ? "verified" : "browser-profile";
     const identity = r.appId ? title : (r.deviceModel || r.brand || title);
     const provenance = r.appId ? `${title} · ${r.platform} app profile` : `${r.platform} · ${title}`;
-    const detailText = [r.sourceType, r.templateId, r.templateFormat, r.formatPreview].filter(Boolean).map(esc).join(" · ") || "No additional template details recorded.";
+    const detailText = ([r.sourceType, r.templateId, r.templateFormat, r.formatPreview].filter(Boolean).map(esc).join(" · ") || "No additional template details recorded.")
+      .replace(/\{([A-Za-z0-9_]+)\}/g, '<span class="template-placeholder">{$1}</span>');
     const lines = Math.max(3, Math.min(12, String(r.userAgent || "").split(/(?<=\\s)/).length));
     return `<article class="ua-result-item ${isCandidate ? "is-candidate" : "is-standard"}">
       <div class="ua-result-head">
@@ -1586,7 +1588,7 @@ function renderUaResultsView() {
         <button class="copy-one" type="button" data-copy-ua="${i}" aria-label="Copy ${esc(identity)} User-Agent">Copy</button>
       </div>
       <div class="ua-result-meta">${brandLogo(iconKey, title, "result-sub-logo")}<span><b>${esc(title)}</b> · ${versionLine}</span></div>
-      <div class="ua-result-status ${isCandidate ? "candidate" : "verified"}">${statusLabel}</div>
+      <div class="ua-result-status ${statusClass}">${statusLabel}</div>
       <textarea rows="${lines}" class="ua-result-string ua-result-editor" data-edit-ua="${i}" aria-label="Edit ${esc(identity)} User-Agent" spellcheck="false">${esc(r.userAgent)}</textarea>
       <details class="ua-result-details"><summary>Template details</summary><p>${detailText}</p></details>
       <div class="ua-result-foot"><span>${esc(r.modelIdentifier || r.osFamily || "")}</span><span>${r.modified ? '<span class="ua-modified-chip">Modified</span>' : ""}<button class="ua-reset-record ${r.modified ? "" : "hidden"}" type="button" data-reset-ua="${i}">Restore original</button></span></div>
@@ -1978,6 +1980,12 @@ function bindEvents() {
     if (head) head.textContent = state.genMode === "social" ? "Social Media apps" : "Browser selection";
     const sub = document.querySelector('[data-ua-step="browsers"] .ua-section-title p');
     if (sub) sub.textContent = state.genMode === "social" ? "Choose the apps for your Android and iOS User-Agents." : "Choose the browsers you want represented in your generated batch.";
+    const visibleQty = currentPlatformQuantities();
+    const totalBreakdown = state.genMode === "social"
+      ? `Android ${visibleQty.android} · iOS ${visibleQty.ios}`
+      : `Android ${visibleQty.android} · iOS ${visibleQty.ios} · Windows ${visibleQty.windows} · macOS ${visibleQty.macos} · Linux ${visibleQty.linux}`;
+    if ($("uaBatchSummary")) $("uaBatchSummary").textContent = totalBreakdown;
+    if ($("uaReadySummary")) $("uaReadySummary").textContent = totalBreakdown;
     if (state.genMode === "social" && ["windows", "macos", "linux"].includes(state.resultFilter)) state.resultFilter = "all";
     if (state.genMode !== "social" && state.resultFilter === "apps") state.resultFilter = "all";
     document.querySelectorAll("[data-result-filter]").forEach(b => b.classList.toggle("active", b.dataset.resultFilter === state.resultFilter));

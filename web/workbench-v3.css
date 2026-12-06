@@ -751,3 +751,166 @@ body.theme-light #uaGenerator .ua-platform-card > small { color: #246f63 !import
 #view-generator .brand-logo .logo-fallback {
   color: #414BD6 !important;
 }
+
+
+/* P10 — hierarchy, semantic colour roles, and restrained depth. */
+#uaGenerator {
+  --nx-line: var(--nexora-color-border);
+  --nx-line-strong: var(--nexora-color-border-strong);
+}
+/* Information is supporting content, not an action: keep it neutral and legible. */
+#uaGenerator .results-mode-context,
+#uaGenerator #uaAppSelectedCount,
+#uaGenerator .ua-total-row strong,
+#uaGenerator #uaReadySummary,
+#uaGenerator #uaBatchSummary,
+#uaGenerator .scope-helper,
+#uaGenerator .ua-platform-card > small,
+#uaGenerator .drawer-legend,
+#uaGenerator .drawer-counts,
+#uaGenerator .drawer-selected,
+#uaGenerator .platform-card-head .platform-live {
+  color: var(--nx-muted) !important;
+}
+/* One selected treatment: blue tint + blue border; solid blue remains for primary actions. */
+#uaGenerator .gen-mode-btn.active,
+#uaGenerator .platform-mode.active,
+#uaGenerator .distribution-option.selected,
+#uaGenerator .batch-presets button.active,
+#uaGenerator .drawer-seg button.active,
+#uaGenerator .drawer-app.selected,
+#uaGenerator .os-toggle.on,
+#uaGenerator .filter-pill.active,
+#uaGenerator .result-filters button.active,
+#uaGenerator .browser-choice:has(input:checked),
+#uaGenerator .device-option:has(input:checked),
+#uaGenerator .app-template-option:has(input:checked) {
+  background: color-mix(in srgb, var(--nx-accent) 12%, var(--nx-panel-2)) !important;
+  border-color: var(--nx-accent) !important;
+  color: var(--nx-accent-text) !important;
+  box-shadow: none !important;
+}
+#uaGenerator .gen-mode-btn.active strong,
+#uaGenerator .gen-mode-btn.active small,
+#uaGenerator .platform-mode.active,
+#uaGenerator .drawer-seg button.active,
+#uaGenerator .os-toggle.on,
+#uaGenerator .filter-pill.active,
+#uaGenerator .result-filters button.active,
+#uaGenerator .batch-presets button.active {
+  color: var(--nx-accent-text) !important;
+}
+#uaGenerator .platform-mode.active .tile-glyph { color: var(--nx-accent-text) !important; }
+#uaGenerator .os-toggle.on { border-color: var(--nx-accent) !important; }
+/* Verified is the only green status; browser provenance stays neutral and candidate stays amber. */
+#uaGenerator .ua-result-status.verified,
+#uaGenerator .app-template-status.ready,
+#uaGenerator .app-template-option.ready .app-template-status,
+#uaGenerator .dot-verified {
+  color: var(--nx-success-text) !important;
+  background: color-mix(in srgb, var(--nx-good) 12%, var(--nx-panel-2));
+  border-color: color-mix(in srgb, var(--nx-good) 45%, var(--nx-line));
+}
+#uaGenerator .ua-result-status:not(.verified):not(.candidate),
+#uaGenerator .app-template-status:not(.ready):not(.candidate),
+#uaGenerator .platform-live,
+#uaGenerator .platform-symbol.android-symbol { color: var(--nx-muted) !important; }
+#uaGenerator .platform-symbol.android-symbol img { filter: grayscale(1); opacity: .78; }
+#uaGenerator .ua-result-status.candidate,
+#uaGenerator .ua-candidate-chip,
+#uaGenerator .app-template-status.candidate { color: var(--nx-warn-text) !important; background: var(--nx-warn-bg) !important; border-color: var(--nx-warn-border) !important; }
+/* Amber warning note treatment is shared by skipped items and preview-only details. */
+#uaGenerator .ua-batch-warnings,
+#uaGenerator .ua-batch-warnings[data-tier="skipped"],
+#uaGenerator .drawer-preview-note {
+  color: var(--nx-warn-text) !important;
+  background: var(--nx-warn-bg) !important;
+  border: 1px solid var(--nx-warn-border) !important;
+  border-left: 3px solid var(--nx-warn) !important;
+  border-radius: 9px !important;
+}
+#uaGenerator .ua-batch-warnings p,
+#uaGenerator .ua-batch-warnings .ua-skipped-item,
+#uaGenerator .drawer-preview-note { color: var(--nx-warn-text) !important; }
+#uaGenerator .ua-warning-tier { color: var(--nx-warn-text) !important; }
+/* Quiet, consistent depth: faint outlines and smaller radii for nested items. */
+#uaGenerator .ua-card { border-color: var(--nx-line) !important; }
+#uaGenerator .ua-platform-card,
+#uaGenerator .distribution-option,
+#uaGenerator .browser-choice,
+#uaGenerator .device-option,
+#uaGenerator .drawer-app,
+#uaGenerator .pair-row,
+#uaGenerator .drawer-seg,
+#uaGenerator .ua-result-item { border-radius: 7px !important; }
+#uaGenerator .platform-switch {
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+#uaGenerator .platform-card-head { gap: 10px !important; margin-bottom: 12px !important; }
+#uaGenerator .platform-card-head .platform-live { margin-left: auto; padding-left: 10px; white-space: nowrap; }
+/* Social has exactly three environment choices: keep them on one balanced row at every width. */
+#uaGenerator.mode-social #uaConfigColumn .platform-switch { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+/* Social totals describe only the platforms that participate in social generation. */
+
+/* P10 semantic specificity corrections and selected-child inheritance. */
+#uaGenerator .distribution-option.selected strong,
+#uaGenerator .distribution-option.selected small,
+#uaGenerator .browser-choice:has(input:checked) strong,
+#uaGenerator .device-option:has(input:checked) strong,
+#uaGenerator .app-template-option:has(input:checked) strong { color: var(--nx-accent-text) !important; }
+#uaGenerator .drawer-seg button.active { border: 1px solid var(--nx-accent) !important; }
+body.theme-light #uaGenerator .platform-live,
+body:not(.theme-light) #uaGenerator .platform-live { color: var(--nx-muted) !important; }
+#uaGenerator .ua-result-status.browser-profile { color: var(--nx-neutral-status) !important; background: color-mix(in srgb, var(--nx-neutral-status) 12%, var(--nx-panel-2)) !important; border-color: color-mix(in srgb, var(--nx-neutral-status) 35%, var(--nx-line)) !important; }
+/* The mode switch sits immediately above #uaGenerator, so target its own scope. */
+.gen-mode-switch .gen-mode-btn.active {
+  background: color-mix(in srgb, var(--nx-accent) 12%, var(--nx-panel-2)) !important;
+  border: 1px solid var(--nx-accent) !important;
+  color: var(--nx-accent-text) !important;
+  box-shadow: none !important;
+}
+.gen-mode-switch .gen-mode-btn.active strong,
+.gen-mode-switch .gen-mode-btn.active small { color: var(--nx-accent-text) !important; }
+/* Neutralize non-action decoration and informational labels; selected/action states are re-applied above. */
+#uaGenerator .distribution-icon,
+#uaGenerator .empty-art,
+#uaGenerator .ua-step,
+#uaGenerator .total-label,
+#uaGenerator .platform-name,
+#uaGenerator .drawer-version-title,
+#uaGenerator .results-heading .eyebrow,
+#uaGenerator .ua-section-title .ua-step { color: var(--nx-muted) !important; }
+#uaGenerator .distribution-option.selected .distribution-icon { color: var(--nx-accent-text) !important; }
+#uaGenerator .ua-step-link.active { background: color-mix(in srgb, var(--nx-accent) 12%, var(--nx-panel-2)) !important; border-color: var(--nx-accent) !important; color: var(--nx-accent-text) !important; }
+#uaGenerator .ua-step-link.active strong,
+#uaGenerator .ua-step-link.active small { color: var(--nx-accent-text) !important; }
+
+/* Explicitly outrank the earlier light-theme green helper overrides: these are informational captions. */
+body.theme-light #uaGenerator #uaReadySummary,
+body:not(.theme-light) #uaGenerator #uaReadySummary,
+body.theme-light #uaGenerator .ua-platform-card > small,
+body:not(.theme-light) #uaGenerator .ua-platform-card > small { color: var(--nx-muted) !important; }
+/* Supporting decorative marks are neutral; semantic selected glyphs remain blue-tinted. */
+#uaGenerator .ua-step { background: var(--nx-panel-2) !important; border-color: var(--nx-line) !important; }
+#uaGenerator .empty-art { color: var(--nx-muted) !important; }
+/* Workflow completion marks are neutral; verified-template status owns the green badge role. */
+#uaGenerator .summary-live-dot { background: var(--nx-muted) !important; }
+#uaGenerator .ua-step-link i { color: var(--nx-muted) !important; }
+#uaGenerator .ua-step-link.active .ua-step-link-number {
+  background: color-mix(in srgb, var(--nx-accent) 12%, var(--nx-panel-2)) !important;
+  border-color: var(--nx-accent) !important;
+  color: var(--nx-accent-text) !important;
+  box-shadow: none !important;
+}
+.studio-heading .eyebrow,
+.studio-limit { color: var(--nx-muted) !important; }
+.studio-live i { background: var(--nx-muted) !important; box-shadow: 0 0 0 4px color-mix(in srgb, var(--nx-muted) 12%, transparent) !important; }
+
+/* P10 correction: the result-card Android provenance mark is informational, not a success state. */
+#uaGenerator .result-platform-logo img[src*="android.svg"] { filter: grayscale(1) !important; opacity: .78 !important; }
+
+/* P10 correction: placeholder tokens inside disclosed template details use the brand text tint. */
+#uaGenerator .ua-result-details .template-placeholder { color: var(--nx-accent-text) !important; font-weight: 700; }
