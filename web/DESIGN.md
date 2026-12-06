@@ -243,3 +243,12 @@ Dark semantic contrast after neutralization: verified green `#4ADE80` on raised 
 ## P11.1 — Explicit generation (2026-12-06)
 
 A fresh page load does not generate a User-Agent batch. After catalog initialization, the application restores the persisted Browser or Social Media mode, initializes that mode's result dataset as empty, resets its result filter and warning counters, renders the mode-specific empty state, and sets the generation status to `Ready — Generate is available.` with state `idle`. The Generate button and sticky-bar Generate action are the only paths that create a batch. Per-mode result ownership and within-session restoration remain unchanged.
+
+
+## P12 — Production finish (2026-12-06)
+
+- Generation blocking status is a single concise human sentence; skipped apps are represented as one compact `App — no completable format for Platform.` line each. Internal candidate-probe errors are not exposed in the interface.
+- Distribution choices use a symmetric 2×2 grid so each label and description has sufficient width in the desktop configuration column and on phones.
+- Saved sets are placed after the results card; when no sets exist, the utility collapses to a 46px desktop / 44px phone bar.
+- Configuration cards and the Generate panel share a consistent 16px desktop / 14px phone padding, border and radius treatment.
+- Generation eligibility, accounting, candidate policy, output construction and catalog data are unchanged.

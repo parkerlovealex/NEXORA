@@ -1009,3 +1009,174 @@ body:not(.theme-light) #uaGenerator .ua-platform-card > small { color: var(--nx-
    These ID-scoped selectors intentionally outrank the layout display rules above. */
 #uaGenerator #uaResultsList.hidden { display: none !important; }
 #uaGenerator #resultsBatchActions.hidden { display: none !important; }
+
+/* P12 — production finish: contained generation feedback, readable distribution,
+   compact empty saved-sets utility, and consistent configuration surfaces. */
+#uaGenerator .ua-generate-bar {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  gap: 8px 12px !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+#uaGenerator .ua-generate-bar > div { min-width: 0 !important; }
+#uaGenerator .generate-action-status {
+  grid-column: 1 / -1 !important;
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+  line-height: 1.45 !important;
+}
+#uaGenerator .distribution-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+}
+#uaGenerator .distribution-option {
+  min-width: 0 !important;
+  min-height: 82px !important;
+  height: auto !important;
+  align-content: start !important;
+  padding: 12px !important;
+  gap: 5px !important;
+  white-space: normal !important;
+  overflow: visible !important;
+}
+#uaGenerator .distribution-option strong,
+#uaGenerator .distribution-option small {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+}
+#uaGenerator .distribution-option strong { font-size: 11px !important; line-height: 1.3 !important; }
+#uaGenerator .distribution-option small { font-size: 10px !important; line-height: 1.4 !important; }
+#uaGenerator .ua-config-column > [data-ua-step] {
+  box-sizing: border-box !important;
+  min-width: 0 !important;
+  padding: 16px !important;
+  border: 1px solid var(--nx-line) !important;
+  border-radius: 14px !important;
+  background: var(--nx-panel) !important;
+  box-shadow: none !important;
+}
+#uaGenerator .ua-config-column > .ua-generate-bar {
+  padding: 14px 16px !important;
+  border: 1px solid var(--nx-line) !important;
+  border-radius: 14px !important;
+  background: var(--nx-panel) !important;
+}
+#uaGenerator .saved-batches {
+  order: 3 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  margin: 10px 0 0 !important;
+  padding: 12px !important;
+  border: 1px solid var(--nx-line) !important;
+  border-radius: 12px !important;
+  background: var(--nx-panel) !important;
+}
+#uaGenerator .saved-batches.is-empty {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  min-height: 46px !important;
+  height: 46px !important;
+  padding: 0 12px !important;
+}
+#uaGenerator .saved-batches.is-empty .saved-batches-head { display: flex !important; align-items: center !important; gap: 10px !important; margin: 0 !important; }
+#uaGenerator .saved-batches.is-empty .saved-batches-head span { font-size: 11px !important; color: var(--nx-muted) !important; }
+#uaGenerator .saved-batches.is-empty .saved-batches-head small { font-size: 10px !important; color: var(--nx-soft) !important; }
+#uaGenerator .saved-batches.is-empty .saved-batches-controls,
+#uaGenerator .saved-batches.is-empty .saved-sets-empty-note { display: none !important; }
+#uaGenerator .saved-batches:not(.is-empty) .saved-batches-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+#uaGenerator .saved-batches:not(.is-empty) .saved-batches-controls { display: flex; align-items: center; gap: 8px; }
+@media (max-width: 1023px) {
+  #uaGenerator .ua-config-column > [data-ua-step] { padding: 14px !important; }
+  #uaGenerator .ua-config-column > .ua-generate-bar { padding: 12px 14px !important; }
+  #uaGenerator .saved-batches.is-empty { min-height: 44px !important; height: 44px !important; }
+}
+#uaGenerator .ua-generate-bar { width: 100% !important; }
+
+/* P12 sweep correction — result-card metadata must never be ellipsized. */
+#uaGenerator .ua-results-column .ua-result-item .ua-result-title small,
+#uaGenerator .ua-results-column .ua-result-item .ua-result-meta {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: flex-start !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  hyphens: none !important;
+}
+#uaGenerator .ua-results-column .ua-result-item .ua-result-title small > span,
+#uaGenerator .ua-results-column .ua-result-item .ua-result-meta > span {
+  flex: 1 1 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+  hyphens: none !important;
+}
+#uaGenerator .ua-results-column .ua-result-item .ua-result-foot > span,
+#uaGenerator .ua-results-column .ua-result-item .ua-result-details p {
+  max-width: 100% !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+  hyphens: none !important;
+}
+
+
+/* P12 sweep correction 3 — configuration picker captions must remain fully readable.
+   Legacy styles.css applies nowrap/ellipsis to these small labels; this scoped rule
+   restores wrapping inside the browser and device picker cards without changing grids. */
+#uaConfigColumn .browser-choice > span:last-child {
+  display: grid !important;
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow: visible !important;
+  white-space: normal !important;
+}
+#uaConfigColumn .browser-choice b,
+#uaConfigColumn .browser-choice small,
+#uaConfigColumn .device-option-copy b,
+#uaConfigColumn .device-option-copy small {
+  display: block !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+  hyphens: none !important;
+}
+#uaConfigColumn .device-option-copy {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  overflow: visible !important;
+}

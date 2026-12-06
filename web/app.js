@@ -1112,6 +1112,8 @@ function renderSavedBatches() {
   if (!Array.isArray(batches)) batches = [];
   $("savedBatchCount").textContent = `${batches.length} saved`;
   $("uaSavedBatches").innerHTML = `<option value="">${batches.length ? "Open a saved set…" : "No saved sets yet"}</option>` + batches.map(b => `<option value="${esc(b.id)}">${esc(b.name)} · ${Array.isArray(b.records) ? b.records.length : 0} records</option>`).join("");
+  const savedPanel = document.querySelector(".saved-batches");
+  savedPanel?.classList.toggle("is-empty", batches.length === 0);
   const emptyNote = $("savedSetsEmptyNote");
   if (emptyNote) emptyNote.classList.toggle("hidden", batches.length > 0);
   $("deleteSavedBatch")?.classList.toggle("hidden", !$("uaSavedBatches")?.value);
@@ -1383,7 +1385,7 @@ function generateUaBatchInner() {
     if (social && !isDesktop) {
       const selected = selectedAppsFor(platform);
       const gen = selected.filter(id => appCompletable(id, platform));
-      for (const id of selected) if (!gen.includes(id)) warnings.push(`${UA_APP_NAMES[id] || id} candidate skipped — the catalog cannot complete its values (${probeCandidateApp(id, platform) || "no completable format for this platform"}).`);
+      for (const id of selected) if (!gen.includes(id)) warnings.push(`${UA_APP_NAMES[id] || id} — no completable format for ${platformLabel}.`);
       appSequence = [];
       if (gen.length) {
         const base = Math.floor(qty[platform] / gen.length), rem = qty[platform] % gen.length;
@@ -1437,7 +1439,7 @@ function generateUaBatchInner() {
             const built = buildCandidateAppUa(appId, platform, device, osVersion);
             ua = built.ua; appVersion = built.appVersion; appBuild = built.appBuild; templateId = built.templateId; templateEvidence = built.evidence; browser = "In-app";
           } catch (e) {
-            warnings.push(`${UA_APP_NAMES[appId] || appId} candidate skipped — the catalog cannot complete its values (${e.message}).`);
+            warnings.push(`${UA_APP_NAMES[appId] || appId} — no completable format for ${platformLabel}.`);
             appId = null; appSource = null;
             if (!browsers.length) continue;
             browser = browsers[browserCursor++ % browsers.length];
@@ -1539,7 +1541,7 @@ function renderUaResultsView() {
   const skippedCount = (state.uaWarnings || []).length;
   $("uaResultSubtitle").textContent = rows.length
     ? `${rows.length} generated · ${meta().dataVersion || "local catalog"}${candidateRows ? ` · ${candidateRows} unverified candidate` : ""}${state.duplicatesBlocked ? ` · ${state.duplicatesBlocked} duplicates skipped` : ""}${skippedCount ? ` · ${skippedCount} skipped` : ""}`
-    : "Your batch will appear here.";
+    : skippedCount ? `0 generated · ${meta().dataVersion || "local catalog"} · ${skippedCount} skipped` : "Your batch will appear here.";
   const modeContext = $("uaResultsModeContext");
   const shownMode = state.resultsDisplayMode || state.genMode;
   if (modeContext) modeContext.textContent = shownMode === "social" ? "Social Media · app User-Agent profiles only" : "Browser · browser User-Agent profiles";
@@ -2206,8 +2208,25 @@ function bindEvents() {
       state.resultFilter = "all"; state.showAllResults = false;
       renderDatasetPreview();
       saveActiveModeResults();
-      if (!state.dataset.length) showToast("No unique User-Agent strings matched this configuration.", "error");
-      else {
+      if (!state.dataset.length) {
+        const blockedPlatforms = state.genMode === "social"
+          ? ["android", "ios"].filter(platform => currentPlatformQuantities()[platform] > 0 && selectedAppsFor(platform).length > 0 && !selectedAppsFor(platform).some(id => appCompletable(id, platform)))
+          : [];
+        if (blockedPlatforms.length) {
+          const names = blockedPlatforms.map(platform => platform === "android" ? "Android" : "iOS");
+          const subject = names.length === 1 ? `selected ${names[0]} apps` : "selected Android or iOS apps";
+          if (actionStatus) {
+            actionStatus.textContent = `Not generated — no ${subject} are completable yet.`;
+            actionStatus.dataset.state = "blocked";
+          }
+          button?.classList.add("is-blocked");
+          showToast("No selected app formats can be completed yet.", "error");
+        } else {
+          if (actionStatus) { actionStatus.textContent = "Not generated — check your selections and try again."; actionStatus.dataset.state = "blocked"; }
+          button?.classList.add("is-blocked");
+          showToast("No unique User-Agent strings matched this configuration.", "error");
+        }
+      } else {
         const requested = ["android","ios","windows","macos","linux"].reduce((sum, platform) => sum + (Number($(`ua${platform[0].toUpperCase()+platform.slice(1)}Qty`).value) || 0), 0);
         showToast(state.duplicatesBlocked
           ? `Generated ${state.dataset.length} of ${requested} User-Agents; ${state.duplicatesBlocked} duplicates skipped.`
@@ -2218,7 +2237,25 @@ function bindEvents() {
         setUaFlowStep("results", { scroll: false });
         requestAnimationFrame(() => $("uaResultsHeading")?.scrollIntoView({ behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
       }
-    } catch (error) { showUaFlowMessage(""); if (actionStatus) { actionStatus.textContent = `Not generated: ${error.message}`; actionStatus.dataset.state = "blocked"; } button?.classList.add("is-blocked"); playUiSound("error"); }
+    } catch (error) {
+      showUaFlowMessage("");
+      const fullyBlockedSocialPlatforms = state.genMode === "social"
+        ? ["android", "ios"].filter(platform => currentPlatformQuantities()[platform] > 0 && selectedAppsFor(platform).length > 0 && !selectedAppsFor(platform).some(id => appCompletable(id, platform)))
+        : [];
+      if (fullyBlockedSocialPlatforms.length) {
+        // The generator has already collected the per-app skip messages in state.uaWarnings.
+        // Render those through the standard SKIPPED block; keep the previous batch intact.
+        renderDatasetPreview();
+        const labels = fullyBlockedSocialPlatforms.map(platform => platform === "android" ? "Android" : "iOS");
+        const subject = labels.length === 1 ? `selected ${labels[0]} apps` : "selected Android or iOS apps";
+        if (actionStatus) { actionStatus.textContent = `Not generated — none of the ${subject} can be completed from the catalog yet.`; actionStatus.dataset.state = "blocked"; }
+      } else if (actionStatus) {
+        actionStatus.textContent = `Not generated: ${error.message}`;
+        actionStatus.dataset.state = "blocked";
+      }
+      button?.classList.add("is-blocked");
+      playUiSound("error");
+    }
     finally { button.innerHTML = original; button.classList.remove("is-loading"); button.disabled = false; updateUaTotals(); }
   });
   $("downloadDataset")?.addEventListener("click", exportDataset);
