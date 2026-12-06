@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="./premium.css?v=20261205-atelier">
   <link rel="stylesheet" href="./atelier.css?v=20261205-precision">
   <link rel="icon" type="image/svg+xml" href="./icons/nexora.svg">
-  <link rel="stylesheet" href="./workbench-v3.css?v=20261206-13">
+  <link rel="stylesheet" href="./workbench-v3.css?v=20261206-17">
 </head>
 <body>
 <div class="app-shell">
@@ -134,7 +134,11 @@
 <span class="studio-live"><i></i> <span id="uaStudioStatus">CATALOG CONNECTING</span></span>
 <span class="studio-limit">500 profiles per batch</span>
 </div>
-</div><div class="ua-catalog-notice hidden" id="uaCatalogNotice" role="status" aria-live="polite"></div><div class="ua-workspace" id="uaGenerator" data-experience="desktop" data-current-step="desktop"><nav class="ua-step-rail" aria-label="User-Agent generation steps">
+</div><div class="ua-catalog-notice hidden" id="uaCatalogNotice" role="status" aria-live="polite"></div><div class="gen-mode-switch" role="group" aria-label="Generator mode">
+<button type="button" class="gen-mode-btn active" data-gen-mode="browser"><strong>Browser</strong><small>Web browser profiles</small></button>
+<button type="button" class="gen-mode-btn" data-gen-mode="social"><strong>Social Media</strong><small>In-app User-Agent profiles</small></button>
+</div>
+<div class="ua-workspace" id="uaGenerator" data-experience="desktop" data-current-step="desktop"><nav class="ua-step-rail" aria-label="User-Agent generation steps">
   <div class="step-rail-heading"><span class="step-rail-mark">NX</span><div><strong>Build a dataset</strong><small>Configuration flow</small></div></div>
   <div class="step-rail-list">
     <button class="ua-step-link active" type="button" data-ua-nav-step="target" aria-current="step"><span class="ua-step-link-number">01</span><span><strong>Target &amp; quantity</strong><small>Platforms and batch size</small></span><i>✓</i></button>
@@ -281,14 +285,16 @@
 <label class="include-apps-toggle" id="uaIncludeAppsToggle"><span class="include-apps-copy"><strong>Include in-app User-Agents</strong><small>Facebook, Instagram and other app formats</small></span><input id="uaIncludeApps" type="checkbox"/><i></i></label>
 <div class="in-app-panel hidden" id="uaInAppPanel">
 <div class="drawer-head"><strong>Applications</strong><span id="uaTemplateSummary">Checking app template catalog…</span><span class="drawer-selected" id="uaSelectedCount"></span></div>
-<div class="drawer-seg" role="group" aria-label="App platform"><button class="active" data-drawer-os="android" type="button">Android</button><button data-drawer-os="ios" type="button">iOS</button></div>
-<div class="drawer-seg drawer-seg-wide" role="group" aria-label="App version mode"><button class="active" data-app-version-mode="latest" type="button">Latest version</button><button data-app-version-mode="random" type="button">Random version</button><button data-app-version-mode="select" type="button">Select version</button></div>
+<div class="drawer-versions">
+<div class="drawer-version-panel"><span class="drawer-version-title">Android versions</span><div class="drawer-seg" role="group" aria-label="Android app version mode"><button class="active" data-app-version-mode="latest" data-version-os="android" type="button">Latest</button><button data-app-version-mode="random" data-version-os="android" type="button">Random</button><button data-app-version-mode="select" data-version-os="android" type="button">Select</button></div></div>
+<div class="drawer-version-panel"><span class="drawer-version-title">iOS versions</span><div class="drawer-seg" role="group" aria-label="iOS app version mode"><button class="active" data-app-version-mode="latest" data-version-os="ios" type="button">Latest</button><button data-app-version-mode="random" data-version-os="ios" type="button">Random</button><button data-app-version-mode="select" data-version-os="ios" type="button">Select</button></div></div>
+</div>
 <div class="drawer-legend"><span><i class="dot dot-verified"></i>Verified</span><span><i class="dot dot-candidate"></i>Candidate</span><span><i class="dot dot-pending"></i>Template pending</span></div>
-<p class="drawer-legend-note">The two small dots under each app name show where it is selected: left dot Android · right dot iOS. The Android / iOS switch above chooses which side you are editing.</p>
+<p class="drawer-legend-note">Every app has two buttons — Android and iOS. Tap one to select the app for that platform; both can be on at the same time.</p>
 <input autocomplete="off" class="form-control drawer-search" id="uaAppSearch" placeholder="Search apps…"/>
 <div class="drawer-grid" id="uaAppGrid"></div>
 <div class="drawer-details" id="uaAppDetails"></div>
-<p class="drawer-note">App User-Agents are added to your selected browser User-Agents.</p>
+<p class="drawer-note">Social Media mode generates app User-Agents only — no browser User-Agents.</p>
 </div>
 <div class="browser-platform-block" data-desktop-browser-platform="linux">
 <div class="browser-platform-title"><span class="mini-platform windows-mini"><img alt="Linux" src="./icons/linux.svg"/></span><strong>Linux browsers</strong><small>Stable desktop release versions</small></div>
@@ -617,7 +623,7 @@
 </section>
 <div class="toast-region" id="toastRegion" aria-live="polite"></div>
 <script src="./config.js"></script>
-<script src="./app.js?v=20261206-2"></script><script src="./slider-fill.js"></script>
+<script src="./app.js?v=20261206-4"></script><script src="./slider-fill.js"></script>
   <script src="./workbench-v3.js?v=20261205-1" defer></script>
 </body>
 </html>

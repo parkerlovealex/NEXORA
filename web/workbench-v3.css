@@ -235,6 +235,59 @@ body{overflow:hidden;background:var(--nx-bg);font-family:system-ui,-apple-system
    card-era rule set it to a full-width flex row, which overflowed the page. */
 .drawer-details-head .app-template-status { flex: none !important; width: auto !important; max-width: 55% !important; text-align: right; }
 /* Skipped-app warnings stay visible above the results until the next batch. */
-.ua-batch-warnings { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--nx-line); border-left: 3px solid var(--nx-copper); border-radius: 8px; background: var(--nx-panel-2); }
+.ua-batch-warnings { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--nx-line); border-left: 3px solid var(--nx-accent); border-radius: 8px; background: var(--nx-panel-2); }
 .ua-batch-warnings p { margin: 2px 0; font-size: 11px; line-height: 1.5; color: var(--nx-text); }
-.drawer-preview-note { margin-top: 8px; font-size: 11px; line-height: 1.5; color: var(--nx-copper); }
+.drawer-preview-note { margin-top: 8px; font-size: 11px; line-height: 1.5; color: var(--nx-accent); }
+
+/* ===== P7: Browser / Social Media modes ===== */
+.gen-mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 14px; padding: 6px; border: 1px solid var(--nx-line); border-radius: 12px; background: var(--nx-panel); }
+.gen-mode-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 10px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--nx-muted); cursor: pointer; }
+.gen-mode-btn strong { font-size: 15px; color: var(--nx-text); }
+.gen-mode-btn small { font-size: 10px; color: var(--nx-muted); }
+.gen-mode-btn.active { background: var(--nx-accent); border-color: var(--nx-accent); }
+.gen-mode-btn.active strong, .gen-mode-btn.active small { color: #16222E; }
+.mode-social [data-platform-mode="windows"], .mode-social [data-platform-mode="macos"], .mode-social [data-platform-mode="linux"], .mode-social [data-platform-mode="desktop"], .mode-social [data-platform-mode="all"] { display: none !important; }
+.mode-social .platform-switch { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.mode-social [data-platform-card="windows"], .mode-social [data-platform-card="macos"], .mode-social [data-platform-card="linux"] { display: none !important; }
+.mode-social .browser-platform-block, .mode-social .advanced-card, .mode-social #uaDesktopOsCard { display: none !important; }
+#uaIncludeAppsToggle { display: none !important; }
+.mode-browser #uaInAppPanel { display: none !important; }
+
+/* Version panels: both OSes visible at once */
+.drawer-versions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.drawer-version-panel { display: flex; flex-direction: column; gap: 6px; }
+.drawer-version-title { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--nx-muted); }
+@media (max-width: 640px) { .drawer-versions { grid-template-columns: 1fr; } }
+
+/* Drawer cells with per-OS toggles */
+.drawer-app { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 8px; border: 1px solid var(--nx-line); border-radius: 10px; background: var(--nx-panel-2); }
+.drawer-app.focused { border-color: var(--nx-accent); }
+.drawer-app-main { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 2px 0 0; border: 0; background: transparent; color: var(--nx-text); cursor: pointer; }
+.drawer-app-toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.os-toggle { min-height: 30px; padding: 5px 4px; border: 1px solid var(--nx-line); border-radius: 7px; background: var(--nx-panel); color: var(--nx-muted); font-size: 11px; font-weight: 600; cursor: pointer; }
+.os-toggle.on { background: var(--nx-accent); border-color: var(--nx-accent); color: #16222E; }
+.os-toggle:disabled { opacity: .38; cursor: not-allowed; }
+.drawer-pending-label { align-self: center; font-size: 9px; letter-spacing: .06em; text-transform: uppercase; color: var(--nx-muted); }
+.drawer-app.pending { opacity: 1; }
+.drawer-app.pending .drawer-app-main { cursor: default; }
+
+/* Dark icon canvas for app logos (both themes) */
+.drawer-app .app-logo, .drawer-details-head .app-logo { background: #16222E !important; color: #F5F5F7 !important; }
+
+/* Details strip per-OS blocks */
+.drawer-os-block { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--nx-line); }
+.drawer-os-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.drawer-os-head strong { font-size: 12px; color: var(--nx-text); }
+.drawer-os-head span { font-size: 10px; color: var(--nx-muted); }
+.drawer-details-pair { margin-top: 3px; font-size: 11px; color: var(--nx-muted); }
+/* P7 fix: side-by-side OS toggles cannot fit a 4-column phone cell (about 28px
+   each — the word "Android" alone needs ~53px), so they stack full-width. */
+.drawer-app { min-width: 0; }
+.drawer-app-toggles { grid-template-columns: 1fr; min-width: 0; }
+.os-toggle { min-width: 0; }
+/* P7.6: mode-specific result filters */
+.mode-social [data-result-filter="windows"], .mode-social [data-result-filter="macos"], .mode-social [data-result-filter="linux"] { display: none !important; }
+.mode-browser [data-result-filter="apps"] { display: none !important; }
+/* P7 fix: version-panel segments fit their half-width panels on desktop. */
+.drawer-version-panel .drawer-seg { min-width: 0; }
+.drawer-version-panel .drawer-seg button { min-width: 0; padding-left: 6px; padding-right: 6px; font-size: 11px; white-space: nowrap; overflow: hidden; }
