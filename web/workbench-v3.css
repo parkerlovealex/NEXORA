@@ -168,3 +168,16 @@ body{overflow:hidden;background:var(--nx-bg);font-family:system-ui,-apple-system
 .saved-batches-head { margin-bottom: 8px !important; }
 /* Empty state follows the theme. */
 .empty-art { background: var(--nx-panel-2) !important; color: var(--nx-accent) !important; border-color: var(--nx-line) !important; }
+/* App picker fix (owner report 2026-12-06): the grid was capped at 135px with
+   internal scroll, slicing cards mid-row; card copy truncated mid-word. */
+.app-template-grid { max-height: none !important; overflow: visible !important; }
+.in-app-panel { max-height: none !important; overflow: visible !important; }
+.app-template-select { position: relative; }
+.app-template-select .brand-logo { order: 1; }
+.app-template-select input { order: 2; margin-left: auto; }
+.app-template-copy { order: 3; flex: 1 1 100%; min-width: 0; margin-top: 6px; }
+.app-template-copy b { white-space: normal !important; overflow-wrap: break-word; }
+.app-template-copy small { white-space: normal !important; overflow-wrap: break-word; line-height: 1.45; }
+.app-template-status { order: 4; }
+.app-template-copy b { color: var(--nx-text) !important; font-size: 12px !important; }
+.app-template-copy small { color: var(--nx-muted) !important; font-size: 10px !important; }
