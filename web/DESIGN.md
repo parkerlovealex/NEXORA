@@ -140,7 +140,7 @@ Motion is feedback, not decoration. Selection changes are immediate; drawers and
 
 - **Tone:** precise, calm, and helpful.
 - **Capitalization:** sentence case.
-- **Terminology:** use “User-Agent”, “profile”, “batch”, “device coverage”, “browser”, “saved set”, and “catalog”. Avoid switching between “dataset”, “set”, and “batch” for the same object unless context requires it.
+- **Terminology:** use “User-Agent”, “profile”, “batch”, “device coverage”, “browser”, and “catalog”. Avoid switching between “dataset”, “set”, and “batch” for the same object unless context requires it.
 - **Actions:** name the outcome: “Generate 10 profiles”, “Copy all”, “Save this set”, “Restore original”.
 - **Errors:** say what failed and what to do next. Persistent inline errors accompany transient toast feedback.
 - **Empty states:** explain what belongs there and point to the next action.
@@ -249,7 +249,6 @@ A fresh page load does not generate a User-Agent batch. After catalog initializa
 
 - Generation blocking status is a single concise human sentence; skipped apps are represented as one compact `App — no completable format for Platform.` line each. Internal candidate-probe errors are not exposed in the interface.
 - Distribution choices use a symmetric 2×2 grid so each label and description has sufficient width in the desktop configuration column and on phones.
-- Saved sets are placed after the results card; when no sets exist, the utility collapses to a 46px desktop / 44px phone bar.
 - Configuration cards and the Generate panel share a consistent 16px desktop / 14px phone padding, border and radius treatment.
 - Generation eligibility, accounting, candidate policy, output construction and catalog data are unchanged.
 
@@ -308,4 +307,4 @@ The workbench loads Inter weights 400–800 for interface text and JetBrains Mon
 
 ### P13.1 scope and protected behaviour
 
-Changed files: `design-tokens.css`, `index.html`, and this document. `index.html` adds the Inter/JetBrains Mono font stylesheet and updates the design-token cache key. No DOM structure or JavaScript changes are made. All JSON data, all 48 SVGs, `engine.js`, `config.js`, picker logic, saved sets, mode-owned result state, blocked/partial routing, and P12 generation behaviour remain untouched.
+Changed files: `design-tokens.css`, `index.html`, and this document. `index.html` adds the Inter/JetBrains Mono font stylesheet and updates the design-token cache key. No DOM structure or JavaScript changes are made. All JSON data, all 48 SVGs, `engine.js`, `config.js`, picker logic, mode-owned result state, blocked/partial routing, and P12 generation behaviour remain untouched.

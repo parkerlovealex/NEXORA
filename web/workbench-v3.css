@@ -163,9 +163,7 @@ body{background:var(--nx-bg);font-family:system-ui,-apple-system,"Segoe UI",sans
 /* Export controls: one height, one gap. */
 .export-row { gap: 10px !important; }
 .export-row .button, .export-row .form-control, .export-row select { min-height: 42px; }
-/* Saved sets: breathing room and a clear head. */
-.saved-batches { margin-top: 14px !important; }
-.saved-batches-head { margin-bottom: 8px !important; }
+/* Workbench layout refinements. */
 /* Empty state follows the theme. */
 .empty-art { background: var(--nx-panel-2) !important; color: var(--nx-accent) !important; border-color: var(--nx-line) !important; }
 /* App picker fix (owner report 2026-12-06): the grid was capped at 135px with
@@ -651,7 +649,7 @@ body { overflow-y: auto !important; }
 #uaGenerator #copyDataset { min-height: 48px !important; }
 #uaGenerator .ua-result-item .copy-one { min-height: 44px !important; min-width: 88px !important; padding: 0 16px !important; background: var(--nx-panel-2) !important; color: var(--nx-text) !important; border: 1px solid var(--nx-line) !important; box-shadow: none !important; font-weight: 700 !important; }
 #uaGenerator .ua-result-item .copy-one:hover { border-color: var(--nx-accent) !important; color: var(--nx-accent) !important; }
-#uaGenerator #downloadDataset, #uaGenerator #editConfiguration, #uaGenerator .save-set-button { min-height: 42px !important; }
+#uaGenerator #downloadDataset,  #uaGenerator #editConfiguration{ min-height: 42px !important; }
 #uaGenerator .platform-mode, #uaGenerator .browser-choice, #uaGenerator [data-result-filter], #uaGenerator .app-os-toggle, #uaGenerator .drawer-detail-disclosure > summary, #uaGenerator .form-control, #uaGenerator .stepper button, #uaGenerator .qty-stepper button, #uaGenerator .device-picker-actions button { min-height: 44px !important; }
 #uaGenerator .generate-action-status { margin: 6px 0 0; font-size: 11px; line-height: 1.45; color: var(--nx-muted); }
 #uaGenerator .generate-action-status:empty { display: none; }
@@ -703,8 +701,6 @@ body { overflow-y: auto !important; }
 #uaGenerator .ua-filter-empty strong { color:var(--nx-text); font-size:14px; }
 #uaGenerator .ua-filter-empty span { color:var(--nx-muted); font-size:12px; }
 #uaGenerator .ua-filter-reset { min-height:44px; padding:0 14px; border:1px solid var(--nx-accent); border-radius:8px; background:transparent; color:var(--nx-accent); font-weight:700; }
-#uaGenerator .saved-sets-empty-note { margin:7px 0 0; color:var(--nx-muted); font-size:11px; line-height:1.45; }
-#uaGenerator .saved-sets-empty-note.hidden { display:none !important; }
 
 
 /* P9.3 — measured text-contrast corrections; geometry and generation are unchanged. */
@@ -1011,7 +1007,7 @@ body:not(.theme-light) #uaGenerator .ua-platform-card > small { color: var(--nx-
 #uaGenerator #resultsBatchActions.hidden { display: none !important; }
 
 /* P12 — production finish: contained generation feedback, readable distribution,
-   compact empty saved-sets utility, and consistent configuration surfaces. */
+   readable distribution and consistent configuration surfaces. */
 #uaGenerator .ua-generate-bar {
   display: grid !important;
   grid-template-columns: minmax(0, 1fr) auto !important;
@@ -1076,37 +1072,6 @@ body:not(.theme-light) #uaGenerator .ua-platform-card > small { color: var(--nx-
   border: 1px solid var(--nx-line) !important;
   border-radius: 14px !important;
   background: var(--nx-panel) !important;
-}
-#uaGenerator .saved-batches {
-  order: 3 !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  box-sizing: border-box !important;
-  margin: 10px 0 0 !important;
-  padding: 12px !important;
-  border: 1px solid var(--nx-line) !important;
-  border-radius: 12px !important;
-  background: var(--nx-panel) !important;
-}
-#uaGenerator .saved-batches.is-empty {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  min-height: 46px !important;
-  height: 46px !important;
-  padding: 0 12px !important;
-}
-#uaGenerator .saved-batches.is-empty .saved-batches-head { display: flex !important; align-items: center !important; gap: 10px !important; margin: 0 !important; }
-#uaGenerator .saved-batches.is-empty .saved-batches-head span { font-size: 11px !important; color: var(--nx-muted) !important; }
-#uaGenerator .saved-batches.is-empty .saved-batches-head small { font-size: 10px !important; color: var(--nx-soft) !important; }
-#uaGenerator .saved-batches.is-empty .saved-batches-controls,
-#uaGenerator .saved-batches.is-empty .saved-sets-empty-note { display: none !important; }
-#uaGenerator .saved-batches:not(.is-empty) .saved-batches-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-#uaGenerator .saved-batches:not(.is-empty) .saved-batches-controls { display: flex; align-items: center; gap: 8px; }
-@media (max-width: 1023px) {
-  #uaGenerator .ua-config-column > [data-ua-step] { padding: 14px !important; }
-  #uaGenerator .ua-config-column > .ua-generate-bar { padding: 12px 14px !important; }
-  #uaGenerator .saved-batches.is-empty { min-height: 44px !important; height: 44px !important; }
 }
 #uaGenerator .ua-generate-bar { width: 100% !important; }
 
@@ -1271,7 +1236,7 @@ body:not(.theme-light) #uaGenerator .ua-platform-card > small { color: var(--nx-
   .brand { justify-content: flex-start !important; gap: 11px !important; padding: 0 8px 27px !important; }
   .brand-copy { display: flex !important; }
   .sidebar .nav-label { display: block !important; }
-  .sidebar .sidebar-foot { display: block !important; }
+  
   .brand-mark {
     width: 38px !important; height: 38px !important; flex: 0 0 38px;
     display: grid !important; place-items: center !important;
@@ -1312,19 +1277,15 @@ body:not(.theme-light) #uaGenerator .ua-platform-card > small { color: var(--nx-
   }
   .sidebar .nav-item .nav-icon { width: 19px !important; height: 19px !important; flex: 0 0 19px; display: grid; place-items: center; color: currentColor !important; }
   .sidebar .nav-icon svg { width: 18px; height: 18px; }
-  .sidebar-catalog-status {
-    display: flex; align-items: center; gap: 10px; margin: 18px 2px 0;
-    padding: 11px 10px; border: 1px solid var(--nexora-color-border);
-    border-radius: 10px; background: var(--nexora-color-surface-raised);
-  }
-  .sidebar-catalog-status > span:last-child { display: flex; flex-direction: column; min-width: 0; }
-  .sidebar-catalog-status strong { color: var(--nexora-color-text) !important; font: 600 11px/1.4 var(--nexora-font-ui) !important; }
-  .sidebar-catalog-status small { color: var(--nexora-color-text-muted) !important; font: 10px/1.4 var(--nexora-font-mono) !important; overflow-wrap: anywhere; }
+  
+  
+  
+  
   .sidebar .sidebar-bottom { margin-top: auto !important; }
-  .sidebar .api-health { margin: 20px 0 12px !important; padding: 11px !important; border: 1px solid var(--nexora-color-border) !important; border-radius: 10px !important; background: var(--nexora-color-surface-raised) !important; }
-  .sidebar .api-health strong { color: var(--nexora-color-text) !important; }
-  .sidebar .api-health small { color: var(--nexora-color-text-muted) !important; }
-  .sidebar .sidebar-foot { border-top: 1px solid var(--nexora-color-border) !important; color: var(--nexora-color-text-subtle) !important; font: 10px/1.4 var(--nexora-font-mono) !important; }
+  
+  
+  
+  
   .main-column { margin: 0 0 0 248px !important; width: calc(100% - 248px) !important; min-width: 0; height: auto !important; min-height: 100vh !important; overflow: visible !important; }
   .topbar {
     display: flex !important; position: sticky !important; top: 0 !important; z-index: 70 !important;
@@ -1393,9 +1354,6 @@ body:not(.theme-light) #uaGenerator .ua-platform-card > small { color: var(--nx-
   .ua-results-column .results-heading h2 { color: var(--nexora-color-text) !important; font-size: 19px !important; }
   .ua-results-column .results-heading p { color: var(--nexora-color-text-muted) !important; font-size: 12px !important; }
   .ua-results-column .results-heading .eyebrow { color: var(--nexora-color-text-subtle) !important; font: 500 11px/1.4 var(--nexora-font-mono) !important; }
-  .ua-results-column .saved-batches { margin-top: 16px !important; }
-  .saved-sets-nav { scroll-margin-top: 72px; }
-  #savedSetsPanel { scroll-margin-top: 72px; }
   .ua-wizard-controls { display: none !important; }
 }
 
@@ -1472,7 +1430,7 @@ body:not(.theme-light) #uaGenerator .ua-platform-card > small { color: var(--nx-
     position: fixed; z-index: 1000; inset: auto 0 0;
     height: calc(72px + env(safe-area-inset-bottom));
     padding: 6px max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
-    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center;
     gap: 2px; background: color-mix(in srgb, var(--nexora-color-surface) 96%, transparent);
     border-top: 1px solid var(--nexora-color-border-strong);
     box-shadow: 0 -5px 22px rgb(0 0 0 / 8%);
@@ -2222,7 +2180,7 @@ body:not(.theme-light) #uaGenerator .ua-platform-card > small { color: var(--nx-
 
 
 /* P13.5 — Results: JellyKit output surface. Presentation only; result state,
-   filtering, editing, copy, export and saved-set handlers remain untouched. */
+   filtering, editing, copy and export behaviour remain untouched. */
 #uaResultsColumn .ua-results-card {
   background: var(--nexora-color-surface) !important;
   border: 1px solid var(--nexora-color-border) !important;
@@ -2231,8 +2189,7 @@ body:not(.theme-light) #uaGenerator .ua-platform-card > small { color: var(--nx-
 }
 #uaResultsHeading .eyebrow,
 #uaResultsColumn .results-heading .eyebrow,
-#uaResultsColumn .results-summary > div > span,
-#uaResultsColumn .saved-batches-head > span {
+#uaResultsColumn .results-summary > div > span {
   color: var(--nexora-color-text-subtle) !important;
   font: 500 11px/1.4 var(--nexora-font-mono) !important;
   letter-spacing: .08em !important;
@@ -2495,47 +2452,6 @@ body.theme-light #uaResultsColumn .ua-result-status.candidate { color: #6B4E00 !
   padding-top: 12px !important;
   border-top: 1px solid var(--nexora-color-border) !important;
 }
-#uaResultsColumn .save-set-button {
-  min-height: 38px !important;
-  border: 1px solid var(--nexora-color-border-strong) !important;
-  border-radius: 10px !important;
-  background: var(--nexora-color-surface-raised) !important;
-  color: var(--nexora-color-text) !important;
-}
-#savedSetsPanel.saved-batches {
-  margin-top: 12px !important;
-  padding: 11px 12px !important;
-  border: 1px solid var(--nexora-color-border) !important;
-  border-radius: 12px !important;
-  background: var(--nexora-color-surface-raised) !important;
-}
-#savedSetsPanel .saved-batches-head { margin-bottom: 7px !important; }
-#savedSetsPanel .saved-batches-head > span {
-  color: var(--nexora-color-text) !important;
-  font: 600 11px var(--nexora-font-mono) !important;
-  text-transform: uppercase;
-  letter-spacing: .08em;
-}
-#savedSetsPanel .saved-batches-head small,
-#savedSetsPanel .saved-sets-empty-note {
-  color: var(--nexora-color-text-muted) !important;
-  font-size: 11px !important;
-}
-#savedSetsPanel .saved-batches-controls { display: flex !important; gap: 7px !important; }
-#savedSetsPanel select {
-  min-height: 36px !important;
-  background: var(--nexora-color-field) !important;
-  color: var(--nexora-color-text) !important;
-  border: 1px solid var(--nexora-color-border-strong) !important;
-  border-radius: 9px !important;
-}
-#savedSetsPanel .saved-delete-button {
-  min-width: 36px !important;
-  border: 1px solid var(--nexora-color-border-strong) !important;
-  border-radius: 9px !important;
-  background: var(--nexora-color-surface) !important;
-  color: var(--nexora-color-text) !important;
-}
 #generateActionStatus {
   color: var(--nexora-color-text-muted) !important;
   font-size: 12px !important;
@@ -2796,9 +2712,9 @@ body.theme-light #uaBatchWarnings .ua-warning-tier { color: #6B4E00 !important; 
 }
 
 
-/* Platform information keycap contrast: use the workbench theme aliases. */
-body:not(.theme-light) .sidebar-help kbd { color: var(--nx-soft) !important; }
-body.theme-light .sidebar-help kbd { color: var(--nx-muted) !important; }
+/* Workbench sidebar support. */
+
+
 
 
 /* Phone round — platform quantity cards always use one full-width column.

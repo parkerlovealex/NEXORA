@@ -1,5 +1,4 @@
-/* NEXORA P13.3 — phone navigation.
-   Reuses the existing mode, generation, saved-set and theme handlers. */
+/* NEXORA P13.3 — phone navigation for the Browser/Social workbench. */
 (() => {
   const start = () => {
     const root = document.getElementById('uaGenerator');
@@ -21,10 +20,6 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
         <span>Generate</span>
       </button>
-      <a class="phone-nav-item" href="#savedSetsPanel" data-phone-saved aria-label="Saved sets">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 3v6h8V3M8 21v-7h8v7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
-        <span>Saved</span>
-      </a>
       <div class="phone-nav-theme" data-phone-theme-slot aria-label="Theme"></div>
     `;
     document.body.appendChild(nav);
@@ -68,14 +63,6 @@
         syncMode();
       });
     });
-    nav.querySelector('[data-phone-saved]').addEventListener('click', event => {
-      const panel = document.getElementById('savedSetsPanel');
-      if (!panel) return;
-      event.preventDefault();
-      panel.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-      history.replaceState(null, '', '#savedSetsPanel');
-    });
-
     const generate = nav.querySelector('[data-phone-generate]');
     generate.addEventListener('click', () => document.getElementById('generateButton')?.click());
 

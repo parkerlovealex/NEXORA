@@ -1,0 +1,163 @@
+/* NEXORA minimal generated-result cards — owner-approved layout */
+#uaGenerator .ua-results-list .ua-result-item.ua-result-minimal {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 10px !important;
+  border: 1px solid var(--nx-line) !important;
+  border-radius: 10px !important;
+  background: var(--nx-panel-2) !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+#uaGenerator .ua-result-minimal .ua-result-iconline {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+  min-height: 30px !important;
+}
+#uaGenerator .ua-result-minimal .ua-card-icon {
+  display: inline-grid !important;
+  place-items: center !important;
+  flex: 0 0 30px !important;
+  width: 30px !important;
+  min-width: 30px !important;
+  max-width: 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  margin: 0 !important;
+  padding: 5px !important;
+  overflow: hidden !important;
+  border: 1px solid var(--nx-line) !important;
+  border-radius: 8px !important;
+  background: var(--nx-panel) !important;
+}
+#uaGenerator .ua-result-minimal .ua-card-icon img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 20px !important;
+  max-height: 20px !important;
+  object-fit: contain !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+#uaGenerator .ua-result-minimal .ua-card-icon .logo-fallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-size: 11px;
+}
+#uaGenerator .ua-result-minimal .ua-result-model {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--nx-text);
+  font-size: 13px;
+  line-height: 1.25;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#uaGenerator .ua-result-minimal .ua-result-box {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 104px !important;
+  overflow: hidden !important;
+  border: 1px solid var(--nx-line) !important;
+  border-radius: 8px !important;
+  background: var(--nx-bg) !important;
+}
+#uaGenerator .ua-result-minimal .ua-result-string {
+  display: block !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 102px !important;
+  max-height: none !important;
+  height: auto;
+  margin: 0 !important;
+  padding: 9px !important;
+  resize: none !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  background: transparent !important;
+  color: var(--nx-text) !important;
+  font: 10.5px/1.48 "JetBrains Mono","IBM Plex Mono",ui-monospace,monospace !important;
+  letter-spacing: -0.015em !important;
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+  scrollbar-width: none !important;
+}
+#uaGenerator .ua-result-minimal .ua-result-string:focus {
+  outline: none !important;
+  box-shadow: inset 0 0 0 1px var(--nx-accent) !important;
+}
+#uaGenerator .ua-result-minimal .ua-result-copy {
+  position: absolute !important;
+  z-index: 3 !important;
+  top: 6px !important;
+  right: 6px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 56px !important;
+  min-height: 28px !important;
+  margin: 0 !important;
+  padding: 5px 9px !important;
+  border: 1px solid var(--nx-line-strong) !important;
+  border-radius: 6px !important;
+  background: var(--nx-panel) !important;
+  color: var(--nx-text) !important;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 18%) !important;
+  font-size: 10px !important;
+  line-height: 1 !important;
+  font-weight: 750 !important;
+  cursor: pointer !important;
+}
+#uaGenerator .ua-result-minimal .ua-result-copy:hover {
+  border-color: var(--nx-accent) !important;
+  background: var(--nx-panel-2) !important;
+}
+@media (max-width: 767px) {
+  #uaGenerator .ua-results-list .ua-result-item.ua-result-minimal {
+    padding: 9px !important;
+    gap: 7px !important;
+  }
+  #uaGenerator .ua-result-minimal .ua-result-iconline {
+    min-height: 28px !important;
+  }
+  #uaGenerator .ua-result-minimal .ua-card-icon {
+    flex-basis: 28px !important;
+    width: 28px !important;
+    min-width: 28px !important;
+    max-width: 28px !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    max-height: 28px !important;
+  }
+  #uaGenerator .ua-result-minimal .ua-result-box {
+    min-height: 104px !important;
+  }
+  #uaGenerator .ua-result-minimal .ua-result-string {
+    min-height: 102px !important;
+    font-size: 10px !important;
+    line-height: 1.45 !important;
+  }
+}
+
+/* Keep failed remote brand icons hidden so their letter fallback is the only visible mark. */
+#uaGenerator .ua-result-minimal .ua-card-icon img[hidden] {
+  display: none !important;
+}

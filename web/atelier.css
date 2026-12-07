@@ -109,14 +109,10 @@ button { cursor: pointer; }
 .brand-mark svg, .topbar-brand-mark svg { width: 20px; height: 20px; }
 .brand-copy strong { color: var(--nx-text); font-size: 14px; letter-spacing: .12em; font-weight: 800; }
 .brand-copy small { color: var(--nx-soft); font-size: 8px; letter-spacing: .09em; }
-.workspace-switcher {
-  min-height: 54px; margin: 0 1px 22px; padding: 9px;
-  border: 1px solid var(--nx-line); border-radius: 9px;
-  background: var(--nx-panel-2);
-}
+
 .workspace-icon { background: var(--nx-accent-soft); color: var(--nx-accent); border-radius: 8px; }
-.workspace-switcher strong { color: var(--nx-text); font-size: 11px; }
-.workspace-switcher small { color: var(--nx-muted); font-size: 9px; }
+
+
 .nav { gap: 4px; }
 .nav-label {
   padding: 0 10px 7px; color: var(--nx-soft);
@@ -134,8 +130,8 @@ button { cursor: pointer; }
 }
 .nav-icon { width: 18px; height: 18px; color: currentColor; }
 .nav-icon svg { width: 17px; height: 17px; }
-.api-health { padding: 10px; background: var(--nx-panel-2); border: 1px solid var(--nx-line); border-radius: 8px; }
-.sidebar-foot { color: var(--nx-soft); font-size: 8px; letter-spacing: .08em; }
+
+
 .topbar {
   height: 64px; padding: 0 clamp(16px, 2vw, 30px);
   background: var(--nx-panel); border-bottom: 1px solid var(--nx-line);
@@ -340,23 +336,19 @@ button { cursor: pointer; }
   }
   .copy-all-button { grid-column: 1 / -1; min-height: 36px; font-size: 10px; }
   .export-row { grid-column: 1 / -1; grid-template-columns: minmax(0,1fr) auto; gap: 6px; }
-  .export-row .form-control, .saved-batches select {
+  .export-row .form-control{
     min-height: 32px; border: 1px solid var(--nx-line-strong);
     border-radius: 6px; background: var(--nx-panel-2); color: var(--nx-text);
     font-size: 9px; padding: 0 8px;
   }
   .export-row .button-secondary { min-width: 88px; min-height: 32px; }
-  .save-set-button { grid-column: 1 / -1; min-height: 30px; }
-  .saved-batches {
-    flex: none; display: grid; grid-template-columns: 110px minmax(0,1fr);
-    align-items: center; gap: 8px; margin-top: 9px; padding-top: 8px;
-    border-top: 1px solid var(--nx-line);
-  }
-  .saved-batches-head { margin: 0; display: flex; flex-direction: column; gap: 1px; }
-  .saved-batches-head span { color: var(--nx-muted); font-size: 8px; letter-spacing: 0; }
-  .saved-batches-head small { color: var(--nx-soft); font-size: 7px; }
-  .saved-batches-controls { display: flex; gap: 5px; min-width: 0; }
-  .saved-batches select { min-width: 0; flex: 1; }
+  
+  
+  
+  
+  
+  
+  
   .ua-generate-bar {
     display: flex !important; position: static; margin: 0;
     padding: 9px 11px; border: 1px solid var(--nx-line-strong);
@@ -557,7 +549,7 @@ button { cursor: pointer; }
   .main-column { margin-left: 76px; }
   .sidebar { width: 76px; padding: 18px 9px 12px; }
   .brand { justify-content: center; padding: 0 0 20px; }
-  .brand-copy, .workspace-switcher, .nav-label, .sidebar-foot { display: none; }
+  .brand-copy,  .nav-label{ display: none; }
   .nav-item { justify-content: center; padding: 0; }
   .nav-item:not(.active) { color: var(--nx-muted); }
   .content { padding: 22px 20px 100px; }
@@ -614,13 +606,13 @@ button { cursor: pointer; }
   .ua-result-item { background: var(--nx-panel-2); border-color: var(--nx-line); }
   .ua-result-string { background: var(--nx-bg); color: var(--nx-text); font: 10px/1.5 "IBM Plex Mono", monospace; }
   .ua-result-actions .button-primary { background: var(--nx-accent); border-color: var(--nx-accent); color: var(--nx-on-accent, #ffffff); }
-  .export-row .form-control, .saved-batches select { background: var(--nx-panel-2); color: var(--nx-text); border-color: var(--nx-line-strong); }
+  .export-row .form-control{ background: var(--nx-panel-2); color: var(--nx-text); border-color: var(--nx-line-strong); }
 }
 @media (max-width: 767px) {
   .sidebar { width: min(300px, 86vw); padding: 20px 14px; }
   .main-column { margin-left: 0; }
   .brand { justify-content: flex-start; padding: 0 8px 20px; }
-  .brand-copy, .workspace-switcher, .nav-label { display: initial; }
+  .brand-copy,  .nav-label { display: initial; }
   .nav-item { justify-content: flex-start; padding: 0 10px; }
   .topbar { height: 58px; padding: 0 12px; }
   .topbar-brand { display: flex; }
