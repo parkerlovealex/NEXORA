@@ -1,0 +1,4186 @@
+{
+  "dataset": {
+    "catalog_version": "2026.12.05.1",
+    "schema_version": 1,
+    "generated_from": "undetectable_store_catalog.json (capture 2026-12-05, SHA-256 c1b96f8415b7aab073f3e4cea68c8033402f04497466b27015192c5a3bb49682) + karn_supplied_examples_2026-12-05.json (owner-supplied candidates)",
+    "verified_template_count": 15,
+    "candidate_count": 7,
+    "deferred_template_count": 2,
+    "total_known_combinations": 24,
+    "checksum": {
+      "algorithm": "SHA-256",
+      "value": "2cf96186c2ad1b6555fcda45ce0a71dd3165ddb536b0f795041da5dcb5e3e968",
+      "coverage": "SHA-256 over the canonical serialization (JSON, recursively sorted object keys, UTF-8, no insignificant whitespace) of {catalog_version, schema_version, generated_from, verified_template_count, candidate_count, deferred_template_count, total_known_combinations, sections} — i.e. all dataset content of §4.1–§4.11 plus exclusions (§4.13), version_sources (§4.14) and candidate_examples (§4.15). The checksum value itself, any signature, and packaging/transport metadata are excluded from the hashed payload (§3.1)."
+    }
+  },
+  "sections": {
+    "operating_systems": [
+      {
+        "id": "windows",
+        "display_name": "Windows",
+        "family": "windows",
+        "form_factor": "desktop",
+        "source_os_label": "Windows"
+      },
+      {
+        "id": "macos",
+        "display_name": "Mac OS",
+        "family": "macos",
+        "form_factor": "desktop",
+        "source_os_label": "Mac OS"
+      },
+      {
+        "id": "linux",
+        "display_name": "Linux",
+        "family": "linux",
+        "form_factor": "desktop",
+        "source_os_label": "Linux"
+      },
+      {
+        "id": "android",
+        "display_name": "Android",
+        "family": "android",
+        "form_factor": "mobile",
+        "source_os_label": "Android"
+      },
+      {
+        "id": "ios-iphone",
+        "display_name": "iPhone",
+        "family": "ios",
+        "form_factor": "mobile",
+        "source_os_label": "iPhone"
+      },
+      {
+        "id": "ios-ipad",
+        "display_name": "iPad",
+        "family": "ios",
+        "form_factor": "tablet",
+        "source_os_label": "iPad"
+      }
+    ],
+    "browsers": [
+      {
+        "id": "chrome",
+        "display_name": "Chrome"
+      },
+      {
+        "id": "firefox",
+        "display_name": "Firefox"
+      },
+      {
+        "id": "edge",
+        "display_name": "Edge"
+      },
+      {
+        "id": "opera",
+        "display_name": "Opera"
+      },
+      {
+        "id": "yandex",
+        "display_name": "Yandex"
+      },
+      {
+        "id": "safari",
+        "display_name": "Safari"
+      }
+    ],
+    "platform_tokens": [
+      {
+        "id": "pt.windows.win64-x64",
+        "os_id": "windows",
+        "token_text": "Windows NT {os_version_token}; Win64; x64",
+        "os_version_token_format": "nt-version"
+      },
+      {
+        "id": "pt.macos.intel",
+        "os_id": "macos",
+        "token_text": "Macintosh; Intel Mac OS X {os_version_token}",
+        "os_version_token_format": "underscore"
+      },
+      {
+        "id": "pt.macos.intel-dotted",
+        "os_id": "macos",
+        "token_text": "Macintosh; Intel Mac OS X {os_version_token}",
+        "os_version_token_format": "dotted",
+        "notes": "Firefox renders the Mac OS version with dots, not underscores"
+      },
+      {
+        "id": "pt.linux.x11",
+        "os_id": "linux",
+        "token_text": "X11; Linux x86_64",
+        "os_version_token_format": "none",
+        "notes": "No OS-version segment"
+      },
+      {
+        "id": "pt.android.chrome",
+        "os_id": "android",
+        "token_text": "Linux; Android {os_version_token}",
+        "os_version_token_format": "plain",
+        "notes": "The trailing '; K' is a separate frozen literal segment of the template, not part of this token (Q2)"
+      },
+      {
+        "id": "pt.android.firefox",
+        "os_id": "android",
+        "token_text": "Android {os_version_token}; Mobile",
+        "os_version_token_format": "plain"
+      },
+      {
+        "id": "pt.ios.iphone",
+        "os_id": "ios-iphone",
+        "token_text": "iPhone; CPU iPhone OS {os_version_token} like Mac OS X",
+        "os_version_token_format": "underscore"
+      },
+      {
+        "id": "pt.ios.ipad",
+        "os_id": "ios-ipad",
+        "token_text": "iPad; CPU OS {os_version_token} like Mac OS X",
+        "os_version_token_format": "underscore"
+      }
+    ],
+    "ua_templates": [
+      {
+        "id": "tpl.windows.chrome",
+        "os_id": "windows",
+        "browser_id": "chrome",
+        "variant": null,
+        "scope_status": "active",
+        "platform_token_id": "pt.windows.win64-x64",
+        "actual_os_version": "10",
+        "ua_os_version_token": "10.0",
+        "engine_family": "blink",
+        "token_sequence": [
+          {
+            "segment_id": "s01",
+            "kind": "literal",
+            "text": "Mozilla/5.0 (",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s02",
+            "kind": "platform",
+            "text": null,
+            "token_name": null,
+            "roles": [
+              "platform"
+            ],
+            "version_source": "os_version_token",
+            "version_group_id": null,
+            "version_format": "nt-version",
+            "frozen_value": null,
+            "platform_token_id": "pt.windows.win64-x64",
+            "joiner": null
+          },
+          {
+            "segment_id": "s03",
+            "kind": "literal",
+            "text": ") ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s04",
+            "kind": "token",
+            "text": null,
+            "token_name": "AppleWebKit",
+            "roles": [
+              "compatibility"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "537.36",
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s05",
+            "kind": "literal",
+            "text": " (KHTML, like Gecko) ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s06",
+            "kind": "token",
+            "text": null,
+            "token_name": "Chrome",
+            "roles": [
+              "browser-version",
+              "engine-version"
+            ],
+            "version_source": "browser_version",
+            "version_group_id": null,
+            "version_format": "reduced-major",
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s07",
+            "kind": "literal",
+            "text": " ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s08",
+            "kind": "token",
+            "text": null,
+            "token_name": "Safari",
+            "roles": [
+              "compatibility"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "537.36",
+            "platform_token_id": null,
+            "joiner": "/"
+          }
+        ],
+        "fixture": {
+          "ua_string": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36",
+          "browser_version": "147.0.0.0",
+          "engine_version": "147.0.0.0",
+          "compatibility_reference": null,
+          "os_version_token": "10.0",
+          "source_config_id": 3414139,
+          "captured_at": "2026-12-05"
+        },
+        "reference_observations": {
+          "webgl_reference_id": "webgl.undetectable.3414139",
+          "screen_reference_id": "screen.1280x720",
+          "hardware_reference_id": "hw.undetectable.3414139"
+        },
+        "provenance": {
+          "source_observation": {
+            "source_name": "Undetectable config store",
+            "source_url": "https://app.undetectable.io/configs/store",
+            "source_config_id": 3414139,
+            "captured_at": "2026-12-05",
+            "capture_method": "Full UA string read on hover in the source store table (UA strings are truncated in the table view and shown in full only on hover)",
+            "observation_verification_status": "verified",
+            "observation_verification_basis": "Direct capture from the source store on 2026-12-05 (full UA read on hover), from a store the owner designated a verified source"
+          },
+          "owner_approval": {
+            "approved_by": "Karn",
+            "date": "2026-12-05",
+            "scope": "The Undetectable config store is designated a verified source; its full UA type coverage is applied everywhere as one shared dataset"
+          },
+          "architecture_approval": {
+            "approved_by": "ChatGPT",
+            "date": "2026-12-05",
+            "scope": "The unified catalog architecture only: one canonical dataset, signed-pipeline distribution, three consuming surfaces. It does not extend to this specification document",
+            "note": "Architecture approval approves the catalog design; it is not verification of the captured observations, which rests on source_observation alone; and it is not by itself formal acceptance of this specification — the specification's acceptance status is recorded in the document header (accepted with scope amendment, ChatGPT ruling 2026-12-05)"
+          }
+        },
+        "quality": {
+          "memory_semantics": "reported",
+          "known_quirks": [
+            "webgl-truncated-in-source"
+          ]
+        }
+      },
+      {
+        "id": "tpl.windows.firefox",
+        "os_id": "windows",
+        "browser_id": "firefox",
+        "variant": null,
+        "scope_status": "active",
+        "platform_token_id": "pt.windows.win64-x64",
+        "actual_os_version": "10",
+        "ua_os_version_token": "10.0",
+        "engine_family": "gecko",
+        "token_sequence": [
+          {
+            "segment_id": "s01",
+            "kind": "literal",
+            "text": "Mozilla/5.0 (",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s02",
+            "kind": "platform",
+            "text": null,
+            "token_name": null,
+            "roles": [
+              "platform"
+            ],
+            "version_source": "os_version_token",
+            "version_group_id": null,
+            "version_format": "nt-version",
+            "frozen_value": null,
+            "platform_token_id": "pt.windows.win64-x64",
+            "joiner": null
+          },
+          {
+            "segment_id": "s03",
+            "kind": "literal",
+            "text": "; ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s04",
+            "kind": "token",
+            "text": null,
+            "token_name": "rv",
+            "roles": [
+              "auxiliary",
+              "browser-version"
+            ],
+            "version_source": "shared_version_group",
+            "version_group_id": "vg.browser",
+            "version_format": "major-minor",
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": ":"
+          },
+          {
+            "segment_id": "s05",
+            "kind": "literal",
+            "text": ") ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s06",
+            "kind": "token",
+            "text": null,
+            "token_name": "Gecko",
+            "roles": [
+              "engine-version"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "20100101",
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s07",
+            "kind": "literal",
+            "text": " ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s08",
+            "kind": "token",
+            "text": null,
+            "token_name": "Firefox",
+            "roles": [
+              "browser-version"
+            ],
+            "version_source": "shared_version_group",
+            "version_group_id": "vg.browser",
+            "version_format": "major-minor",
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": "/"
+          }
+        ],
+        "fixture": {
+          "ua_string": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:144.0) Gecko/20100101 Firefox/144.0",
+          "browser_version": "144.0",
+          "engine_version": "20100101",
+          "compatibility_reference": null,
+          "os_version_token": "10.0",
+          "source_config_id": 3414909,
+          "captured_at": "2026-12-05"
+        },
+        "reference_observations": {
+          "webgl_reference_id": null,
+          "screen_reference_id": "screen.1280x853",
+          "hardware_reference_id": "hw.undetectable.3414909"
+        },
+        "provenance": {
+          "source_observation": {
+            "source_name": "Undetectable config store",
+            "source_url": "https://app.undetectable.io/configs/store",
+            "source_config_id": 3414909,
+            "captured_at": "2026-12-05",
+            "capture_method": "Full UA string read on hover in the source store table (UA strings are truncated in the table view and shown in full only on hover)",
+            "observation_verification_status": "verified",
+            "observation_verification_basis": "Direct capture from the source store on 2026-12-05 (full UA read on hover), from a store the owner designated a verified source"
+          },
+          "owner_approval": {
+            "approved_by": "Karn",
+            "date": "2026-12-05",
+            "scope": "The Undetectable config store is designated a verified source; its full UA type coverage is applied everywhere as one shared dataset"
+          },
+          "architecture_approval": {
+            "approved_by": "ChatGPT",
+            "date": "2026-12-05",
+            "scope": "The unified catalog architecture only: one canonical dataset, signed-pipeline distribution, three consuming surfaces. It does not extend to this specification document",
+            "note": "Architecture approval approves the catalog design; it is not verification of the captured observations, which rests on source_observation alone; and it is not by itself formal acceptance of this specification — the specification's acceptance status is recorded in the document header (accepted with scope amendment, ChatGPT ruling 2026-12-05)"
+          }
+        },
+        "quality": {
+          "memory_semantics": "unknown-normalized-from-zero",
+          "known_quirks": []
+        }
+      },
+      {
+        "id": "tpl.windows.edge",
+        "os_id": "windows",
+        "browser_id": "edge",
+        "variant": null,
+        "scope_status": "active",
+        "platform_token_id": "pt.windows.win64-x64",
+        "actual_os_version": "11",
+        "ua_os_version_token": "10.0",
+        "engine_family": "blink",
+        "token_sequence": [
+          {
+            "segment_id": "s01",
+            "kind": "literal",
+            "text": "Mozilla/5.0 (",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s02",
+            "kind": "platform",
+            "text": null,
+            "token_name": null,
+            "roles": [
+              "platform"
+            ],
+            "version_source": "os_version_token",
+            "version_group_id": null,
+            "version_format": "nt-version",
+            "frozen_value": null,
+            "platform_token_id": "pt.windows.win64-x64",
+            "joiner": null
+          },
+          {
+            "segment_id": "s03",
+            "kind": "literal",
+            "text": ") ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s04",
+            "kind": "token",
+            "text": null,
+            "token_name": "AppleWebKit",
+            "roles": [
+              "compatibility"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "537.36",
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s05",
+            "kind": "literal",
+            "text": " (KHTML, like Gecko) ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s06",
+            "kind": "token",
+            "text": null,
+            "token_name": "Chrome",
+            "roles": [
+              "engine-version"
+            ],
+            "version_source": "engine_version",
+            "version_group_id": null,
+            "version_format": "reduced-major",
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s07",
+            "kind": "literal",
+            "text": " ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s08",
+            "kind": "token",
+            "text": null,
+            "token_name": "Safari",
+            "roles": [
+              "compatibility"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "537.36",
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s09",
+            "kind": "literal",
+            "text": " ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s10",
+            "kind": "token",
+            "text": null,
+            "token_name": "Edg",
+            "roles": [
+              "browser-version"
+            ],
+            "version_source": "browser_version",
+            "version_group_id": null,
+            "version_format": "reduced-major",
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": "/"
+          }
+        ],
+        "fixture": {
+          "ua_string": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+          "browser_version": "158.0.0.0",
+          "engine_version": "158.0.0.0",
+          "compatibility_reference": null,
+          "os_version_token": "10.0",
+          "source_config_id": 3410911,
+          "captured_at": "2026-12-05"
+        },
+        "reference_observations": {
+          "webgl_reference_id": "webgl.undetectable.3410911",
+          "screen_reference_id": "screen.1536x864",
+          "hardware_reference_id": "hw.undetectable.3410911"
+        },
+        "provenance": {
+          "source_observation": {
+            "source_name": "Undetectable config store",
+            "source_url": "https://app.undetectable.io/configs/store",
+            "source_config_id": 3410911,
+            "captured_at": "2026-12-05",
+            "capture_method": "Full UA string read on hover in the source store table (UA strings are truncated in the table view and shown in full only on hover)",
+            "observation_verification_status": "verified",
+            "observation_verification_basis": "Direct capture from the source store on 2026-12-05 (full UA read on hover), from a store the owner designated a verified source"
+          },
+          "owner_approval": {
+            "approved_by": "Karn",
+            "date": "2026-12-05",
+            "scope": "The Undetectable config store is designated a verified source; its full UA type coverage is applied everywhere as one shared dataset"
+          },
+          "architecture_approval": {
+            "approved_by": "ChatGPT",
+            "date": "2026-12-05",
+            "scope": "The unified catalog architecture only: one canonical dataset, signed-pipeline distribution, three consuming surfaces. It does not extend to this specification document",
+            "note": "Architecture approval approves the catalog design; it is not verification of the captured observations, which rests on source_observation alone; and it is not by itself formal acceptance of this specification — the specification's acceptance status is recorded in the document header (accepted with scope amendment, ChatGPT ruling 2026-12-05)"
+          }
+        },
+        "quality": {
+          "memory_semantics": "reported",
+          "known_quirks": [
+            "webgl-truncated-in-source"
+          ]
+        }
+      },
+      {
+        "id": "tpl.windows.opera",
+        "os_id": "windows",
+        "browser_id": "opera",
+        "variant": null,
+        "scope_status": "active",
+        "platform_token_id": "pt.windows.win64-x64",
+        "actual_os_version": "11",
+        "ua_os_version_token": "10.0",
+        "engine_family": "blink",
+        "token_sequence": [
+          {
+            "segment_id": "s01",
+            "kind": "literal",
+            "text": "Mozilla/5.0 (",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s02",
+            "kind": "platform",
+            "text": null,
+            "token_name": null,
+            "roles": [
+              "platform"
+            ],
+            "version_source": "os_version_token",
+            "version_group_id": null,
+            "version_format": "nt-version",
+            "frozen_value": null,
+            "platform_token_id": "pt.windows.win64-x64",
+            "joiner": null
+          },
+          {
+            "segment_id": "s03",
+            "kind": "literal",
+            "text": ") ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s04",
+            "kind": "token",
+            "text": null,
+            "token_name": "AppleWebKit",
+            "roles": [
+              "compatibility"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "537.36",
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s05",
+            "kind": "literal",
+            "text": " (KHTML, like Gecko) ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s06",
+            "kind": "token",
+            "text": null,
+            "token_name": "Chrome",
+            "roles": [
+              "engine-version"
+            ],
+            "version_source": "engine_version",
+            "version_group_id": null,
+            "version_format": "reduced-major",
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s07",
+            "kind": "literal",
+            "text": " ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s08",
+            "kind": "token",
+            "text": null,
+            "token_name": "Safari",
+            "roles": [
+              "compatibility"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "537.36",
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s09",
+            "kind": "literal",
+            "text": " ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s10",
+            "kind": "token",
+            "text": null,
+            "token_name": "OPR",
+            "roles": [
+              "browser-version"
+            ],
+            "version_source": "browser_version",
+            "version_group_id": null,
+            "version_format": "reduced-major",
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": "/"
+          }
+        ],
+        "fixture": {
+          "ua_string": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36 OPR/140.0.0.0",
+          "browser_version": "140.0.0.0",
+          "engine_version": "157.0.0.0",
+          "compatibility_reference": null,
+          "os_version_token": "10.0",
+          "source_config_id": 3414975,
+          "captured_at": "2026-12-05"
+        },
+        "reference_observations": {
+          "webgl_reference_id": null,
+          "screen_reference_id": "screen.1280x720",
+          "hardware_reference_id": "hw.undetectable.3414975"
+        },
+        "provenance": {
+          "source_observation": {
+            "source_name": "Undetectable config store",
+            "source_url": "https://app.undetectable.io/configs/store",
+            "source_config_id": 3414975,
+            "captured_at": "2026-12-05",
+            "capture_method": "Full UA string read on hover in the source store table (UA strings are truncated in the table view and shown in full only on hover)",
+            "observation_verification_status": "verified",
+            "observation_verification_basis": "Direct capture from the source store on 2026-12-05 (full UA read on hover), from a store the owner designated a verified source"
+          },
+          "owner_approval": {
+            "approved_by": "Karn",
+            "date": "2026-12-05",
+            "scope": "The Undetectable config store is designated a verified source; its full UA type coverage is applied everywhere as one shared dataset"
+          },
+          "architecture_approval": {
+            "approved_by": "ChatGPT",
+            "date": "2026-12-05",
+            "scope": "The unified catalog architecture only: one canonical dataset, signed-pipeline distribution, three consuming surfaces. It does not extend to this specification document",
+            "note": "Architecture approval approves the catalog design; it is not verification of the captured observations, which rests on source_observation alone; and it is not by itself formal acceptance of this specification — the specification's acceptance status is recorded in the document header (accepted with scope amendment, ChatGPT ruling 2026-12-05)"
+          }
+        },
+        "quality": {
+          "memory_semantics": "reported",
+          "known_quirks": []
+        }
+      },
+      {
+        "id": "tpl.windows.yandex",
+        "os_id": "windows",
+        "browser_id": "yandex",
+        "variant": null,
+        "scope_status": "active",
+        "platform_token_id": "pt.windows.win64-x64",
+        "actual_os_version": "10",
+        "ua_os_version_token": "10.0",
+        "engine_family": "blink",
+        "token_sequence": [
+          {
+            "segment_id": "s01",
+            "kind": "literal",
+            "text": "Mozilla/5.0 (",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s02",
+            "kind": "platform",
+            "text": null,
+            "token_name": null,
+            "roles": [
+              "platform"
+            ],
+            "version_source": "os_version_token",
+            "version_group_id": null,
+            "version_format": "nt-version",
+            "frozen_value": null,
+            "platform_token_id": "pt.windows.win64-x64",
+            "joiner": null
+          },
+          {
+            "segment_id": "s03",
+            "kind": "literal",
+            "text": ") ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s04",
+            "kind": "token",
+            "text": null,
+            "token_name": "AppleWebKit",
+            "roles": [
+              "compatibility"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "537.36",
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s05",
+            "kind": "literal",
+            "text": " (KHTML, like Gecko) ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s06",
+            "kind": "token",
+            "text": null,
+            "token_name": "Chrome",
+            "roles": [
+              "engine-version"
+            ],
+            "version_source": "engine_version",
+            "version_group_id": null,
+            "version_format": "reduced-major",
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s07",
+            "kind": "literal",
+            "text": " ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s08",
+            "kind": "token",
+            "text": null,
+            "token_name": "YaBrowser",
+            "roles": [
+              "browser-version"
+            ],
+            "version_source": "browser_version",
+            "version_group_id": null,
+            "version_format": "full",
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s09",
+            "kind": "literal",
+            "text": " ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s10",
+            "kind": "token",
+            "text": null,
+            "token_name": "Safari",
+            "roles": [
+              "compatibility"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "537.36",
+            "platform_token_id": null,
+            "joiner": "/"
+          }
+        ],
+        "fixture": {
+          "ua_string": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 YaBrowser/26.10.0.0 Safari/537.36",
+          "browser_version": "26.10.0.0",
+          "engine_version": "152.0.0.0",
+          "compatibility_reference": null,
+          "os_version_token": "10.0",
+          "source_config_id": 3411062,
+          "captured_at": "2026-12-05"
+        },
+        "reference_observations": {
+          "webgl_reference_id": "webgl.undetectable.3411062",
+          "screen_reference_id": "screen.1366x768",
+          "hardware_reference_id": "hw.undetectable.3411062"
+        },
+        "provenance": {
+          "source_observation": {
+            "source_name": "Undetectable config store",
+            "source_url": "https://app.undetectable.io/configs/store",
+            "source_config_id": 3411062,
+            "captured_at": "2026-12-05",
+            "capture_method": "Full UA string read on hover in the source store table (UA strings are truncated in the table view and shown in full only on hover)",
+            "observation_verification_status": "verified",
+            "observation_verification_basis": "Direct capture from the source store on 2026-12-05 (full UA read on hover), from a store the owner designated a verified source"
+          },
+          "owner_approval": {
+            "approved_by": "Karn",
+            "date": "2026-12-05",
+            "scope": "The Undetectable config store is designated a verified source; its full UA type coverage is applied everywhere as one shared dataset"
+          },
+          "architecture_approval": {
+            "approved_by": "ChatGPT",
+            "date": "2026-12-05",
+            "scope": "The unified catalog architecture only: one canonical dataset, signed-pipeline distribution, three consuming surfaces. It does not extend to this specification document",
+            "note": "Architecture approval approves the catalog design; it is not verification of the captured observations, which rests on source_observation alone; and it is not by itself formal acceptance of this specification — the specification's acceptance status is recorded in the document header (accepted with scope amendment, ChatGPT ruling 2026-12-05)"
+          }
+        },
+        "quality": {
+          "memory_semantics": "reported",
+          "known_quirks": [
+            "webgl-truncated-in-source"
+          ]
+        }
+      },
+      {
+        "id": "tpl.macos.safari",
+        "os_id": "macos",
+        "browser_id": "safari",
+        "variant": null,
+        "scope_status": "active",
+        "platform_token_id": "pt.macos.intel",
+        "actual_os_version": "10.15",
+        "ua_os_version_token": "10_15_7",
+        "engine_family": "webkit",
+        "token_sequence": [
+          {
+            "segment_id": "s01",
+            "kind": "literal",
+            "text": "Mozilla/5.0 (",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s02",
+            "kind": "platform",
+            "text": null,
+            "token_name": null,
+            "roles": [
+              "platform"
+            ],
+            "version_source": "os_version_token",
+            "version_group_id": null,
+            "version_format": "underscore",
+            "frozen_value": null,
+            "platform_token_id": "pt.macos.intel",
+            "joiner": null
+          },
+          {
+            "segment_id": "s03",
+            "kind": "literal",
+            "text": ") ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s04",
+            "kind": "token",
+            "text": null,
+            "token_name": "AppleWebKit",
+            "roles": [
+              "compatibility"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "605.1.15",
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s05",
+            "kind": "literal",
+            "text": " (KHTML, like Gecko) ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s06",
+            "kind": "token",
+            "text": null,
+            "token_name": "Version",
+            "roles": [
+              "browser-version"
+            ],
+            "version_source": "browser_version",
+            "version_group_id": null,
+            "version_format": "major-minor",
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s07",
+            "kind": "literal",
+            "text": " ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s08",
+            "kind": "token",
+            "text": null,
+            "token_name": "Safari",
+            "roles": [
+              "compatibility"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "605.1.15",
+            "platform_token_id": null,
+            "joiner": "/"
+          }
+        ],
+        "fixture": {
+          "ua_string": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+          "browser_version": "27.2",
+          "engine_version": null,
+          "compatibility_reference": "605.1.15",
+          "os_version_token": "10_15_7",
+          "source_config_id": 3414839,
+          "captured_at": "2026-12-05"
+        },
+        "reference_observations": {
+          "webgl_reference_id": "webgl.apple-gpu",
+          "screen_reference_id": "screen.810x1080",
+          "hardware_reference_id": "hw.undetectable.3414839"
+        },
+        "provenance": {
+          "source_observation": {
+            "source_name": "Undetectable config store",
+            "source_url": "https://app.undetectable.io/configs/store",
+            "source_config_id": 3414839,
+            "captured_at": "2026-12-05",
+            "capture_method": "Full UA string read on hover in the source store table (UA strings are truncated in the table view and shown in full only on hover)",
+            "observation_verification_status": "verified",
+            "observation_verification_basis": "Direct capture from the source store on 2026-12-05 (full UA read on hover), from a store the owner designated a verified source"
+          },
+          "owner_approval": {
+            "approved_by": "Karn",
+            "date": "2026-12-05",
+            "scope": "The Undetectable config store is designated a verified source; its full UA type coverage is applied everywhere as one shared dataset"
+          },
+          "architecture_approval": {
+            "approved_by": "ChatGPT",
+            "date": "2026-12-05",
+            "scope": "The unified catalog architecture only: one canonical dataset, signed-pipeline distribution, three consuming surfaces. It does not extend to this specification document",
+            "note": "Architecture approval approves the catalog design; it is not verification of the captured observations, which rests on source_observation alone; and it is not by itself formal acceptance of this specification — the specification's acceptance status is recorded in the document header (accepted with scope amendment, ChatGPT ruling 2026-12-05)"
+          }
+        },
+        "quality": {
+          "memory_semantics": "unknown-normalized-from-zero",
+          "known_quirks": []
+        }
+      },
+      {
+        "id": "tpl.macos.chrome",
+        "os_id": "macos",
+        "browser_id": "chrome",
+        "variant": null,
+        "scope_status": "active",
+        "platform_token_id": "pt.macos.intel",
+        "actual_os_version": "12.7.6",
+        "ua_os_version_token": "10_15_7",
+        "engine_family": "blink",
+        "token_sequence": [
+          {
+            "segment_id": "s01",
+            "kind": "literal",
+            "text": "Mozilla/5.0 (",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s02",
+            "kind": "platform",
+            "text": null,
+            "token_name": null,
+            "roles": [
+              "platform"
+            ],
+            "version_source": "os_version_token",
+            "version_group_id": null,
+            "version_format": "underscore",
+            "frozen_value": null,
+            "platform_token_id": "pt.macos.intel",
+            "joiner": null
+          },
+          {
+            "segment_id": "s03",
+            "kind": "literal",
+            "text": ") ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s04",
+            "kind": "token",
+            "text": null,
+            "token_name": "AppleWebKit",
+            "roles": [
+              "compatibility"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "537.36",
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s05",
+            "kind": "literal",
+            "text": " (KHTML, like Gecko) ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s06",
+            "kind": "token",
+            "text": null,
+            "token_name": "Chrome",
+            "roles": [
+              "browser-version",
+              "engine-version"
+            ],
+            "version_source": "browser_version",
+            "version_group_id": null,
+            "version_format": "reduced-major",
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s07",
+            "kind": "literal",
+            "text": " ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s08",
+            "kind": "token",
+            "text": null,
+            "token_name": "Safari",
+            "roles": [
+              "compatibility"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "537.36",
+            "platform_token_id": null,
+            "joiner": "/"
+          }
+        ],
+        "fixture": {
+          "ua_string": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+          "browser_version": "150.0.0.0",
+          "engine_version": "150.0.0.0",
+          "compatibility_reference": null,
+          "os_version_token": "10_15_7",
+          "source_config_id": 3414626,
+          "captured_at": "2026-12-05"
+        },
+        "reference_observations": {
+          "webgl_reference_id": null,
+          "screen_reference_id": "screen.1280x800",
+          "hardware_reference_id": "hw.undetectable.3414626"
+        },
+        "provenance": {
+          "source_observation": {
+            "source_name": "Undetectable config store",
+            "source_url": "https://app.undetectable.io/configs/store",
+            "source_config_id": 3414626,
+            "captured_at": "2026-12-05",
+            "capture_method": "Full UA string read on hover in the source store table (UA strings are truncated in the table view and shown in full only on hover)",
+            "observation_verification_status": "verified",
+            "observation_verification_basis": "Direct capture from the source store on 2026-12-05 (full UA read on hover), from a store the owner designated a verified source"
+          },
+          "owner_approval": {
+            "approved_by": "Karn",
+            "date": "2026-12-05",
+            "scope": "The Undetectable config store is designated a verified source; its full UA type coverage is applied everywhere as one shared dataset"
+          },
+          "architecture_approval": {
+            "approved_by": "ChatGPT",
+            "date": "2026-12-05",
+            "scope": "The unified catalog architecture only: one canonical dataset, signed-pipeline distribution, three consuming surfaces. It does not extend to this specification document",
+            "note": "Architecture approval approves the catalog design; it is not verification of the captured observations, which rests on source_observation alone; and it is not by itself formal acceptance of this specification — the specification's acceptance status is recorded in the document header (accepted with scope amendment, ChatGPT ruling 2026-12-05)"
+          }
+        },
+        "quality": {
+          "memory_semantics": "reported",
+          "known_quirks": [
+            "macos-frozen-os-token"
+          ]
+        }
+      },
+      {
+        "id": "tpl.macos.firefox",
+        "os_id": "macos",
+        "browser_id": "firefox",
+        "variant": null,
+        "scope_status": "active",
+        "platform_token_id": "pt.macos.intel-dotted",
+        "actual_os_version": "10.15",
+        "ua_os_version_token": "10.15",
+        "engine_family": "gecko",
+        "token_sequence": [
+          {
+            "segment_id": "s01",
+            "kind": "literal",
+            "text": "Mozilla/5.0 (",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s02",
+            "kind": "platform",
+            "text": null,
+            "token_name": null,
+            "roles": [
+              "platform"
+            ],
+            "version_source": "os_version_token",
+            "version_group_id": null,
+            "version_format": "dotted",
+            "frozen_value": null,
+            "platform_token_id": "pt.macos.intel-dotted",
+            "joiner": null
+          },
+          {
+            "segment_id": "s03",
+            "kind": "literal",
+            "text": "; ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s04",
+            "kind": "token",
+            "text": null,
+            "token_name": "rv",
+            "roles": [
+              "auxiliary",
+              "browser-version"
+            ],
+            "version_source": "shared_version_group",
+            "version_group_id": "vg.browser",
+            "version_format": "major-minor",
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": ":"
+          },
+          {
+            "segment_id": "s05",
+            "kind": "literal",
+            "text": ") ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s06",
+            "kind": "token",
+            "text": null,
+            "token_name": "Gecko",
+            "roles": [
+              "engine-version"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "20100101",
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s07",
+            "kind": "literal",
+            "text": " ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s08",
+            "kind": "token",
+            "text": null,
+            "token_name": "Firefox",
+            "roles": [
+              "browser-version"
+            ],
+            "version_source": "shared_version_group",
+            "version_group_id": "vg.browser",
+            "version_format": "major-minor",
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": "/"
+          }
+        ],
+        "fixture": {
+          "ua_string": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:160.0) Gecko/20100101 Firefox/160.0",
+          "browser_version": "160.0",
+          "engine_version": "20100101",
+          "compatibility_reference": null,
+          "os_version_token": "10.15",
+          "source_config_id": 3414818,
+          "captured_at": "2026-12-05"
+        },
+        "reference_observations": {
+          "webgl_reference_id": "webgl.undetectable.3414818",
+          "screen_reference_id": "screen.1920x1080",
+          "hardware_reference_id": "hw.undetectable.3414818"
+        },
+        "provenance": {
+          "source_observation": {
+            "source_name": "Undetectable config store",
+            "source_url": "https://app.undetectable.io/configs/store",
+            "source_config_id": 3414818,
+            "captured_at": "2026-12-05",
+            "capture_method": "Full UA string read on hover in the source store table (UA strings are truncated in the table view and shown in full only on hover)",
+            "observation_verification_status": "verified",
+            "observation_verification_basis": "Direct capture from the source store on 2026-12-05 (full UA read on hover), from a store the owner designated a verified source"
+          },
+          "owner_approval": {
+            "approved_by": "Karn",
+            "date": "2026-12-05",
+            "scope": "The Undetectable config store is designated a verified source; its full UA type coverage is applied everywhere as one shared dataset"
+          },
+          "architecture_approval": {
+            "approved_by": "ChatGPT",
+            "date": "2026-12-05",
+            "scope": "The unified catalog architecture only: one canonical dataset, signed-pipeline distribution, three consuming surfaces. It does not extend to this specification document",
+            "note": "Architecture approval approves the catalog design; it is not verification of the captured observations, which rests on source_observation alone; and it is not by itself formal acceptance of this specification — the specification's acceptance status is recorded in the document header (accepted with scope amendment, ChatGPT ruling 2026-12-05)"
+          }
+        },
+        "quality": {
+          "memory_semantics": "unknown-normalized-from-zero",
+          "known_quirks": [
+            "webgl-truncated-in-source"
+          ]
+        }
+      },
+      {
+        "id": "tpl.macos.opera",
+        "os_id": "macos",
+        "browser_id": "opera",
+        "variant": null,
+        "scope_status": "active",
+        "platform_token_id": "pt.macos.intel",
+        "actual_os_version": "10.12.6",
+        "ua_os_version_token": "10_12_6",
+        "engine_family": "blink",
+        "token_sequence": [
+          {
+            "segment_id": "s01",
+            "kind": "literal",
+            "text": "Mozilla/5.0 (",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s02",
+            "kind": "platform",
+            "text": null,
+            "token_name": null,
+            "roles": [
+              "platform"
+            ],
+            "version_source": "os_version_token",
+            "version_group_id": null,
+            "version_format": "underscore",
+            "frozen_value": null,
+            "platform_token_id": "pt.macos.intel",
+            "joiner": null
+          },
+          {
+            "segment_id": "s03",
+            "kind": "literal",
+            "text": ") ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s04",
+            "kind": "token",
+            "text": null,
+            "token_name": "AppleWebKit",
+            "roles": [
+              "compatibility"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "537.36",
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s05",
+            "kind": "literal",
+            "text": " (KHTML, like Gecko) ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s06",
+            "kind": "token",
+            "text": null,
+            "token_name": "Chrome",
+            "roles": [
+              "engine-version"
+            ],
+            "version_source": "engine_version",
+            "version_group_id": null,
+            "version_format": "full",
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s07",
+            "kind": "literal",
+            "text": " ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s08",
+            "kind": "token",
+            "text": null,
+            "token_name": "Safari",
+            "roles": [
+              "compatibility"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "537.36",
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s09",
+            "kind": "literal",
+            "text": " ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s10",
+            "kind": "token",
+            "text": null,
+            "token_name": "OPR",
+            "roles": [
+              "browser-version"
+            ],
+            "version_source": "browser_version",
+            "version_group_id": null,
+            "version_format": "full",
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": "/"
+          }
+        ],
+        "fixture": {
+          "ua_string": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_12_6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/103.0.5060.134 Safari/537.36 OPR/89.0.4447.91",
+          "browser_version": "89.0.4447.91",
+          "engine_version": "103.0.5060.134",
+          "compatibility_reference": null,
+          "os_version_token": "10_12_6",
+          "source_config_id": 3410203,
+          "captured_at": "2026-12-05"
+        },
+        "reference_observations": {
+          "webgl_reference_id": "webgl.undetectable.3410203",
+          "screen_reference_id": "screen.1440x900",
+          "hardware_reference_id": "hw.undetectable.3410203"
+        },
+        "provenance": {
+          "source_observation": {
+            "source_name": "Undetectable config store",
+            "source_url": "https://app.undetectable.io/configs/store",
+            "source_config_id": 3410203,
+            "captured_at": "2026-12-05",
+            "capture_method": "Full UA string read on hover in the source store table (UA strings are truncated in the table view and shown in full only on hover)",
+            "observation_verification_status": "verified",
+            "observation_verification_basis": "Direct capture from the source store on 2026-12-05 (full UA read on hover), from a store the owner designated a verified source"
+          },
+          "owner_approval": {
+            "approved_by": "Karn",
+            "date": "2026-12-05",
+            "scope": "The Undetectable config store is designated a verified source; its full UA type coverage is applied everywhere as one shared dataset"
+          },
+          "architecture_approval": {
+            "approved_by": "ChatGPT",
+            "date": "2026-12-05",
+            "scope": "The unified catalog architecture only: one canonical dataset, signed-pipeline distribution, three consuming surfaces. It does not extend to this specification document",
+            "note": "Architecture approval approves the catalog design; it is not verification of the captured observations, which rests on source_observation alone; and it is not by itself formal acceptance of this specification — the specification's acceptance status is recorded in the document header (accepted with scope amendment, ChatGPT ruling 2026-12-05)"
+          }
+        },
+        "quality": {
+          "memory_semantics": "reported",
+          "known_quirks": [
+            "webgl-truncated-in-source"
+          ]
+        }
+      },
+      {
+        "id": "tpl.macos.yandex",
+        "os_id": "macos",
+        "browser_id": "yandex",
+        "variant": null,
+        "scope_status": "active",
+        "platform_token_id": "pt.macos.intel",
+        "actual_os_version": "10.13.6",
+        "ua_os_version_token": "10_13_6",
+        "engine_family": "blink",
+        "token_sequence": [
+          {
+            "segment_id": "s01",
+            "kind": "literal",
+            "text": "Mozilla/5.0 (",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s02",
+            "kind": "platform",
+            "text": null,
+            "token_name": null,
+            "roles": [
+              "platform"
+            ],
+            "version_source": "os_version_token",
+            "version_group_id": null,
+            "version_format": "underscore",
+            "frozen_value": null,
+            "platform_token_id": "pt.macos.intel",
+            "joiner": null
+          },
+          {
+            "segment_id": "s03",
+            "kind": "literal",
+            "text": ") ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s04",
+            "kind": "token",
+            "text": null,
+            "token_name": "AppleWebKit",
+            "roles": [
+              "compatibility"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "537.36",
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s05",
+            "kind": "literal",
+            "text": " (KHTML, like Gecko) ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s06",
+            "kind": "token",
+            "text": null,
+            "token_name": "Chrome",
+            "roles": [
+              "engine-version"
+            ],
+            "version_source": "engine_version",
+            "version_group_id": null,
+            "version_format": "full",
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s07",
+            "kind": "literal",
+            "text": " ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s08",
+            "kind": "token",
+            "text": null,
+            "token_name": "YaBrowser",
+            "roles": [
+              "browser-version"
+            ],
+            "version_source": "browser_version",
+            "version_group_id": null,
+            "version_format": "full",
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s09",
+            "kind": "literal",
+            "text": " ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s10",
+            "kind": "token",
+            "text": null,
+            "token_name": "Yowser",
+            "roles": [
+              "auxiliary"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "2.5",
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s11",
+            "kind": "literal",
+            "text": " ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s12",
+            "kind": "token",
+            "text": null,
+            "token_name": "Safari",
+            "roles": [
+              "compatibility"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "537.36",
+            "platform_token_id": null,
+            "joiner": "/"
+          }
+        ],
+        "fixture": {
+          "ua_string": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_13_6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.5845.2325 YaBrowser/23.9.0.2325 Yowser/2.5 Safari/537.36",
+          "browser_version": "23.9.0.2325",
+          "engine_version": "116.0.5845.2325",
+          "compatibility_reference": null,
+          "os_version_token": "10_13_6",
+          "source_config_id": 3313676,
+          "captured_at": "2026-12-05"
+        },
+        "reference_observations": {
+          "webgl_reference_id": null,
+          "screen_reference_id": "screen.1680x1050",
+          "hardware_reference_id": "hw.undetectable.3313676"
+        },
+        "provenance": {
+          "source_observation": {
+            "source_name": "Undetectable config store",
+            "source_url": "https://app.undetectable.io/configs/store",
+            "source_config_id": 3313676,
+            "captured_at": "2026-12-05",
+            "capture_method": "Full UA string read on hover in the source store table (UA strings are truncated in the table view and shown in full only on hover)",
+            "observation_verification_status": "verified",
+            "observation_verification_basis": "Direct capture from the source store on 2026-12-05 (full UA read on hover), from a store the owner designated a verified source"
+          },
+          "owner_approval": {
+            "approved_by": "Karn",
+            "date": "2026-12-05",
+            "scope": "The Undetectable config store is designated a verified source; its full UA type coverage is applied everywhere as one shared dataset"
+          },
+          "architecture_approval": {
+            "approved_by": "ChatGPT",
+            "date": "2026-12-05",
+            "scope": "The unified catalog architecture only: one canonical dataset, signed-pipeline distribution, three consuming surfaces. It does not extend to this specification document",
+            "note": "Architecture approval approves the catalog design; it is not verification of the captured observations, which rests on source_observation alone; and it is not by itself formal acceptance of this specification — the specification's acceptance status is recorded in the document header (accepted with scope amendment, ChatGPT ruling 2026-12-05)"
+          }
+        },
+        "quality": {
+          "memory_semantics": "reported",
+          "known_quirks": [
+            "yandex-yowser-token-present"
+          ]
+        }
+      },
+      {
+        "id": "tpl.linux.chrome.headless",
+        "os_id": "linux",
+        "browser_id": "chrome",
+        "variant": "headless",
+        "scope_status": "active",
+        "platform_token_id": "pt.linux.x11",
+        "actual_os_version": null,
+        "ua_os_version_token": null,
+        "engine_family": "blink",
+        "token_sequence": [
+          {
+            "segment_id": "s01",
+            "kind": "literal",
+            "text": "Mozilla/5.0 (",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s02",
+            "kind": "platform",
+            "text": null,
+            "token_name": null,
+            "roles": [
+              "platform"
+            ],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": "none",
+            "frozen_value": null,
+            "platform_token_id": "pt.linux.x11",
+            "joiner": null
+          },
+          {
+            "segment_id": "s03",
+            "kind": "literal",
+            "text": ") ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s04",
+            "kind": "token",
+            "text": null,
+            "token_name": "AppleWebKit",
+            "roles": [
+              "compatibility"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "537.36",
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s05",
+            "kind": "literal",
+            "text": " (KHTML, like Gecko) ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s06",
+            "kind": "token",
+            "text": null,
+            "token_name": "HeadlessChrome",
+            "roles": [
+              "browser-version",
+              "engine-version"
+            ],
+            "version_source": "browser_version",
+            "version_group_id": null,
+            "version_format": "reduced-major",
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s07",
+            "kind": "literal",
+            "text": " ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s08",
+            "kind": "token",
+            "text": null,
+            "token_name": "Safari",
+            "roles": [
+              "compatibility"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "537.36",
+            "platform_token_id": null,
+            "joiner": "/"
+          }
+        ],
+        "fixture": {
+          "ua_string": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/117.0.0.0 Safari/537.36",
+          "browser_version": "117.0.0.0",
+          "engine_version": "117.0.0.0",
+          "compatibility_reference": null,
+          "os_version_token": null,
+          "source_config_id": 2993910,
+          "captured_at": "2026-12-05"
+        },
+        "reference_observations": {
+          "webgl_reference_id": "webgl.undetectable.2993910",
+          "screen_reference_id": "screen.800x600",
+          "hardware_reference_id": "hw.undetectable.2993910"
+        },
+        "provenance": {
+          "source_observation": {
+            "source_name": "Undetectable config store",
+            "source_url": "https://app.undetectable.io/configs/store",
+            "source_config_id": 2993910,
+            "captured_at": "2026-12-05",
+            "capture_method": "Full UA string read on hover in the source store table (UA strings are truncated in the table view and shown in full only on hover)",
+            "observation_verification_status": "verified",
+            "observation_verification_basis": "Direct capture from the source store on 2026-12-05 (full UA read on hover), from a store the owner designated a verified source"
+          },
+          "owner_approval": {
+            "approved_by": "Karn",
+            "date": "2026-12-05",
+            "scope": "The Undetectable config store is designated a verified source; its full UA type coverage is applied everywhere as one shared dataset"
+          },
+          "architecture_approval": {
+            "approved_by": "ChatGPT",
+            "date": "2026-12-05",
+            "scope": "The unified catalog architecture only: one canonical dataset, signed-pipeline distribution, three consuming surfaces. It does not extend to this specification document",
+            "note": "Architecture approval approves the catalog design; it is not verification of the captured observations, which rests on source_observation alone; and it is not by itself formal acceptance of this specification — the specification's acceptance status is recorded in the document header (accepted with scope amendment, ChatGPT ruling 2026-12-05)"
+          }
+        },
+        "quality": {
+          "memory_semantics": "reported",
+          "known_quirks": [
+            "webgl-truncated-in-source"
+          ]
+        }
+      },
+      {
+        "id": "tpl.android.chrome",
+        "os_id": "android",
+        "browser_id": "chrome",
+        "variant": null,
+        "scope_status": "active",
+        "platform_token_id": "pt.android.chrome",
+        "actual_os_version": "10",
+        "ua_os_version_token": "10",
+        "engine_family": "blink",
+        "token_sequence": [
+          {
+            "segment_id": "s01",
+            "kind": "literal",
+            "text": "Mozilla/5.0 (",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s02",
+            "kind": "platform",
+            "text": null,
+            "token_name": null,
+            "roles": [
+              "platform"
+            ],
+            "version_source": "os_version_token",
+            "version_group_id": null,
+            "version_format": "plain",
+            "frozen_value": null,
+            "platform_token_id": "pt.android.chrome",
+            "joiner": null
+          },
+          {
+            "segment_id": "s03",
+            "kind": "literal",
+            "text": "; K",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s04",
+            "kind": "literal",
+            "text": ") ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s05",
+            "kind": "token",
+            "text": null,
+            "token_name": "AppleWebKit",
+            "roles": [
+              "compatibility"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "537.36",
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s06",
+            "kind": "literal",
+            "text": " (KHTML, like Gecko) ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s07",
+            "kind": "token",
+            "text": null,
+            "token_name": "Chrome",
+            "roles": [
+              "browser-version",
+              "engine-version"
+            ],
+            "version_source": "browser_version",
+            "version_group_id": null,
+            "version_format": "reduced-major",
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s08",
+            "kind": "literal",
+            "text": " Mobile ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s09",
+            "kind": "token",
+            "text": null,
+            "token_name": "Safari",
+            "roles": [
+              "compatibility"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "537.36",
+            "platform_token_id": null,
+            "joiner": "/"
+          }
+        ],
+        "fixture": {
+          "ua_string": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
+          "browser_version": "158.0.0.0",
+          "engine_version": "158.0.0.0",
+          "compatibility_reference": null,
+          "os_version_token": "10",
+          "source_config_id": 3414976,
+          "captured_at": "2026-12-05"
+        },
+        "reference_observations": {
+          "webgl_reference_id": "webgl.undetectable.3414976",
+          "screen_reference_id": "screen.393x851",
+          "hardware_reference_id": "hw.undetectable.3414976"
+        },
+        "provenance": {
+          "source_observation": {
+            "source_name": "Undetectable config store",
+            "source_url": "https://app.undetectable.io/configs/store",
+            "source_config_id": 3414976,
+            "captured_at": "2026-12-05",
+            "capture_method": "Full UA string read on hover in the source store table (UA strings are truncated in the table view and shown in full only on hover)",
+            "observation_verification_status": "verified",
+            "observation_verification_basis": "Direct capture from the source store on 2026-12-05 (full UA read on hover), from a store the owner designated a verified source"
+          },
+          "owner_approval": {
+            "approved_by": "Karn",
+            "date": "2026-12-05",
+            "scope": "The Undetectable config store is designated a verified source; its full UA type coverage is applied everywhere as one shared dataset"
+          },
+          "architecture_approval": {
+            "approved_by": "ChatGPT",
+            "date": "2026-12-05",
+            "scope": "The unified catalog architecture only: one canonical dataset, signed-pipeline distribution, three consuming surfaces. It does not extend to this specification document",
+            "note": "Architecture approval approves the catalog design; it is not verification of the captured observations, which rests on source_observation alone; and it is not by itself formal acceptance of this specification — the specification's acceptance status is recorded in the document header (accepted with scope amendment, ChatGPT ruling 2026-12-05)"
+          }
+        },
+        "quality": {
+          "memory_semantics": "reported",
+          "known_quirks": [
+            "android-chrome-frozen-k",
+            "webgl-truncated-in-source"
+          ]
+        }
+      },
+      {
+        "id": "tpl.android.firefox",
+        "os_id": "android",
+        "browser_id": "firefox",
+        "variant": null,
+        "scope_status": "active",
+        "platform_token_id": "pt.android.firefox",
+        "actual_os_version": "13",
+        "ua_os_version_token": "13",
+        "engine_family": "gecko",
+        "token_sequence": [
+          {
+            "segment_id": "s01",
+            "kind": "literal",
+            "text": "Mozilla/5.0 (",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s02",
+            "kind": "platform",
+            "text": null,
+            "token_name": null,
+            "roles": [
+              "platform"
+            ],
+            "version_source": "os_version_token",
+            "version_group_id": null,
+            "version_format": "plain",
+            "frozen_value": null,
+            "platform_token_id": "pt.android.firefox",
+            "joiner": null
+          },
+          {
+            "segment_id": "s03",
+            "kind": "literal",
+            "text": "; ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s04",
+            "kind": "token",
+            "text": null,
+            "token_name": "rv",
+            "roles": [
+              "auxiliary",
+              "browser-version"
+            ],
+            "version_source": "shared_version_group",
+            "version_group_id": "vg.browser",
+            "version_format": "major-minor",
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": ":"
+          },
+          {
+            "segment_id": "s05",
+            "kind": "literal",
+            "text": ") ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s06",
+            "kind": "token",
+            "text": null,
+            "token_name": "Gecko",
+            "roles": [
+              "engine-version"
+            ],
+            "version_source": "shared_version_group",
+            "version_group_id": "vg.browser",
+            "version_format": "major-minor",
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s07",
+            "kind": "literal",
+            "text": " ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s08",
+            "kind": "token",
+            "text": null,
+            "token_name": "Firefox",
+            "roles": [
+              "browser-version"
+            ],
+            "version_source": "shared_version_group",
+            "version_group_id": "vg.browser",
+            "version_format": "major-minor",
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": "/"
+          }
+        ],
+        "fixture": {
+          "ua_string": "Mozilla/5.0 (Android 13; Mobile; rv:127.0) Gecko/127.0 Firefox/127.0",
+          "browser_version": "127.0",
+          "engine_version": "127.0",
+          "compatibility_reference": null,
+          "os_version_token": "13",
+          "source_config_id": 842061,
+          "captured_at": "2026-12-05"
+        },
+        "reference_observations": {
+          "webgl_reference_id": "webgl.undetectable.842061",
+          "screen_reference_id": "screen.360x803",
+          "hardware_reference_id": "hw.undetectable.842061"
+        },
+        "provenance": {
+          "source_observation": {
+            "source_name": "Undetectable config store",
+            "source_url": "https://app.undetectable.io/configs/store",
+            "source_config_id": 842061,
+            "captured_at": "2026-12-05",
+            "capture_method": "Full UA string read on hover in the source store table (UA strings are truncated in the table view and shown in full only on hover)",
+            "observation_verification_status": "verified",
+            "observation_verification_basis": "Direct capture from the source store on 2026-12-05 (full UA read on hover), from a store the owner designated a verified source"
+          },
+          "owner_approval": {
+            "approved_by": "Karn",
+            "date": "2026-12-05",
+            "scope": "The Undetectable config store is designated a verified source; its full UA type coverage is applied everywhere as one shared dataset"
+          },
+          "architecture_approval": {
+            "approved_by": "ChatGPT",
+            "date": "2026-12-05",
+            "scope": "The unified catalog architecture only: one canonical dataset, signed-pipeline distribution, three consuming surfaces. It does not extend to this specification document",
+            "note": "Architecture approval approves the catalog design; it is not verification of the captured observations, which rests on source_observation alone; and it is not by itself formal acceptance of this specification — the specification's acceptance status is recorded in the document header (accepted with scope amendment, ChatGPT ruling 2026-12-05)"
+          }
+        },
+        "quality": {
+          "memory_semantics": "unknown-normalized-from-zero",
+          "known_quirks": []
+        }
+      },
+      {
+        "id": "tpl.iphone.safari",
+        "os_id": "ios-iphone",
+        "browser_id": "safari",
+        "variant": null,
+        "scope_status": "active",
+        "platform_token_id": "pt.ios.iphone",
+        "actual_os_version": "18.7",
+        "ua_os_version_token": "18_7",
+        "engine_family": "webkit",
+        "token_sequence": [
+          {
+            "segment_id": "s01",
+            "kind": "literal",
+            "text": "Mozilla/5.0 (",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s02",
+            "kind": "platform",
+            "text": null,
+            "token_name": null,
+            "roles": [
+              "platform"
+            ],
+            "version_source": "os_version_token",
+            "version_group_id": null,
+            "version_format": "underscore",
+            "frozen_value": null,
+            "platform_token_id": "pt.ios.iphone",
+            "joiner": null
+          },
+          {
+            "segment_id": "s03",
+            "kind": "literal",
+            "text": ") ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s04",
+            "kind": "token",
+            "text": null,
+            "token_name": "AppleWebKit",
+            "roles": [
+              "compatibility"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "605.1.15",
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s05",
+            "kind": "literal",
+            "text": " (KHTML, like Gecko) ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s06",
+            "kind": "token",
+            "text": null,
+            "token_name": "Version",
+            "roles": [
+              "browser-version"
+            ],
+            "version_source": "browser_version",
+            "version_group_id": null,
+            "version_format": "full",
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s07",
+            "kind": "literal",
+            "text": " ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s08",
+            "kind": "token",
+            "text": null,
+            "token_name": "Mobile",
+            "roles": [
+              "auxiliary"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "15E148",
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s09",
+            "kind": "literal",
+            "text": " ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s10",
+            "kind": "token",
+            "text": null,
+            "token_name": "Safari",
+            "roles": [
+              "compatibility"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "604.1",
+            "platform_token_id": null,
+            "joiner": "/"
+          }
+        ],
+        "fixture": {
+          "ua_string": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0.1 Mobile/15E148 Safari/604.1",
+          "browser_version": "27.0.1",
+          "engine_version": null,
+          "compatibility_reference": "605.1.15",
+          "os_version_token": "18_7",
+          "source_config_id": 3414979,
+          "captured_at": "2026-12-05"
+        },
+        "reference_observations": {
+          "webgl_reference_id": "webgl.apple-gpu",
+          "screen_reference_id": "screen.428x926",
+          "hardware_reference_id": "hw.undetectable.3414979"
+        },
+        "provenance": {
+          "source_observation": {
+            "source_name": "Undetectable config store",
+            "source_url": "https://app.undetectable.io/configs/store",
+            "source_config_id": 3414979,
+            "captured_at": "2026-12-05",
+            "capture_method": "Full UA string read on hover in the source store table (UA strings are truncated in the table view and shown in full only on hover)",
+            "observation_verification_status": "verified",
+            "observation_verification_basis": "Direct capture from the source store on 2026-12-05 (full UA read on hover), from a store the owner designated a verified source"
+          },
+          "owner_approval": {
+            "approved_by": "Karn",
+            "date": "2026-12-05",
+            "scope": "The Undetectable config store is designated a verified source; its full UA type coverage is applied everywhere as one shared dataset"
+          },
+          "architecture_approval": {
+            "approved_by": "ChatGPT",
+            "date": "2026-12-05",
+            "scope": "The unified catalog architecture only: one canonical dataset, signed-pipeline distribution, three consuming surfaces. It does not extend to this specification document",
+            "note": "Architecture approval approves the catalog design; it is not verification of the captured observations, which rests on source_observation alone; and it is not by itself formal acceptance of this specification — the specification's acceptance status is recorded in the document header (accepted with scope amendment, ChatGPT ruling 2026-12-05)"
+          }
+        },
+        "quality": {
+          "memory_semantics": "unknown-normalized-from-zero",
+          "known_quirks": []
+        }
+      },
+      {
+        "id": "tpl.iphone.chrome",
+        "os_id": "ios-iphone",
+        "browser_id": "chrome",
+        "variant": null,
+        "scope_status": "active",
+        "platform_token_id": "pt.ios.iphone",
+        "actual_os_version": "18.7",
+        "ua_os_version_token": "18_7_11",
+        "engine_family": "webkit",
+        "token_sequence": [
+          {
+            "segment_id": "s01",
+            "kind": "literal",
+            "text": "Mozilla/5.0 (",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s02",
+            "kind": "platform",
+            "text": null,
+            "token_name": null,
+            "roles": [
+              "platform"
+            ],
+            "version_source": "os_version_token",
+            "version_group_id": null,
+            "version_format": "underscore",
+            "frozen_value": null,
+            "platform_token_id": "pt.ios.iphone",
+            "joiner": null
+          },
+          {
+            "segment_id": "s03",
+            "kind": "literal",
+            "text": ") ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s04",
+            "kind": "token",
+            "text": null,
+            "token_name": "AppleWebKit",
+            "roles": [
+              "compatibility"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "605.1.15",
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s05",
+            "kind": "literal",
+            "text": " (KHTML, like Gecko) ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s06",
+            "kind": "token",
+            "text": null,
+            "token_name": "CriOS",
+            "roles": [
+              "browser-version"
+            ],
+            "version_source": "browser_version",
+            "version_group_id": null,
+            "version_format": "full",
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s07",
+            "kind": "literal",
+            "text": " ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s08",
+            "kind": "token",
+            "text": null,
+            "token_name": "Mobile",
+            "roles": [
+              "auxiliary"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "15E148",
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s09",
+            "kind": "literal",
+            "text": " ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s10",
+            "kind": "token",
+            "text": null,
+            "token_name": "Safari",
+            "roles": [
+              "compatibility"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "604.1",
+            "platform_token_id": null,
+            "joiner": "/"
+          }
+        ],
+        "fixture": {
+          "ua_string": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7_11 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/157.0.8103.37 Mobile/15E148 Safari/604.1",
+          "browser_version": "157.0.8103.37",
+          "engine_version": null,
+          "compatibility_reference": "605.1.15",
+          "os_version_token": "18_7_11",
+          "source_config_id": 3386601,
+          "captured_at": "2026-12-05"
+        },
+        "reference_observations": {
+          "webgl_reference_id": "webgl.apple-gpu",
+          "screen_reference_id": "screen.414x896",
+          "hardware_reference_id": "hw.undetectable.3386601"
+        },
+        "provenance": {
+          "source_observation": {
+            "source_name": "Undetectable config store",
+            "source_url": "https://app.undetectable.io/configs/store",
+            "source_config_id": 3386601,
+            "captured_at": "2026-12-05",
+            "capture_method": "Full UA string read on hover in the source store table (UA strings are truncated in the table view and shown in full only on hover)",
+            "observation_verification_status": "verified",
+            "observation_verification_basis": "Direct capture from the source store on 2026-12-05 (full UA read on hover), from a store the owner designated a verified source"
+          },
+          "owner_approval": {
+            "approved_by": "Karn",
+            "date": "2026-12-05",
+            "scope": "The Undetectable config store is designated a verified source; its full UA type coverage is applied everywhere as one shared dataset"
+          },
+          "architecture_approval": {
+            "approved_by": "ChatGPT",
+            "date": "2026-12-05",
+            "scope": "The unified catalog architecture only: one canonical dataset, signed-pipeline distribution, three consuming surfaces. It does not extend to this specification document",
+            "note": "Architecture approval approves the catalog design; it is not verification of the captured observations, which rests on source_observation alone; and it is not by itself formal acceptance of this specification — the specification's acceptance status is recorded in the document header (accepted with scope amendment, ChatGPT ruling 2026-12-05)"
+          }
+        },
+        "quality": {
+          "memory_semantics": "unknown-normalized-from-zero",
+          "known_quirks": []
+        }
+      },
+      {
+        "id": "tpl.ipad.safari",
+        "os_id": "ios-ipad",
+        "browser_id": "safari",
+        "variant": null,
+        "scope_status": "deferred",
+        "platform_token_id": "pt.ios.ipad",
+        "actual_os_version": "18.7",
+        "ua_os_version_token": "18_7",
+        "engine_family": "webkit",
+        "token_sequence": [
+          {
+            "segment_id": "s01",
+            "kind": "literal",
+            "text": "Mozilla/5.0 (",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s02",
+            "kind": "platform",
+            "text": null,
+            "token_name": null,
+            "roles": [
+              "platform"
+            ],
+            "version_source": "os_version_token",
+            "version_group_id": null,
+            "version_format": "underscore",
+            "frozen_value": null,
+            "platform_token_id": "pt.ios.ipad",
+            "joiner": null
+          },
+          {
+            "segment_id": "s03",
+            "kind": "literal",
+            "text": ") ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s04",
+            "kind": "token",
+            "text": null,
+            "token_name": "AppleWebKit",
+            "roles": [
+              "compatibility"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "605.1.15",
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s05",
+            "kind": "literal",
+            "text": " (KHTML, like Gecko) ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s06",
+            "kind": "token",
+            "text": null,
+            "token_name": "Version",
+            "roles": [
+              "browser-version"
+            ],
+            "version_source": "browser_version",
+            "version_group_id": null,
+            "version_format": "full",
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s07",
+            "kind": "literal",
+            "text": " ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s08",
+            "kind": "token",
+            "text": null,
+            "token_name": "Mobile",
+            "roles": [
+              "auxiliary"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "15E148",
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s09",
+            "kind": "literal",
+            "text": " ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s10",
+            "kind": "token",
+            "text": null,
+            "token_name": "Safari",
+            "roles": [
+              "compatibility"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "604.1",
+            "platform_token_id": null,
+            "joiner": "/"
+          }
+        ],
+        "fixture": {
+          "ua_string": "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6.1 Mobile/15E148 Safari/604.1",
+          "browser_version": "26.6.1",
+          "engine_version": null,
+          "compatibility_reference": "605.1.15",
+          "os_version_token": "18_7",
+          "source_config_id": 3410860,
+          "captured_at": "2026-12-05"
+        },
+        "reference_observations": {
+          "webgl_reference_id": "webgl.apple-gpu",
+          "screen_reference_id": "screen.768x1024",
+          "hardware_reference_id": "hw.undetectable.3410860"
+        },
+        "provenance": {
+          "source_observation": {
+            "source_name": "Undetectable config store",
+            "source_url": "https://app.undetectable.io/configs/store",
+            "source_config_id": 3410860,
+            "captured_at": "2026-12-05",
+            "capture_method": "Full UA string read on hover in the source store table (UA strings are truncated in the table view and shown in full only on hover)",
+            "observation_verification_status": "verified",
+            "observation_verification_basis": "Direct capture from the source store on 2026-12-05 (full UA read on hover), from a store the owner designated a verified source"
+          },
+          "owner_approval": {
+            "approved_by": "Karn",
+            "date": "2026-12-05",
+            "scope": "The Undetectable config store is designated a verified source; its full UA type coverage is applied everywhere as one shared dataset"
+          },
+          "architecture_approval": {
+            "approved_by": "ChatGPT",
+            "date": "2026-12-05",
+            "scope": "The unified catalog architecture only: one canonical dataset, signed-pipeline distribution, three consuming surfaces. It does not extend to this specification document",
+            "note": "Architecture approval approves the catalog design; it is not verification of the captured observations, which rests on source_observation alone; and it is not by itself formal acceptance of this specification — the specification's acceptance status is recorded in the document header (accepted with scope amendment, ChatGPT ruling 2026-12-05)"
+          }
+        },
+        "quality": {
+          "memory_semantics": "unknown-normalized-from-zero",
+          "known_quirks": []
+        }
+      },
+      {
+        "id": "tpl.ipad.chrome",
+        "os_id": "ios-ipad",
+        "browser_id": "chrome",
+        "variant": null,
+        "scope_status": "deferred",
+        "platform_token_id": "pt.ios.ipad",
+        "actual_os_version": "17.7",
+        "ua_os_version_token": "17_7_5",
+        "engine_family": "webkit",
+        "token_sequence": [
+          {
+            "segment_id": "s01",
+            "kind": "literal",
+            "text": "Mozilla/5.0 (",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s02",
+            "kind": "platform",
+            "text": null,
+            "token_name": null,
+            "roles": [
+              "platform"
+            ],
+            "version_source": "os_version_token",
+            "version_group_id": null,
+            "version_format": "underscore",
+            "frozen_value": null,
+            "platform_token_id": "pt.ios.ipad",
+            "joiner": null
+          },
+          {
+            "segment_id": "s03",
+            "kind": "literal",
+            "text": ") ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s04",
+            "kind": "token",
+            "text": null,
+            "token_name": "AppleWebKit",
+            "roles": [
+              "compatibility"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "605.1.15",
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s05",
+            "kind": "literal",
+            "text": " (KHTML, like Gecko) ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s06",
+            "kind": "token",
+            "text": null,
+            "token_name": "CriOS",
+            "roles": [
+              "browser-version"
+            ],
+            "version_source": "browser_version",
+            "version_group_id": null,
+            "version_format": "full",
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s07",
+            "kind": "literal",
+            "text": " ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s08",
+            "kind": "token",
+            "text": null,
+            "token_name": "Mobile",
+            "roles": [
+              "auxiliary"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "15E148",
+            "platform_token_id": null,
+            "joiner": "/"
+          },
+          {
+            "segment_id": "s09",
+            "kind": "literal",
+            "text": " ",
+            "token_name": null,
+            "roles": [],
+            "version_source": "none",
+            "version_group_id": null,
+            "version_format": null,
+            "frozen_value": null,
+            "platform_token_id": null,
+            "joiner": null
+          },
+          {
+            "segment_id": "s10",
+            "kind": "token",
+            "text": null,
+            "token_name": "Safari",
+            "roles": [
+              "compatibility"
+            ],
+            "version_source": "frozen_literal",
+            "version_group_id": null,
+            "version_format": "frozen-literal",
+            "frozen_value": "604.1",
+            "platform_token_id": null,
+            "joiner": "/"
+          }
+        ],
+        "fixture": {
+          "ua_string": "Mozilla/5.0 (iPad; CPU OS 17_7_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/133.0.6943.120 Mobile/15E148 Safari/604.1",
+          "browser_version": "133.0.6943.120",
+          "engine_version": null,
+          "compatibility_reference": "605.1.15",
+          "os_version_token": "17_7_5",
+          "source_config_id": 2026216,
+          "captured_at": "2026-12-05"
+        },
+        "reference_observations": {
+          "webgl_reference_id": "webgl.apple-gpu",
+          "screen_reference_id": "screen.768x1024",
+          "hardware_reference_id": "hw.undetectable.2026216"
+        },
+        "provenance": {
+          "source_observation": {
+            "source_name": "Undetectable config store",
+            "source_url": "https://app.undetectable.io/configs/store",
+            "source_config_id": 2026216,
+            "captured_at": "2026-12-05",
+            "capture_method": "Full UA string read on hover in the source store table (UA strings are truncated in the table view and shown in full only on hover)",
+            "observation_verification_status": "verified",
+            "observation_verification_basis": "Direct capture from the source store on 2026-12-05 (full UA read on hover), from a store the owner designated a verified source"
+          },
+          "owner_approval": {
+            "approved_by": "Karn",
+            "date": "2026-12-05",
+            "scope": "The Undetectable config store is designated a verified source; its full UA type coverage is applied everywhere as one shared dataset"
+          },
+          "architecture_approval": {
+            "approved_by": "ChatGPT",
+            "date": "2026-12-05",
+            "scope": "The unified catalog architecture only: one canonical dataset, signed-pipeline distribution, three consuming surfaces. It does not extend to this specification document",
+            "note": "Architecture approval approves the catalog design; it is not verification of the captured observations, which rests on source_observation alone; and it is not by itself formal acceptance of this specification — the specification's acceptance status is recorded in the document header (accepted with scope amendment, ChatGPT ruling 2026-12-05)"
+          }
+        },
+        "quality": {
+          "memory_semantics": "unknown-normalized-from-zero",
+          "known_quirks": []
+        }
+      }
+    ],
+    "version_mappings": [
+      {
+        "template_id": "tpl.windows.chrome",
+        "browser_version_source": "Chrome for Testing JSON API",
+        "engine_version_source": "same-release-as-browser",
+        "coupling": [
+          "same-value-two-tokens"
+        ],
+        "version_groups": [],
+        "os_version_source": "fixture-captured",
+        "os_version_source_detail": null
+      },
+      {
+        "template_id": "tpl.windows.firefox",
+        "browser_version_source": "Mozilla Product Details JSON API",
+        "engine_version_source": "frozen-literal",
+        "coupling": [
+          "shared-version-source",
+          "frozen-engine"
+        ],
+        "version_groups": [
+          {
+            "group_id": "vg.browser",
+            "source": "browser_version",
+            "member_segment_ids": [
+              "s04",
+              "s08"
+            ]
+          }
+        ],
+        "os_version_source": "fixture-captured",
+        "os_version_source_detail": null
+      },
+      {
+        "template_id": "tpl.windows.edge",
+        "browser_version_source": "Microsoft Edge official release schedule and release notes",
+        "engine_version_source": "Microsoft-published Chromium base version for the Edge release",
+        "coupling": [
+          "independent"
+        ],
+        "version_groups": [],
+        "os_version_source": "fixture-captured",
+        "os_version_source_detail": null,
+        "notes": "Browser and engine versions are separate values that coincide in this fixture (§6.4)."
+      },
+      {
+        "template_id": "tpl.windows.opera",
+        "browser_version_source": "Opera Desktop Team official release posts",
+        "engine_version_source": "Chromium version explicitly published by Opera for the release",
+        "coupling": [
+          "independent"
+        ],
+        "version_groups": [],
+        "os_version_source": "fixture-captured",
+        "os_version_source_detail": null,
+        "notes": "Opera 140 runs on Chromium 157; the browser version must never rewrite the engine token (§6.4)."
+      },
+      {
+        "template_id": "tpl.windows.yandex",
+        "browser_version_source": "Official Yandex Browser release information (manual ingestion only — source URL, observation date, owner verification)",
+        "engine_version_source": "Official Yandex Browser release information (manual ingestion only; never inferred from the YaBrowser version)",
+        "coupling": [
+          "independent"
+        ],
+        "version_groups": [],
+        "os_version_source": "fixture-captured",
+        "os_version_source_detail": null,
+        "notes": "No Yowser/ segment in this fixture; its absence is preserved exactly (Q4). A Yandex pair is not published when its engine version is unverified."
+      },
+      {
+        "template_id": "tpl.macos.safari",
+        "browser_version_source": "Apple Safari Release Notes",
+        "engine_version_source": "frozen-literal",
+        "coupling": [
+          "frozen-engine"
+        ],
+        "version_groups": [],
+        "os_version_source": "fixture-captured",
+        "os_version_source_detail": null,
+        "notes": "Safari version is never derived from the OS version (Q5). The fixture's 605.1.15 is a frozen WebKit compatibility reference, not an independently established engine version (B5)."
+      },
+      {
+        "template_id": "tpl.macos.chrome",
+        "browser_version_source": "Chrome for Testing JSON API",
+        "engine_version_source": "same-release-as-browser",
+        "coupling": [
+          "same-value-two-tokens"
+        ],
+        "version_groups": [],
+        "os_version_source": "fixture-captured",
+        "os_version_source_detail": null,
+        "notes": "Actual OS version (12.7.6, source OS column) and the frozen UA OS token (10_15_7) are separate fields; the token is not a defect (§6.5)."
+      },
+      {
+        "template_id": "tpl.macos.firefox",
+        "browser_version_source": "Mozilla Product Details JSON API",
+        "engine_version_source": "frozen-literal",
+        "coupling": [
+          "shared-version-source",
+          "frozen-engine"
+        ],
+        "version_groups": [
+          {
+            "group_id": "vg.browser",
+            "source": "browser_version",
+            "member_segment_ids": [
+              "s04",
+              "s08"
+            ]
+          }
+        ],
+        "os_version_source": "fixture-captured",
+        "os_version_source_detail": null
+      },
+      {
+        "template_id": "tpl.macos.opera",
+        "browser_version_source": "Opera Desktop Team official release posts",
+        "engine_version_source": "Chromium version explicitly published by Opera for the release",
+        "coupling": [
+          "independent"
+        ],
+        "version_groups": [],
+        "os_version_source": "fixture-captured",
+        "os_version_source_detail": null,
+        "notes": "This older fixture carries full build numbers in both bindings, unlike the reduced form of record 4; the per-binding formats record the difference as data (§6.2)."
+      },
+      {
+        "template_id": "tpl.macos.yandex",
+        "browser_version_source": "Official Yandex Browser release information (manual ingestion only — source URL, observation date, owner verification)",
+        "engine_version_source": "Official Yandex Browser release information (manual ingestion only; never inferred from the YaBrowser version)",
+        "coupling": [
+          "independent"
+        ],
+        "version_groups": [],
+        "os_version_source": "fixture-captured",
+        "os_version_source_detail": null,
+        "notes": "Yowser/2.5 is a frozen literal in this fixture and is never coupled to the YaBrowser version (Q4)."
+      },
+      {
+        "template_id": "tpl.linux.chrome.headless",
+        "browser_version_source": "Chrome for Testing JSON API",
+        "engine_version_source": "same-release-as-browser",
+        "coupling": [
+          "same-value-two-tokens"
+        ],
+        "version_groups": [],
+        "os_version_source": "none",
+        "os_version_source_detail": null,
+        "notes": "Headless-only Linux coverage is approved for this release (Q3). actual_os_version is null: the source does not establish a Linux OS version and none is invented."
+      },
+      {
+        "template_id": "tpl.android.chrome",
+        "browser_version_source": "Official Google Chrome Android release information",
+        "engine_version_source": "same-release-as-browser",
+        "coupling": [
+          "same-value-two-tokens"
+        ],
+        "version_groups": [],
+        "os_version_source": "fixture-captured",
+        "os_version_source_detail": null,
+        "notes": "The trailing '; K' is a separate frozen literal segment (s03): not a device model, never replaced, randomized, or removed (Q2)."
+      },
+      {
+        "template_id": "tpl.android.firefox",
+        "browser_version_source": "Mozilla Product Details JSON API",
+        "engine_version_source": "Same Mozilla Product Details value (engine version = browser version for this captured template, per Q7)",
+        "coupling": [
+          "shared-version-source"
+        ],
+        "version_groups": [
+          {
+            "group_id": "vg.browser",
+            "source": "browser_version",
+            "member_segment_ids": [
+              "s04",
+              "s06",
+              "s08"
+            ]
+          }
+        ],
+        "os_version_source": "fixture-captured",
+        "os_version_source_detail": null,
+        "notes": "One browser-version value feeds three token positions (rv:, Gecko/, Firefox/) via the shared version group — unlike desktop Firefox, where Gecko/ is the frozen literal 20100101."
+      },
+      {
+        "template_id": "tpl.iphone.safari",
+        "browser_version_source": "Apple Safari Release Notes",
+        "engine_version_source": "frozen-literal",
+        "coupling": [
+          "frozen-engine"
+        ],
+        "version_groups": [],
+        "os_version_source": "official-release-feed",
+        "os_version_source_detail": "Official Apple iOS release information",
+        "notes": "The Safari version (27.0.1) is independent of the iOS version (18.7) — separate values, separate sources (Q5). engine_version is null: 605.1.15 is a frozen WebKit compatibility reference (B5)."
+      },
+      {
+        "template_id": "tpl.iphone.chrome",
+        "browser_version_source": "Official Google Chrome iOS release information",
+        "engine_version_source": "frozen-literal",
+        "coupling": [
+          "frozen-engine"
+        ],
+        "version_groups": [],
+        "os_version_source": "official-release-feed",
+        "os_version_source_detail": "Official Apple iOS release information",
+        "notes": "On iOS the Chrome template's engine is WebKit (T15). The fixture OS token 18_7_11 is more precise than the store OS column (18.7); both are recorded and full precision is preserved (Q6)."
+      },
+      {
+        "template_id": "tpl.ipad.safari",
+        "browser_version_source": "Apple Safari Release Notes",
+        "engine_version_source": "frozen-literal",
+        "coupling": [
+          "frozen-engine"
+        ],
+        "version_groups": [],
+        "os_version_source": "official-release-feed",
+        "os_version_source_detail": "Official Apple iPadOS release information",
+        "notes": "DEFERRED by owner decision (2026-12-05): preserved in staging with original evidence, excluded from the active build, non-materializable while deferred."
+      },
+      {
+        "template_id": "tpl.ipad.chrome",
+        "browser_version_source": "Official Google Chrome iOS release information",
+        "engine_version_source": "frozen-literal",
+        "coupling": [
+          "frozen-engine"
+        ],
+        "version_groups": [],
+        "os_version_source": "official-release-feed",
+        "os_version_source_detail": "Official Apple iPadOS release information",
+        "notes": "DEFERRED by owner decision (2026-12-05): preserved in staging with original evidence, excluded from the active build, non-materializable while deferred."
+      }
+    ],
+    "webgl_references": [
+      {
+        "id": "webgl.undetectable.3414139",
+        "renderer_text": "ANGLE (Intel, Intel(R) UHD Graphics...)",
+        "truncated_in_source": true,
+        "observed_in_template_ids": [
+          "tpl.windows.chrome"
+        ]
+      },
+      {
+        "id": "webgl.undetectable.3410911",
+        "renderer_text": "ANGLE (AMD, AMD Radeon(TM) Graphics...)",
+        "truncated_in_source": true,
+        "observed_in_template_ids": [
+          "tpl.windows.edge"
+        ]
+      },
+      {
+        "id": "webgl.undetectable.3411062",
+        "renderer_text": "ANGLE (NVIDIA, NVIDIA GeForce...)",
+        "truncated_in_source": true,
+        "observed_in_template_ids": [
+          "tpl.windows.yandex"
+        ]
+      },
+      {
+        "id": "webgl.apple-gpu",
+        "renderer_text": "Apple GPU",
+        "truncated_in_source": false,
+        "observed_in_template_ids": [
+          "tpl.macos.safari",
+          "tpl.iphone.safari",
+          "tpl.iphone.chrome",
+          "tpl.ipad.safari",
+          "tpl.ipad.chrome"
+        ]
+      },
+      {
+        "id": "webgl.undetectable.3414818",
+        "renderer_text": "ANGLE (Apple, ANGLE Metal Renderer...)",
+        "truncated_in_source": true,
+        "observed_in_template_ids": [
+          "tpl.macos.firefox"
+        ]
+      },
+      {
+        "id": "webgl.undetectable.3410203",
+        "renderer_text": "ANGLE (Intel Inc., Intel Iris ...)",
+        "truncated_in_source": true,
+        "observed_in_template_ids": [
+          "tpl.macos.opera"
+        ]
+      },
+      {
+        "id": "webgl.undetectable.2993910",
+        "renderer_text": "ANGLE (Google, Vulkan 1.3.0 (S...)",
+        "truncated_in_source": true,
+        "observed_in_template_ids": [
+          "tpl.linux.chrome.headless"
+        ]
+      },
+      {
+        "id": "webgl.undetectable.3414976",
+        "renderer_text": "ANGLE (Qualcomm, Adreno (TM) 6...)",
+        "truncated_in_source": true,
+        "observed_in_template_ids": [
+          "tpl.android.chrome"
+        ]
+      },
+      {
+        "id": "webgl.undetectable.842061",
+        "renderer_text": "PowerVR Rogue G6200",
+        "truncated_in_source": false,
+        "observed_in_template_ids": [
+          "tpl.android.firefox"
+        ]
+      }
+    ],
+    "screen_references": [
+      {
+        "id": "screen.1280x720",
+        "width": 1280,
+        "height": 720,
+        "observed_in_template_ids": [
+          "tpl.windows.chrome",
+          "tpl.windows.opera"
+        ]
+      },
+      {
+        "id": "screen.1280x853",
+        "width": 1280,
+        "height": 853,
+        "observed_in_template_ids": [
+          "tpl.windows.firefox"
+        ]
+      },
+      {
+        "id": "screen.1536x864",
+        "width": 1536,
+        "height": 864,
+        "observed_in_template_ids": [
+          "tpl.windows.edge"
+        ]
+      },
+      {
+        "id": "screen.1366x768",
+        "width": 1366,
+        "height": 768,
+        "observed_in_template_ids": [
+          "tpl.windows.yandex"
+        ]
+      },
+      {
+        "id": "screen.810x1080",
+        "width": 810,
+        "height": 1080,
+        "observed_in_template_ids": [
+          "tpl.macos.safari"
+        ]
+      },
+      {
+        "id": "screen.1280x800",
+        "width": 1280,
+        "height": 800,
+        "observed_in_template_ids": [
+          "tpl.macos.chrome"
+        ]
+      },
+      {
+        "id": "screen.1920x1080",
+        "width": 1920,
+        "height": 1080,
+        "observed_in_template_ids": [
+          "tpl.macos.firefox"
+        ]
+      },
+      {
+        "id": "screen.1440x900",
+        "width": 1440,
+        "height": 900,
+        "observed_in_template_ids": [
+          "tpl.macos.opera"
+        ]
+      },
+      {
+        "id": "screen.1680x1050",
+        "width": 1680,
+        "height": 1050,
+        "observed_in_template_ids": [
+          "tpl.macos.yandex"
+        ]
+      },
+      {
+        "id": "screen.800x600",
+        "width": 800,
+        "height": 600,
+        "observed_in_template_ids": [
+          "tpl.linux.chrome.headless"
+        ]
+      },
+      {
+        "id": "screen.393x851",
+        "width": 393,
+        "height": 851,
+        "observed_in_template_ids": [
+          "tpl.android.chrome"
+        ]
+      },
+      {
+        "id": "screen.360x803",
+        "width": 360,
+        "height": 803,
+        "observed_in_template_ids": [
+          "tpl.android.firefox"
+        ]
+      },
+      {
+        "id": "screen.428x926",
+        "width": 428,
+        "height": 926,
+        "observed_in_template_ids": [
+          "tpl.iphone.safari"
+        ]
+      },
+      {
+        "id": "screen.414x896",
+        "width": 414,
+        "height": 896,
+        "observed_in_template_ids": [
+          "tpl.iphone.chrome"
+        ]
+      },
+      {
+        "id": "screen.768x1024",
+        "width": 768,
+        "height": 1024,
+        "observed_in_template_ids": [
+          "tpl.ipad.safari",
+          "tpl.ipad.chrome"
+        ]
+      }
+    ],
+    "hardware_references": [
+      {
+        "id": "hw.undetectable.3414139",
+        "cpu_cores": 8,
+        "memory_gb": 8,
+        "observed_in_template_id": "tpl.windows.chrome"
+      },
+      {
+        "id": "hw.undetectable.3414909",
+        "cpu_cores": 8,
+        "memory_gb": null,
+        "observed_in_template_id": "tpl.windows.firefox"
+      },
+      {
+        "id": "hw.undetectable.3410911",
+        "cpu_cores": 8,
+        "memory_gb": 8,
+        "observed_in_template_id": "tpl.windows.edge"
+      },
+      {
+        "id": "hw.undetectable.3414975",
+        "cpu_cores": 12,
+        "memory_gb": 16,
+        "observed_in_template_id": "tpl.windows.opera"
+      },
+      {
+        "id": "hw.undetectable.3411062",
+        "cpu_cores": 8,
+        "memory_gb": 8,
+        "observed_in_template_id": "tpl.windows.yandex"
+      },
+      {
+        "id": "hw.undetectable.3414839",
+        "cpu_cores": 4,
+        "memory_gb": null,
+        "observed_in_template_id": "tpl.macos.safari"
+      },
+      {
+        "id": "hw.undetectable.3414626",
+        "cpu_cores": 2,
+        "memory_gb": 8,
+        "observed_in_template_id": "tpl.macos.chrome"
+      },
+      {
+        "id": "hw.undetectable.3414818",
+        "cpu_cores": 8,
+        "memory_gb": null,
+        "observed_in_template_id": "tpl.macos.firefox"
+      },
+      {
+        "id": "hw.undetectable.3410203",
+        "cpu_cores": 8,
+        "memory_gb": 8,
+        "observed_in_template_id": "tpl.macos.opera"
+      },
+      {
+        "id": "hw.undetectable.3313676",
+        "cpu_cores": 8,
+        "memory_gb": 8,
+        "observed_in_template_id": "tpl.macos.yandex"
+      },
+      {
+        "id": "hw.undetectable.2993910",
+        "cpu_cores": 32,
+        "memory_gb": 8,
+        "observed_in_template_id": "tpl.linux.chrome.headless"
+      },
+      {
+        "id": "hw.undetectable.3414976",
+        "cpu_cores": 8,
+        "memory_gb": 4,
+        "observed_in_template_id": "tpl.android.chrome"
+      },
+      {
+        "id": "hw.undetectable.842061",
+        "cpu_cores": 8,
+        "memory_gb": null,
+        "observed_in_template_id": "tpl.android.firefox"
+      },
+      {
+        "id": "hw.undetectable.3414979",
+        "cpu_cores": 4,
+        "memory_gb": null,
+        "observed_in_template_id": "tpl.iphone.safari"
+      },
+      {
+        "id": "hw.undetectable.3386601",
+        "cpu_cores": 4,
+        "memory_gb": null,
+        "observed_in_template_id": "tpl.iphone.chrome"
+      },
+      {
+        "id": "hw.undetectable.3410860",
+        "cpu_cores": 4,
+        "memory_gb": null,
+        "observed_in_template_id": "tpl.ipad.safari"
+      },
+      {
+        "id": "hw.undetectable.2026216",
+        "cpu_cores": 4,
+        "memory_gb": null,
+        "observed_in_template_id": "tpl.ipad.chrome"
+      }
+    ],
+    "exclusions": [
+      {
+        "id": "excl.record.3414977",
+        "exclusion_kind": "record",
+        "source_config_id": 3414977,
+        "os_id": null,
+        "browser_slug": null,
+        "item": "Android Chrome config carrying a Google-Read-Aloud bot UA",
+        "reason": "Bot UA, not a browser user agent; excluded by ChatGPT ruling. Recorded here only; never a template",
+        "verification_status": "excluded",
+        "materialization_prohibited": true
+      },
+      {
+        "id": "excl.combo.windows.safari",
+        "exclusion_kind": "combination",
+        "source_config_id": null,
+        "os_id": "windows",
+        "browser_slug": "safari",
+        "item": "Windows + Safari",
+        "reason": "Zero configs in the source store; inventing the combination is forbidden",
+        "verification_status": "verified-absent",
+        "materialization_prohibited": true
+      },
+      {
+        "id": "excl.combo.windows.ie",
+        "exclusion_kind": "combination",
+        "source_config_id": null,
+        "os_id": "windows",
+        "browser_slug": "ie",
+        "item": "Windows + Ie",
+        "reason": "Zero configs in the source store; inventing the combination is forbidden",
+        "verification_status": "verified-absent",
+        "materialization_prohibited": true
+      },
+      {
+        "id": "excl.combo.macos.edge",
+        "exclusion_kind": "combination",
+        "source_config_id": null,
+        "os_id": "macos",
+        "browser_slug": "edge",
+        "item": "Mac OS + Edge",
+        "reason": "Zero configs in the source store; inventing the combination is forbidden",
+        "verification_status": "verified-absent",
+        "materialization_prohibited": true
+      },
+      {
+        "id": "excl.combo.linux.firefox",
+        "exclusion_kind": "combination",
+        "source_config_id": null,
+        "os_id": "linux",
+        "browser_slug": "firefox",
+        "item": "Linux + Firefox",
+        "reason": "Zero configs in the source store; inventing the combination is forbidden",
+        "verification_status": "verified-absent",
+        "materialization_prohibited": true
+      },
+      {
+        "id": "excl.combo.linux.edge",
+        "exclusion_kind": "combination",
+        "source_config_id": null,
+        "os_id": "linux",
+        "browser_slug": "edge",
+        "item": "Linux + Edge",
+        "reason": "Zero configs in the source store; inventing the combination is forbidden",
+        "verification_status": "verified-absent",
+        "materialization_prohibited": true
+      },
+      {
+        "id": "excl.combo.linux.opera",
+        "exclusion_kind": "combination",
+        "source_config_id": null,
+        "os_id": "linux",
+        "browser_slug": "opera",
+        "item": "Linux + Opera",
+        "reason": "Zero configs in the source store; inventing the combination is forbidden",
+        "verification_status": "verified-absent",
+        "materialization_prohibited": true
+      },
+      {
+        "id": "excl.combo.linux.yandex",
+        "exclusion_kind": "combination",
+        "source_config_id": null,
+        "os_id": "linux",
+        "browser_slug": "yandex",
+        "item": "Linux + Yandex",
+        "reason": "Zero configs in the source store; inventing the combination is forbidden",
+        "verification_status": "verified-absent",
+        "materialization_prohibited": true
+      },
+      {
+        "id": "excl.combo.linux.safari",
+        "exclusion_kind": "combination",
+        "source_config_id": null,
+        "os_id": "linux",
+        "browser_slug": "safari",
+        "item": "Linux + Safari",
+        "reason": "Zero configs in the source store; inventing the combination is forbidden",
+        "verification_status": "verified-absent",
+        "materialization_prohibited": true
+      },
+      {
+        "id": "excl.combo.android.safari",
+        "exclusion_kind": "combination",
+        "source_config_id": null,
+        "os_id": "android",
+        "browser_slug": "safari",
+        "item": "Android + Safari",
+        "reason": "No capture and no ruling exist; excluded until separately captured and approved",
+        "verification_status": "not-verified",
+        "materialization_prohibited": true
+      },
+      {
+        "id": "excl.combo.iphone.ie",
+        "exclusion_kind": "combination",
+        "source_config_id": null,
+        "os_id": "ios-iphone",
+        "browser_slug": "ie",
+        "item": "iPhone + Ie",
+        "reason": "No capture and no ruling exist; excluded until separately captured and approved",
+        "verification_status": "not-verified",
+        "materialization_prohibited": true
+      },
+      {
+        "id": "excl.combo.ipad.firefox",
+        "exclusion_kind": "combination",
+        "source_config_id": null,
+        "os_id": "ios-ipad",
+        "browser_slug": "firefox",
+        "item": "iPad + Firefox",
+        "reason": "No capture and no ruling exist; excluded until separately captured and approved",
+        "verification_status": "not-verified",
+        "materialization_prohibited": true
+      },
+      {
+        "id": "excl.combo.ipad.edge",
+        "exclusion_kind": "combination",
+        "source_config_id": null,
+        "os_id": "ios-ipad",
+        "browser_slug": "edge",
+        "item": "iPad + Edge",
+        "reason": "No capture and no ruling exist; excluded until separately captured and approved",
+        "verification_status": "not-verified",
+        "materialization_prohibited": true
+      },
+      {
+        "id": "excl.combo.ipad.opera",
+        "exclusion_kind": "combination",
+        "source_config_id": null,
+        "os_id": "ios-ipad",
+        "browser_slug": "opera",
+        "item": "iPad + Opera",
+        "reason": "No capture and no ruling exist; excluded until separately captured and approved",
+        "verification_status": "not-verified",
+        "materialization_prohibited": true
+      },
+      {
+        "id": "excl.combo.ipad.yandex",
+        "exclusion_kind": "combination",
+        "source_config_id": null,
+        "os_id": "ios-ipad",
+        "browser_slug": "yandex",
+        "item": "iPad + Yandex",
+        "reason": "No capture and no ruling exist; excluded until separately captured and approved",
+        "verification_status": "not-verified",
+        "materialization_prohibited": true
+      },
+      {
+        "id": "excl.combo.ipad.ie",
+        "exclusion_kind": "combination",
+        "source_config_id": null,
+        "os_id": "ios-ipad",
+        "browser_slug": "ie",
+        "item": "iPad + Ie",
+        "reason": "No capture and no ruling exist; excluded until separately captured and approved",
+        "verification_status": "not-verified",
+        "materialization_prohibited": true
+      },
+      {
+        "id": "excl.combo.macos.ie",
+        "exclusion_kind": "combination",
+        "source_config_id": null,
+        "os_id": "macos",
+        "browser_slug": "ie",
+        "item": "Mac OS + Ie",
+        "reason": "No capture and no ruling exist; excluded until separately captured and approved",
+        "verification_status": "not-verified",
+        "materialization_prohibited": true
+      }
+    ],
+    "version_sources": [],
+    "candidate_examples": [
+      {
+        "id": "cand.android.edge",
+        "os_id": "android",
+        "browser_id": "edge",
+        "supplied_examples": [
+          "Mozilla/5.0 (Linux; Android 10; HD1913) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.8127.108 Mobile Safari/537.36 EdgA/158.0.4370.56",
+          "Mozilla/5.0 (Linux; Android 10; SM-G973F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.8127.108 Mobile Safari/537.36 EdgA/158.0.4370.56",
+          "Mozilla/5.0 (Linux; Android 10; Pixel 3 XL) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.8127.108 Mobile Safari/537.36 EdgA/158.0.4370.56",
+          "Mozilla/5.0 (Linux; Android 10; ONEPLUS A6003) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.8127.108 Mobile Safari/537.36 EdgA/158.0.4370.56"
+        ],
+        "primary_token": "EdgA/",
+        "provenance": {
+          "source_kind": "owner-supplied-artifact",
+          "supplied_by": "Karn",
+          "artifact_file": "User_agent.txt (uploaded 2026-12-05; structured copy: karn_supplied_examples_2026-12-05.json)",
+          "artifact_date": "2026-12-05",
+          "source_config_id": null,
+          "observation_status": "candidate",
+          "verification_basis": "Owner-supplied examples compiled from public UA reference listings; they evidence that the combination exists and its token structure. Version values in the examples are not verified by this artifact",
+          "verification_required": "Browser (EdgA) and engine (Chromium base) versions from the Microsoft Edge official release schedule / release notes (Q7), plus a verified capture of the combination, before promotion"
+        },
+        "observation_status": "candidate",
+        "verification_basis": "Owner-supplied examples (User_agent.txt, 2026-12-05) compiled from public UA reference listings; combination existence and token structure evidenced; version values unverified",
+        "verification_required": "Browser (EdgA) and engine (Chromium base) versions from the Microsoft Edge official release schedule / release notes (Q7), plus a verified capture of the combination, before promotion",
+        "materialization_prohibited": true,
+        "notes": [
+          "The four examples keep their distinct device models (HD1913, SM-G973F, Pixel 3 XL, ONEPLUS A6003): each model is part of its own observation and they are never collapsed to 'K' or to one fixed token (§4.15)",
+          "The examples carry a full Chrome build (158.0.8127.108) where the store-captured Android Chrome fixture carries the reduced form; the difference is preserved as supplied, not normalized"
+        ]
+      },
+      {
+        "id": "cand.android.opera",
+        "os_id": "android",
+        "browser_id": "opera",
+        "supplied_examples": [
+          "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Mobile Safari/537.36 OPR/100.0.0.0"
+        ],
+        "primary_token": "OPR/",
+        "provenance": {
+          "source_kind": "owner-supplied-artifact",
+          "supplied_by": "Karn",
+          "artifact_file": "User_agent.txt (uploaded 2026-12-05; structured copy: karn_supplied_examples_2026-12-05.json)",
+          "artifact_date": "2026-12-05",
+          "source_config_id": null,
+          "observation_status": "candidate",
+          "verification_basis": "Owner-supplied examples compiled from public UA reference listings; they evidence that the combination exists and its token structure. Version values in the examples are not verified by this artifact",
+          "verification_required": "Browser (OPR) and engine (Chromium base) versions from Opera Desktop Team official release posts (Q7), plus a verified capture of the combination, before promotion"
+        },
+        "observation_status": "candidate",
+        "verification_basis": "Owner-supplied examples (User_agent.txt, 2026-12-05) compiled from public UA reference listings; combination existence and token structure evidenced; version values unverified",
+        "verification_required": "Browser (OPR) and engine (Chromium base) versions from Opera Desktop Team official release posts (Q7), plus a verified capture of the combination, before promotion",
+        "materialization_prohibited": true,
+        "notes": [
+          "Single supplied example; token structure OPR/ with a reduced-major Chromium segment, consistent with the verified Windows Opera template's shape"
+        ]
+      },
+      {
+        "id": "cand.android.yandex",
+        "os_id": "android",
+        "browser_id": "yandex",
+        "supplied_examples": [
+          "Mozilla/5.0 (Linux; arm_64; Android 17; SM-G965F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.7871.126 YaBrowser/26.6.3.115 Mobile Safari/537.36"
+        ],
+        "primary_token": "YaBrowser/",
+        "provenance": {
+          "source_kind": "owner-supplied-artifact",
+          "supplied_by": "Karn",
+          "artifact_file": "User_agent.txt (uploaded 2026-12-05; structured copy: karn_supplied_examples_2026-12-05.json)",
+          "artifact_date": "2026-12-05",
+          "source_config_id": null,
+          "observation_status": "candidate",
+          "verification_basis": "Owner-supplied examples compiled from public UA reference listings; they evidence that the combination exists and its token structure. Version values in the examples are not verified by this artifact",
+          "verification_required": "Q7 Yandex restriction: manual ingestion from official Yandex Browser release information with source URL, observation date, and owner verification; the engine version is never inferred from the YaBrowser version; a pair with an unverified engine version is not published"
+        },
+        "observation_status": "candidate",
+        "verification_basis": "Owner-supplied examples (User_agent.txt, 2026-12-05) compiled from public UA reference listings; combination existence and token structure evidenced; version values unverified",
+        "verification_required": "Q7 Yandex restriction: manual ingestion from official Yandex Browser release information with source URL, observation date, and owner verification; the engine version is never inferred from the YaBrowser version; a pair with an unverified engine version is not published",
+        "materialization_prohibited": true,
+        "notes": [
+          "The example's architecture token (arm_64) and device model (SM-G965F) are preserved as separate parts of the platform segment, exactly as supplied (§4.15)",
+          "Mobile form: the Mobile token is present, unlike the desktop Yandex templates"
+        ]
+      },
+      {
+        "id": "cand.iphone.firefox",
+        "os_id": "ios-iphone",
+        "browser_id": "firefox",
+        "supplied_examples": [
+          "Mozilla/5.0 (iPhone; CPU iPhone OS 15_7_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/152.0 Mobile/15E148 Safari/605.1.15",
+          "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/144.1 Mobile/15E148 Safari/604.1"
+        ],
+        "primary_token": "FxiOS/",
+        "provenance": {
+          "source_kind": "owner-supplied-artifact",
+          "supplied_by": "Karn",
+          "artifact_file": "User_agent.txt (uploaded 2026-12-05; structured copy: karn_supplied_examples_2026-12-05.json)",
+          "artifact_date": "2026-12-05",
+          "source_config_id": null,
+          "observation_status": "candidate",
+          "verification_basis": "Owner-supplied examples compiled from public UA reference listings; they evidence that the combination exists and its token structure. Version values in the examples are not verified by this artifact",
+          "verification_required": "Browser (FxiOS) versions from the Mozilla Product Details JSON API (Q7), plus a verified capture of the combination, before promotion"
+        },
+        "observation_status": "candidate",
+        "verification_basis": "Owner-supplied examples (User_agent.txt, 2026-12-05) compiled from public UA reference listings; combination existence and token structure evidenced; version values unverified",
+        "verification_required": "Browser (FxiOS) versions from the Mozilla Product Details JSON API (Q7), plus a verified capture of the combination, before promotion",
+        "materialization_prohibited": true,
+        "notes": [
+          "The two examples carry two distinct Safari compatibility forms (Safari/605.1.15 and Safari/604.1): they are separate observations and are not interchangeable (§4.15)"
+        ]
+      },
+      {
+        "id": "cand.iphone.edge",
+        "os_id": "ios-iphone",
+        "browser_id": "edge",
+        "supplied_examples": [
+          "Mozilla/5.0 (iPhone; CPU iPhone OS 26_5_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) EdgiOS/150.0.4078.65 Version/26.0 Mobile/15E148 Safari/604.1"
+        ],
+        "primary_token": "EdgiOS/",
+        "provenance": {
+          "source_kind": "owner-supplied-artifact",
+          "supplied_by": "Karn",
+          "artifact_file": "User_agent.txt (uploaded 2026-12-05; structured copy: karn_supplied_examples_2026-12-05.json)",
+          "artifact_date": "2026-12-05",
+          "source_config_id": null,
+          "observation_status": "candidate",
+          "verification_basis": "Owner-supplied examples compiled from public UA reference listings; they evidence that the combination exists and its token structure. Version values in the examples are not verified by this artifact",
+          "verification_required": "Browser (EdgiOS) versions from Microsoft Edge official release information (Q7), plus a verified capture of the combination, before promotion"
+        },
+        "observation_status": "candidate",
+        "verification_basis": "Owner-supplied examples (User_agent.txt, 2026-12-05) compiled from public UA reference listings; combination existence and token structure evidenced; version values unverified",
+        "verification_required": "Browser (EdgiOS) versions from Microsoft Edge official release information (Q7), plus a verified capture of the combination, before promotion",
+        "materialization_prohibited": true,
+        "notes": [
+          "The EdgiOS token carries a full build number and the example reports the real iOS version (26_5_0), as supplied"
+        ]
+      },
+      {
+        "id": "cand.iphone.opera",
+        "os_id": "ios-iphone",
+        "browser_id": "opera",
+        "supplied_examples": [
+          "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1 OPT/6.6.2"
+        ],
+        "primary_token": "OPT/",
+        "provenance": {
+          "source_kind": "owner-supplied-artifact",
+          "supplied_by": "Karn",
+          "artifact_file": "User_agent.txt (uploaded 2026-12-05; structured copy: karn_supplied_examples_2026-12-05.json)",
+          "artifact_date": "2026-12-05",
+          "source_config_id": null,
+          "observation_status": "candidate",
+          "verification_basis": "Owner-supplied examples compiled from public UA reference listings; they evidence that the combination exists and its token structure. Version values in the examples are not verified by this artifact",
+          "verification_required": "Browser (OPT) versions from Opera official release information (Q7), plus a verified capture of the combination, before promotion"
+        },
+        "observation_status": "candidate",
+        "verification_basis": "Owner-supplied examples (User_agent.txt, 2026-12-05) compiled from public UA reference listings; combination existence and token structure evidenced; version values unverified",
+        "verification_required": "Browser (OPT) versions from Opera official release information (Q7), plus a verified capture of the combination, before promotion",
+        "materialization_prohibited": true,
+        "notes": [
+          "Mainline Opera for iOS only (OPT/ token), as supplied"
+        ]
+      },
+      {
+        "id": "cand.iphone.yandex",
+        "os_id": "ios-iphone",
+        "browser_id": "yandex",
+        "supplied_examples": [
+          "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7_8 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 YaBrowser/26.6.5.525 Mobile/15E148 Safari/604.1"
+        ],
+        "primary_token": "YaBrowser/",
+        "provenance": {
+          "source_kind": "owner-supplied-artifact",
+          "supplied_by": "Karn",
+          "artifact_file": "User_agent.txt (uploaded 2026-12-05; structured copy: karn_supplied_examples_2026-12-05.json)",
+          "artifact_date": "2026-12-05",
+          "source_config_id": null,
+          "observation_status": "candidate",
+          "verification_basis": "Owner-supplied examples compiled from public UA reference listings; they evidence that the combination exists and its token structure. Version values in the examples are not verified by this artifact",
+          "verification_required": "Q7 Yandex restriction: manual ingestion from official Yandex Browser release information with source URL, observation date, and owner verification; the engine version is never inferred from the YaBrowser version"
+        },
+        "observation_status": "candidate",
+        "verification_basis": "Owner-supplied examples (User_agent.txt, 2026-12-05) compiled from public UA reference listings; combination existence and token structure evidenced; version values unverified",
+        "verification_required": "Q7 Yandex restriction: manual ingestion from official Yandex Browser release information with source URL, observation date, and owner verification; the engine version is never inferred from the YaBrowser version",
+        "materialization_prohibited": true,
+        "notes": [
+          "iOS form: carries a Version/ token alongside YaBrowser/, as supplied"
+        ]
+      }
+    ]
+  }
+}
