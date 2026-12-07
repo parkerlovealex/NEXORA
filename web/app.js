@@ -4,6 +4,7 @@
 const API_BASE = String(window.NEXORA_CONFIG?.apiBase || "").replace(/\/$/, "");
 const state = {
   data: null, devices: [], desktopCatalog: null, desktopCatalogError: "", browserVersionCatalog: null, browserVersionCatalogError: "", apiOnline: false, apiError: "",
+  unifiedCatalog: null, unifiedSnapshot: null,
   dataset: [], uaTemplates: null, uaTemplateError: "",
   uaResults: [], modeResults: { browser: null, social: null }, resultsDisplayMode: "browser", _resultsMode: null, uaWarnings: [], selectedDevices: { android: [], ios: [] }, customQuantities: {}, appSelection: { android: [], ios: [] }, platformMode: "android", appMode: false, genMode: "browser", drawerOs: "android", focusedApp: "facebook", appVersionSettings: { android: { mode: "latest", picks: {} }, ios: { mode: "latest", picks: {} } }, resultFilter: "all", showAllResults: false, duplicatesBlocked: 0,
   deviceTab: "android"
@@ -226,8 +227,59 @@ async function loadData() {
   } catch (error) {
     state.browserVersionCatalogError = error.message || "Browser version catalog unavailable.";
   }
+  await loadSessionSnapshotData();
   renderAll();
   updateHealth();
+}
+
+/* Consume the page session's verified catalog snapshot (Stage 2D.2's
+ * consumer facade, pinned once per page session) as the generation
+ * data source. When the pinned snapshot is a stored verified
+ * snapshot, ALL generation inputs come from that one snapshot — its
+ * legacy artifacts replace the bundled files loaded above and its
+ * unified dataset drives browser-UA generation through the unified
+ * engine (Stage 2D.3) — so a generation can never mix artifacts
+ * across sequences. The bundled facade (or a missing consumer)
+ * leaves the bundled files in place: they ARE the bundled snapshot,
+ * legacy-only and unsigned, and generation keeps its legacy
+ * behaviour for that snapshot. Any failure here leaves the bundled
+ * data untouched; verification itself lives entirely inside the
+ * consumer, which only ever hands this page a verified snapshot or
+ * the bundled facade. */
+async function loadSessionSnapshotData() {
+  state.unifiedCatalog = null;
+  state.unifiedSnapshot = null;
+  try {
+    let consumer = window.NexoraCatalogRemote || null;
+    for (let i = 0; i < 40 && !consumer; i++) {
+      await new Promise(resolve => setTimeout(resolve, 25));
+      consumer = window.NexoraCatalogRemote || null;
+    }
+    if (!consumer || typeof consumer.resolveSessionSnapshot !== "function") return;
+    const facade = await consumer.resolveSessionSnapshot({});
+    if (!facade || facade.source === "bundled") return;
+    const legacy = typeof facade.legacy === "function" ? await facade.legacy() : null;
+    if (legacy) {
+      if (legacy.devices) {
+        state.data = legacy.devices;
+        state.devices = [
+          ...(state.data.android || []).map(record => ({ platform: "android", record, sourceStatus: record.sourceStatus || "remote" })),
+          ...(state.data.ios_emulation || []).map(record => ({ platform: "ios_emulation", record, sourceStatus: record.sourceStatus || "remote" }))
+        ];
+      }
+      if (legacy.desktop) { state.desktopCatalog = legacy.desktop; state.desktopCatalogError = ""; }
+      if (legacy.uaTemplates) { state.uaTemplates = legacy.uaTemplates; state.uaTemplateError = ""; }
+    }
+    const unified = typeof facade.unifiedCatalog === "function" ? await facade.unifiedCatalog() : null;
+    if (unified) state.unifiedCatalog = unified;
+    state.unifiedSnapshot = {
+      source: facade.source, via: facade.via || null,
+      releaseId: facade.releaseId, releaseSequence: facade.releaseSequence
+    };
+  } catch (error) {
+    state.unifiedCatalog = null;
+    state.unifiedSnapshot = null;
+  }
 }
 
 function allRecords() { return state.devices.map(item => ({ ...item.record, platform: item.platform, sourceStatus: item.sourceStatus })); }
@@ -1027,6 +1079,7 @@ function browserVersionInputId(platform, browser) {
   return ids[platform]?.[browser] || "";
 }
 function browserUsable(platform, browser) {
+  if (state.unifiedCatalog && typeof NexoraUnifiedEngine !== "undefined") return unifiedBrowserUsable(platform, browser);
   return Boolean(browserVersion(platform, browser));
 }
 function browserVersion(platform, browser) {
@@ -1058,7 +1111,147 @@ function browserVersion(platform, browser) {
   return id ? $(id)?.value.trim() || "" : "";
 }
 
+/* ---------------- Stage 2D.3 — unified generation path ----------------
+ * Active only when the page session's pinned snapshot carries a
+ * verified unified dataset (state.unifiedCatalog). Every value below
+ * is read from that one snapshot: the unified dataset through the
+ * engine's read facade, and the version/device inputs from the same
+ * snapshot's own artifacts (loaded into state by
+ * loadSessionSnapshotData). Nothing here infers, borrows or
+ * substitutes a version: browser and engine versions resolve
+ * independently through the templates' declared bindings, and any
+ * missing required value fails closed. */
+
+let unifiedReadCache = null;
+let unifiedReadSource = null;
+function unifiedRead() {
+  if (unifiedReadSource !== state.unifiedCatalog) {
+    unifiedReadCache = NexoraUnifiedEngine.createUnifiedRead(state.unifiedCatalog);
+    unifiedReadSource = state.unifiedCatalog;
+  }
+  return unifiedReadCache;
+}
+function unifiedOsId(platform) {
+  return platform === "ios" ? "ios-iphone" : platform;
+}
+/* The browser version a unified generation resolves for a selection.
+ * Yandex has no version feed in the catalog artifacts: outside
+ * manual entry its only recorded pair is the template's own fixture
+ * pairing, which is what Latest resolves to (the engine then judges
+ * the pair; an unpaired manual entry fails closed). Random-5 keeps
+ * having no Yandex feed, exactly as before. Every other browser
+ * resolves through the existing selection plumbing, whose lists and
+ * inputs now come from the session snapshot itself. */
+function unifiedResolvedVersion(platform, browser, template) {
+  if (browser === "yandex") {
+    const mode = $("uaVersionMode")?.value;
+    if (mode === "manual") return $(browserVersionInputId(platform, browser))?.value.trim() || "";
+    if (mode === "random5") return "";
+    return template?.fixture?.browser_version || "";
+  }
+  return browserVersion(platform, browser);
+}
+function unifiedBrowserUsable(platform, browser) {
+  try {
+    if (platform === "android" && browser === "webview") {
+      return Boolean($("uaChromiumEngineVersion")?.value.trim());
+    }
+    const read = unifiedRead();
+    const engineBrowser = browser === "headless" ? "chrome" : browser;
+    const resolved = NexoraUnifiedEngine.resolveUnifiedTemplate(read, unifiedOsId(platform), engineBrowser);
+    if (!resolved.ok) return false;
+    const version = unifiedResolvedVersion(platform, browser, resolved.template);
+    if (!version) return false;
+    return NexoraUnifiedEngine.resolveUnifiedMaterializationInputs(read, resolved.template, version).ok;
+  } catch (error) {
+    return false;
+  }
+}
+/* The declared version format of one token segment of a template,
+ * read from the template record itself (never hardcoded here). */
+function unifiedSegmentFormat(template, tokenName) {
+  const segment = (template.token_sequence || []).find(item => item.kind === "token" && item.token_name === tokenName);
+  return segment?.version_format || "full";
+}
+/* The recorded build of the selected device for the selected OS
+ * version, from the session snapshot's device record. A missing
+ * build is an explicit failure — the Build segment is never
+ * silently omitted. */
+function unifiedAndroidBuild(device, osVersion) {
+  const build = device.builds?.[osVersion] || device.buildsRecent?.find(x => String(x.version) === String(osVersion))?.build || "";
+  if (!build) throw new Error(`${device.model || device.id} has no recorded build for Android ${osVersion}; generation fails closed rather than omitting the build.`);
+  return build;
+}
+/* Android Layer 2 — the website's device-driven Android generation,
+ * preserved: device, OS version and build come from the selected
+ * snapshot's device records, while the browser token follows the
+ * unified template's declared bindings (Chrome: its declared
+ * reduced-major format; Firefox: the shared version group in its
+ * declared major-minor format, one value feeding rv:/Gecko/Firefox).
+ * Eligibility is the engine's: the candidate combinations (Edge,
+ * Opera, Yandex) resolve no verified template and are rejected.
+ * WebView has no unified template; its device-driven form is
+ * preserved with its own explicit Chromium input — that input is
+ * WebView's own version source and is never borrowed for another
+ * browser. */
+function buildUnifiedAndroidUa(device, osVersion, browser, versionOverride) {
+  const model = device.uaModel || device.id;
+  if (browser === "webview") {
+    const engineVersion = $("uaChromiumEngineVersion")?.value.trim() || "";
+    if (!engineVersion) throw new Error("Chromium engine version is required. Enter a version or select a catalog version.");
+    const build = unifiedAndroidBuild(device, osVersion);
+    return `Mozilla/5.0 (Linux; Android ${osVersion}; ${model} Build/${build}; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/${engineVersion} Mobile Safari/537.36`;
+  }
+  const read = unifiedRead();
+  const resolved = NexoraUnifiedEngine.resolveUnifiedTemplate(read, "android", browser);
+  if (!resolved.ok) throw new Error(resolved.error);
+  const version = versionOverride || browserVersion("android", browser);
+  if (!version) throw new Error(`${BROWSER_LABELS[browser] || browser} Android version is required. Open Advanced options.`);
+  if (browser === "chrome") {
+    const build = unifiedAndroidBuild(device, osVersion);
+    const rendered = NexoraUnifiedEngine.formatVersion(unifiedSegmentFormat(resolved.template, "Chrome"), version);
+    if (rendered === null) throw new Error(`The Chrome version "${version}" cannot be rendered in the format the unified catalog declares.`);
+    return `Mozilla/5.0 (Linux; Android ${osVersion}; ${model} Build/${build}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${rendered} Mobile Safari/537.36`;
+  }
+  if (browser === "firefox") {
+    const rendered = NexoraUnifiedEngine.formatVersion(unifiedSegmentFormat(resolved.template, "Firefox"), version);
+    if (rendered === null) throw new Error(`The Firefox version "${version}" cannot be rendered in the format the unified catalog declares.`);
+    return `Mozilla/5.0 (Android ${osVersion}; Mobile; rv:${rendered}) Gecko/${rendered} Firefox/${rendered}`;
+  }
+  throw new Error(`Unsupported android browser: ${browser}`);
+}
+function buildUnifiedBrowserUa(platform, device, osVersion, browser, versionOverride) {
+  if (platform === "android") return buildUnifiedAndroidUa(device, osVersion, browser, versionOverride);
+  const read = unifiedRead();
+  const engineBrowser = browser === "headless" ? "chrome" : browser;
+  const resolved = NexoraUnifiedEngine.resolveUnifiedTemplate(read, unifiedOsId(platform), engineBrowser);
+  if (!resolved.ok) throw new Error(resolved.error);
+  const template = resolved.template;
+  const version = versionOverride || unifiedResolvedVersion(platform, browser, template);
+  if (!version) throw new Error(`${BROWSER_LABELS[browser] || browser} ${platform} version is required. Open Advanced options.`);
+  const materialized = NexoraUnifiedEngine.resolveUnifiedMaterializationInputs(read, template, version);
+  if (!materialized.ok) throw new Error(materialized.error);
+  const inputs = { ...materialized.inputs };
+  if (platform === "ios") {
+    /* The iPhone templates bind their platform segment to the OS
+     * version token: the selected iOS release is the engine input
+     * (the engine renders it in the segment's declared underscore
+     * format). The Mobile/15E148 segment is the templates' own
+     * frozen literal — it exists only because they declare it, and
+     * the device build is never substituted for it. Desktop
+     * templates take no OS input: their recorded token is used and
+     * the selected OS release is never substituted. */
+    inputs.osVersionToken = String(osVersion);
+  }
+  const result = NexoraUnifiedEngine.generateUnifiedUa(read, template.id, inputs);
+  if (!result.ok) throw new Error(result.error);
+  return result.ua;
+}
+
 function buildBrowserUa(platform, device, osVersion, browser, versionOverride = null) {
+  if (typeof NexoraUnifiedEngine !== "undefined" && typeof state !== "undefined" && state.unifiedCatalog) {
+    return buildUnifiedBrowserUa(platform, device, osVersion, browser, versionOverride);
+  }
   if (browser === "headless" && platform !== "linux") throw new Error("Headless Chrome is only available for Linux.");
   const version = versionOverride ?? browserVersion(platform, browser);
   if (platform === "android" && browser === "yandex") {
