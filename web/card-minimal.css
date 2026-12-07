@@ -105,22 +105,23 @@
   box-shadow: inset 0 0 0 1px var(--nx-accent) !important;
 }
 #uaGenerator .ua-result-minimal .ua-result-copy {
-  position: absolute !important;
-  z-index: 3 !important;
-  top: 6px !important;
-  right: 6px !important;
+  position: static !important;
+  z-index: auto !important;
   display: inline-flex !important;
+  flex: 0 0 56px !important;
   align-items: center !important;
   justify-content: center !important;
+  width: 56px !important;
   min-width: 56px !important;
   min-height: 28px !important;
-  margin: 0 !important;
-  padding: 5px 9px !important;
+  height: 28px !important;
+  margin: 0 0 0 auto !important;
+  padding: 5px 8px !important;
   border: 1px solid var(--nx-line-strong) !important;
   border-radius: 6px !important;
   background: var(--nx-panel) !important;
   color: var(--nx-text) !important;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 18%) !important;
+  box-shadow: none !important;
   font-size: 10px !important;
   line-height: 1 !important;
   font-weight: 750 !important;
@@ -160,4 +161,50 @@
 /* Keep failed remote brand icons hidden so their letter fallback is the only visible mark. */
 #uaGenerator .ua-result-minimal .ua-card-icon img[hidden] {
   display: none !important;
+}
+
+
+/* Minimal-card copy action now lives at the end of the icon/header line. */
+#uaGenerator .ua-result-minimal .ua-result-iconline { width:100% !important; }
+#uaGenerator .ua-result-minimal .ua-result-box .ua-result-copy { display:none !important; }
+#uaGenerator .ua-result-minimal .ua-result-string { padding-right:9px !important; }
+@media (max-width: 767px) {
+  #uaGenerator .ua-result-minimal .ua-result-copy {
+    flex-basis:52px !important; width:52px !important; min-width:52px !important;
+    height:28px !important; min-height:28px !important;
+    margin-left:auto !important;
+  }
+}
+
+
+/* Wide local wordmarks need the full widened icon tile, not the square glyph cap. */
+#uaGenerator .ua-result-minimal .ua-card-icon.brand-realme img,
+#uaGenerator .ua-result-minimal .ua-card-icon.brand-nothing img {
+  width:100% !important;
+  height:auto !important;
+  max-width:100% !important;
+  max-height:100% !important;
+  object-fit:contain !important;
+}
+
+
+/* Wide wordmark cards override the generic square-icon dimensions and tile. */
+#uaGenerator .ua-result-minimal .ua-card-icon.brand-realme,
+#uaGenerator .ua-result-minimal .ua-card-icon.brand-nothing {
+  flex:0 0 56px !important;
+  width:56px !important;
+  min-width:56px !important;
+  max-width:56px !important;
+  height:30px !important;
+  min-height:30px !important;
+  max-height:30px !important;
+  padding:3px !important;
+}
+#uaGenerator .ua-result-minimal .ua-card-icon.brand-realme {
+  background:#FFFFFF !important;
+  border-color:#FFFFFF !important;
+}
+#uaGenerator .ua-result-minimal .ua-card-icon.brand-nothing {
+  background:#000000 !important;
+  border-color:#000000 !important;
 }

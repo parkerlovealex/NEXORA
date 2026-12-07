@@ -3041,3 +3041,42 @@ body.theme-light #uaGenerator .ua-platform-card.ios-card .platform-symbol.ios-sy
     text-overflow: clip !important;
   }
 }
+
+
+/* Phone topbar identity: desktop header layout remains unchanged. */
+.phone-topbar-brand { display: none; }
+@media (max-width: 767px) {
+  .topbar-left { display: flex !important; align-items: center !important; gap: 9px !important; flex: 1 1 auto !important; min-width: 0 !important; }
+  .phone-topbar-brand {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+    min-width: 0 !important;
+    white-space: nowrap !important;
+  }
+  .phone-topbar-brand img { display:block !important; width:25px !important; height:25px !important; object-fit:contain !important; }
+  .phone-topbar-brand strong { color:var(--nexora-color-text) !important; font:800 13px/1 var(--nexora-font-ui) !important; letter-spacing:.055em !important; }
+}
+
+/* Brand-correct fixed tiles for the two newly local wordmarks, in both themes. */
+#uaGenerator .brand-logo.brand-realme {
+  background:#FFFFFF !important; border-color:#FFFFFF !important; color:#FFC915 !important;
+}
+#uaGenerator .brand-logo.brand-nothing {
+  background:#000000 !important; border-color:#000000 !important; color:#FFFFFF !important;
+}
+#uaGenerator .brand-logo.brand-realme img,
+#uaGenerator .brand-logo.brand-nothing img {
+  width:100% !important; height:auto !important; max-width:100% !important;
+  max-height:100% !important; object-fit:contain !important; filter:none !important;
+}
+#uaGenerator .ua-card-icon.brand-realme,
+#uaGenerator .ua-card-icon.brand-nothing {
+  flex-basis:56px !important; width:56px !important; min-width:56px !important;
+  max-width:56px !important; padding:3px !important;
+}
+
+#uaGenerator .drawer-icon .brand-logo.brand-realme,
+#uaGenerator .drawer-icon .brand-logo.brand-nothing {
+  width:48px !important; min-width:48px !important;
+}
