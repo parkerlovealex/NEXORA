@@ -1,39 +1,68 @@
-/* NEXORA website catalog consumer gate (unified-catalog consumer update).
+/* NEXORA website catalog consumer (v2.3.0 Stage 2D.2).
  *
- * Discovery, verification and storage ONLY. This script never feeds the
- * UA generator: the generator keeps reading the bundled web/ artifacts
- * (devices.json, ua_templates.json, desktop-catalog.json) exactly as it
- * does today, and the bundled data remains the site's offline fallback.
- * A remotely delivered catalog is discovered from the data repository's
- * latest GitHub release, verified end to end, and stored under
- * localStorage with per-sequence isolation; the stored snapshot is
- * surfaced only as data on window.NexoraCatalogRemote (status and
- * rollback), never consumed by the generator and never rendered.
+ * The website-side equivalent of the Windows catalog pipeline
+ * (Stage 1/2A–2C, accepted): pointer discovery, signed-manifest
+ * verification, manifest-driven artifact download, whole-snapshot
+ * validation, durable storage, explicit activation and rollback.
  *
- * The integrity contract is the same one the NEXORA Browser app
- * implements (catalogDiscovery / catalogVerify / catalogLoader /
- * catalogStaging in NEXORA-Browser):
+ * Discovery (discovery only — the signed manifest is the sole trust
+ * root):
+ *   1. the static pointer catalog-latest.json on GitHub Pages,
+ *   2. the same pointer via the raw GitHub mirror — only when the
+ *      primary produced no pointer document (transport failure or a
+ *      non-200); a pointer that ARRIVES but fails validation fails
+ *      the check closed and no other source is tried,
+ *   3. ONE bounded GitHub API attempt — only when both static
+ *      sources produced no pointer document. An API 403/429 with
+ *      rate-limit headers is a distinct "rate-limited" outcome.
+ *
+ * Verification (the same contract the app implements):
  *   - signed bytes = ASCII "nexora-catalog-manifest-v1" + 0x00
  *                    + the manifest's RFC 8785 canonical bytes;
  *   - the manifest must be byte-identical to its canonical form;
- *   - a release is exactly the legacy five assets, or those five plus
- *     unified-catalog.json (the unified shape) — and the signed
- *     manifest's artifact list must match that shape exactly;
- *   - every artifact's size and SHA-256 must match the signed manifest;
+ *   - artifact roles come from a manifest-driven registry (desktop,
+ *     devices, uaTemplates required; uaCatalog and the Tier-2
+ *     groupedIndex optional) — unknown roles and unsupported schema
+ *     versions are rejected, and only files the signed manifest
+ *     references are ever downloaded;
+ *   - every artifact's exact size and SHA-256 must match the signed
+ *     manifest; the grouped index is streamed with an incremental
+ *     SHA-256 under a 256 MiB cap and stored in IndexedDB;
  *   - the unified dataset is accepted only when its recomputed
- *     internal checksum, its recorded checksum and the signed manifest
- *     entry's datasetChecksum all three agree, its schema version is
- *     the one supported version (1), and its catalog_version agrees
- *     with both the manifest release id and the manifest entry's
- *     dataVersion;
+ *     internal checksum, its recorded checksum and the signed
+ *     manifest entry's datasetChecksum all three agree, its schema
+ *     version is the supported version (1), and its catalog_version
+ *     equals the manifest release id. The manifest entry's
+ *     dataVersion is a data-revision identifier: format-validated,
+ *     never equated with catalog_version (sequence 6 legitimately
+ *     carries catalog_version 2026.12.05.2 with dataVersion
+ *     2026.12.05.1 — the accepted Windows identity semantics);
  *   - sequences follow the release rules: an ordinary release is the
- *     active sequence + 1, a removal-bearing release lands on the next
- *     multiple of 100 — and a removal-bearing release is never
- *     auto-activated here (the site has no confirmation surface), it
+ *     active sequence + 1, a removal-bearing release lands on the
+ *     next multiple of 100 and is NEVER activated by this consumer
+ *     without its own authenticated removal-list confirmation — it
  *     is reported as confirmation-required and the active catalog is
- *     left untouched.
- * Every failure is fail-closed: the active stored catalog (and the
- * bundled fallback) is left exactly as it was.
+ *     left untouched (fail closed).
+ *
+ * Activation: checking never downloads artifacts and never activates
+ * anything. Download + activation happen only on the explicit user
+ * action (activateUpdate). A page session stays pinned to the
+ * snapshot it resolved at load; a newly activated snapshot applies
+ * to subsequent sessions. Explicit rollback to the previous verified
+ * snapshot is preserved. Every failure is fail-closed: the active
+ * stored catalog (and the bundled fallback) is left exactly as it
+ * was, and a failed unified update is never silently treated as a
+ * successful legacy fallback.
+ *
+ * The bundled sequence-3 catalog remains the compatibility fallback:
+ * it is legacy-only and UNSIGNED, is never represented as a signed
+ * verified snapshot, and cannot provide a unified catalog.
+ *
+ * This script does not feed the UA generator (Stage 2D.2 is the data
+ * layer only): the generator keeps reading the bundled web/
+ * artifacts exactly as it does today. The verified snapshot is
+ * surfaced as data on window.NexoraCatalogRemote (session facade,
+ * status, check, activation, rollback).
  */
 (function (root) {
   "use strict";
@@ -612,10 +641,144 @@
     };
   }
 
+  /* --------------------------- SHA-256 -----------------------------------
+   * sha256Hex is the one-shot WebCrypto digest used for the small
+   * artifacts. The grouped device index (tens of MB, 256 MiB cap)
+   * is hashed INCREMENTALLY while it streams: createSha256 is a
+   * self-contained FIPS 180-4 implementation whose update() accepts
+   * arbitrary chunk boundaries; the test suite pins it against
+   * WebCrypto on every boundary class. */
+
+  async function sha256Hex(bytes) {
+    try {
+      var digest = await crypto.subtle.digest("SHA-256", bytes);
+      return Array.from(new Uint8Array(digest)).map(function (b) {
+        return b.toString(16).padStart(2, "0");
+      }).join("");
+    } catch (e) {
+      return null;
+    }
+  }
+
+  var SHA256_K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+  ];
+
+  function createSha256() {
+    var h = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    var buffer = new Uint8Array(64);
+    var bufferLength = 0;
+    var totalLength = 0;
+    var w = new Int32Array(64);
+
+    function compress(block, offset) {
+      for (var t = 0; t < 16; t++) {
+        w[t] = (block[offset + t * 4] << 24) | (block[offset + t * 4 + 1] << 16) |
+          (block[offset + t * 4 + 2] << 8) | block[offset + t * 4 + 3];
+      }
+      for (var t2 = 16; t2 < 64; t2++) {
+        var s0 = ((w[t2 - 15] >>> 7) | (w[t2 - 15] << 25)) ^ ((w[t2 - 15] >>> 18) | (w[t2 - 15] << 14)) ^ (w[t2 - 15] >>> 3);
+        var s1 = ((w[t2 - 2] >>> 17) | (w[t2 - 2] << 15)) ^ ((w[t2 - 2] >>> 19) | (w[t2 - 2] << 13)) ^ (w[t2 - 2] >>> 10);
+        w[t2] = (w[t2 - 16] + s0 + w[t2 - 7] + s1) | 0;
+      }
+      var a = h[0], b = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], hh = h[7];
+      for (var t3 = 0; t3 < 64; t3++) {
+        var S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+        var ch = (e & f) ^ (~e & g);
+        var temp1 = (hh + S1 + ch + SHA256_K[t3] + w[t3]) | 0;
+        var S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+        var maj = (a & b) ^ (a & c) ^ (b & c);
+        var temp2 = (S0 + maj) | 0;
+        hh = g; g = f; f = e; e = (d + temp1) | 0;
+        d = c; c = b; b = a; a = (temp1 + temp2) | 0;
+      }
+      h[0] = (h[0] + a) | 0; h[1] = (h[1] + b) | 0; h[2] = (h[2] + c) | 0; h[3] = (h[3] + d) | 0;
+      h[4] = (h[4] + e) | 0; h[5] = (h[5] + f) | 0; h[6] = (h[6] + g) | 0; h[7] = (h[7] + hh) | 0;
+    }
+
+    return {
+      update: function (chunk) {
+        totalLength += chunk.length;
+        var offset = 0;
+        if (bufferLength > 0) {
+          var take = Math.min(64 - bufferLength, chunk.length);
+          buffer.set(chunk.subarray(0, take), bufferLength);
+          bufferLength += take;
+          offset += take;
+          if (bufferLength === 64) {
+            compress(buffer, 0);
+            bufferLength = 0;
+          }
+        }
+        while (offset + 64 <= chunk.length) {
+          compress(chunk, offset);
+          offset += 64;
+        }
+        if (offset < chunk.length) {
+          buffer.set(chunk.subarray(offset), 0);
+          bufferLength = chunk.length - offset;
+        }
+      },
+      digestHex: function () {
+        var bitLengthLow = (totalLength << 3) >>> 0;
+        var bitLengthHigh = Math.floor(totalLength / 0x20000000) >>> 0;
+        var padLength = bufferLength < 56 ? 56 - bufferLength : 120 - bufferLength;
+        var tail = new Uint8Array(padLength + 8);
+        tail[0] = 0x80;
+        var view = new DataView(tail.buffer);
+        view.setUint32(padLength, bitLengthHigh);
+        view.setUint32(padLength + 4, bitLengthLow);
+        // Feed the padding through the same buffered path (totalLength
+        // is no longer consulted after this point).
+        var offset = 0;
+        if (bufferLength > 0) {
+          var take = Math.min(64 - bufferLength, tail.length);
+          buffer.set(tail.subarray(0, take), bufferLength);
+          bufferLength += take;
+          offset += take;
+          if (bufferLength === 64) { compress(buffer, 0); bufferLength = 0; }
+        }
+        while (offset + 64 <= tail.length) { compress(tail, offset); offset += 64; }
+        if (offset < tail.length) {
+          buffer.set(tail.subarray(offset), 0);
+          bufferLength = tail.length - offset;
+        }
+        if (bufferLength !== 0) throw new Error("sha256: internal padding error");
+        return h.map(function (x) {
+          return ("00000000" + (x >>> 0).toString(16)).slice(-8);
+        }).join("");
+      },
+    };
+  }
+
+  /** Hash a byte string in fixed-size slices through the incremental
+   *  implementation (used for stored grouped-index values, whose
+   *  bytes may arrive as one large buffer). */
+  function sha256HexChunked(bytes, chunkSize) {
+    var hasher = createSha256();
+    var step = chunkSize || 1024 * 1024;
+    for (var offset = 0; offset < bytes.length; offset += step) {
+      hasher.update(bytes.subarray(offset, Math.min(offset + step, bytes.length)));
+    }
+    if (bytes.length === 0) hasher.update(new Uint8Array(0));
+    return hasher.digestHex();
+  }
+
   /* ------------------------- manifest schema ------------------------------
    * Port of the manifest half of catalogSchema.ts (itself a port of
    * catalog/manifest.schema.json): the structural contract every
-   * manifest — bundled or remote — must satisfy. */
+   * manifest — bundled or remote — must satisfy. The Tier-2 grouped
+   * device index is recognized exactly as the sequence-6 signed
+   * manifest uses it: a fifth artifact role whose entry carries the
+   * five standard fields plus tier "grouped-index" (the one tier
+   * value any entry may carry). */
 
   var VERSION_VALUE_RE = /^\d{4}\.\d{2}\.\d{2}\.\d+$/;
   var SHA256_RE = /^[0-9a-f]{64}$/;
@@ -644,6 +807,8 @@
   var BREAKING_CHANGE_KEYS = ["removedDevices", "removedBrowserVersions", "removedTemplates"];
   var ARTIFACT_KEYS = ["desktop", "devices", "uaTemplates"];
   var ARTIFACT_ENTRY_KEYS = ["dataVersion", "schemaVersion", "file", "sha256", "sizeBytes"];
+  var ARTIFACT_ENTRY_KEYS_WITH_TIER = ARTIFACT_ENTRY_KEYS.concat(["tier"]);
+  var ARTIFACT_TIERS = ["grouped-index"];
   var UA_CATALOG_ENTRY_KEYS = ARTIFACT_ENTRY_KEYS.concat(["datasetChecksum"]);
   var SIGNING_KEYS = ["status", "algorithm", "keyId", "signature", "note"];
 
@@ -661,26 +826,45 @@
     }
     if (!isObj(raw.artifacts)) return bad("artifacts must be an object");
     if (!hasKeys(raw.artifacts, ARTIFACT_KEYS)) return bad("artifacts must list desktop, devices and uaTemplates");
-    if (!hasOnlyKeys(raw.artifacts, ARTIFACT_KEYS.concat(["uaCatalog"]))) return bad("an unexpected artifact entry is present");
-    for (var i = 0; i < ARTIFACT_KEYS.length; i++) {
-      var key = ARTIFACT_KEYS[i];
-      var a = raw.artifacts[key];
+    if (!hasOnlyKeys(raw.artifacts, ARTIFACT_KEYS.concat(["uaCatalog", "groupedIndex"]))) {
+      return bad("an unexpected artifact entry is present");
+    }
+    var checkTier = function (a, key) {
+      if (a.tier !== undefined && ARTIFACT_TIERS.indexOf(a.tier) === -1) {
+        return bad("artifacts." + key + ".tier is not a recognised tier");
+      }
+      return null;
+    };
+    var checkStandardEntry = function (a, key, expectedFile) {
       if (!isObj(a)) return bad("artifacts." + key + " must be an object");
       if (!hasKeys(a, ARTIFACT_ENTRY_KEYS)) return bad("artifacts." + key + " is missing a required field");
-      if (!hasOnlyKeys(a, ARTIFACT_ENTRY_KEYS)) return bad("artifacts." + key + " has an unexpected field");
+      if (!hasOnlyKeys(a, ARTIFACT_ENTRY_KEYS_WITH_TIER)) return bad("artifacts." + key + " has an unexpected field");
+      var tierError = checkTier(a, key);
+      if (tierError) return tierError;
       if (!isVersionValue(a.dataVersion)) return bad("artifacts." + key + ".dataVersion must be a YYYY.MM.DD.N version value");
       if (!Number.isInteger(a.schemaVersion) || a.schemaVersion < 1) {
         return bad("artifacts." + key + ".schemaVersion must be an integer >= 1");
       }
-      if (typeof a.file !== "string" || !/\.json$/.test(a.file)) return bad("artifacts." + key + ".file must name a .json file");
+      if (expectedFile !== null) {
+        if (a.file !== expectedFile) return bad("artifacts." + key + ".file must name " + expectedFile);
+      } else if (typeof a.file !== "string" || !/\.json$/.test(a.file)) {
+        return bad("artifacts." + key + ".file must name a .json file");
+      }
       if (typeof a.sha256 !== "string" || !SHA256_RE.test(a.sha256)) return bad("artifacts." + key + ".sha256 must be 64 lowercase hex characters");
       if (!Number.isInteger(a.sizeBytes) || a.sizeBytes < 0) return bad("artifacts." + key + ".sizeBytes must be an integer >= 0");
+      return null;
+    };
+    for (var i = 0; i < ARTIFACT_KEYS.length; i++) {
+      var entryError = checkStandardEntry(raw.artifacts[ARTIFACT_KEYS[i]], ARTIFACT_KEYS[i], null);
+      if (entryError) return entryError;
     }
     var ua = raw.artifacts.uaCatalog;
     if (ua !== undefined) {
       if (!isObj(ua)) return bad("artifacts.uaCatalog must be an object");
       if (!hasKeys(ua, UA_CATALOG_ENTRY_KEYS)) return bad("artifacts.uaCatalog is missing a required field");
-      if (!hasOnlyKeys(ua, UA_CATALOG_ENTRY_KEYS)) return bad("artifacts.uaCatalog has an unexpected field");
+      if (!hasOnlyKeys(ua, UA_CATALOG_ENTRY_KEYS.concat(["tier"]))) return bad("artifacts.uaCatalog has an unexpected field");
+      var uaTierError = checkTier(ua, "uaCatalog");
+      if (uaTierError) return uaTierError;
       if (!isVersionValue(ua.dataVersion)) return bad("artifacts.uaCatalog.dataVersion must be a YYYY.MM.DD.N version value");
       if (!Number.isInteger(ua.schemaVersion) || ua.schemaVersion < 1) {
         return bad("artifacts.uaCatalog.schemaVersion must be an integer >= 1");
@@ -691,6 +875,11 @@
       if (typeof ua.datasetChecksum !== "string" || !SHA256_RE.test(ua.datasetChecksum)) {
         return bad("artifacts.uaCatalog.datasetChecksum must be 64 lowercase hex characters");
       }
+    }
+    var gi = raw.artifacts.groupedIndex;
+    if (gi !== undefined) {
+      var giError = checkStandardEntry(gi, "groupedIndex", "devices.standard.json");
+      if (giError) return giError;
     }
     var s = raw.signing;
     if (!isObj(s)) return bad("signing must be an object");
@@ -736,33 +925,44 @@
     return null;
   }
 
+  /* ------------------------- artifact role registry -----------------------
+   * Port of CATALOG_ARTIFACT_ROLES (catalogLoader.ts): the manifest
+   * is read THROUGH this registry — the registry's file names and
+   * accepted schema versions are enforced for every role the
+   * manifest lists, roles the registry does not know are rejected by
+   * the manifest schema above, and downloads are built from this
+   * table and from nothing else. maxBytes caps the bytes a download
+   * of that role may deliver; the grouped index streams under a
+   * 256 MiB cap. */
+
+  var CATALOG_ARTIFACT_ROLES = {
+    desktop: { file: "desktop-catalog.json", required: true, schemaVersions: [1], maxBytes: 1024 * 1024 },
+    devices: { file: "devices.json", required: true, schemaVersions: [2], maxBytes: 2 * 1024 * 1024 },
+    uaTemplates: { file: "ua_templates.json", required: true, schemaVersions: [1], maxBytes: 1024 * 1024 },
+    uaCatalog: { file: "unified-catalog.json", required: false, schemaVersions: [1], maxBytes: 2 * 1024 * 1024 },
+    groupedIndex: { file: "devices.standard.json", required: false, schemaVersions: [1], maxBytes: 256 * 1024 * 1024 },
+  };
+  var CATALOG_ROLE_ORDER = ["desktop", "devices", "uaTemplates", "uaCatalog", "groupedIndex"];
+  var MANIFEST_DOWNLOAD_CAP = 64 * 1024;
+  var SIGNATURE_DOWNLOAD_CAP = 1024;
+
   /* ------------------------- snapshot validation --------------------------
-   * Port of catalogLoader.ts validateCatalogSnapshot, minus the deep
-   * per-artifact content schemas: the website never consumes a stored
-   * snapshot (the generator reads only the bundled files), so stored
-   * legacy artifacts are held to the integrity contract — exact size
-   * and SHA-256 against the signed manifest, and cross-file agreement
-   * of release id, data version and schema version — while the
-   * unified dataset additionally gets its full internal validation,
-   * including the three-way datasetChecksum agreement. Either way a
-   * snapshot is accepted whole or rejected whole; there is no partial
-   * catalog. */
+   * Port of catalogLoader.ts validateCatalogSnapshot, held to the
+   * integrity contract the website enforces: exact size and SHA-256
+   * against the signed manifest, and cross-file agreement of release
+   * id, data version and schema version — while the unified dataset
+   * additionally gets its full internal validation, including the
+   * three-way datasetChecksum agreement. The grouped index is
+   * verified by its streamed digest: callers pass either its bytes
+   * or a {sizeBytes, sha256} descriptor computed while streaming, and
+   * the descriptor is held to the manifest entry exactly as bytes
+   * would be. Either way a snapshot is accepted whole or rejected
+   * whole; there is no partial catalog. */
 
   var SUPPORTED_UA_CATALOG_SCHEMA_VERSION = 1;
 
   var isNonEmptyStr = function (v) { return typeof v === "string" && v !== ""; };
   var isHex64 = function (v) { return typeof v === "string" && /^[0-9a-f]{64}$/.test(v); };
-
-  async function sha256Hex(bytes) {
-    try {
-      var digest = await crypto.subtle.digest("SHA-256", bytes);
-      return Array.from(new Uint8Array(digest)).map(function (b) {
-        return b.toString(16).padStart(2, "0");
-      }).join("");
-    } catch (e) {
-      return null;
-    }
-  }
 
   function parseJsonBytes(bytes, label) {
     try {
@@ -772,6 +972,11 @@
     }
   }
 
+  /** Parse a (signature-verified) manifest into its artifact table,
+   *  against the role registry: file names and accepted schema
+   *  versions are enforced for every listed role, and every required
+   *  role must be listed. Returns null on any deviation — fail
+   *  closed. */
   function parseManifest(raw) {
     if (!isObj(raw)) return null;
     if (raw.schemaVersion !== 1) return null;
@@ -780,39 +985,31 @@
     if (!isObj(raw.signing) || typeof raw.signing.status !== "string") return null;
     if (!isObj(raw.artifacts)) return null;
     var artifacts = {};
-    var expectedFiles = {
-      desktop: "desktop-catalog.json",
-      devices: "devices.json",
-      uaTemplates: "ua_templates.json",
-    };
-    var keys = ["desktop", "devices", "uaTemplates"];
-    for (var i = 0; i < keys.length; i++) {
-      var key = keys[i];
+    for (var i = 0; i < CATALOG_ROLE_ORDER.length; i++) {
+      var key = CATALOG_ROLE_ORDER[i];
+      var role = CATALOG_ARTIFACT_ROLES[key];
       var a = raw.artifacts[key];
+      if (a === undefined) {
+        if (role.required) return null;
+        continue;
+      }
       if (!isObj(a)) return null;
-      if (a.file !== expectedFiles[key]) return null;
+      if (a.file !== role.file) return null;
       if (!isNonEmptyStr(a.dataVersion)) return null;
       if (!Number.isInteger(a.schemaVersion)) return null;
+      if (role.schemaVersions.indexOf(a.schemaVersion) === -1) return null;
       if (!isHex64(a.sha256)) return null;
       if (!Number.isInteger(a.sizeBytes) || a.sizeBytes <= 0) return null;
-      artifacts[key] = {
+      if (a.sizeBytes > role.maxBytes) return null;
+      var entry = {
         file: a.file, dataVersion: a.dataVersion, schemaVersion: a.schemaVersion,
         sha256: a.sha256, sizeBytes: a.sizeBytes,
       };
-    }
-    var ua = raw.artifacts.uaCatalog;
-    if (ua !== undefined) {
-      if (!isObj(ua)) return null;
-      if (ua.file !== "unified-catalog.json") return null;
-      if (!isNonEmptyStr(ua.dataVersion)) return null;
-      if (!Number.isInteger(ua.schemaVersion)) return null;
-      if (!isHex64(ua.sha256)) return null;
-      if (!Number.isInteger(ua.sizeBytes) || ua.sizeBytes <= 0) return null;
-      if (!isHex64(ua.datasetChecksum)) return null;
-      artifacts.uaCatalog = {
-        file: ua.file, dataVersion: ua.dataVersion, schemaVersion: ua.schemaVersion,
-        sha256: ua.sha256, sizeBytes: ua.sizeBytes, datasetChecksum: ua.datasetChecksum,
-      };
+      if (key === "uaCatalog") {
+        if (!isHex64(a.datasetChecksum)) return null;
+        entry.datasetChecksum = a.datasetChecksum;
+      }
+      artifacts[key] = entry;
     }
     return {
       releaseId: raw.catalogReleaseId,
@@ -850,13 +1047,21 @@
     return Number.isInteger(value.schemaVersion) ? value.schemaVersion : null;
   }
 
-  /** The unified dataset's internal validation (spec §3.1): beyond the
-   *  size/SHA-256 anchor every artifact gets, the dataset carries an
+  /** The unified dataset's internal validation: beyond the size/
+   *  SHA-256 anchor every artifact gets, the dataset carries an
    *  internal checksum over its own canonical content — the dataset
    *  envelope fields plus all sections, the checksum itself excluded.
    *  The dataset is accepted only when the recomputed checksum, the
    *  dataset's recorded checksum and the signed manifest entry all
-   *  three agree. */
+   *  three agree.
+   *
+   *  Identity semantics (accepted Windows rules, Stage 1 Option 3):
+   *  the dataset's catalog_version must equal the manifest RELEASE
+   *  identity. The manifest entry's dataVersion is the dataset's
+   *  data revision — format-validated by the manifest schema and
+   *  NEVER equated with catalog_version: sequence 6 legitimately
+   *  carries catalog_version 2026.12.05.2 with dataVersion
+   *  2026.12.05.1. */
   async function validateUnifiedCatalog(manifest, entry, bytes) {
     var bad = function (error) { return { error: error }; };
     if (entry.schemaVersion !== SUPPORTED_UA_CATALOG_SCHEMA_VERSION) {
@@ -882,9 +1087,6 @@
     var dataset = root.dataset;
     if (dataset.catalog_version !== manifest.releaseId) {
       return bad("catalog: " + entry.file + " belongs to a different catalog release");
-    }
-    if (dataset.catalog_version !== entry.dataVersion) {
-      return bad("catalog: " + entry.file + " data version does not match the manifest");
     }
     if (dataset.schema_version !== entry.schemaVersion) {
       return bad("catalog: " + entry.file + " schema version does not match the manifest");
@@ -935,8 +1137,11 @@
     };
   }
 
-  /** files: {manifest, desktop, devices, uaTemplates, uaCatalog?} as
-   *  Uint8Array. Returns {ok:true, snapshot} or {ok:false, error}. */
+  /** files: {manifest, desktop, devices, uaTemplates, uaCatalog?,
+   *  groupedIndex?} — artifact values are Uint8Array, except
+   *  groupedIndex, which may be a {sizeBytes, sha256} descriptor
+   *  computed while streaming. Returns {ok:true, snapshot} or
+   *  {ok:false, error}. */
   async function validateCatalogSnapshot(files) {
     var fail = function (error) { return { ok: false, error: error }; };
     var keys = ["manifest", "desktop", "devices", "uaTemplates"];
@@ -1014,6 +1219,41 @@
       };
     }
 
+    // The grouped device index: same two-direction presence rule.
+    // Its bytes never pass through here — the streamed descriptor is
+    // held to the signed manifest entry's exact size and SHA-256.
+    var giEntry = manifest.artifacts.groupedIndex;
+    if (giEntry === undefined && files.groupedIndex !== undefined) {
+      return fail("catalog: devices.standard.json is present but the manifest does not list it");
+    }
+    var groupedInfo = null;
+    if (giEntry !== undefined) {
+      var gi = files.groupedIndex;
+      if (gi === undefined || gi === null) {
+        return fail('catalog: missing artifact "groupedIndex"');
+      }
+      var giSize, giSha;
+      if (gi instanceof Uint8Array) {
+        giSize = gi.length;
+        giSha = sha256HexChunked(gi);
+      } else {
+        giSize = gi.sizeBytes;
+        giSha = gi.sha256;
+      }
+      if (giSize !== giEntry.sizeBytes) {
+        return fail("catalog: devices.standard.json size does not match the manifest");
+      }
+      if (giSha !== giEntry.sha256) {
+        return fail("catalog: devices.standard.json hash does not match the manifest");
+      }
+      groupedInfo = {
+        dataVersion: giEntry.dataVersion,
+        schemaVersion: giEntry.schemaVersion,
+        sizeBytes: giEntry.sizeBytes,
+        sha256: giEntry.sha256,
+      };
+    }
+
     var snapshot = {
       releaseId: manifest.releaseId,
       releaseSequence: manifest.releaseSequence,
@@ -1025,28 +1265,252 @@
       },
     };
     if (unifiedInfo) snapshot.artifacts.uaCatalog = unifiedInfo;
+    if (groupedInfo) snapshot.artifacts.groupedIndex = groupedInfo;
     return { ok: true, snapshot: snapshot };
   }
 
-  /* ------------------------------ discovery -------------------------------
-   * Port of catalogDiscovery.ts. Discovery answers one question: does
-   * the data repository currently offer a catalog release, and where
-   * are its files? Discovery is NOT trust — an offer is an untrusted
-   * pointer that the staging pipeline re-validates in full. Every
-   * failure returns {status:"none"}. */
+  /* ------------------------------ pointer ---------------------------------
+   * Port of catalogPointer.ts. A small static file on owner-controlled
+   * GitHub static hosting names the current catalog release. The
+   * pointer is DISCOVERY ONLY: it is not signed, it is never trusted,
+   * and nothing it says can make this consumer accept a catalog — the
+   * signed manifest remains the sole trust root and every
+   * verification step runs unchanged on whatever the pointer names.
+   * A forged or corrupted pointer can at worst point at a release
+   * whose manifest will not verify.
+   *
+   * What the pointer buys is reachability: the hosts that serve it
+   * are CDNs, not the quota-limited GitHub API (60 unauthenticated
+   * requests per hour per source IP — the failure the Windows app
+   * hit as "unexpected HTTP status 403" before Stage 1), and its
+   * bounded history list lets an older client compute the verified
+   * step-by-step catch-up chain instead of being offered a release
+   * its own sequence rule must reject. */
 
-  var CATALOG_RELEASES_ENDPOINT =
+  var CATALOG_POINTER_PAGES_URL =
+    "https://parkerlovealex.github.io/NEXORA/catalog-latest.json";
+  var CATALOG_POINTER_RAW_URL =
+    "https://raw.githubusercontent.com/parkerlovealex/NEXORA/catalog-pointer/catalog-latest.json";
+  var CATALOG_API_LATEST_URL =
     "https://api.github.com/repos/parkerlovealex/NEXORA/releases/latest";
+
+  /** The whole pointer must fit in 16 KiB — it is a name and a short
+   *  history, never data. */
+  var MAX_POINTER_BYTES = 16 * 1024;
+  var POINTER_SCHEMA_VERSION = 1;
+  /** The history bound: at most the 32 most recent prior releases. A
+   *  client older than the window cannot establish a verified path
+   *  from the pointer alone and fails closed to path-unavailable. */
+  var POINTER_HISTORY_MAX = 32;
+  var PUBLISHED_AT_SKEW_MS = 5 * 60 * 1000;
   var MAX_METADATA_BYTES = 256 * 1024;
 
-  var CATALOG_ASSET_CAPS = {
-    manifest: { name: "catalog-manifest.json", maxBytes: 64 * 1024 },
-    signature: { name: "catalog-manifest.sig", maxBytes: 1024 },
-    desktop: { name: "desktop-catalog.json", maxBytes: 1024 * 1024 },
-    devices: { name: "devices.json", maxBytes: 2 * 1024 * 1024 },
-    uaTemplates: { name: "ua_templates.json", maxBytes: 1024 * 1024 },
+  var RELEASE_ID_PATTERN = /^\d{4}\.\d{2}\.\d{2}\.\d+$/;
+  var SHA256_PATTERN = /^[0-9a-f]{64}$/;
+
+  function hasExactlyKeys(v, keys) {
+    var own = Object.keys(v);
+    return own.length === keys.length && keys.every(function (k) { return k in v; });
+  }
+
+  var POINTER_KEYS = [
+    "schemaVersion", "catalogReleaseId", "releaseSequence", "releaseTag",
+    "publishedAt", "manifest", "history",
+  ];
+  var POINTER_MANIFEST_KEYS = ["file", "sizeBytes", "sha256"];
+  var POINTER_HISTORY_KEYS = ["releaseSequence", "catalogReleaseId", "releaseTag"];
+
+  /** Strictly validate a parsed pointer value. Returns an error
+   *  string, or null when the value is a well-formed pointer. Every
+   *  rule here is a shape rule: unknown keys, a tag that disagrees
+   *  with its release id, a history that is not strictly descending —
+   *  each rejects the whole pointer, and a rejected pointer never
+   *  falls back to another discovery source (fallback is for
+   *  transport failure, not validation failure). */
+  function validateCatalogPointer(value, nowMs) {
+    if (!isObj(value)) return "pointer is not an object";
+    if (!hasExactlyKeys(value, POINTER_KEYS)) return "pointer carries unexpected or missing fields";
+    if (value.schemaVersion !== POINTER_SCHEMA_VERSION) return "pointer schemaVersion is not supported";
+    if (!isVersionValue(value.catalogReleaseId)) return "pointer catalogReleaseId is malformed";
+    if (
+      typeof value.releaseSequence !== "number" ||
+      !Number.isSafeInteger(value.releaseSequence) ||
+      value.releaseSequence < 1
+    ) {
+      return "pointer releaseSequence is malformed";
+    }
+    if (value.releaseTag !== "catalog-" + value.catalogReleaseId) {
+      return "pointer releaseTag does not match its catalogReleaseId";
+    }
+    if (typeof value.publishedAt !== "string") return "pointer publishedAt is malformed";
+    var publishedMs = Date.parse(value.publishedAt);
+    if (!Number.isFinite(publishedMs)) return "pointer publishedAt is malformed";
+    if (publishedMs - nowMs > PUBLISHED_AT_SKEW_MS) return "pointer publishedAt is in the future";
+
+    var manifest = value.manifest;
+    if (!isObj(manifest)) return "pointer manifest block is malformed";
+    if (!hasExactlyKeys(manifest, POINTER_MANIFEST_KEYS)) return "pointer manifest block carries unexpected or missing fields";
+    if (manifest.file !== "catalog-manifest.json") return "pointer manifest file is unexpected";
+    if (
+      typeof manifest.sizeBytes !== "number" ||
+      !Number.isSafeInteger(manifest.sizeBytes) ||
+      manifest.sizeBytes <= 0 ||
+      manifest.sizeBytes > 64 * 1024
+    ) {
+      return "pointer manifest sizeBytes is malformed";
+    }
+    if (typeof manifest.sha256 !== "string" || !SHA256_PATTERN.test(manifest.sha256)) {
+      return "pointer manifest sha256 is malformed";
+    }
+
+    var history = value.history;
+    if (!Array.isArray(history)) return "pointer history is malformed";
+    if (history.length > POINTER_HISTORY_MAX) return "pointer history exceeds its bound";
+    var previousSequence = value.releaseSequence;
+    var seenIds = new Set([value.catalogReleaseId]);
+    for (var i = 0; i < history.length; i++) {
+      var entry = history[i];
+      if (!isObj(entry)) return "pointer history entry is malformed";
+      if (!hasExactlyKeys(entry, POINTER_HISTORY_KEYS)) return "pointer history entry carries unexpected or missing fields";
+      if (!isVersionValue(entry.catalogReleaseId)) return "pointer history entry catalogReleaseId is malformed";
+      if (
+        typeof entry.releaseSequence !== "number" ||
+        !Number.isSafeInteger(entry.releaseSequence) ||
+        entry.releaseSequence < 1
+      ) {
+        return "pointer history entry releaseSequence is malformed";
+      }
+      if (entry.releaseTag !== "catalog-" + entry.catalogReleaseId) {
+        return "pointer history entry releaseTag does not match its catalogReleaseId";
+      }
+      if (entry.releaseSequence >= previousSequence) {
+        return "pointer history is not strictly descending below the latest release";
+      }
+      if (seenIds.has(entry.catalogReleaseId)) return "pointer history repeats a release";
+      seenIds.add(entry.catalogReleaseId);
+      previousSequence = entry.releaseSequence;
+    }
+    return null;
+  }
+
+  /** Parse and validate raw pointer bytes: size cap, fatal UTF-8,
+   *  strict JSON (duplicate keys rejected), exact schema. */
+  function parseCatalogPointer(bytes, nowMs) {
+    if (bytes.length === 0) return { ok: false, error: "pointer is empty" };
+    if (bytes.length > MAX_POINTER_BYTES) return { ok: false, error: "pointer exceeds its size cap" };
+    var text;
+    try {
+      text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    } catch (e) {
+      return { ok: false, error: "pointer is not valid UTF-8" };
+    }
+    var value;
+    try {
+      value = parseStrictJson(text);
+    } catch (e) {
+      return { ok: false, error: "pointer is not valid strict JSON" };
+    }
+    var error = validateCatalogPointer(value, nowMs);
+    if (error !== null) return { ok: false, error: error };
+    return { ok: true, pointer: value };
+  }
+
+  /** Asset locations are DERIVED from the release tag, never taken
+   *  from untrusted JSON: the deterministic release-download URL on
+   *  github.com. */
+  function catalogReleaseAssetUrl(releaseTag, fileName) {
+    return "https://github.com/parkerlovealex/NEXORA/releases/download/" + releaseTag + "/" + fileName;
+  }
+
+  /** The pointer's manifest pre-check: the downloaded manifest bytes
+   *  must be exactly the size and hash the pointer published. A cheap
+   *  early failure — the signature verification that follows remains
+   *  the only authenticity judgment. */
+  function pointerManifestPrecheck(pointer, manifestBytes, manifestSha256) {
+    if (manifestBytes.length !== pointer.manifest.sizeBytes) {
+      return "downloaded manifest size does not match the pointer";
+    }
+    if (manifestSha256 !== pointer.manifest.sha256) {
+      return "downloaded manifest hash does not match the pointer";
+    }
+    return null;
+  }
+
+  /* ------------------------- failure classification -----------------------
+   * Port of classifyDiscoveryHttp (catalogDiscovery.ts): a 403/429
+   * carrying a Retry-After header, or a rate-limit-remaining of 0,
+   * is a RATE LIMIT with a computable wait; anything else is a plain
+   * HTTP failure. The rate-limit outcome is a distinct user-facing
+   * state ("rate limited — retry after"), never folded into a
+   * generic error. */
+
+  function classifyDiscoveryHttp(status, headers, nowMs) {
+    var reason = "unexpected HTTP status " + status;
+    function headerValue(name) {
+      try {
+        var v = headers && typeof headers.get === "function" ? headers.get(name) : null;
+        return typeof v === "string" ? v : null;
+      } catch (e) {
+        return null;
+      }
+    }
+    if (status === 403 || status === 429) {
+      var retryAfter = headerValue("retry-after");
+      if (retryAfter !== null && /^\d+$/.test(retryAfter.trim())) {
+        return { kind: "rate-limited", reason: reason, retryAfterMs: Number(retryAfter.trim()) * 1000 };
+      }
+      var remaining = headerValue("x-ratelimit-remaining");
+      if (remaining !== null && remaining.trim() === "0") {
+        var reset = headerValue("x-ratelimit-reset");
+        var retryAfterMs = null;
+        if (reset !== null && /^\d+$/.test(reset.trim())) {
+          retryAfterMs = Math.max(0, Number(reset.trim()) * 1000 - nowMs);
+        }
+        return { kind: "rate-limited", reason: reason, retryAfterMs: retryAfterMs };
+      }
+    }
+    return { kind: "http", reason: reason, retryAfterMs: null };
+  }
+
+  /* ------------------------------ transport -------------------------------
+   * Browsers cannot expose intermediate redirect hops — with
+   * redirect: "manual" a cross-origin redirect returns an opaque
+   * response with no readable Location — so per-hop validation is
+   * impossible through the fetch API. The transport therefore
+   * validates what the platform DOES expose: every request URL is
+   * constructed by this module (derived from a validated tag, never
+   * taken from untrusted JSON), redirects are followed by the
+   * platform, and the FINAL response URL must parse, be https, and
+   * sit on the allowlisted host for that request class; anything
+   * else fails closed. Content integrity never rests on the
+   * transport: it is enforced independently by signature, SHA-256
+   * and size verification of every artifact. Injected fetchers
+   * (tests) bypass this and keep redirect-refusing semantics. */
+
+  var ASSET_HOSTS = new Set([
+    "github.com",
+    "objects.githubusercontent.com",
+    "release-assets.githubusercontent.com",
+  ]);
+  var POINTER_HOSTS = {
+    pages: new Set(["parkerlovealex.github.io"]),
+    raw: new Set(["raw.githubusercontent.com"]),
   };
-  var CATALOG_UNIFIED_ASSET = { name: "unified-catalog.json", maxBytes: 2 * 1024 * 1024 };
+  var API_HOSTS = new Set(["api.github.com"]);
+
+  function isValidCatalogAssetUrl(raw) {
+    if (typeof raw !== "string" || raw === "") return false;
+    var url;
+    try {
+      url = new URL(raw);
+    } catch (e) {
+      return false;
+    }
+    if (url.protocol !== "https:") return false;
+    if (url.username !== "" || url.password !== "") return false;
+    if (url.port !== "") return false;
+    return ASSET_HOSTS.has(url.hostname);
+  }
 
   /** Reads a response body incrementally, enforcing the byte cap on
    *  actual received bytes; the moment the cap is exceeded the stream
@@ -1078,50 +1542,6 @@
     return out;
   }
 
-  var TAG_PATTERN = /^catalog-(\d{4}\.\d{2}\.\d{2}\.\d+)$/;
-  var DIGEST_PATTERN = /^sha256:[0-9a-f]{64}$/;
-  var ASSET_HOSTS = new Set([
-    "github.com",
-    "objects.githubusercontent.com",
-    "release-assets.githubusercontent.com",
-  ]);
-
-  function isValidCatalogAssetUrl(raw) {
-    if (typeof raw !== "string" || raw === "") return false;
-    var schemeEnd = raw.indexOf("://");
-    if (schemeEnd === -1) return false;
-    var afterScheme = raw.slice(schemeEnd + 3);
-    var authorityEnd = afterScheme.search(/[/?#]/);
-    var authority = authorityEnd === -1 ? afterScheme : afterScheme.slice(0, authorityEnd);
-    if (authority.indexOf(":") !== -1) return false;
-    var url;
-    try {
-      url = new URL(raw);
-    } catch (e) {
-      return false;
-    }
-    if (url.protocol !== "https:") return false;
-    if (url.username !== "" || url.password !== "") return false;
-    if (url.port !== "") return false;
-    return ASSET_HOSTS.has(url.hostname);
-  }
-
-  var DISCOVERY_HOSTS = new Set(["api.github.com"]);
-
-  /** Default transport: fetch with redirect: "follow", letting the
-   *  platform follow redirects (GitHub's asset downloads answer 302
-   *  to a CDN host, so refusing redirects breaks the default path).
-   *  Browsers cannot expose intermediate redirect hops — with
-   *  redirect: "manual" they return an opaque redirect response with
-   *  no readable Location — so per-hop validation is impossible in
-   *  the deployed website. Instead the FINAL URL is validated after
-   *  the response arrives: response.url must parse, be https, and
-   *  its host must be in allowedHosts; anything else fails closed.
-   *  Content integrity does not rest on the transport: it is
-   *  enforced independently by signature, SHA-256 and size
-   *  verification of every artifact. The response is returned
-   *  untouched, so status handling and bounded body reads stay with
-   *  the callers. Injected fetchers never pass through here. */
   async function fetchDefaultTransport(url, init, allowedHosts) {
     var response = await fetch(url, Object.assign({}, init, { redirect: "follow" }));
     var finalUrl;
@@ -1137,143 +1557,39 @@
     return response;
   }
 
-  async function discoverCatalogRelease(fetcher) {
-    var none = function (reason) { return { status: "none", reason: reason }; };
+  /** One bounded metadata fetch: {status, headers, bytes}. Throws on
+   *  transport failure. deps may inject pointerFetcher/apiFetcher
+   *  with the same contract (url) -> Promise<{status, headers,
+   *  bytes}>; a stub response carrying a body stream instead of
+   *  bytes is read through readBoundedBody. */
+  async function fetchMetadata(url, maxBytes, allowedHosts, injected) {
     var init = {
       credentials: "omit",
       referrerPolicy: "no-referrer",
       headers: { Accept: "application/vnd.github+json" },
     };
     var response;
-    try {
-      if (fetcher) {
-        response = await fetcher(
-          CATALOG_RELEASES_ENDPOINT,
-          Object.assign({ redirect: "error" }, init)
-        );
-      } else {
-        response = await fetchDefaultTransport(CATALOG_RELEASES_ENDPOINT, init, DISCOVERY_HOSTS);
-      }
-    } catch (e) {
-      return none("discovery request failed");
+    if (injected) {
+      response = await injected(url);
+    } else {
+      response = await fetchDefaultTransport(url, init, allowedHosts);
     }
-    if (response.status !== 200) return none("unexpected HTTP status " + response.status);
-    if (typeof response.url === "string" && response.url !== "") {
-      var finalOrigin = null;
-      try {
-        finalOrigin = new URL(response.url).origin;
-      } catch (e) {
-        finalOrigin = null;
-      }
-      if (finalOrigin !== "https://api.github.com") {
-        return none("discovery response arrived from an unexpected origin");
-      }
+    // A real fetch Response carries a bytes() METHOD, not a bytes
+    // property: only a Uint8Array value counts as a pre-read body
+    // (the injected-fetcher shape); anything else is read from the
+    // body stream under the cap.
+    var bytes = response.bytes;
+    if (!(bytes instanceof Uint8Array)) {
+      bytes = await readBoundedBody(response, maxBytes);
+      if (bytes === null) throw new Error("metadata response is oversized");
     }
-    var bodyBytes;
-    try {
-      bodyBytes = await readBoundedBody(response, MAX_METADATA_BYTES);
-    } catch (e) {
-      return none("discovery response body could not be read");
-    }
-    if (bodyBytes === null) return none("discovery metadata is oversized");
-    var bodyText;
-    try {
-      bodyText = new TextDecoder("utf-8", { fatal: true }).decode(bodyBytes);
-    } catch (e) {
-      return none("discovery metadata is not valid UTF-8");
-    }
-    var release;
-    try {
-      release = parseStrictJson(bodyText);
-    } catch (e) {
-      return none("discovery metadata is not valid strict JSON");
-    }
-    if (!release || typeof release !== "object" || Array.isArray(release)) {
-      return none("discovery metadata is not an object");
-    }
-    if (release.draft !== false || release.prerelease !== false) {
-      return none("latest release is a draft or prerelease");
-    }
-    if (typeof release.tag_name !== "string") return none("release tag is missing");
-    var tagMatch = TAG_PATTERN.exec(release.tag_name);
-    if (tagMatch === null) return none("latest release is not a catalog release");
-    if (!Array.isArray(release.assets)) return none("release assets are missing");
-
-    var roles = Object.keys(CATALOG_ASSET_CAPS);
-    if (release.assets.length !== roles.length && release.assets.length !== roles.length + 1) {
-      return none("catalog release does not carry exactly the expected assets");
-    }
-    var byName = new Map();
-    for (var i = 0; i < release.assets.length; i++) {
-      var asset = release.assets[i];
-      if (!asset || typeof asset !== "object" || Array.isArray(asset)) {
-        return none("release asset entry is malformed");
-      }
-      if (typeof asset.name !== "string" || asset.name === "") {
-        return none("release asset entry is malformed");
-      }
-      if (byName.has(asset.name)) return none("catalog release carries a duplicate asset");
-      byName.set(asset.name, asset);
-    }
-
-    function readOffer(name, maxBytes) {
-      var a = byName.get(name);
-      if (a === undefined) return "catalog release is missing " + name;
-      if (
-        typeof a.size !== "number" || !Number.isSafeInteger(a.size) ||
-        a.size < 0 || a.size > maxBytes
-      ) {
-        return "asset " + name + " reports an invalid or oversized size";
-      }
-      if (!isValidCatalogAssetUrl(a.browser_download_url)) {
-        return "asset " + name + " reports an unacceptable download URL";
-      }
-      var digest = null;
-      if (a.digest !== undefined && a.digest !== null) {
-        if (typeof a.digest !== "string" || !DIGEST_PATTERN.test(a.digest)) {
-          return "asset " + name + " reports a malformed digest";
-        }
-        digest = a.digest;
-      }
-      return { name: name, sizeBytes: a.size, downloadUrl: a.browser_download_url, digest: digest };
-    }
-
-    var assets = {};
-    for (var r = 0; r < roles.length; r++) {
-      var spec = CATALOG_ASSET_CAPS[roles[r]];
-      var offer = readOffer(spec.name, spec.maxBytes);
-      if (typeof offer === "string") return none(offer);
-      assets[roles[r]] = offer;
-    }
-    var knownNames = new Set(roles.map(function (role) { return CATALOG_ASSET_CAPS[role].name; }));
-    knownNames.add(CATALOG_UNIFIED_ASSET.name);
-    for (var name of byName.keys()) {
-      if (!knownNames.has(name)) return none("catalog release carries unexpected assets");
-    }
-    var shape = "legacy";
-    if (byName.has(CATALOG_UNIFIED_ASSET.name)) {
-      var uOffer = readOffer(CATALOG_UNIFIED_ASSET.name, CATALOG_UNIFIED_ASSET.maxBytes);
-      if (typeof uOffer === "string") return none(uOffer);
-      assets.uaCatalog = uOffer;
-      shape = "unified";
-    }
-
-    return {
-      status: "offer",
-      releaseTag: release.tag_name,
-      catalogReleaseId: tagMatch[1],
-      shape: shape,
-      assets: assets,
-    };
+    return { status: response.status, headers: response.headers || { get: function () { return null; } }, bytes: bytes };
   }
 
-  /** Download one offered asset: the URL is re-validated at download
-   *  time (the offer is untrusted input) and the byte cap is enforced
-   *  on bytes actually received. The default transport follows
-   *  redirects and validates the final URL against the asset host
-   *  allowlist; an injected fetcher keeps the historical
-   *  redirect-refusing behavior. Throws on any failure; callers fail
-   *  closed. */
+  /** Download one release asset as bytes: the URL is validated
+   *  against the asset host allowlist at download time and the byte
+   *  cap is enforced on bytes actually received. Throws on any
+   *  failure; callers fail closed. */
   async function fetchAssetBytes(url, maxBytes, fetcher) {
     if (!isValidCatalogAssetUrl(url)) throw new Error("unacceptable download URL");
     var init = {
@@ -1293,22 +1609,287 @@
     return bytes;
   }
 
+  /** Download the grouped device index as a STREAM: the incremental
+   *  SHA-256 is fed chunk by chunk under the byte cap (the moment
+   *  the cap is exceeded the stream is cancelled), and the chunks
+   *  are retained as a Blob — never as one in-memory string — for
+   *  IndexedDB storage. Returns {sizeBytes, sha256, value} where
+   *  value is the Blob (production transport) or the bytes
+   *  (injected fetcher). The caller holds the result unstored until
+   *  the ENTIRE snapshot has passed verification. */
+  async function fetchGroupedIndex(url, maxBytes, fetcher) {
+    if (!isValidCatalogAssetUrl(url)) throw new Error("unacceptable download URL");
+    var init = {
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+      headers: { Accept: "application/octet-stream" },
+    };
+    if (fetcher) {
+      var bytes = await fetcher(url, maxBytes);
+      if (bytes.length > maxBytes) throw new Error("asset exceeds its size cap");
+      return { sizeBytes: bytes.length, sha256: sha256HexChunked(bytes), value: bytes };
+    }
+    var response = await fetchDefaultTransport(url, init, ASSET_HOSTS);
+    if (response.status !== 200) throw new Error("unexpected HTTP status " + response.status);
+    if (response.body === null || response.body === undefined) {
+      throw new Error("grouped index response has no body stream");
+    }
+    var reader = response.body.getReader();
+    var hasher = createSha256();
+    var parts = [];
+    var total = 0;
+    for (;;) {
+      var step = await reader.read();
+      if (step.done) break;
+      var value = step.value;
+      if (value !== undefined && value.byteLength > 0) {
+        total += value.byteLength;
+        if (total > maxBytes) {
+          try { await reader.cancel(); } catch (e) { /* rejected either way */ }
+          throw new Error("asset exceeds its size cap");
+        }
+        hasher.update(value);
+        parts.push(value);
+      }
+    }
+    var blob = typeof Blob !== "undefined" ? new Blob(parts) : null;
+    return { sizeBytes: total, sha256: hasher.digestHex(), value: blob !== null ? blob : parts };
+  }
+
+  /* ------------------------------ discovery -------------------------------
+   * Port of catalogUpdateDiscovery.ts. One check asks, in order:
+   * the pointer on GitHub Pages, the same pointer via the raw
+   * mirror (only when the primary produced no pointer document),
+   * and the GitHub REST API — ONE bounded attempt (only when both
+   * static sources produced no pointer document). The outcome is
+   * one of: up-to-date, a concrete catch-up chain of step offers,
+   * path-unavailable (the chain cannot be established — a distinct,
+   * honest state), or failed with a classified reason. Discovery
+   * downloads nothing but the pointer and metadata; the signed
+   * manifest remains the sole trust root. */
+
+  var CATALOG_PATH_UNAVAILABLE_MESSAGE =
+    "A verified update path from your current catalog is unavailable. Your existing catalog remains active.";
+
+  function stepOffer(releaseTag, catalogReleaseId, declaredSequence, manifestPrecheck) {
+    return {
+      releaseTag: releaseTag,
+      catalogReleaseId: catalogReleaseId,
+      manifestUrl: catalogReleaseAssetUrl(releaseTag, "catalog-manifest.json"),
+      signatureUrl: catalogReleaseAssetUrl(releaseTag, "catalog-manifest.sig"),
+      declaredSequence: declaredSequence,
+      manifestPrecheck: manifestPrecheck,
+    };
+  }
+
+  function nextRemovalSequence(s) { return (Math.floor(s / 100) + 1) * 100; }
+
+  /** Plan the chain from a validated pointer. From any sequence, the
+   *  next release is either the next integer (ordinary) or the next
+   *  multiple of 100 (removal-bearing). A window of history that
+   *  cannot connect the active sequence to the latest by those steps
+   *  has a gap — the chain is NOT plannable from the pointer alone
+   *  and the check fails closed to path-unavailable. A stale or
+   *  replayed pointer names nothing newer: it can never downgrade
+   *  the active catalog. */
+  function planChainFromPointer(pointer, active) {
+    if (active !== null && pointer.releaseSequence <= active.releaseSequence) {
+      return { kind: "up-to-date" };
+    }
+    var latestStep = stepOffer(
+      pointer.releaseTag,
+      pointer.catalogReleaseId,
+      pointer.releaseSequence,
+      { sizeBytes: pointer.manifest.sizeBytes, sha256: pointer.manifest.sha256 }
+    );
+    if (active === null) return { kind: "chain", steps: [latestStep] };
+    var ascending = pointer.history
+      .filter(function (h) { return h.releaseSequence > active.releaseSequence; })
+      .sort(function (a, b) { return a.releaseSequence - b.releaseSequence; });
+    var steps = ascending.map(function (h) {
+      return stepOffer(h.releaseTag, h.catalogReleaseId, h.releaseSequence, null);
+    });
+    steps.push(latestStep);
+    var current = active.releaseSequence;
+    for (var i = 0; i < steps.length; i++) {
+      var declared = steps[i].declaredSequence;
+      if (declared !== current + 1 && declared !== nextRemovalSequence(current)) {
+        return { kind: "gap" };
+      }
+      current = declared;
+    }
+    return { kind: "chain", steps: steps };
+  }
+
+  var TAG_PATTERN = /^catalog-(\d{4}\.\d{2}\.\d{2}\.\d+)$/;
+
+  /** Discovery outcomes that mean the check succeeded and there is
+   *  simply nothing to offer (preserved from the API-only era). */
+  var NO_UPDATE_REASONS = new Set([
+    "latest release is not a catalog release",
+    "latest release is a draft or prerelease",
+  ]);
+
+  function parseApiLatestRelease(bytes) {
+    var fail = function (reason) { return { ok: false, reason: reason }; };
+    var text;
+    try {
+      text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    } catch (e) {
+      return fail("discovery metadata is not valid UTF-8");
+    }
+    var release;
+    try {
+      release = parseStrictJson(text);
+    } catch (e) {
+      return fail("discovery metadata is not valid strict JSON");
+    }
+    if (!release || typeof release !== "object" || Array.isArray(release)) {
+      return fail("discovery metadata is not an object");
+    }
+    if (release.draft !== false || release.prerelease !== false) {
+      return fail("latest release is a draft or prerelease");
+    }
+    if (typeof release.tag_name !== "string") return fail("release tag is missing");
+    var tagMatch = TAG_PATTERN.exec(release.tag_name);
+    if (tagMatch === null) return fail("latest release is not a catalog release");
+    // Only the tag is taken from the API response: asset locations
+    // are derived from it, and the signed manifest — fetched next —
+    // is the sole authority on what the release contains.
+    return { ok: true, releaseTag: release.tag_name, catalogReleaseId: tagMatch[1] };
+  }
+
+  async function attemptPointer(source, deps, nowMs) {
+    var url = source === "pages" ? CATALOG_POINTER_PAGES_URL : CATALOG_POINTER_RAW_URL;
+    var reply;
+    try {
+      reply = await fetchMetadata(url, MAX_POINTER_BYTES * 4, POINTER_HOSTS[source], deps.pointerFetcher);
+    } catch (e) {
+      return {
+        kind: "unavailable",
+        failure: { kind: "transport", reason: "pointer request failed", retryAfterMs: null },
+      };
+    }
+    if (reply.status !== 200) {
+      // No pointer document arrived (the file is not published yet,
+      // the host is down): the source is unavailable, a
+      // transport-class outcome — the next source may be tried. A
+      // document that DOES arrive is judged below, and its failure
+      // is final.
+      return {
+        kind: "unavailable",
+        failure: classifyDiscoveryHttp(reply.status, reply.headers, nowMs),
+      };
+    }
+    var parsed = parseCatalogPointer(reply.bytes, nowMs);
+    if (!parsed.ok) return { kind: "invalid", error: parsed.error };
+    return { kind: "ok", pointer: parsed.pointer };
+  }
+
+  /** active: {releaseId, releaseSequence} or null. deps may inject
+   *  {pointerFetcher, apiFetcher, now}. */
+  async function discoverCatalogUpdate(active, deps) {
+    deps = deps || {};
+    var nowMs = deps.now ? deps.now() : Date.now();
+    var failures = [];
+
+    var sources = ["pages", "raw"];
+    for (var s = 0; s < sources.length; s++) {
+      var source = sources[s];
+      var attempt = await attemptPointer(source, deps, nowMs);
+      if (attempt.kind === "ok") {
+        var plan = planChainFromPointer(attempt.pointer, active);
+        if (plan.kind === "up-to-date") return { status: "up-to-date", source: source };
+        if (plan.kind === "chain") {
+          return {
+            status: "chain",
+            source: source,
+            steps: plan.steps,
+            latestReleaseId: attempt.pointer.catalogReleaseId,
+          };
+        }
+        // A gap in the pointer's own history window: no verified
+        // path can be established from the pointer alone — fail
+        // closed (the API attempt below exists for transport
+        // failure, not for routing around a validation outcome).
+        return { status: "path-unavailable", source: source, reason: CATALOG_PATH_UNAVAILABLE_MESSAGE };
+      }
+      if (attempt.kind === "invalid") {
+        // An invalid pointer fails closed: fallback exists for
+        // transport failure, never to route around a validation
+        // failure.
+        return {
+          status: "failed",
+          source: source,
+          failure: { kind: "validation", reason: attempt.error, retryAfterMs: null },
+        };
+      }
+      failures.push(attempt.failure);
+    }
+
+    // Both static sources produced no pointer document: ONE bounded
+    // API attempt.
+    var apiFailure = null;
+    try {
+      var reply = await fetchMetadata(CATALOG_API_LATEST_URL, MAX_METADATA_BYTES, API_HOSTS, deps.apiFetcher);
+      if (reply.status !== 200) {
+        apiFailure = classifyDiscoveryHttp(reply.status, reply.headers, nowMs);
+      } else {
+        var parsedApi = parseApiLatestRelease(reply.bytes);
+        if (parsedApi.ok) {
+          if (active !== null && parsedApi.catalogReleaseId === active.releaseId) {
+            return { status: "up-to-date", source: "api" };
+          }
+          var latestStep = stepOffer(parsedApi.releaseTag, parsedApi.catalogReleaseId, null, null);
+          // The API names only the latest release and no sequence is
+          // known for it: the single step is the chain and the
+          // sequence rule judges it at activation (a gap there fails
+          // closed to path-unavailable, never to a silent skip).
+          return {
+            status: "chain",
+            source: "api",
+            steps: [latestStep],
+            latestReleaseId: latestStep.catalogReleaseId,
+          };
+        }
+        if (NO_UPDATE_REASONS.has(parsedApi.reason)) {
+          return { status: "up-to-date", source: "api" };
+        }
+        apiFailure = { kind: "validation", reason: parsedApi.reason, retryAfterMs: null };
+      }
+    } catch (e) {
+      apiFailure = { kind: "transport", reason: "discovery request failed", retryAfterMs: null };
+    }
+    failures.push(apiFailure);
+    // Report the most actionable failure: a rate limit names its own
+    // remedy; otherwise the API attempt's classification stands.
+    var rateLimited = null;
+    for (var f = 0; f < failures.length; f++) {
+      if (failures[f] && failures[f].kind === "rate-limited") { rateLimited = failures[f]; break; }
+    }
+    return { status: "failed", source: "api", failure: rateLimited || apiFailure };
+  }
+
   /* ------------------------------- storage --------------------------------
-   * localStorage — the site's existing durable-storage pattern (see
-   * app.js: nexora_ua_batches, nexora_theme). Snapshots are stored as
-   * the exact artifact texts under per-release keys, so sequences can
-   * never mix artifacts; activation is a single pointer write made
-   * only after every artifact of the new sequence is durably stored,
-   * and the previously active sequence's files are kept whole for
-   * rollback. Any storage failure (quota, private mode) fails closed:
-   * the active pointer is never moved by a partial write.
+   * IndexedDB — durable browser storage that can hold the grouped
+   * index's ~69 MB; snapshots are NEVER stored in localStorage.
+   * Snapshots are stored as the exact artifact bytes under
+   * per-release keys, so sequences can never mix artifacts;
+   * activation is a single pointer-record write made only after
+   * every artifact of the new sequence is durably stored, and the
+   * previously active sequence's files are kept whole for rollback.
+   * Any storage failure fails closed: the active pointer is never
+   * moved by a partial write.
    *
    * The store surface is injectable so the pipeline runs against an
    * in-memory store in tests: {get(key), set(key, value),
-   * remove(key), keys()} over string values, throwing on failure. */
+   * remove(key), keys()} over Uint8Array values (the grouped index
+   * may be a Blob under the production store), every method async,
+   * throwing on failure. */
 
-  var STORE_PREFIX = "nexora-catalog-remote:v1:";
-  var POINTER_KEY = STORE_PREFIX + "pointer";
+  var STORE_PREFIX = "nexora-catalog-remote:v2:";
+  var POINTER_RECORD_KEY = STORE_PREFIX + "meta:pointer";
+  var BOOKKEEPING_KEY = STORE_PREFIX + "meta:bookkeeping";
   var FILE_NAMES = [
     "catalog-manifest.json",
     "catalog-manifest.sig",
@@ -1316,30 +1897,61 @@
     "devices.json",
     "ua_templates.json",
     "unified-catalog.json",
+    "devices.standard.json",
   ];
 
   function snapshotKey(releaseId, fileName) {
     return STORE_PREFIX + "snap:" + releaseId + ":" + fileName;
   }
 
-  function createLocalStorageStore(storage) {
-    var ls = storage || (typeof localStorage !== "undefined" ? localStorage : null);
-    if (!ls) return null;
-    try {
-      var probe = STORE_PREFIX + "probe";
-      ls.setItem(probe, "1");
-      ls.removeItem(probe);
-    } catch (e) {
-      return null;
+  function createIndexedDbStore() {
+    if (typeof indexedDB === "undefined") return null;
+    var dbPromise = null;
+    function openDb() {
+      if (dbPromise === null) {
+        dbPromise = new Promise(function (resolve, reject) {
+          var request = indexedDB.open("nexora-catalog-remote", 1);
+          request.onupgradeneeded = function () {
+            request.result.createObjectStore("kv");
+          };
+          request.onsuccess = function () { resolve(request.result); };
+          request.onerror = function () { reject(request.error); };
+          request.onblocked = function () { reject(new Error("indexedDB open blocked")); };
+        });
+      }
+      return dbPromise;
+    }
+    function run(mode, operation) {
+      return openDb().then(function (db) {
+        return new Promise(function (resolve, reject) {
+          var tx = db.transaction("kv", mode);
+          var store = tx.objectStore("kv");
+          var request = operation(store);
+          var result;
+          request.onsuccess = function () { result = request.result; };
+          request.onerror = function () { reject(request.error); };
+          tx.oncomplete = function () { resolve(result); };
+          tx.onerror = function () { reject(tx.error); };
+          tx.onabort = function () { reject(tx.error || new Error("indexedDB transaction aborted")); };
+        });
+      });
     }
     return {
-      get: function (key) { return ls.getItem(key); },
-      set: function (key, value) { ls.setItem(key, value); },
-      remove: function (key) { ls.removeItem(key); },
+      get: function (key) {
+        return run("readonly", function (store) { return store.get(key); }).then(function (v) {
+          return v === undefined ? null : v;
+        });
+      },
+      set: function (key, value) {
+        return run("readwrite", function (store) { return store.put(value, key); }).then(function () { return undefined; });
+      },
+      remove: function (key) {
+        return run("readwrite", function (store) { return store.delete(key); }).then(function () { return undefined; });
+      },
       keys: function () {
-        var out = [];
-        for (var i = 0; i < ls.length; i++) out.push(ls.key(i));
-        return out;
+        return run("readonly", function (store) { return store.getAllKeys(); }).then(function (ks) {
+          return ks.map(function (k) { return String(k); });
+        });
       },
     };
   }
@@ -1347,41 +1959,47 @@
   function createMemoryStore() {
     var map = new Map();
     return {
-      get: function (key) { return map.has(key) ? map.get(key) : null; },
-      set: function (key, value) { map.set(key, value); },
-      remove: function (key) { map.delete(key); },
-      keys: function () { return Array.from(map.keys()); },
+      get: function (key) { return Promise.resolve(map.has(key) ? map.get(key) : null); },
+      set: function (key, value) { map.set(key, value); return Promise.resolve(); },
+      remove: function (key) { map.delete(key); return Promise.resolve(); },
+      keys: function () { return Promise.resolve(Array.from(map.keys())); },
     };
   }
 
-  var RELEASE_ID_PATTERN = /^\d{4}\.\d{2}\.\d{2}\.\d+$/;
+  var productionStoreInstance = undefined;
+  function productionStore() {
+    if (productionStoreInstance === undefined) {
+      productionStoreInstance = createIndexedDbStore();
+    }
+    return productionStoreInstance;
+  }
 
-  function writeSnapshot(store, releaseId, filesByName) {
+  async function writeSnapshot(store, releaseId, filesByName) {
     var written = [];
     try {
       var names = Object.keys(filesByName);
       for (var i = 0; i < names.length; i++) {
         var key = snapshotKey(releaseId, names[i]);
-        store.set(key, filesByName[names[i]]);
+        await store.set(key, filesByName[names[i]]);
         written.push(key);
       }
     } catch (e) {
       for (var j = 0; j < written.length; j++) {
-        try { store.remove(written[j]); } catch (ignored) { /* best effort */ }
+        try { await store.remove(written[j]); } catch (ignored) { /* best effort */ }
       }
       throw e;
     }
   }
 
-  function discardSnapshot(store, releaseId) {
+  async function discardSnapshot(store, releaseId) {
     for (var i = 0; i < FILE_NAMES.length; i++) {
-      try { store.remove(snapshotKey(releaseId, FILE_NAMES[i])); } catch (e) { /* best effort */ }
+      try { await store.remove(snapshotKey(releaseId, FILE_NAMES[i])); } catch (e) { /* best effort */ }
     }
   }
 
-  function listSnapshotIds(store) {
+  async function listSnapshotIds(store) {
     var ids = new Set();
-    var keys = store.keys();
+    var keys = await store.keys();
     for (var i = 0; i < keys.length; i++) {
       var k = keys[i];
       if (k && k.indexOf(STORE_PREFIX + "snap:") === 0) {
@@ -1393,24 +2011,83 @@
     return Array.from(ids);
   }
 
-  /** Read one snapshot's files as bytes. The file set is decided by
-   *  the snapshot's own verified manifest (see loadStoredSnapshot):
+  /** Read one snapshot's text files as bytes. The file set is decided
+   *  by the snapshot's own verified manifest (see loadStoredSnapshot):
    *  callers pass the names the manifest requires. Returns a
    *  {fileName: Uint8Array} map, or null when any file is missing. */
-  function readSnapshotFiles(store, releaseId, fileNames) {
+  async function readSnapshotFiles(store, releaseId, fileNames) {
     var out = {};
     for (var i = 0; i < fileNames.length; i++) {
-      var text = store.get(snapshotKey(releaseId, fileNames[i]));
-      if (text === null || text === undefined) return null;
-      out[fileNames[i]] = new TextEncoder().encode(text);
+      var value = await store.get(snapshotKey(releaseId, fileNames[i]));
+      if (value === null || value === undefined) return null;
+      if (value instanceof Uint8Array) {
+        out[fileNames[i]] = value;
+      } else if (typeof Blob !== "undefined" && value instanceof Blob) {
+        out[fileNames[i]] = new Uint8Array(await value.arrayBuffer());
+      } else {
+        return null;
+      }
     }
     return out;
   }
 
-  function parsePointer(rawText) {
-    if (rawText === null || rawText === undefined) return null;
+  async function readGroupedIndexValue(store, releaseId) {
+    var value = await store.get(snapshotKey(releaseId, CATALOG_ARTIFACT_ROLES.groupedIndex.file));
+    return value === undefined ? null : value;
+  }
+
+  /** Stream-hash a stored grouped-index value (Blob, byte array, or
+   *  an array of byte parts) into its {sizeBytes, sha256}
+   *  descriptor, without ever materializing it as a string. */
+  async function hashGroupedIndexValue(value) {
+    var hasher = createSha256();
+    var total = 0;
+    function feed(chunk) {
+      if (chunk && chunk.byteLength > 0) {
+        hasher.update(chunk);
+        total += chunk.byteLength;
+      }
+    }
+    if (value instanceof Uint8Array) {
+      var step = 1024 * 1024;
+      for (var offset = 0; offset < value.length; offset += step) {
+        feed(value.subarray(offset, Math.min(offset + step, value.length)));
+      }
+      if (value.length === 0) hasher.update(new Uint8Array(0));
+    } else if (typeof Blob !== "undefined" && value instanceof Blob) {
+      if (typeof value.stream === "function") {
+        var reader = value.stream().getReader();
+        for (;;) {
+          var step2 = await reader.read();
+          if (step2.done) break;
+          feed(step2.value);
+        }
+      } else {
+        var buffer = new Uint8Array(await value.arrayBuffer());
+        for (var o2 = 0; o2 < buffer.length; o2 += 1024 * 1024) {
+          feed(buffer.subarray(o2, Math.min(o2 + 1024 * 1024, buffer.length)));
+        }
+        if (buffer.length === 0) hasher.update(new Uint8Array(0));
+      }
+    } else if (Array.isArray(value)) {
+      for (var i = 0; i < value.length; i++) feed(value[i]);
+    } else {
+      return null;
+    }
+    return { sizeBytes: total, sha256: hasher.digestHex() };
+  }
+
+  /* --------------------- activation pointer record ------------------------
+   * The stored activation pointer: which verified snapshot is
+   * active, and which verified snapshot rollback returns to. It is
+   * bookkeeping, not trust — every snapshot it names is re-verified
+   * end to end before it is reported or used. */
+
+  function parsePointerRecord(rawBytes) {
+    if (rawBytes === null || rawBytes === undefined) return null;
     try {
-      var p = parseStrictJson(rawText);
+      var text = new TextDecoder("utf-8", { fatal: true }).decode(rawBytes);
+      var p = parseStrictJson(text);
       if (!p || typeof p !== "object" || Array.isArray(p)) return null;
       if (typeof p.activeReleaseId !== "string" || !RELEASE_ID_PATTERN.test(p.activeReleaseId)) return null;
       if (typeof p.releaseSequence !== "number" || !Number.isSafeInteger(p.releaseSequence) || p.releaseSequence < 0) return null;
@@ -1426,60 +2103,101 @@
     }
   }
 
-  function readPointer(store) {
+  async function readPointerRecord(store) {
     var raw = null;
     try {
-      raw = store.get(POINTER_KEY);
+      raw = await store.get(POINTER_RECORD_KEY);
     } catch (e) {
       return null;
     }
-    return parsePointer(raw);
+    return parsePointerRecord(raw);
   }
 
-  function writePointer(store, pointer) {
-    store.set(POINTER_KEY, JSON.stringify(pointer));
+  async function writePointerRecord(store, pointer) {
+    await store.set(POINTER_RECORD_KEY, new TextEncoder().encode(JSON.stringify(pointer)));
+  }
+
+  /* ------------------------------ bookkeeping ------------------------------
+   * Native-style check bookkeeping, held in the same durable store:
+   * when the last check ran and what it concluded. The status
+   * surface reads it; nothing in the trust path depends on it. */
+
+  async function readBookkeeping(store) {
+    try {
+      var raw = await store.get(BOOKKEEPING_KEY);
+      if (raw === null || raw === undefined) return null;
+      var parsed = JSON.parse(new TextDecoder().decode(raw));
+      if (!parsed || typeof parsed !== "object") return null;
+      return {
+        lastCheckedAt: typeof parsed.lastCheckedAt === "string" ? parsed.lastCheckedAt : null,
+        lastOutcome: typeof parsed.lastOutcome === "string" ? parsed.lastOutcome : null,
+        lastSource: typeof parsed.lastSource === "string" ? parsed.lastSource : null,
+      };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function writeBookkeeping(store, record) {
+    try {
+      await store.set(BOOKKEEPING_KEY, new TextEncoder().encode(JSON.stringify(record)));
+    } catch (e) {
+      // Bookkeeping is observability, never a reason to fail a check.
+    }
   }
 
   /* --------------------- stored-snapshot resolution -----------------------
    * The resolver trusts nothing it reads: a pointed snapshot is
-   * re-verified end to end (signature, artifact hashes, whole-snapshot
-   * validation, identity and sequence agreement with the pointer)
-   * before it is reported, and any failure walks the recovery chain —
-   * current pointer, last-known-good previous, none (the bundled
-   * catalog, which the site itself keeps using, is the fallback). */
+   * re-verified end to end (signature, artifact hashes, grouped-index
+   * streamed digest, whole-snapshot validation, identity and
+   * sequence agreement with the pointer record) before it is
+   * reported, and any failure walks the recovery chain — current
+   * pointer, last-known-good previous, none (the bundled catalog,
+   * which the site itself keeps using, is the fallback). */
 
   async function loadStoredSnapshot(store, releaseId, expectedSequence, slots) {
     try {
-      var head = readSnapshotFiles(store, releaseId, [
-        CATALOG_ASSET_CAPS.manifest.name,
-        CATALOG_ASSET_CAPS.signature.name,
+      var head = await readSnapshotFiles(store, releaseId, [
+        "catalog-manifest.json",
+        "catalog-manifest.sig",
       ]);
       if (head === null) return null;
       var verified = await verifySignedCatalogManifest(
-        head[CATALOG_ASSET_CAPS.manifest.name],
-        head[CATALOG_ASSET_CAPS.signature.name],
+        head["catalog-manifest.json"],
+        head["catalog-manifest.sig"],
         slots
       );
       if (!verified.ok) return null;
       if (verified.manifest.catalogReleaseId !== releaseId) return null;
       if (verified.manifest.releaseSequence !== expectedSequence) return null;
-      var manifestUnified = verified.manifest.artifacts && verified.manifest.artifacts.uaCatalog !== undefined;
-      var names = [
-        CATALOG_ASSET_CAPS.manifest.name,
-        CATALOG_ASSET_CAPS.desktop.name,
-        CATALOG_ASSET_CAPS.devices.name,
-        CATALOG_ASSET_CAPS.uaTemplates.name,
-      ];
-      if (manifestUnified) names.push(CATALOG_UNIFIED_ASSET.name);
-      var files = readSnapshotFiles(store, releaseId, names);
+      var table = parseManifest(verified.manifest);
+      if (table === null) return null;
+      var textRoles = ["desktop", "devices", "uaTemplates", "uaCatalog"];
+      var names = ["catalog-manifest.json"];
+      for (var i = 0; i < textRoles.length; i++) {
+        if (table.artifacts[textRoles[i]] !== undefined) {
+          names.push(table.artifacts[textRoles[i]].file);
+        }
+      }
+      var files = await readSnapshotFiles(store, releaseId, names);
       if (files === null) return null;
-      var validated = await validateCatalogSnapshot({
-        manifest: files[CATALOG_ASSET_CAPS.manifest.name],
-        desktop: files[CATALOG_ASSET_CAPS.desktop.name],
-        devices: files[CATALOG_ASSET_CAPS.devices.name],
-        uaTemplates: files[CATALOG_ASSET_CAPS.uaTemplates.name],
-        ...(manifestUnified ? { uaCatalog: files[CATALOG_UNIFIED_ASSET.name] } : {}),
-      });
+      var snapshotFiles = {
+        manifest: files["catalog-manifest.json"],
+        desktop: files[CATALOG_ARTIFACT_ROLES.desktop.file],
+        devices: files[CATALOG_ARTIFACT_ROLES.devices.file],
+        uaTemplates: files[CATALOG_ARTIFACT_ROLES.uaTemplates.file],
+      };
+      if (table.artifacts.uaCatalog !== undefined) {
+        snapshotFiles.uaCatalog = files[CATALOG_ARTIFACT_ROLES.uaCatalog.file];
+      }
+      if (table.artifacts.groupedIndex !== undefined) {
+        var groupedValue = await readGroupedIndexValue(store, releaseId);
+        if (groupedValue === null) return null;
+        var descriptor = await hashGroupedIndexValue(groupedValue);
+        if (descriptor === null) return null;
+        snapshotFiles.groupedIndex = descriptor;
+      }
+      var validated = await validateCatalogSnapshot(snapshotFiles);
       if (!validated.ok) return null;
       if (validated.snapshot.releaseId !== releaseId) return null;
       if (validated.snapshot.releaseSequence !== expectedSequence) return null;
@@ -1493,7 +2211,7 @@
    *  Returns {snapshot, pointer, via:"current"|"previous"} or null
    *  when no stored snapshot verifies (bundled fallback governs). */
   async function resolveStoredCatalog(store, slots) {
-    var pointer = readPointer(store);
+    var pointer = await readPointerRecord(store);
     if (pointer === null) return null;
     var current = await loadStoredSnapshot(store, pointer.activeReleaseId, pointer.releaseSequence, slots);
     if (current !== null) return { snapshot: current, pointer: pointer, via: "current" };
@@ -1501,14 +2219,14 @@
       // The previous entry's sequence is not recorded in the pointer;
       // it is taken from its own verified manifest, so load it by id
       // with the sequence read from its manifest bytes first.
-      var head = readSnapshotFiles(store, pointer.previousReleaseId, [
-        CATALOG_ASSET_CAPS.manifest.name,
-        CATALOG_ASSET_CAPS.signature.name,
+      var head = await readSnapshotFiles(store, pointer.previousReleaseId, [
+        "catalog-manifest.json",
+        "catalog-manifest.sig",
       ]);
       if (head !== null) {
         var verified = await verifySignedCatalogManifest(
-          head[CATALOG_ASSET_CAPS.manifest.name],
-          head[CATALOG_ASSET_CAPS.signature.name],
+          head["catalog-manifest.json"],
+          head["catalog-manifest.sig"],
           slots
         );
         if (verified.ok && verified.manifest.catalogReleaseId === pointer.previousReleaseId) {
@@ -1522,15 +2240,148 @@
     return null;
   }
 
+  /* --------------------------- snapshot facade ----------------------------
+   * The website-side equivalent of the Windows CatalogRead facade:
+   * one resolved snapshot supplies the unified catalog, the legacy
+   * device inventory, the desktop catalog, the in-app templates and
+   * the grouped-index metadata as ONE consistent whole — artifacts
+   * are never mixed across sequences, because every value below was
+   * read from the single snapshot the resolver verified. The
+   * grouped index itself stays in durable storage; the facade
+   * exposes its verified metadata and an on-demand byte accessor.
+   *
+   * A page session resolves its facade ONCE and stays pinned to it:
+   * activation writes a new stored snapshot for the NEXT session
+   * and never mutates the facade this session already holds. */
+
+  var sessionSnapshot = null;
+
+  function buildStoredFacade(resolved, store) {
+    var snapshot = resolved.snapshot;
+    var parsedCache = null;
+    async function loadParsed() {
+      if (parsedCache !== null) return parsedCache;
+      var table = null;
+      var head = await readSnapshotFiles(store, snapshot.releaseId, ["catalog-manifest.json"]);
+      if (head !== null) {
+        try {
+          table = parseManifest(parseStrictJson(new TextDecoder("utf-8", { fatal: true }).decode(head["catalog-manifest.json"])));
+        } catch (e) {
+          table = null;
+        }
+      }
+      if (table === null) return null;
+      var names = [];
+      var roles = ["desktop", "devices", "uaTemplates", "uaCatalog"];
+      for (var i = 0; i < roles.length; i++) {
+        if (table.artifacts[roles[i]] !== undefined) names.push(table.artifacts[roles[i]].file);
+      }
+      var files = await readSnapshotFiles(store, snapshot.releaseId, names);
+      if (files === null) return null;
+      function parseRole(role) {
+        var entry = table.artifacts[role];
+        if (entry === undefined) return null;
+        try {
+          return JSON.parse(new TextDecoder().decode(files[entry.file]));
+        } catch (e) {
+          return null;
+        }
+      }
+      parsedCache = {
+        desktop: parseRole("desktop"),
+        devices: parseRole("devices"),
+        uaTemplates: parseRole("uaTemplates"),
+        unifiedCatalog: parseRole("uaCatalog"),
+      };
+      return parsedCache;
+    }
+    return {
+      source: "remote",
+      via: resolved.via,
+      releaseId: snapshot.releaseId,
+      releaseSequence: snapshot.releaseSequence,
+      signingStatus: snapshot.signingStatus,
+      legacyOnly: snapshot.artifacts.uaCatalog === undefined,
+      artifacts: snapshot.artifacts,
+      unifiedCatalog: function () {
+        return loadParsed().then(function (p) { return p === null ? null : p.unifiedCatalog; });
+      },
+      legacy: function () {
+        return loadParsed().then(function (p) {
+          return p === null ? null : { desktop: p.desktop, devices: p.devices, uaTemplates: p.uaTemplates };
+        });
+      },
+      groupedIndex: snapshot.artifacts.groupedIndex !== undefined ? snapshot.artifacts.groupedIndex : null,
+      groupedIndexBytes: function () {
+        if (snapshot.artifacts.groupedIndex === undefined) return Promise.resolve(null);
+        return readGroupedIndexValue(store, snapshot.releaseId);
+      },
+    };
+  }
+
+  function buildBundledFacade(baseline) {
+    return {
+      source: "bundled",
+      via: "bundled",
+      releaseId: baseline.releaseId,
+      releaseSequence: baseline.releaseSequence,
+      signingStatus: "unsigned",
+      legacyOnly: true,
+      artifacts: null,
+      unifiedCatalog: function () { return Promise.resolve(null); },
+      legacy: function () { return Promise.resolve(null); },
+      groupedIndex: null,
+      groupedIndexBytes: function () { return Promise.resolve(null); },
+    };
+  }
+
+  /** Resolve this session's snapshot facade and pin it: the first
+   *  resolution wins for the life of the page. A stored verified
+   *  snapshot supplies the facade; anything else resolves to the
+   *  bundled fallback facade (legacy-only, unsigned). */
+  async function resolveSessionSnapshot(deps) {
+    deps = deps || {};
+    if (sessionSnapshot !== null && !deps.fresh) return sessionSnapshot;
+    var facade = null;
+    var store = deps.store || productionStore();
+    if (store !== null && store !== undefined) {
+      var resolved = await resolveStoredCatalog(store, deps.slots);
+      if (resolved !== null) facade = buildStoredFacade(resolved, store);
+    }
+    if (facade === null) {
+      var baseline = deps.baseline || null;
+      if (baseline === null) {
+        try {
+          baseline = await fetchBundledBaseline(deps.bundledManifestUrl, deps.bundledFetcher);
+        } catch (e) {
+          baseline = { releaseId: "2026.11.28.3", releaseSequence: 3, source: "bundled" };
+        }
+      }
+      facade = buildBundledFacade(baseline);
+    }
+    if (sessionSnapshot === null || deps.fresh) sessionSnapshot = facade;
+    return sessionSnapshot;
+  }
+
+  function getSessionSnapshot() {
+    return sessionSnapshot;
+  }
+
   /* --------------------------- staging pipeline ---------------------------
-   * Port of catalogStaging.ts stageCatalogUpdate, adapted to the
-   * website store: download -> verify signature -> verify hashes,
-   * sizes and the whole snapshot -> store the snapshot -> preserve
-   * the previous pointer -> flip the pointer (one write) -> collect
-   * garbage. A removal-bearing release is never auto-activated (no
-   * confirmation surface exists here): it is reported and nothing is
-   * stored. Any failure before the pointer write leaves the active
-   * catalog exactly as it was. */
+   * Manifest-first staging of ONE catch-up step, ported from
+   * catalogStaging.ts: download the step's manifest and signature
+   * (locations derived from the step's tag) -> pointer pre-check
+   * where the pointer published one -> signature verification ->
+   * identity and sequence rules -> download exactly the artifacts
+   * the signed manifest's role registry lists -> whole-snapshot
+   * validation -> store the snapshot -> preserve the previous
+   * pointer -> flip the pointer (one write) -> collect garbage.
+   * The grouped index streams into memory as a Blob and is stored
+   * only after the ENTIRE snapshot has passed verification. A
+   * removal-bearing release is never activated by this consumer:
+   * it stops at confirmation-required with the authenticated
+   * removal lists, stored nowhere. Any failure before the pointer
+   * write leaves the active catalog exactly as it was. */
 
   function expectedCandidateSequence(releaseType, activeSequence) {
     if (releaseType === "removal-bearing") {
@@ -1539,56 +2390,48 @@
     return activeSequence + 1;
   }
 
-  /** deps: {store, slots?, fetcher?} — fetcher(url, maxBytes) returns
-   *  Promise<Uint8Array> and defaults to fetchAssetBytes over fetch. */
-  async function stageCatalogUpdate(offer, baseline, deps) {
+  /** deps: {store, slots?, fetcher?, groupedFetcher?} — fetcher(url,
+   *  maxBytes) returns Promise<Uint8Array> and defaults to
+   *  fetchAssetBytes over fetch; groupedFetcher(url, maxBytes)
+   *  returns the fetchGroupedIndex result shape. */
+  async function stageCatalogStep(step, baseline, deps) {
     var store = deps.store;
     var slots = deps.slots;
     var fetchBytes = deps.fetcher || function (url, maxBytes) { return fetchAssetBytes(url, maxBytes); };
-    var reject = function (reason) {
-      try { discardSnapshot(store, offer.catalogReleaseId); } catch (e) { /* best effort */ }
-      return { status: "rejected", reason: reason };
+    var fetchGrouped = deps.groupedFetcher || function (url, maxBytes) { return fetchGroupedIndex(url, maxBytes); };
+    var reject = function (reason, code) {
+      return { status: "rejected", reason: reason, code: code || "verification" };
     };
 
-    // Step 1 — re-validate every URL at download time; the offer is
-    // untrusted input and discovery's validation is never relied on.
-    var roles = Object.keys(CATALOG_ASSET_CAPS);
-    for (var i = 0; i < roles.length; i++) {
-      if (!isValidCatalogAssetUrl(offer.assets[roles[i]].downloadUrl)) {
-        return reject("asset " + offer.assets[roles[i]].name + " has an unacceptable download URL");
-      }
-    }
-    if (offer.assets.uaCatalog !== undefined && !isValidCatalogAssetUrl(offer.assets.uaCatalog.downloadUrl)) {
-      return reject("asset " + offer.assets.uaCatalog.name + " has an unacceptable download URL");
-    }
-
-    // Step 2 — manifest and signature first.
+    // Step 1 — manifest and signature first, from derived URLs.
     var manifestBytes, sigBytes;
     try {
-      manifestBytes = await fetchBytes(offer.assets.manifest.downloadUrl, CATALOG_ASSET_CAPS.manifest.maxBytes);
-      sigBytes = await fetchBytes(offer.assets.signature.downloadUrl, CATALOG_ASSET_CAPS.signature.maxBytes);
+      manifestBytes = await fetchBytes(step.manifestUrl, MANIFEST_DOWNLOAD_CAP);
+      sigBytes = await fetchBytes(step.signatureUrl, SIGNATURE_DOWNLOAD_CAP);
     } catch (e) {
-      return reject("manifest download failed");
+      return reject("manifest download failed", "transport");
     }
 
-    // Step 3 — signature verification.
+    // Step 2 — the pointer's pre-check for the latest step, then
+    // signature verification (the only authenticity judgment).
+    if (step.manifestPrecheck) {
+      var manifestSha = await sha256Hex(manifestBytes);
+      if (manifestSha === null) return reject("could not calculate the SHA-256 of the manifest");
+      var precheckError = pointerManifestPrecheck(
+        { manifest: step.manifestPrecheck }, manifestBytes, manifestSha
+      );
+      if (precheckError !== null) return reject(precheckError);
+    }
     var verified = await verifySignedCatalogManifest(manifestBytes, sigBytes, slots);
     if (!verified.ok) return reject("signature verification failed: " + verified.error);
     var manifest = verified.manifest;
 
-    // Three-way identity: discovery tag == signed manifest.
-    if (manifest.catalogReleaseId !== offer.catalogReleaseId) {
+    // Three-way identity: step offer == signed manifest.
+    if (manifest.catalogReleaseId !== step.catalogReleaseId) {
       return reject("signed manifest release id does not match the discovery tag");
     }
-
-    // Shape consistency: the signed manifest's artifact list must
-    // match the discovered release shape exactly.
-    var manifestUnified = manifest.artifacts && manifest.artifacts.uaCatalog !== undefined;
-    if (manifestUnified !== (offer.assets.uaCatalog !== undefined)) {
-      return reject("signed manifest artifact list does not match the discovered release shape");
-    }
-    if (manifestUnified && manifest.artifacts.uaCatalog.file !== CATALOG_UNIFIED_ASSET.name) {
-      return reject("signed manifest uaCatalog entry does not name the unified catalog asset");
+    if (step.declaredSequence !== null && manifest.releaseSequence !== step.declaredSequence) {
+      return reject("signed manifest sequence does not match the discovery declaration", "sequence");
     }
 
     // Exact sequence semantics, from the validated baseline.
@@ -1597,13 +2440,14 @@
       return reject(
         "release sequence " + manifest.releaseSequence + " does not follow " +
         baseline.releaseSequence + " for a " + verified.releaseType +
-        " release (expected " + expected + ")"
+        " release (expected " + expected + ")",
+        "sequence"
       );
     }
 
-    // Removal-bearing releases never activate silently; with no
-    // confirmation surface on the website they stop here, stored
-    // nowhere, and the active catalog is untouched.
+    // Removal-bearing releases never activate without their own
+    // authenticated removal-list confirmation, which this consumer
+    // does not take: stop here, stored nowhere, active untouched.
     if (verified.releaseType === "removal-bearing") {
       return {
         status: "confirmation-required",
@@ -1613,21 +2457,42 @@
       };
     }
 
-    // Step 4 — the data files, then whole-snapshot validation.
+    // Step 3 — the download list comes from the signed manifest's
+    // role registry, and from nothing else: unreferenced release
+    // assets are never downloaded.
+    var table = parseManifest(manifest);
+    if (table === null) return reject("signed manifest does not match the expected schema");
     var files = { manifest: manifestBytes };
+    var groupedResult = null;
     try {
-      var dataRoles = ["desktop", "devices", "uaTemplates"];
-      for (var d = 0; d < dataRoles.length; d++) {
-        var role = dataRoles[d];
-        files[role] = await fetchBytes(offer.assets[role].downloadUrl, CATALOG_ASSET_CAPS[role].maxBytes);
-      }
-      if (offer.assets.uaCatalog !== undefined) {
-        files.uaCatalog = await fetchBytes(offer.assets.uaCatalog.downloadUrl, CATALOG_UNIFIED_ASSET.maxBytes);
+      for (var i = 0; i < CATALOG_ROLE_ORDER.length; i++) {
+        var role = CATALOG_ROLE_ORDER[i];
+        var entry = table.artifacts[role];
+        if (entry === undefined) continue;
+        var url = catalogReleaseAssetUrl(step.releaseTag, entry.file);
+        if (role === "groupedIndex") {
+          groupedResult = await fetchGrouped(url, CATALOG_ARTIFACT_ROLES.groupedIndex.maxBytes);
+        } else {
+          files[role] = await fetchBytes(url, CATALOG_ARTIFACT_ROLES[role].maxBytes);
+        }
       }
     } catch (e) {
-      return reject("catalog data download failed");
+      return reject("catalog data download failed", "transport");
     }
-    var snapshot = await validateCatalogSnapshot(files);
+
+    // Step 4 — whole-snapshot validation. The grouped index enters
+    // by its streamed descriptor; nothing has been stored yet.
+    var snapshotFiles = {
+      manifest: files.manifest,
+      desktop: files.desktop,
+      devices: files.devices,
+      uaTemplates: files.uaTemplates,
+    };
+    if (files.uaCatalog !== undefined) snapshotFiles.uaCatalog = files.uaCatalog;
+    if (groupedResult !== null) {
+      snapshotFiles.groupedIndex = { sizeBytes: groupedResult.sizeBytes, sha256: groupedResult.sha256 };
+    }
+    var snapshot = await validateCatalogSnapshot(snapshotFiles);
     if (!snapshot.ok) return reject("snapshot validation failed: " + snapshot.error);
     if (
       snapshot.snapshot.releaseId !== manifest.catalogReleaseId ||
@@ -1641,46 +2506,89 @@
     // its snapshot fully re-verifies; otherwise an existing verified
     // previous survives untouched (assessed via resolveStoredCatalog,
     // which itself walks current -> previous).
-    var texts = {};
-    texts[CATALOG_ASSET_CAPS.manifest.name] = new TextDecoder().decode(manifestBytes);
-    texts[CATALOG_ASSET_CAPS.signature.name] = new TextDecoder().decode(sigBytes);
-    texts[CATALOG_ASSET_CAPS.desktop.name] = new TextDecoder().decode(files.desktop);
-    texts[CATALOG_ASSET_CAPS.devices.name] = new TextDecoder().decode(files.devices);
-    texts[CATALOG_ASSET_CAPS.uaTemplates.name] = new TextDecoder().decode(files.uaTemplates);
-    if (files.uaCatalog !== undefined) {
-      texts[CATALOG_UNIFIED_ASSET.name] = new TextDecoder().decode(files.uaCatalog);
+    var stored = {};
+    stored["catalog-manifest.json"] = manifestBytes;
+    stored["catalog-manifest.sig"] = sigBytes;
+    for (var j = 0; j < CATALOG_ROLE_ORDER.length; j++) {
+      var r2 = CATALOG_ROLE_ORDER[j];
+      if (r2 === "groupedIndex") {
+        if (groupedResult !== null) stored[CATALOG_ARTIFACT_ROLES.groupedIndex.file] = groupedResult.value;
+      } else if (files[r2] !== undefined) {
+        stored[CATALOG_ARTIFACT_ROLES[r2].file] = files[r2];
+      }
     }
     try {
-      writeSnapshot(store, offer.catalogReleaseId, texts);
+      await writeSnapshot(store, step.catalogReleaseId, stored);
     } catch (e) {
-      return reject("snapshot could not be stored");
+      return reject("snapshot could not be stored", "storage");
     }
     var resolved = await resolveStoredCatalog(store, slots);
     var previousReleaseId = resolved !== null ? resolved.snapshot.releaseId : null;
-    if (previousReleaseId === offer.catalogReleaseId) previousReleaseId = null;
+    if (previousReleaseId === step.catalogReleaseId) previousReleaseId = null;
     try {
-      writePointer(store, {
-        activeReleaseId: offer.catalogReleaseId,
+      await writePointerRecord(store, {
+        activeReleaseId: step.catalogReleaseId,
         releaseSequence: manifest.releaseSequence,
         previousReleaseId: previousReleaseId,
       });
     } catch (e) {
-      return reject("pointer commit failed");
+      return reject("pointer commit failed", "storage");
     }
 
     // Step 6 — garbage collection, only after the pointer is durably
     // committed: keep the active snapshot and the rollback target.
     try {
-      var keep = new Set([offer.catalogReleaseId, previousReleaseId].filter(Boolean));
-      var ids = listSnapshotIds(store);
+      var keep = new Set([step.catalogReleaseId, previousReleaseId].filter(Boolean));
+      var ids = await listSnapshotIds(store);
       for (var g = 0; g < ids.length; g++) {
-        if (!keep.has(ids[g])) discardSnapshot(store, ids[g]);
+        if (!keep.has(ids[g])) await discardSnapshot(store, ids[g]);
       }
     } catch (e) {
       // A failed sweep leaves extra snapshots stored, never bad state.
     }
 
-    return { status: "activated", releaseId: offer.catalogReleaseId, releaseSequence: manifest.releaseSequence };
+    return { status: "activated", releaseId: step.catalogReleaseId, releaseSequence: manifest.releaseSequence };
+  }
+
+  /** Port of runCatalogCatchUp: apply the planned steps in order
+   *  against a running baseline. A confirmation-required step stops
+   *  the run with the steps before it applied. A sequence rejection
+   *  of an UNDECLARED step means the path did not connect —
+   *  path-unavailable; every other rejection is a verification-class
+   *  failure of that step. */
+  async function runCatalogCatchUp(steps, baseline, deps) {
+    var running = baseline;
+    for (var i = 0; i < steps.length; i++) {
+      var step = steps[i];
+      var result = await stageCatalogStep(step, running, deps);
+      if (result.status === "activated") {
+        running = { releaseId: result.releaseId, releaseSequence: result.releaseSequence, source: "remote" };
+        continue;
+      }
+      if (result.status === "confirmation-required") {
+        return {
+          status: "confirmation-required",
+          stepIndex: i,
+          releaseId: result.releaseId,
+          releaseSequence: result.releaseSequence,
+          breakingChanges: result.breakingChanges,
+          appliedBaseline: running,
+        };
+      }
+      if (result.code === "sequence" && step.declaredSequence === null) {
+        return { status: "path-unavailable", appliedBaseline: running };
+      }
+      return { status: "failed", reason: result.reason, appliedBaseline: running };
+    }
+    if (steps.length === 0) {
+      return { status: "failed", reason: "no update steps were provided", appliedBaseline: baseline };
+    }
+    return {
+      status: "activated",
+      releaseId: running.releaseId,
+      releaseSequence: running.releaseSequence,
+      appliedSteps: steps.length,
+    };
   }
 
   /* ------------------------------ rollback --------------------------------
@@ -1690,20 +2598,24 @@
    * rollback undoes the first. */
 
   async function rollBackCatalog(deps) {
-    var store = deps.store;
+    deps = deps || {};
+    var store = deps.store || productionStore();
+    if (store === null || store === undefined) {
+      return { status: "unavailable", reason: "durable storage is unavailable" };
+    }
     var slots = deps.slots;
-    var pointer = readPointer(store);
+    var pointer = await readPointerRecord(store);
     if (pointer === null || pointer.previousReleaseId === null) {
       return { status: "unavailable", reason: "no previous catalog is recorded" };
     }
-    var head = readSnapshotFiles(store, pointer.previousReleaseId, [
-      CATALOG_ASSET_CAPS.manifest.name,
-      CATALOG_ASSET_CAPS.signature.name,
+    var head = await readSnapshotFiles(store, pointer.previousReleaseId, [
+      "catalog-manifest.json",
+      "catalog-manifest.sig",
     ]);
     if (head === null) return { status: "unavailable", reason: "the previous catalog is missing" };
     var verified = await verifySignedCatalogManifest(
-      head[CATALOG_ASSET_CAPS.manifest.name],
-      head[CATALOG_ASSET_CAPS.signature.name],
+      head["catalog-manifest.json"],
+      head["catalog-manifest.sig"],
       slots
     );
     if (!verified.ok || verified.manifest.catalogReleaseId !== pointer.previousReleaseId) {
@@ -1720,7 +2632,7 @@
       return { status: "unavailable", reason: "the active catalog is not in a state that can roll back" };
     }
     try {
-      writePointer(store, {
+      await writePointerRecord(store, {
         activeReleaseId: pointer.previousReleaseId,
         releaseSequence: previous.releaseSequence,
         previousReleaseId: pointer.activeReleaseId,
@@ -1728,6 +2640,11 @@
     } catch (e) {
       return { status: "unavailable", reason: "the rollback could not be committed" };
     }
+    await writeBookkeeping(store, {
+      lastCheckedAt: new Date().toISOString(),
+      lastOutcome: "rolled-back",
+      lastSource: "rollback",
+    });
     return {
       status: "rolled-back",
       releaseId: previous.releaseId,
@@ -1735,21 +2652,26 @@
     };
   }
 
-  /* ------------------------------- checkNow -------------------------------
-   * One update cycle: resolve the stored baseline (verified stored
-   * snapshot, else the bundled manifest), discover, and stage when
-   * the offered release is not the active one. deps may inject
-   * {store, slots, fetcher, discoveryFetcher, baseline} for tests;
-   * production uses localStorage, fetch, and the bundled manifest
-   * fetched same-origin from ./catalog-manifest.json. */
+  /* --------------------------- check + activation -------------------------
+   * checkForUpdates performs DISCOVERY ONLY: it downloads the
+   * pointer (and, on transport failure of both static sources, one
+   * bounded API metadata response) and reports. It never downloads
+   * a release artifact and never activates anything. Activation is
+   * the separate, explicit activateUpdate action. */
 
   var lastStatus = { status: "idle" };
+  var pendingChain = null;
 
-  async function fetchBundledBaseline(bundledManifestUrl) {
-    var response = await fetch(bundledManifestUrl || "./catalog-manifest.json", { cache: "no-store" });
-    if (!response.ok) throw new Error("bundled manifest unavailable");
-    var bytes = await readBoundedBody(response, MAX_METADATA_BYTES);
-    if (bytes === null) throw new Error("bundled manifest oversized");
+  async function fetchBundledBaseline(bundledManifestUrl, injectedFetcher) {
+    var bytes;
+    if (injectedFetcher) {
+      bytes = await injectedFetcher(bundledManifestUrl || "./catalog-manifest.json");
+    } else {
+      var response = await fetch(bundledManifestUrl || "./catalog-manifest.json", { cache: "no-store" });
+      if (!response.ok) throw new Error("bundled manifest unavailable");
+      bytes = await readBoundedBody(response, MAX_METADATA_BYTES);
+      if (bytes === null) throw new Error("bundled manifest oversized");
+    }
     var parsed = parseStrictJson(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
     if (!parsed || typeof parsed.catalogReleaseId !== "string" || !Number.isSafeInteger(parsed.releaseSequence)) {
       throw new Error("bundled manifest malformed");
@@ -1757,47 +2679,147 @@
     return { releaseId: parsed.catalogReleaseId, releaseSequence: parsed.releaseSequence, source: "bundled" };
   }
 
-  async function checkNow(deps) {
-    deps = deps || {};
-    var store = deps.store || createLocalStorageStore();
-    if (store === null) {
-      lastStatus = { status: "unavailable", reason: "local storage is unavailable" };
-      return lastStatus;
-    }
-    try {
+  async function resolveBaseline(deps) {
+    var store = deps.store || productionStore();
+    if (store !== null && store !== undefined) {
       var resolved = await resolveStoredCatalog(store, deps.slots);
-      var baseline;
       if (resolved !== null) {
-        baseline = {
+        return {
           releaseId: resolved.snapshot.releaseId,
           releaseSequence: resolved.snapshot.releaseSequence,
           source: "remote",
         };
-      } else if (deps.baseline) {
-        baseline = deps.baseline;
+      }
+    }
+    if (deps.baseline) return deps.baseline;
+    return fetchBundledBaseline(deps.bundledManifestUrl, deps.bundledFetcher);
+  }
+
+  async function checkForUpdates(deps) {
+    deps = deps || {};
+    pendingChain = null;
+    var store = deps.store || productionStore();
+    try {
+      var baseline = await resolveBaseline(deps);
+      var active = { releaseId: baseline.releaseId, releaseSequence: baseline.releaseSequence };
+      var outcome = await discoverCatalogUpdate(active, deps);
+      if (outcome.status === "up-to-date") {
+        lastStatus = {
+          status: "current",
+          source: outcome.source,
+          releaseId: baseline.releaseId,
+          releaseSequence: baseline.releaseSequence,
+          baseline: baseline,
+        };
+      } else if (outcome.status === "chain") {
+        pendingChain = { steps: outcome.steps, baseline: baseline };
+        lastStatus = {
+          status: "update-available",
+          source: outcome.source,
+          latestReleaseId: outcome.latestReleaseId,
+          latestSequence: outcome.steps[outcome.steps.length - 1].declaredSequence,
+          steps: outcome.steps.length,
+          baseline: baseline,
+        };
+      } else if (outcome.status === "path-unavailable") {
+        lastStatus = {
+          status: "path-unavailable",
+          source: outcome.source,
+          reason: outcome.reason,
+          baseline: baseline,
+        };
       } else {
-        baseline = await fetchBundledBaseline(deps.bundledManifestUrl);
+        // failed, classified
+        if (outcome.failure && outcome.failure.kind === "rate-limited") {
+          lastStatus = {
+            status: "rate-limited",
+            source: outcome.source,
+            reason: outcome.failure.reason,
+            retryAfterMs: outcome.failure.retryAfterMs,
+            baseline: baseline,
+          };
+        } else {
+          lastStatus = {
+            status: "failed",
+            source: outcome.source,
+            reason: outcome.failure ? outcome.failure.reason : "discovery failed",
+            failureKind: outcome.failure ? outcome.failure.kind : "unknown",
+            baseline: baseline,
+          };
+        }
       }
-      var offer = await discoverCatalogRelease(deps.discoveryFetcher);
-      if (offer.status === "none") {
-        lastStatus = { status: "none", reason: offer.reason, baseline: baseline };
-        return lastStatus;
-      }
-      if (offer.catalogReleaseId === baseline.releaseId) {
-        lastStatus = { status: "current", releaseId: baseline.releaseId, releaseSequence: baseline.releaseSequence, baseline: baseline };
-        return lastStatus;
-      }
-      lastStatus = await stageCatalogUpdate(offer, baseline, {
-        store: store,
-        slots: deps.slots,
-        fetcher: deps.fetcher,
-      });
-      lastStatus.baseline = baseline;
-      return lastStatus;
     } catch (e) {
       lastStatus = { status: "error", reason: String(e && e.message ? e.message : e) };
+    }
+    if (store !== null && store !== undefined) {
+      await writeBookkeeping(store, {
+        lastCheckedAt: new Date().toISOString(),
+        lastOutcome: lastStatus.status,
+        lastSource: lastStatus.source || "check",
+      });
+    }
+    return lastStatus;
+  }
+
+  /** The explicit user action: download and activate the update a
+   *  prior check found (re-checking first when no check is on
+   *  record). Runs the verified catch-up chain step by step; the
+   *  session's pinned snapshot is NOT changed — the newly activated
+   *  snapshot applies to subsequent sessions. */
+  async function activateUpdate(deps) {
+    deps = deps || {};
+    var store = deps.store || productionStore();
+    if (store === null || store === undefined) {
+      lastStatus = { status: "failed", reason: "durable storage is unavailable" };
       return lastStatus;
     }
+    if (pendingChain === null) {
+      var check = await checkForUpdates(deps);
+      if (check.status !== "update-available") return check;
+    }
+    var chain = pendingChain;
+    pendingChain = null;
+    var result = await runCatalogCatchUp(chain.steps, chain.baseline, {
+      store: store,
+      slots: deps.slots,
+      fetcher: deps.fetcher,
+      groupedFetcher: deps.groupedFetcher,
+    });
+    if (result.status === "activated") {
+      lastStatus = {
+        status: "activated",
+        releaseId: result.releaseId,
+        releaseSequence: result.releaseSequence,
+        appliedSteps: result.appliedSteps,
+        baseline: chain.baseline,
+      };
+    } else if (result.status === "confirmation-required") {
+      lastStatus = {
+        status: "confirmation-required",
+        releaseId: result.releaseId,
+        releaseSequence: result.releaseSequence,
+        breakingChanges: result.breakingChanges,
+        appliedBaseline: result.appliedBaseline,
+      };
+    } else if (result.status === "path-unavailable") {
+      lastStatus = {
+        status: "path-unavailable",
+        reason: CATALOG_PATH_UNAVAILABLE_MESSAGE,
+        appliedBaseline: result.appliedBaseline,
+      };
+    } else {
+      lastStatus = {
+        status: "failed",
+        reason: result.reason,
+        appliedBaseline: result.appliedBaseline,
+      };
+    }
+    await writeBookkeeping(store, {
+      lastCheckedAt: new Date().toISOString(),
+      lastOutcome: lastStatus.status,
+      lastSource: "activation",
+    });
+    return lastStatus;
   }
 
   function getStatus() {
@@ -1807,28 +2829,47 @@
   /* ------------------------------- exports -------------------------------- */
 
   var api = {
-    CATALOG_RELEASES_ENDPOINT: CATALOG_RELEASES_ENDPOINT,
-    CATALOG_ASSET_CAPS: CATALOG_ASSET_CAPS,
-    CATALOG_UNIFIED_ASSET: CATALOG_UNIFIED_ASSET,
+    CATALOG_POINTER_PAGES_URL: CATALOG_POINTER_PAGES_URL,
+    CATALOG_POINTER_RAW_URL: CATALOG_POINTER_RAW_URL,
+    CATALOG_API_LATEST_URL: CATALOG_API_LATEST_URL,
+    CATALOG_PATH_UNAVAILABLE_MESSAGE: CATALOG_PATH_UNAVAILABLE_MESSAGE,
+    CATALOG_ARTIFACT_ROLES: CATALOG_ARTIFACT_ROLES,
     CATALOG_PUBLIC_KEY_SLOTS: CATALOG_PUBLIC_KEY_SLOTS,
     SUPPORTED_UA_CATALOG_SCHEMA_VERSION: SUPPORTED_UA_CATALOG_SCHEMA_VERSION,
     parseStrictJson: parseStrictJson,
     canonicalizeJson: canonicalizeJson,
+    createSha256: createSha256,
+    sha256Hex: sha256Hex,
+    sha256HexChunked: sha256HexChunked,
     verifyEd25519Signature: verifyEd25519Signature,
     verifyEd25519Pure: verifyEd25519Pure,
     verifySignedCatalogManifest: verifySignedCatalogManifest,
     validateManifestSchema: validateManifestSchema,
+    parseManifest: parseManifest,
     validateCatalogSnapshot: validateCatalogSnapshot,
-    discoverCatalogRelease: discoverCatalogRelease,
+    validateCatalogPointer: validateCatalogPointer,
+    parseCatalogPointer: parseCatalogPointer,
+    catalogReleaseAssetUrl: catalogReleaseAssetUrl,
+    pointerManifestPrecheck: pointerManifestPrecheck,
+    classifyDiscoveryHttp: classifyDiscoveryHttp,
+    planChainFromPointer: planChainFromPointer,
+    discoverCatalogUpdate: discoverCatalogUpdate,
     isValidCatalogAssetUrl: isValidCatalogAssetUrl,
     fetchAssetBytes: fetchAssetBytes,
+    fetchGroupedIndex: fetchGroupedIndex,
     expectedCandidateSequence: expectedCandidateSequence,
-    createLocalStorageStore: createLocalStorageStore,
+    createIndexedDbStore: createIndexedDbStore,
     createMemoryStore: createMemoryStore,
     resolveStoredCatalog: resolveStoredCatalog,
-    stageCatalogUpdate: stageCatalogUpdate,
+    loadStoredSnapshot: loadStoredSnapshot,
+    resolveSessionSnapshot: resolveSessionSnapshot,
+    getSessionSnapshot: getSessionSnapshot,
+    stageCatalogStep: stageCatalogStep,
+    runCatalogCatchUp: runCatalogCatchUp,
     rollBackCatalog: rollBackCatalog,
-    checkNow: checkNow,
+    checkForUpdates: checkForUpdates,
+    activateUpdate: activateUpdate,
+    readBookkeeping: readBookkeeping,
     getStatus: getStatus,
   };
 
@@ -1838,15 +2879,142 @@
   root.NexoraCatalogRemote = api;
 
   /* ------------------------------ browser boot ----------------------------
-   * Deferred and inert on failure: the check runs after page load,
-   * never blocks rendering, never writes to the DOM, and any failure
-   * simply leaves the bundled catalog as the site's only catalog —
-   * which is exactly the state the site is in without this script. */
+   * Deferred and inert on failure: on page load the session
+   * snapshot is resolved and pinned, the pointer is checked
+   * (discovery only — nothing downloads, nothing activates), and
+   * the outcome is surfaced in the existing topbar catalog status
+   * block: the active release, its sequence and the last-checked
+   * time, plus the explicit actions the state allows (recheck,
+   * download-and-activate, rollback). Any failure simply leaves the
+   * bundled catalog as the site's only catalog — exactly the state
+   * the site is in without this script. This script never writes to
+   * the generator's own status elements and never feeds the
+   * generator. */
 
   if (typeof window !== "undefined" && typeof document !== "undefined") {
+    var uiBusy = false;
+
+    var formatTime = function (iso) {
+      if (!iso) return "not checked yet";
+      var d = new Date(iso);
+      if (!isFinite(d.getTime())) return "not checked yet";
+      return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    };
+
+    var renderCatalogStatus = async function () {
+      var host = document.querySelector(".catalog-status.topbar-status > span:last-child");
+      if (!host) return;
+      var line = document.getElementById("uaRemoteCatalogStatus");
+      if (line === null) {
+        line = document.createElement("small");
+        line.id = "uaRemoteCatalogStatus";
+        host.appendChild(line);
+      }
+      var outcome = document.getElementById("uaRemoteCatalogOutcome");
+      if (outcome === null) {
+        outcome = document.createElement("small");
+        outcome.id = "uaRemoteCatalogOutcome";
+        host.appendChild(outcome);
+      }
+      var actions = document.getElementById("uaRemoteCatalogActions");
+      if (actions === null) {
+        actions = document.createElement("span");
+        actions.id = "uaRemoteCatalogActions";
+        actions.className = "ua-remote-actions";
+        host.appendChild(actions);
+      }
+      var snapshot = sessionSnapshot;
+      var bookkeeping = null;
+      var pointer = null;
+      var store = productionStore();
+      if (store !== null) {
+        bookkeeping = await readBookkeeping(store);
+        pointer = await readPointerRecord(store);
+      }
+      if (snapshot !== null) {
+        var origin = snapshot.source === "bundled"
+          ? "Bundled catalog (unsigned)"
+          : "Verified catalog";
+        line.textContent =
+          origin + " " + snapshot.releaseId + " · seq " + snapshot.releaseSequence +
+          " · checked " + formatTime(bookkeeping ? bookkeeping.lastCheckedAt : null);
+      } else {
+        line.textContent = "Catalog status unavailable";
+      }
+      var s = lastStatus;
+      var text = "";
+      if (s.status === "current") text = "Up to date";
+      else if (s.status === "update-available") text = "Update available: " + s.latestReleaseId;
+      else if (s.status === "rate-limited") {
+        text = "Rate limited — retry after " +
+          (s.retryAfterMs !== null && s.retryAfterMs !== undefined
+            ? Math.ceil(s.retryAfterMs / 1000) + "s"
+            : "a short wait");
+      } else if (s.status === "path-unavailable") text = "Update path unavailable — current catalog kept";
+      else if (s.status === "confirmation-required") text = "Release " + s.releaseId + " needs removal confirmation — not applied";
+      else if (s.status === "activated") text = "Catalog " + s.releaseId + " activated — applies on next load";
+      else if (s.status === "rolled-back") text = "Rolled back to " + s.releaseId + " — applies on next load";
+      else if (s.status === "failed" || s.status === "error") text = "Catalog check failed — current catalog kept";
+      else if (s.status === "checking") text = "Checking for catalog updates…";
+      else if (s.status === "activating") text = "Downloading and verifying catalog…";
+      outcome.textContent = text;
+
+      actions.textContent = "";
+      function addButton(label, handler) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        button.disabled = uiBusy;
+        button.addEventListener("click", function () {
+          uiBusy = true;
+          renderCatalogStatus();
+          Promise.resolve()
+            .then(handler)
+            .catch(function () { /* status already recorded */ })
+            .then(function () {
+              uiBusy = false;
+              renderCatalogStatus();
+            });
+        });
+        actions.appendChild(button);
+      }
+      addButton("Check for updates", async function () {
+        lastStatus = { status: "checking" };
+        await checkForUpdates({});
+      });
+      if (s.status === "update-available") {
+        addButton("Download and activate", async function () {
+          lastStatus = { status: "activating" };
+          renderCatalogStatus();
+          await activateUpdate({});
+        });
+      }
+      if (pointer !== null && pointer.previousReleaseId !== null) {
+        addButton("Roll back", async function () {
+          var result = await rollBackCatalog({});
+          lastStatus = result.status === "rolled-back"
+            ? { status: "rolled-back", releaseId: result.releaseId, releaseSequence: result.releaseSequence }
+            : { status: "failed", reason: result.reason };
+        });
+      }
+    };
+
     var boot = function () {
       setTimeout(function () {
-        checkNow({}).catch(function () { /* status already recorded */ });
+        (async function () {
+          try {
+            await resolveSessionSnapshot({});
+          } catch (e) { /* bundled fallback facade governs */ }
+          try {
+            await renderCatalogStatus();
+          } catch (e) { /* status surface is best-effort */ }
+          try {
+            await checkForUpdates({});
+          } catch (e) { /* status already recorded */ }
+          try {
+            await renderCatalogStatus();
+          } catch (e) { /* status surface is best-effort */ }
+        })();
       }, 0);
     };
     if (document.readyState === "complete") boot();
