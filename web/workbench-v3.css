@@ -2983,3 +2983,61 @@ body.theme-light #uaGenerator .ua-platform-card.ios-card .platform-symbol.ios-sy
     display: block !important;
   }
 }
+
+
+/* Results toolbar symmetry on phones: three equal controls on one shared row. */
+@media (max-width: 640px) {
+  #uaResultsColumn .results-batch-actions {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  #uaResultsColumn .results-batch-actions > .copy-all-button,
+  #uaResultsColumn .results-batch-actions > .results-export-control,
+  #uaResultsColumn .results-batch-actions > #downloadDataset {
+    grid-row: 1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    align-self: stretch !important;
+  }
+  #uaResultsColumn .results-batch-actions > .copy-all-button { grid-column: 1 !important; }
+  #uaResultsColumn .results-batch-actions > .results-export-control {
+    grid-column: 2 !important;
+    display: block !important;
+    position: relative !important;
+    padding: 0 !important;
+  }
+  #uaResultsColumn .results-batch-actions > .results-export-control > span {
+    display: none !important;
+  }
+  #uaResultsColumn .results-batch-actions > .results-export-control > select.form-control {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+    margin: 0 !important;
+    padding: 0 7px !important;
+    box-sizing: border-box !important;
+    line-height: 38px !important;
+  }
+  #uaResultsColumn .results-batch-actions > #downloadDataset {
+    grid-column: 3 !important;
+    padding: 0 7px !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+}
