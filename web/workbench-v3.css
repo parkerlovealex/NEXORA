@@ -2923,3 +2923,11 @@ body.theme-light #uaGenerator .brand-logo img:is(
 ) {
   filter: drop-shadow(0 0 1.1px color-mix(in srgb, var(--nexora-color-text) 80%, transparent)) !important;
 }
+
+
+/* Phone micro-correction: the Apple platform glyph is white, so give only
+   its quantity-card symbol a dark tile in light theme. */
+body.theme-light #uaGenerator .ua-platform-card.ios-card .platform-symbol.ios-symbol {
+  background: #252525 !important;
+  border-color: #252525 !important;
+}
