@@ -2799,3 +2799,127 @@ body.theme-light #uaBatchWarnings .ua-warning-tier { color: #6B4E00 !important; 
 /* Platform information keycap contrast: use the workbench theme aliases. */
 body:not(.theme-light) .sidebar-help kbd { color: var(--nx-soft) !important; }
 body.theme-light .sidebar-help kbd { color: var(--nx-muted) !important; }
+
+
+/* Phone round — platform quantity cards always use one full-width column.
+   Keep the head and stepper in independent columns so long platform names
+   retain a usable single-line width at 390px and across every scope. */
+@media (max-width: 640px) {
+  #uaGenerator .ua-platform-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+  }
+  #uaGenerator .ua-platform-grid > .ua-platform-card:not(.hidden) {
+    width: 100% !important;
+    min-width: 0 !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    grid-template-areas: "head stepper" "range range" "note note" !important;
+    column-gap: 12px !important;
+    row-gap: 9px !important;
+    box-sizing: border-box !important;
+  }
+  #uaGenerator .ua-platform-grid > .ua-platform-card:not(.hidden) .platform-card-head {
+    display: flex !important;
+    grid-area: head !important;
+    align-items: center !important;
+    gap: 8px !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  #uaGenerator .ua-platform-grid > .ua-platform-card:not(.hidden) .platform-card-head .platform-symbol {
+    flex: 0 0 29px !important;
+    width: 29px !important;
+    height: 29px !important;
+  }
+  #uaGenerator .ua-platform-grid > .ua-platform-card:not(.hidden) .platform-card-head .platform-name {
+    display: block !important;
+    flex: 1 1 auto !important;
+    min-width: 100px !important;
+    width: auto !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+    letter-spacing: .02em !important;
+  }
+  #uaGenerator .ua-platform-grid > .ua-platform-card:not(.hidden) .qty-control {
+    grid-area: stepper !important;
+    display: flex !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    justify-self: end !important;
+    gap: 4px !important;
+    min-width: max-content !important;
+    width: auto !important;
+    margin: 0 !important;
+  }
+  #uaGenerator .ua-platform-grid > .ua-platform-card:not(.hidden) .qty-control button,
+  #uaGenerator .ua-platform-grid > .ua-platform-card:not(.hidden) .qty-control input {
+    flex: 0 0 auto !important;
+  }
+  #uaGenerator .ua-platform-grid > .ua-platform-card:not(.hidden) .qty-range {
+    grid-area: range !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  #uaGenerator .ua-platform-grid > .ua-platform-card:not(.hidden) > small {
+    grid-area: note !important;
+    min-width: 0 !important;
+  }
+}
+
+/* Social app brand marks: preserve each SVG's native brand fill on a neutral
+   theme surface. The :has(img) guard leaves the five letter-only fallbacks
+   on their existing brand tiles. */
+#uaGenerator .drawer-app .app-logo:has(> img),
+#uaGenerator .drawer-details-head .app-logo:has(> img) {
+  background: var(--nexora-color-surface) !important;
+  border: 1px solid var(--nexora-color-border) !important;
+  color: var(--nexora-color-text) !important;
+}
+#uaGenerator .drawer-app .app-logo:has(> img) img,
+#uaGenerator .drawer-details-head .app-logo:has(> img) img {
+  display: block !important;
+  width: 26px !important;
+  height: 26px !important;
+  max-width: 26px !important;
+  max-height: 26px !important;
+  object-fit: contain !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+#uaGenerator .ua-result-item .result-brand-logo:has(> img),
+#uaGenerator .ua-result-item .result-sub-logo:has(> img) {
+  background: var(--nexora-color-surface) !important;
+  border: 1px solid var(--nexora-color-border) !important;
+  color: var(--nexora-color-text) !important;
+}
+#uaGenerator .ua-result-item .result-brand-logo:has(> img) img {
+  width: 25px !important;
+  height: 25px !important;
+  object-fit: contain !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+#uaGenerator .ua-result-item .result-sub-logo:has(> img) img {
+  width: 14px !important;
+  height: 14px !important;
+  object-fit: contain !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+
+/* Preserve white brand glyphs on the light neutral tile without recolouring
+   their SVG fill: a restrained ink edge keeps X, TikTok, Threads and other
+   white-mark brands legible against the paper/surface background. */
+body.theme-light #uaGenerator .brand-logo img:is(
+  [src*="apple.svg"],
+  [src*="x.svg"],
+  [src*="threads.svg"],
+  [src*="tiktok.svg"],
+  [src*="honor.svg"],
+  [src*="sony.svg"]
+) {
+  filter: drop-shadow(0 0 1.1px color-mix(in srgb, var(--nexora-color-text) 80%, transparent)) !important;
+}
