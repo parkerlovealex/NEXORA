@@ -3041,3 +3041,21 @@ body.theme-light #uaGenerator .ua-platform-card.ios-card .platform-symbol.ios-sy
     text-overflow: clip !important;
   }
 }
+
+/* Stage 2D.2 — remote catalog actions inside the existing topbar
+   catalog status block (status lines are the block's own <small>
+   elements; only the action row needs a rule). */
+.ua-remote-actions { display: flex; gap: 10px; }
+.ua-remote-actions button {
+  border: 0;
+  background: transparent;
+  color: var(--nx-accent-text);
+  font: inherit;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  padding: 2px 0;
+  cursor: pointer;
+}
+.ua-remote-actions button[disabled] { opacity: .5; cursor: default; }
