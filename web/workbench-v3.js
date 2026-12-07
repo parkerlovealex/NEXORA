@@ -17,8 +17,8 @@
         <span>Social</span>
       </button>
       <button class="phone-nav-generate" type="button" data-phone-generate aria-label="Generate User-Agent batch">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-        <span>Generate</span>
+        <span class="phone-nav-generate-circle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+        <span class="phone-nav-label">Generate</span>
       </button>
       <div class="phone-nav-theme" data-phone-theme-slot aria-label="Theme"></div>
     `;

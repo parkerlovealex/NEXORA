@@ -2865,3 +2865,121 @@ body.theme-light #uaGenerator .ua-platform-card.ios-card .platform-symbol.ios-sy
 #uaGenerator .ua-platform-card.hidden {
   display: none !important;
 }
+
+
+/* Phone dock polish: four equal tab tiles with one shared label baseline. */
+@media (max-width: 767px) {
+  .workbench-phone-nav {
+    box-sizing: border-box !important;
+    height: calc(76px + env(safe-area-inset-bottom)) !important;
+    min-height: calc(76px + env(safe-area-inset-bottom)) !important;
+    padding: 5px max(8px, env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)) !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    gap: 4px !important;
+  }
+  .workbench-phone-nav .phone-nav-item,
+  .workbench-phone-nav .phone-nav-generate,
+  .workbench-phone-nav .phone-nav-theme {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    height: 64px !important;
+    min-width: 0 !important;
+    min-height: 64px !important;
+    margin: 0 !important;
+    padding: 3px 2px 4px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 4px !important;
+    border-radius: 10px !important;
+    align-self: stretch !important;
+  }
+  .workbench-phone-nav .phone-nav-item svg,
+  .workbench-phone-nav .phone-nav-theme-button svg {
+    display: block !important;
+    flex: 0 0 22px !important;
+    width: 22px !important;
+    height: 22px !important;
+    margin-top: 2px !important;
+  }
+  .workbench-phone-nav .phone-nav-item span,
+  .workbench-phone-nav .phone-nav-label,
+  .workbench-phone-nav .phone-nav-theme-button .phone-theme-label {
+    display: block !important;
+    flex: 0 0 auto !important;
+    min-height: 11px !important;
+    margin: 0 !important;
+    color: inherit !important;
+    font: 600 10px/11px var(--nexora-font-ui) !important;
+    white-space: nowrap !important;
+    text-align: center !important;
+  }
+  .workbench-phone-nav .phone-nav-item.active {
+    background: var(--nexora-color-surface-raised) !important;
+    box-shadow: inset 0 -2px 0 var(--nexora-color-highlight-strong) !important;
+  }
+  .workbench-phone-nav .phone-nav-generate {
+    background: transparent !important;
+    border: 0 !important;
+    color: var(--nexora-color-text) !important;
+    box-shadow: none !important;
+    font: inherit !important;
+    overflow: visible !important;
+  }
+  .workbench-phone-nav .phone-nav-generate-circle {
+    box-sizing: border-box !important;
+    display: grid !important;
+    place-items: center !important;
+    flex: 0 0 28px !important;
+    width: 28px !important;
+    height: 28px !important;
+    margin: -4px 0 0 !important;
+    border: 2px solid var(--nexora-color-highlight-strong) !important;
+    border-radius: 999px !important;
+    background: var(--nexora-color-action) !important;
+    color: var(--nexora-color-action-text) !important;
+    box-shadow: 0 3px 9px rgb(0 0 0 / 18%) !important;
+  }
+  .workbench-phone-nav .phone-nav-generate-circle svg {
+    display: block !important;
+    width: 17px !important;
+    height: 17px !important;
+  }
+  .workbench-phone-nav .phone-nav-generate .phone-nav-label {
+    margin-top: 0 !important;
+    color: var(--nexora-color-text) !important;
+  }
+  .workbench-phone-nav .phone-nav-generate:disabled { opacity: .45; }
+  .workbench-phone-nav .phone-nav-theme { padding: 0 !important; }
+  .workbench-phone-nav .phone-nav-theme-button {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    height: 64px !important;
+    min-height: 64px !important;
+    padding: 3px 2px 4px !important;
+    gap: 4px !important;
+    justify-content: flex-start !important;
+  }
+  .workbench-phone-nav .phone-nav-theme-button svg { margin-top: 2px !important; }
+  .content { padding-bottom: calc(112px + env(safe-area-inset-bottom)) !important; }
+  .phone-copy-float {
+    bottom: calc(86px + env(safe-area-inset-bottom)) !important;
+  }
+}
+
+
+/* Keep the dock's theme icon visibility in sync with the global theme toggle.
+   The dock sizing rules above must not override the theme-specific icon state. */
+@media (max-width: 767px) {
+  .workbench-phone-nav .phone-nav-theme-button .theme-icon-sun {
+    display: none !important;
+  }
+  body.theme-light .workbench-phone-nav .phone-nav-theme-button .theme-icon-moon {
+    display: none !important;
+  }
+  body.theme-light .workbench-phone-nav .phone-nav-theme-button .theme-icon-sun {
+    display: block !important;
+  }
+}

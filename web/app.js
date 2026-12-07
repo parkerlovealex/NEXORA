@@ -1414,7 +1414,7 @@ function fitUaResultEditors(root = $("uaResultsList")) {
   if (!root) return;
   root.querySelectorAll(".ua-result-editor").forEach(editor => {
     editor.style.height = "auto";
-    editor.style.height = `${Math.max(editor.scrollHeight, 72)}px`;
+    editor.style.height = `${Math.max(editor.scrollHeight, 32)}px`;
   });
 }
 
@@ -1700,7 +1700,7 @@ function bindEvents() {
       const rangePlatform = ["android","ios","windows","macos","linux"].find(platform => t.id === `ua${platform[0].toUpperCase()+platform.slice(1)}Range`);
       if (rangePlatform) { $(`ua${rangePlatform[0].toUpperCase()+rangePlatform.slice(1)}Qty`).value = t.value; syncPlatformModeFromQuantities(); updateUaTotals(); }
       if (t.hasAttribute("data-edit-ua")) {
-        t.style.height = "auto"; t.style.height = `${Math.max(t.scrollHeight, 72)}px`;
+        t.style.height = "auto"; t.style.height = `${Math.max(t.scrollHeight, 32)}px`;
         const record = state.dataset[Number(t.dataset.editUa)];
         if (record) {
           if (!Object.prototype.hasOwnProperty.call(record, "originalUserAgent")) record.originalUserAgent = record.userAgent;
