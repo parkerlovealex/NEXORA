@@ -977,19 +977,32 @@ function currentPlatformQuantities() {
     linux: Math.max(0, Number($("uaLinuxQty")?.value) || 0)
   };
 }
+function platformKeysForScope() {
+  const scopes = {
+    android: ["android"],
+    ios: ["ios"],
+    mixed: ["android", "ios"],
+    windows: ["windows"],
+    macos: ["macos"],
+    linux: ["linux"],
+    desktop: ["windows", "macos", "linux"],
+    all: ["android", "ios", "windows", "macos", "linux"]
+  };
+  return scopes[state.platformMode] || Object.keys(currentPlatformQuantities());
+}
+function platformQuantitySummary(qty = currentPlatformQuantities()) {
+  const labels = { android: "Android", ios: "iOS", windows: "Windows", macos: "macOS", linux: "Linux" };
+  return platformKeysForScope().map(platform => `${labels[platform]} ${qty[platform]}`).join(" · ");
+}
 function updatePlatformCards() {
   const qty = currentPlatformQuantities();
+  const visiblePlatforms = new Set(platformKeysForScope());
   document.querySelectorAll("[data-platform-mode]").forEach(button => {
     button.classList.toggle("active", button.dataset.platformMode === state.platformMode);
     button.setAttribute("aria-pressed", button.dataset.platformMode === state.platformMode ? "true" : "false");
   });
   document.querySelectorAll("[data-platform-card]").forEach(card => {
-    const platform = card.dataset.platformCard;
-    const show = state.platformMode === "all"
-      || (state.platformMode === "mixed" && ["android","ios"].includes(platform))
-      || (state.platformMode === "desktop" && ["windows","macos","linux"].includes(platform))
-      || state.platformMode === platform;
-    card.classList.toggle("hidden", !show);
+    card.classList.toggle("hidden", !visiblePlatforms.has(card.dataset.platformCard));
   });
   const hasAndroid = qty.android > 0;
   const hasIos = qty.ios > 0;
@@ -1083,7 +1096,7 @@ function updateUaTotals() {
     qty[platform] = capped;
   }
   const total = Object.values(qty).reduce((sum, value) => sum + value, 0);
-  const summary = state.genMode === "social" ? `Android ${qty.android} · iOS ${qty.ios}` : `Android ${qty.android} · iOS ${qty.ios} · Windows ${qty.windows} · macOS ${qty.macos} · Linux ${qty.linux}`;
+  const summary = platformQuantitySummary(qty);
   $("uaTotal").textContent = total;
   $("uaReadySummary").textContent = summary;
   if ($("uaBatchSummary")) $("uaBatchSummary").textContent = summary;
@@ -1999,10 +2012,7 @@ function bindEvents() {
     if (head) head.textContent = state.genMode === "social" ? "Social Media apps" : "Browser selection";
     const sub = document.querySelector('[data-ua-step="browsers"] .ua-section-title p');
     if (sub) sub.textContent = state.genMode === "social" ? "Choose the apps for your Android and iOS User-Agents." : "Choose the browsers you want represented in your generated batch.";
-    const visibleQty = currentPlatformQuantities();
-    const totalBreakdown = state.genMode === "social"
-      ? `Android ${visibleQty.android} · iOS ${visibleQty.ios}`
-      : `Android ${visibleQty.android} · iOS ${visibleQty.ios} · Windows ${visibleQty.windows} · macOS ${visibleQty.macos} · Linux ${visibleQty.linux}`;
+    const totalBreakdown = platformQuantitySummary();
     if ($("uaBatchSummary")) $("uaBatchSummary").textContent = totalBreakdown;
     if ($("uaReadySummary")) $("uaReadySummary").textContent = totalBreakdown;
     if (state.genMode === "social" && ["windows", "macos", "linux"].includes(state.resultFilter)) state.resultFilter = "all";

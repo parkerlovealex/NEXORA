@@ -2931,3 +2931,10 @@ body.theme-light #uaGenerator .ua-platform-card.ios-card .platform-symbol.ios-sy
   background: #252525 !important;
   border-color: #252525 !important;
 }
+
+
+/* Scope-filter correction: the card component's display:grid must not
+   override the shared hidden utility when a scope excludes that platform. */
+#uaGenerator .ua-platform-card.hidden {
+  display: none !important;
+}
