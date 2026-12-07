@@ -1,9 +1,6 @@
 "use strict";
 
-/* NEXORA Next public workspace + private admin control plane. */
-function safeSessionGet(key) { try { return window.sessionStorage.getItem(key); } catch { return null; } }
-function safeSessionSet(key, value) { try { window.sessionStorage.setItem(key, value); } catch {} }
-function safeSessionRemove(key) { try { window.sessionStorage.removeItem(key); } catch {} }
+/* NEXORA Next public workspace and system control center. */
 const API_BASE = String(window.NEXORA_CONFIG?.apiBase || "").replace(/\/$/, "");
 const APP_NAMES = {
   facebook: "Facebook", fblite: "Facebook Lite", instagram: "Instagram", tiktok: "TikTok",
@@ -12,8 +9,8 @@ const APP_NAMES = {
   wechat: "WeChat", line: "LINE", kik: "Kik", discord: "Discord", viber: "Viber"
 };
 const state = {
-  data: null, devices: [], desktopCatalog: null, desktopCatalogError: "", browserVersionCatalog: null, browserVersionCatalogError: "", apiOnline: false, apiError: "", token: safeSessionGet("nexora_admin_token") || "",
-  isAdmin: false, dataset: [], appFilter: "all", uaTemplates: null, uaTemplateError: "",
+  data: null, devices: [], desktopCatalog: null, desktopCatalogError: "", browserVersionCatalog: null, browserVersionCatalogError: "", apiOnline: false, apiError: "",
+  dataset: [], appFilter: "all", uaTemplates: null, uaTemplateError: "",
   uaResults: [], modeResults: { browser: null, social: null }, resultsDisplayMode: "browser", _resultsMode: null, uaWarnings: [], selectedDevices: { android: [], ios: [] }, customQuantities: {}, appSelection: { android: [], ios: [] }, platformMode: "android", appMode: false, genMode: "browser", drawerOs: "android", focusedApp: "facebook", appVersionSettings: { android: { mode: "latest", picks: {} }, ios: { mode: "latest", picks: {} } }, resultFilter: "all", showAllResults: false, duplicatesBlocked: 0,
   deviceTab: "android", adminOverview: null, adminSources: [], adminRuns: [], adminAudit: []
 };
@@ -194,13 +191,11 @@ const numberText = (value) => Number(value || 0).toLocaleString();
 
 async function api(path, options = {}) {
   const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
-  if (state.token) headers.Authorization = `Bearer ${state.token}`;
   const response = await fetch(`${API_BASE}${path}`, { ...options, headers });
   let body = {};
   const text = await response.text();
   try { body = text ? JSON.parse(text) : {}; } catch { body = { detail: text || response.statusText }; }
   if (!response.ok) {
-    if (response.status === 401 && state.token) clearAdmin();
     const detail = body.detail;
     throw new Error(typeof detail === "string" ? detail : detail?.message || JSON.stringify(detail) || `Request failed (${response.status})`);
   }
@@ -464,7 +459,7 @@ function renderAll() {
   $("activityVersion").textContent = meta().dataVersion || "—";
   $("activityDate").textContent = meta().updatedAt ? `Updated ${meta().updatedAt}` : "No update date";
   $("activitySource").textContent = meta().source || "NEXORA catalog";
-  if (state.isAdmin) refreshAdminViews();
+  if (currentView() !== "generator") refreshAdminViews();
 }
 
 function renderOverview() {
@@ -508,7 +503,7 @@ function renderDevices() {
   tbody.innerHTML = rows.map(item => {
     const d = item.record, display = d.display || {};
     const status = item.sourceStatus === "admin_verified" ? '<span class="tag">ADMIN VERIFIED</span>' : item.sourceStatus === "ai_verified" ? '<span class="tag">AI REVIEWED</span>' : '<span class="tag neutral">LEGACY RECORD</span>';
-    const action = state.isAdmin ? `<td class="admin-column"><button class="action-link" data-edit-device="${esc(d.id)}">Edit</button> <button class="action-link" data-delete-device="${esc(d.id)}">Delete</button></td>` : "";
+    const action = `<td class="admin-column"><button class="action-link" data-edit-device="${esc(d.id)}">Edit</button> <button class="action-link" data-delete-device="${esc(d.id)}">Delete</button></td>`;
     return `<tr><td><div class="device-cell"><span class="device-glyph">▯</span><span><strong>${esc(d.brand)} ${esc(d.model)}</strong><small>${esc(d.id)}</small></span></div></td><td><span class="tag neutral">${item.platform === "android" ? "ANDROID" : "IOS"}</span></td><td>${esc(d.uaModel || "—")}</td><td>${esc((d.osVersions || []).join(", "))}</td><td>${numberText(display.w)} × ${numberText(display.h)} · ${esc(display.dpr || "—")}x</td><td>${status}</td>${action}</tr>`;
   }).join("");
   tbody.querySelectorAll("[data-edit-device]").forEach(button => button.addEventListener("click", () => openDeviceEditor(button.dataset.editDevice)));
@@ -524,7 +519,7 @@ function renderApplications() {
     const label = APP_NAMES[id] || id;
     const token = typeof raw === "object" && raw ? raw.token : "";
     const sourceUrl = typeof raw === "object" && raw ? raw.sourceUrl || "" : "";
-    return `<article class="application-card"><div class="app-card-top"><div class="app-logo">${esc(label.slice(0, 2).toUpperCase())}</div><div><strong>${esc(label)}</strong><small>${esc(id)}</small></div></div><div class="app-card-release"><span>Version metadata</span><strong>${known ? esc(version) : "Not verified"}</strong></div><div class="app-card-link">${known ? "Version value stored" : "No verified version stored"}${token ? ` · token: ${esc(token)}` : ""}${sourceUrl ? `<br><a href="${esc(sourceUrl)}" target="_blank" rel="noopener noreferrer">Open official source ↗</a>` : ""}</div>${state.isAdmin ? `<div style="margin-top:auto;padding-top:12px"><button class="action-link" data-edit-app="${esc(id)}">Edit metadata</button></div>` : ""}</article>`;
+    return `<article class="application-card"><div class="app-card-top"><div class="app-logo">${esc(label.slice(0, 2).toUpperCase())}</div><div><strong>${esc(label)}</strong><small>${esc(id)}</small></div></div><div class="app-card-release"><span>Version metadata</span><strong>${known ? esc(version) : "Not verified"}</strong></div><div class="app-card-link">${known ? "Version value stored" : "No verified version stored"}${token ? ` · token: ${esc(token)}` : ""}${sourceUrl ? `<br><a href="${esc(sourceUrl)}" target="_blank" rel="noopener noreferrer">Open official source ↗</a>` : ""}</div><div style="margin-top:auto;padding-top:12px"><button class="action-link" data-edit-app="${esc(id)}">Edit metadata</button></div></article>`;
   }).join("") || '<div class="panel output-empty"><strong>No applications match this filter.</strong></div>';
   $("applicationGrid").querySelectorAll("[data-edit-app]").forEach(button => button.addEventListener("click", () => openAppEditor(button.dataset.editApp)));
 }
@@ -1674,42 +1669,19 @@ function showToast(message, type = "") {
   $("toastRegion").appendChild(toast); setTimeout(() => toast.remove(), 3800);
 }
 function go(view) {
-  const adminViews = ["devices","applications","overview","compatibility","automation","review","assistant","audit","settings","about"];
-  if (adminViews.includes(view) && !state.isAdmin) { showToast("Sign in to access the system control center.", "error"); openModal("loginModal"); return; }
   document.querySelectorAll(".view").forEach(el => el.classList.toggle("active", el.id === `view-${view}`));
   document.querySelectorAll(".nav-item[data-view]").forEach(el => el.classList.toggle("active", el.dataset.view === view));
   const active = document.querySelector(`.nav-item[data-view="${view}"]`);
-  $("breadcrumbCurrent").textContent = active ? active.textContent.trim().replace(/\s+\d+$/, "") : view[0].toUpperCase() + view.slice(1);
+  $("breadcrumbCurrent").textContent = active ? active.textContent.trim().replace(/\\s+\\d+$/, "") : view[0].toUpperCase() + view.slice(1);
   $("sidebar").classList.remove("open");
-  if (view === "automation" && state.isAdmin) loadAutomation();
-  if (view === "review" && state.isAdmin) loadReview();
-  if (view === "audit" && state.isAdmin) loadAudit();
-  if (view === "overview" && state.isAdmin) refreshAdminViews();
+  document.body.classList.toggle("has-system-views", view !== "generator");
+  if (view === "automation") loadAutomation();
+  if (view === "review") loadReview();
+  if (view === "audit") loadAudit();
+  if (view === "overview") refreshAdminViews();
 }
 
-function setAdmin(token) {
-  state.token = token; state.isAdmin = true; safeSessionSet("nexora_admin_token", token);
-  document.body.classList.add("is-admin");
-  document.querySelectorAll(".admin-only").forEach(el => el.classList.remove("hidden"));
-  $("adminLabel").textContent = "Administrator"; $("adminAvatar").textContent = "A"; $("authButton").textContent = "Sign out";
-  renderDevices(); renderApplications(); renderOverview(); refreshAdminViews();
-}
-
-function clearAdmin() {
-  state.token = ""; state.isAdmin = false; safeSessionRemove("nexora_admin_token");
-  document.body.classList.remove("is-admin"); document.querySelectorAll(".admin-only").forEach(el => el.classList.add("hidden"));
-  $("adminLabel").textContent = "Guest access"; $("adminAvatar").textContent = "G"; $("authButton").textContent = "Sign in";
-  if (["devices","applications","overview","compatibility","automation","review","assistant","audit","settings","about"].includes(currentView())) go("generator");
-  renderDevices(); renderApplications(); renderOverview();
-}
-
-function currentView() { return document.querySelector(".view.active")?.id.replace("view-", "") || "overview"; }
-async function verifyAdmin() {
-  if (!state.token) return;
-  try { await api("/api/v1/admin/overview"); setAdmin(state.token); }
-  catch { clearAdmin(); }
-}
-
+function currentView() { return document.querySelector(".view.active")?.id.replace("view-", "") || "generator"; }
 function openModal(id) {
   const backdrop = $(id);
   if (!backdrop) return;
@@ -1740,7 +1712,6 @@ function closeModal(id) {
 }
 function findDevice(id) { return state.devices.find(item => item.record.id === id); }
 function openDeviceEditor(id = "") {
-  if (!state.isAdmin) return;
   const item = id ? findDevice(id) : null, d = item?.record || {};
   $("deviceModalTitle").textContent = id ? "Edit device record" : "Add device record";
   $("editOriginalId").value = id;
@@ -1786,13 +1757,12 @@ async function saveDevice(event) {
   } catch (error) { $("deviceError").textContent = error.message; $("deviceError").classList.remove("hidden"); }
 }
 async function deleteDevice(id) {
-  if (!state.isAdmin || !confirm(`Delete ${id} from the shared catalog? This action will be recorded.`)) return;
+  if (!confirm(`Delete ${id} from the shared catalog? This action will be recorded.`)) return;
   try { await api(`/api/v1/admin/devices/${encodeURIComponent(id)}`, { method: "DELETE" }); showToast("Device deleted."); await loadData(); }
   catch (error) { showToast(error.message, "error"); }
 }
 
 function openAppEditor(id = "") {
-  if (!state.isAdmin) return;
   const select = $("editAppId"); select.innerHTML = Object.keys(apps()).map(key => `<option value="${esc(key)}">${esc(APP_NAMES[key] || key)}</option>`).join("");
   if (id) select.value = id;
   const value = apps()[select.value]; $("editAppVersion").value = typeof value === "string" ? value : value?.version || "";
@@ -1840,7 +1810,6 @@ function renderSystemOverview(overview = state.adminOverview) {
 }
 
 async function refreshAdminViews() {
-  if (!state.isAdmin) return;
   try {
     const [overview, sources, runs, audit] = await Promise.all([
       api("/api/v1/admin/overview"), api("/api/v1/admin/sources"), api("/api/v1/admin/runs"), api("/api/v1/admin/audit?limit=8")
@@ -1964,15 +1933,6 @@ function bindEvents() {
     const first = focusable[0], last = focusable[focusable.length - 1];
     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-  });
-  $("authButton")?.addEventListener("click", () => state.isAdmin ? (clearAdmin(), showToast("Signed out.")) : openModal("loginModal"));
-  $("loginForm")?.addEventListener("submit", async event => {
-    event.preventDefault(); $("loginError").classList.add("hidden");
-    try {
-      const result = await api("/api/v1/admin/login", { method: "POST", body: JSON.stringify({ password: $("adminPassword").value }) });
-      setAdmin(result.accessToken); closeModal("loginModal"); $("adminPassword").value = "";
-      go("overview"); showToast("Administrator session started.");
-    } catch (error) { $("loginError").textContent = error.message; $("loginError").classList.remove("hidden"); }
   });
   $("deviceSearch")?.addEventListener("input", renderDevices);
   $("devicePlatform")?.addEventListener("change", renderDevices);
@@ -2319,7 +2279,7 @@ function bindEvents() {
   });
   $("retryAppLoad")?.addEventListener("click", async () => {
     $("appFatal")?.classList.add("hidden");
-    try { await loadData(); await verifyAdmin(); syncUaExperience(); }
+    try { await loadData(); syncUaExperience(); }
     catch (error) { showAppFatal(error); }
   });
   $("runRefresh")?.addEventListener("click", runRefresh);
@@ -2342,7 +2302,6 @@ async function init() {
   wireLogoFallbacks();
   try {
     await loadData();
-    await verifyAdmin();
     syncUaExperience();
     // P11.1: page load prepares the selected mode's empty results state only.
     // A batch is created exclusively by the user's Generate action.
@@ -2366,8 +2325,3 @@ async function init() {
 
 init();
 
-// Admin entry: the sign-in chip stays hidden on public pages; it appears on
-// /admin (and for a browser that already holds an admin session).
-const adminPath = /\/admin\/?$/.test(location.pathname);
-if (adminPath || safeSessionGet("nexora_admin_token")) document.body.classList.add("show-admin-chip");
-if (adminPath) setTimeout(() => { if (!state.isAdmin) openModal("loginModal"); }, 900);

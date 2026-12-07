@@ -139,8 +139,6 @@ button,.button,.icon-button,.sidebar-help,.prompt-suggestion,.results-edit-setup
 }
 button:disabled { opacity:.55; }
 .theme-toggle { color:var(--admin-ink) !important; }
-.admin-chip { background:var(--admin-paper-2) !important; color:var(--admin-ink) !important; border:1px solid var(--admin-edge) !important; }
-.admin-chip button { color:var(--admin-link) !important; }
 .catalog-status,.data-status,.breadcrumbs { color:var(--admin-ink-2) !important; }
 .status-dot,.health-dot { box-shadow:none !important; }
 .stat-value,.review-summary-card strong { color:var(--admin-ink) !important; }
@@ -282,6 +280,7 @@ body .stat-value,body .review-summary-card strong { color:var(--admin-ink) !impo
 body .eyebrow,body .nav-label,body .brand-copy small,body .topbar-brand small,
 body .sidebar-foot,body .policy-number,body .stat-top,body kbd,
 body .catalog-status small,body .page-intro .eyebrow { color:var(--admin-ink-3) !important; }
+body .sidebar-help kbd { color:var(--admin-ink-3) !important; }
 body a,body .text-link,body .quick-arrow { color:var(--admin-link) !important; }
 body .brand-mark,body .topbar-brand-mark,body .workspace-icon,body .avatar,
 body .panel-mark,body .activity-version,body .nav-pill {
@@ -597,20 +596,20 @@ body:not(.theme-light) #uaGenerator .summary-signal * {color:#FFFFFF !important;
     <nav class="nav" aria-label="Main navigation">
       <div class="nav-label">GENERATION</div>
       <button class="nav-item active" data-view="generator"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8m0-12.8L5.6 18.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>User-Agent Studio</button>
-      <button class="nav-item admin-only hidden" data-view="devices"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 18.5h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>Device Catalog</button>
-      <button class="nav-item admin-only hidden" data-view="applications"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7 8h10M7 12h6M7 16h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>App Versions</button>
-      <div class="nav-label admin-nav-label admin-only hidden">SYSTEM ADMIN</div>
-      <button class="nav-item admin-only hidden" data-view="overview"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 9h18M9 9v12" stroke="currentColor" stroke-width="1.7"/></svg></span>System Overview</button>
-      <button class="nav-item admin-only hidden" data-view="compatibility"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6V5a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v14a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Compatibility</button>
-      <button class="nav-item admin-only hidden" data-view="automation"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Sources & Automation</button>
-      <button class="nav-item admin-only hidden" data-view="review"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>Review Queue <span class="nav-count hidden" id="reviewCount">0</span></button>
-      <button class="nav-item admin-only hidden" data-view="assistant"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8m0-12.8L5.6 18.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>AI Assistant <span class="nav-pill">AI</span></button>
-      <button class="nav-item admin-only hidden" data-view="audit"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>Audit Log</button>
-      <button class="nav-item admin-only hidden" data-view="settings"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 0 0-1.8.1l-.2.1h-3.4l-.1-.2a1.7 1.7 0 0 0-1.5-1l-.2-.1-2.9 1.7-.1-.2a1.7 1.7 0 0 0-1.8-.4l-.2.1-2.9-1.7.1-.2a1.7 1.7 0 0 0-.1-1.8l-.1-.2v-3.4l.2-.1a1.7 1.7 0 0 0 1-1.5l.1-.2-1.7-2.9.2-.1a1.7 1.7 0 0 0 .4-1.8l-.1-.2 1.7-2.9.2.1a1.7 1.7 0 0 0 1.8-.1l.2-.1h3.4l.1.2a1.7 1.7 0 0 0 1.5 1l.2.1 2.9-1.7.1.2a1.7 1.7 0 0 0 1.8.4l.2-.1 2.9 1.7-.1.2a1.7 1.7 0 0 0 .1 1.8l.1.2v3.4l-.2.1a1.7 1.7 0 0 0-1 1.5Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></span>System Settings</button>
+      <button class="nav-item system-view" data-view="devices"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 18.5h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>Device Catalog</button>
+      <button class="nav-item system-view" data-view="applications"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7 8h10M7 12h6M7 16h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>App Versions</button>
+      <div class="nav-label admin-nav-label system-view">SYSTEM ADMIN</div>
+      <button class="nav-item system-view" data-view="overview"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 9h18M9 9v12" stroke="currentColor" stroke-width="1.7"/></svg></span>System Overview</button>
+      <button class="nav-item system-view" data-view="compatibility"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6V5a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v14a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Compatibility</button>
+      <button class="nav-item system-view" data-view="automation"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Sources & Automation</button>
+      <button class="nav-item system-view" data-view="review"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>Review Queue <span class="nav-count hidden" id="reviewCount">0</span></button>
+      <button class="nav-item system-view" data-view="assistant"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8m0-12.8L5.6 18.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>AI Assistant <span class="nav-pill">AI</span></button>
+      <button class="nav-item system-view" data-view="audit"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>Audit Log</button>
+      <button class="nav-item system-view" data-view="settings"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 0 0-1.8.1l-.2.1h-3.4l-.1-.2a1.7 1.7 0 0 0-1.5-1l-.2-.1-2.9 1.7-.1-.2a1.7 1.7 0 0 0-1.8-.4l-.2.1-2.9-1.7.1-.2a1.7 1.7 0 0 0-.1-1.8l-.1-.2v-3.4l.2-.1a1.7 1.7 0 0 0 1-1.5l.1-.2-1.7-2.9.2-.1a1.7 1.7 0 0 0 .4-1.8l-.1-.2 1.7-2.9.2.1a1.7 1.7 0 0 0 1.8-.1l.2-.1h3.4l.1.2a1.7 1.7 0 0 0 1.5 1l.2.1 2.9-1.7.1.2a1.7 1.7 0 0 0 1.8.4l.2-.1 2.9 1.7-.1.2a1.7 1.7 0 0 0 .1 1.8l.1.2v3.4l-.2.1a1.7 1.7 0 0 0-1 1.5Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></span>System Settings</button>
     </nav>
     <div class="sidebar-bottom">
       <div class="api-health"><span class="health-dot" id="healthDot"></span><span><strong id="healthText">Checking API</strong><small id="healthSub">Connecting to data service</small></span></div>
-      <button class="sidebar-help admin-only hidden" data-view="about"><span>ⓘ</span>Platform information <kbd>INFO</kbd></button>
+      <button class="sidebar-help system-view" data-view="about"><span>ⓘ</span>Platform information <kbd>INFO</kbd></button>
       <div class="sidebar-foot">NEXORA STUDIO <span>v2.0.0</span></div>
     </div>
   </aside>
@@ -638,12 +637,11 @@ body:not(.theme-light) #uaGenerator .summary-signal * {color:#FFFFFF !important;
           <span><strong id="uaCatalogVersion">Connecting catalog</strong><small id="uaDeviceMeta">59 device records expected</small></span>
         </div>
         <div class="data-status"><span class="status-dot" id="topStatusDot"></span><span id="topStatusText">DATA READY</span></div>
-        <div class="admin-chip" id="adminChip"><span class="avatar" id="adminAvatar">G</span><span id="adminLabel">Guest access</span><button id="authButton">Sign in</button></div>
       </div>
     </header>
 
     <div class="content">
-      <section class="view admin-only hidden" id="view-overview">
+      <section class="view system-view" id="view-overview">
         <div class="page-intro intro-row">
           <div><div class="eyebrow">NEXORA / SYSTEM OVERVIEW</div><h1>Your system, at a glance.</h1><p>Monitor catalog health, database releases, automation, review queues and application-template coverage.</p></div>
           <div class="intro-actions"><button class="button button-secondary" data-go="automation">Source automation</button><button class="button button-primary" data-go="review">Review queue ↗</button></div>
@@ -672,9 +670,9 @@ body:not(.theme-light) #uaGenerator .summary-signal * {color:#FFFFFF !important;
           <button class="quick-card" data-go="generator"><span class="quick-icon">▦</span><strong>Build a bulk dataset</strong><small>Filter device records and export JSON or CSV.</small><span class="quick-arrow">↗</span></button>
           <button class="quick-card" data-go="devices"><span class="quick-icon">▯</span><strong>Manage device records</strong><small>Search specifications and model identifiers.</small><span class="quick-arrow">↗</span></button>
           <button class="quick-card" data-go="applications"><span class="quick-icon">▣</span><strong>Check app versions</strong><small>See which application versions have evidence.</small><span class="quick-arrow">↗</span></button>
-          <button class="quick-card admin-only hidden" data-go="automation"><span class="quick-icon">↻</span><strong>Run source monitoring</strong><small>Check trusted sources for new information.</small><span class="quick-arrow">↗</span></button>
+          <button class="quick-card system-view" data-go="automation"><span class="quick-icon">↻</span><strong>Run source monitoring</strong><small>Check trusted sources for new information.</small><span class="quick-arrow">↗</span></button>
         </div></div>
-        <div class="admin-system-panel admin-only">
+        <div class="admin-system-panel system-view">
           <div class="section-heading"><div><div class="eyebrow">SYSTEM INTELLIGENCE</div><h2>Operational overview</h2><p>Live status from the configured NEXORA service and published catalogs.</p></div><span class="tag" id="systemAdminStatus">ADMIN SESSION</span></div>
           <div class="system-metrics">
             <article class="system-metric"><span>API SERVICE</span><strong id="systemApiStatus">Checking</strong><small id="systemApiDetail">Service health</small></article>
@@ -1090,8 +1088,8 @@ body:not(.theme-light) #uaGenerator .summary-signal * {color:#FFFFFF !important;
 </div>
 </div></section>
 
-      <section class="view admin-only hidden" id="view-devices">
-        <div class="page-intro intro-row"><div><div class="eyebrow">WORKSPACE / DEVICE LIBRARY</div><h1>Device records</h1><p>Browse the shared catalog. Full editing is available to authorized administrators.</p></div><div class="intro-actions"><button class="button button-secondary" id="exportDevices">Export catalog</button><button class="button button-primary admin-only hidden" id="addDevice">+ Add device</button></div></div>
+      <section class="view system-view" id="view-devices">
+        <div class="page-intro intro-row"><div><div class="eyebrow">WORKSPACE / DEVICE LIBRARY</div><h1>Device records</h1><p>Browse the shared catalog. Full editing is available to authorized administrators.</p></div><div class="intro-actions"><button class="button button-secondary" id="exportDevices">Export catalog</button><button class="button button-primary system-view" id="addDevice">+ Add device</button></div></div>
         <div class="panel table-panel">
           <div class="toolbar"><div class="search-wrap"><span>⌕</span><input id="deviceSearch" type="search" placeholder="Search model, brand or identifier"></div><select class="select-control" id="devicePlatform"><option value="all">All platforms</option><option value="android">Android</option><option value="ios_emulation">iOS</option></select><select class="select-control" id="deviceBrand"><option value="all">All manufacturers</option></select><div class="toolbar-spacer"></div><span class="tag neutral" id="deviceCount">0 records</span></div>
           <div class="table-scroll"><table><thead><tr><th>DEVICE</th><th>PLATFORM</th><th>MODEL IDENTIFIER</th><th>OS SUPPORT</th><th>DISPLAY</th><th>DATA STATUS</th><th class="admin-column">ACTIONS</th></tr></thead><tbody id="deviceTable"><tr><td colspan="7" class="empty-cell">Loading device catalog…</td></tr></tbody></table></div>
@@ -1099,9 +1097,9 @@ body:not(.theme-light) #uaGenerator .summary-signal * {color:#FFFFFF !important;
         </div>
       </section>
 
-      <section class="view admin-only hidden" id="view-applications">
+      <section class="view system-view" id="view-applications">
         <div class="page-intro"><div class="eyebrow">WORKSPACE / APPLICATION LIBRARY</div><h1>Application versions</h1><p>Track known version metadata and distinguish verified values from missing information. NEXORA never fills unknown versions with guesses.</p></div>
-        <div class="application-toolbar"><div class="filter-pills" id="appFilters"><button class="filter-pill active" data-app-filter="all">All applications</button><button class="filter-pill" data-app-filter="known">Version known</button><button class="filter-pill" data-app-filter="missing">Needs verification</button></div><button class="button button-secondary admin-only hidden" id="editAppVersions">Edit version metadata</button></div>
+        <div class="application-toolbar"><div class="filter-pills" id="appFilters"><button class="filter-pill active" data-app-filter="all">All applications</button><button class="filter-pill" data-app-filter="known">Version known</button><button class="filter-pill" data-app-filter="missing">Needs verification</button></div><button class="button button-secondary system-view" id="editAppVersions">Edit version metadata</button></div>
         <div class="application-grid" id="applicationGrid"></div>
       </section>
 
@@ -1136,20 +1134,18 @@ body:not(.theme-light) #uaGenerator .summary-signal * {color:#FFFFFF !important;
 
       <section class="view" id="view-settings">
         <div class="page-intro"><div class="eyebrow">CONTROL CENTER / SETTINGS</div><h1>Platform settings</h1><p>Deployment and integration configuration is managed through server environment variables.</p></div>
-        <div class="panel"><div class="eyebrow">SERVER CONFIGURATION</div><h2 style="margin-top:7px">Environment variables</h2><div class="policy-grid"><div><span class="policy-number">01 / AUTH</span><strong>NEXORA_ADMIN_PASSWORD</strong><p>Admin sign-in password. Set a long unique value in the backend host.</p></div><div><span class="policy-number">02 / SECURITY</span><strong>NEXORA_SECRET_KEY</strong><p>At least 32 random characters used to sign admin sessions.</p></div><div><span class="policy-number">03 / AI</span><strong>AI_API_KEY + AI_MODEL</strong><p>Optional OpenAI-compatible provider configuration. Keys stay server-side.</p></div><div><span class="policy-number">04 / DATABASE</span><strong>DATABASE_URL</strong><p>Use managed PostgreSQL in production. SQLite is for local development only.</p></div><div><span class="policy-number">05 / CORS</span><strong>CORS_ORIGINS</strong><p>Comma-separated frontend origins. Avoid wildcard origins for production.</p></div><div><span class="policy-number">06 / FRONTEND</span><strong>NEXORA_CONFIG.apiBase</strong><p>Set the public API origin when frontend and backend are deployed separately.</p></div></div></div>
-        <div class="panel update-note-panel"><div class="eyebrow">DEPLOYMENT SAFETY</div><h2 style="margin-top:7px">Before going public</h2><p class="muted">Configure admin credentials, a secret key, PostgreSQL, restricted CORS origins, HTTPS and backups. Public generation endpoints should also be protected by hosting-level rate limits before high-traffic launch.</p></div>
+        <div class="panel"><div class="eyebrow">SERVER CONFIGURATION</div><h2 style="margin-top:7px">Environment variables</h2><div class="policy-grid"><div><span class="policy-number">01 / SECURITY</span><strong>NEXORA_SECRET_KEY</strong><p>At least 32 random characters used for server-side signing.</p></div><div><span class="policy-number">02 / AI</span><strong>AI_API_KEY + AI_MODEL</strong><p>Optional OpenAI-compatible provider configuration. Keys stay server-side.</p></div><div><span class="policy-number">03 / DATABASE</span><strong>DATABASE_URL</strong><p>Use managed PostgreSQL in production. SQLite is for local development only.</p></div><div><span class="policy-number">04 / CORS</span><strong>CORS_ORIGINS</strong><p>Comma-separated frontend origins. Avoid wildcard origins for production.</p></div><div><span class="policy-number">05 / FRONTEND</span><strong>NEXORA_CONFIG.apiBase</strong><p>Set the public API origin when frontend and backend are deployed separately.</p></div></div></div>
+        <div class="panel update-note-panel"><div class="eyebrow">DEPLOYMENT SAFETY</div><h2 style="margin-top:7px">Before going public</h2><p class="muted">Configure a secret key, PostgreSQL, restricted CORS origins, HTTPS and backups. Public generation endpoints should also be protected by hosting-level rate limits before high-traffic launch.</p></div>
       </section>
 
-      <section class="view admin-only hidden" id="view-about">
+      <section class="view system-view" id="view-about">
         <div class="page-intro"><div class="eyebrow">NEXORA / PLATFORM INFORMATION</div><h1>Built for reliable data operations.</h1><p>NEXORA Next separates public data access from private data administration.</p></div>
-        <div class="panel"><div class="policy-grid"><div><span class="policy-number">01 / PUBLIC</span><strong>Explore and generate</strong><p>Visitors can browse device data and generate QA compatibility fixtures.</p></div><div><span class="policy-number">02 / ADMIN</span><strong>Human-controlled editing</strong><p>Only authenticated administrators can change shared data or approve proposals.</p></div><div><span class="policy-number">03 / AI</span><strong>Assisted, not unchecked</strong><p>AI can research and prepare proposals. It cannot directly publish untrusted information.</p></div></div></div>
+        <div class="panel"><div class="policy-grid"><div><span class="policy-number">01 / PUBLIC</span><strong>Explore and generate</strong><p>Visitors can browse device data and generate QA compatibility fixtures.</p></div><div><span class="policy-number">02 / ADMIN</span><strong>Human-controlled editing</strong><p>Only authenticated administrators can change shared data or approve proposals.</p></div><div><span class="policy-number">02 / AI</span><strong>Assisted, not unchecked</strong><p>AI can research and prepare proposals. It cannot directly publish untrusted information.</p></div></div></div>
         <div class="panel update-note-panel"><div class="eyebrow">LEGACY FEATURE</div><h2 style="margin-top:7px">Original User-Agent generator</h2><p class="muted">The original generator has been preserved in a separate page so the redesign does not discard the existing workflow.</p><a class="button button-secondary" href="./generator-legacy.html">Open legacy generator ↗</a></div>
       </section>
     </div>
   </main>
 </div>
-
-<div class="modal-backdrop hidden" id="loginModal"><div class="modal modal-small"><div class="modal-head"><div><div class="eyebrow">PRIVATE CONTROL CENTER</div><h2>Administrator sign in</h2></div><button class="icon-button" data-close="loginModal" aria-label="Close">×</button></div><p class="modal-copy">Sign in to edit records, review AI proposals and run source monitoring.</p><form id="loginForm"><div class="field"><label for="adminPassword">ADMIN PASSWORD</label><input class="form-control" type="password" id="adminPassword" autocomplete="current-password" required></div><div class="form-error hidden" id="loginError"></div><div class="modal-actions"><button class="button button-secondary" type="button" data-close="loginModal">Cancel</button><button class="button button-primary" type="submit">Sign in</button></div></form></div></div>
 
 <div class="modal-backdrop hidden" id="deviceModal"><div class="modal modal-large"><div class="modal-head"><div><div class="eyebrow">DEVICE LIBRARY / RECORD EDITOR</div><h2 id="deviceModalTitle">Add device record</h2></div><button class="icon-button" data-close="deviceModal" aria-label="Close">×</button></div><p class="modal-copy">All required specifications must be supported by a source. Unknown values should remain unsubmitted rather than guessed.</p><form id="deviceForm"><input type="hidden" id="editOriginalId"><div class="form-grid">
   <div class="field"><label for="editPlatform">PLATFORM</label><select class="form-control" id="editPlatform"><option value="android">Android</option><option value="ios_emulation">iOS</option></select></div>
