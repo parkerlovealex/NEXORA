@@ -12,11 +12,11 @@
 
 | Check | Result | Notes |
 |---|---|---|
-| Frontend JavaScript syntax | PASS | `web/app.js` and preserved `web/generator-legacy.js` |
+| Frontend JavaScript syntax | PASS | `web/app.js` (standalone legacy generator retired 2026-12-08 — see addendum) |
 | HTML/JavaScript DOM references | PASS | All direct JavaScript element-ID references exist in the new dashboard HTML |
 | CSS syntax | PASS | Stylesheet parsed with zero CSS parse errors; no gradient backgrounds used |
 | Deployment configuration | PASS | Vercel JSON and Docker Compose YAML parsed successfully |
-| Legacy generator preservation | PASS | Preserved JavaScript matches the original archive exactly |
+| Retired legacy generator absence | PASS | `/generator-legacy.html` returns an intentional 404 with no stale generator content (Stage 2D.5 Step 2 — see addendum) |
 | Backend Python compilation | PASS | `python -m compileall -q backend tools` |
 | Public website route | PASS | Root HTML served by FastAPI static mount |
 | Public catalog API | PASS | Schema v2 and existing Android/iOS records returned |
@@ -48,7 +48,6 @@ The existing catalog validator reports 44 warnings because the current 44 device
 
 ```bash
 node --check web/app.js
-node --check web/generator-legacy.js
 python -m compileall -q backend tools
 DATABASE_URL=sqlite:////tmp/nexora-test-run.db \
 NEXORA_ADMIN_PASSWORD='test-only-password' \
@@ -58,3 +57,19 @@ python tools/validate_devices.py app/src/main/assets/devices.json
 ```
 
 API test result: **8 passed**.
+
+## Addendum — 2026-12-08 · Stage 2D.5 Step 2: standalone legacy generator retired
+
+The original standalone generator page (`web/generator-legacy.html`, `web/generator-legacy.js`, `web/legacy-atelier.css`) was removed on the owner's decision after ChatGPT's authorization gate. The supported-page inventory in the report above predates the Workbench; the current public surface is the Workbench (`web/index.html`) plus the admin page (`web/admin.html`). The retired URL returns an intentional 404 — no stale generator, no fallback to the app.
+
+Regression run against the post-retirement tree (branch `stage2d4-golden-vectors`):
+
+| Check | Result |
+|---|---|
+| Direct URL `/generator-legacy.html` | 404, no stale generator content |
+| Golden vectors | 145/145 matched (sequence 5: 72/72; sequence 6: 73/73) |
+| Unified engine suite | 27/27 groups |
+| Catalog consumer suite | 22/22 groups |
+| Desktop UA smoke | PASS |
+| Social regression | 352/352 outcomes byte-identical |
+| Judging battery (full sweep) | 51 passed / 5 failed — failure set identical to the pre-retirement baseline (pre-existing branch divergences; the updated Section J — admin load + legacy expected-absence — passes in full) |

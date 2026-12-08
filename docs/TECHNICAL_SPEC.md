@@ -233,7 +233,7 @@ The new generator builds compatibility QA fixtures by enumerating actual device 
 - Preview: first 15 rows.
 - Exports: JSON, CSV and NDJSON.
 - Missing firmware build IDs remain null and are shown as missing.
-- The original User-Agent generator is preserved at `/generator-legacy.html`.
+- The original standalone User-Agent generator page (`/generator-legacy.html`) was retired on 2026-12-08 (Stage 2D.5 Step 2, owner decision); its URL returns an intentional 404.
 
 ## 9. Deployment topology
 

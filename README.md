@@ -198,8 +198,9 @@ The public site opens directly into the generator — no landing-page detour.
 - **Output:** result cards with brand mark + model, copy one / copy all,
   **TXT** (one raw UA per line), CSV and JSON export, local saved sets
   (browser storage only — nothing uploaded)
-- **Legacy generator:** the original generator is preserved at
-  [`web/generator-legacy.html`](web/generator-legacy.html)
+- **Legacy generator:** the original standalone generator page was
+  retired on 2026-12-08 (Stage 2D.5 Step 2, owner decision); its URL
+  now returns an intentional 404
 - **Admin** (sign-in at `/admin`): device catalog CRUD, app versions,
   compatibility coverage, source automation, proposal review queue, AI
   assistant, audit log — all behind the admin API, no secrets in the
@@ -240,8 +241,7 @@ NEXORA/
 ├── web/                    # UA Studio: index.html, app.js, styles.css
 │   ├── devices.json        # Published device catalog (fallback + API seed)
 │   ├── ua_templates.json   # Published UA template catalog
-│   ├── desktop-catalog.json# Windows/macOS catalog
-│   └── generator-legacy.*  # Preserved original generator
+│   └── desktop-catalog.json# Windows/macOS catalog
 ├── backend/                # FastAPI service
 │   ├── app.py              # Public + admin APIs, models, auth
 │   ├── celery_app.py       # Optional scheduled worker config
@@ -361,7 +361,7 @@ NEXORA_SECRET_KEY='test-secret-key-that-is-at-least-32-characters' \
 pytest -q
 
 # JavaScript syntax + desktop UA smoke test
-node --check web/app.js && node --check web/generator-legacy.js
+node --check web/app.js
 node tests/desktop-ua-smoke.js
 
 # Python syntax

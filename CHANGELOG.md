@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-08 — Standalone legacy generator retired (Stage 2D.5 Step 2)
+
+- Removed the original standalone User-Agent generator page — `web/generator-legacy.html`, `web/generator-legacy.js` and `web/legacy-atelier.css` — on the owner's decision, after ChatGPT's authorization gate. The page had no inbound links and was reachable only by direct URL; that URL now returns an intentional 404.
+- Judging battery updated in the same change: the former "legacy loads" expectation is now an explicit expected-absence assertion for the retired URL.
+- Nothing else was retired: the Workbench generator, the `web/app.js` legacy branch for bundled/legacy-only snapshots, the bundled sequence-3 fallback and all Windows generation paths remain in place.
+
 ## 2026-11-25 — Website User-Agent Studio redesign
 - Changed the public landing page to the database-driven User-Agent Studio.
 - Added mixed Android/iOS quantities and random, selected-pool, balanced and custom device distribution.
