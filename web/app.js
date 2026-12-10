@@ -33,7 +33,7 @@ const BRAND_ICON_MAP = {
   instagram:["instagram","E4405F"], tiktok:["tiktok","FFFFFF"], x:["x","FFFFFF"],
   threads:["threads","FFFFFF"], linkedin:["linkedin","0A66C2"], pinterest:["pinterest","E60023"],
   reddit:["reddit","FF4500"], snapchat:["snapchat","FFFC00"], weibo:["sinaweibo","E6162D"],
-  telegram:["telegram","26A5E4"], messenger:["messenger","0866FF"],
+  telegram:["telegram","26A5E4"], messenger:["messenger","0866FF"], whatsapp:["whatsapp","25D366"],
   wechat:["wechat","07C160"], line:["line","06C755"], kik:["kik","82BC23"],
   discord:["discord","5865F2"], viber:["viber","7360F2"],
   google:["googlepixel","4285F4"], googlepixel:["googlepixel","4285F4"], samsung:["samsung","1428A0"],
@@ -56,7 +56,7 @@ function brandKey(value) {
   const key = String(value || "").toLowerCase();
   return BRAND_ALIASES[key] || key.replace(/[^a-z0-9_]/g, "");
 }
-const LOCAL_ICONS = { android: "./icons/android.svg", apple: "./icons/apple.svg", archlinux: "./icons/archlinux.svg", asus: "./icons/asus.svg", brave: "./icons/brave.svg", debian: "./icons/debian.svg", discord: "./icons/discord.svg", duckduckgo: "./icons/duckduckgo.svg", facebook: "./icons/facebook.svg", fedora: "./icons/fedora.svg", firefoxbrowser: "./icons/firefoxbrowser.svg", finder: "./icons/finder.svg", googlechrome: "./icons/googlechrome.svg", googlepixel: "./icons/googlepixel.svg", honor: "./icons/honor.svg", huawei: "./icons/huawei.svg", instagram: "./icons/instagram.svg", kik: "./icons/kik.svg", line: "./icons/line.svg", linkedin: "./icons/linkedin.svg", linux: "./icons/linux.svg", messenger: "./icons/messenger.svg", microsoftedge: "./icons/microsoftedge.svg", motorola: "./icons/motorola.svg", oneplus: "./icons/oneplus.svg", oppo: "./icons/oppo.svg", opera: "./icons/opera.svg", nothing: "./icons/nothing.svg", realme: "./icons/realme.svg", pinterest: "./icons/pinterest.svg", reddit: "./icons/reddit.svg", safari: "./icons/safari.svg", samsung: "./icons/samsung.svg", samsunginternet: "./icons/samsunginternet.svg", snapchat: "./icons/snapchat.svg", sinaweibo: "./icons/sinaweibo.svg", sony: "./icons/sony.svg", telegram: "./icons/telegram.svg", threads: "./icons/threads.svg", tiktok: "./icons/tiktok.svg", torbrowser: "./icons/torbrowser.svg", ubuntu: "./icons/ubuntu.svg", vivaldi: "./icons/vivaldi.svg", viber: "./icons/viber.svg", vivo: "./icons/vivo.svg", wechat: "./icons/wechat.svg", windows11: "./icons/windows11.svg", x: "./icons/x.svg", xiaomi: "./icons/xiaomi.svg" };
+const LOCAL_ICONS = { android: "./icons/android.svg", apple: "./icons/apple.svg", archlinux: "./icons/archlinux.svg", asus: "./icons/asus.svg", brave: "./icons/brave.svg", debian: "./icons/debian.svg", discord: "./icons/discord.svg", duckduckgo: "./icons/duckduckgo.svg", facebook: "./icons/facebook.svg", fedora: "./icons/fedora.svg", firefoxbrowser: "./icons/firefoxbrowser.svg", finder: "./icons/finder.svg", googlechrome: "./icons/googlechrome.svg", googlepixel: "./icons/googlepixel.svg", honor: "./icons/honor.svg", huawei: "./icons/huawei.svg", instagram: "./icons/instagram.svg", kik: "./icons/kik.svg", line: "./icons/line.svg", linkedin: "./icons/linkedin.svg", linux: "./icons/linux.svg", messenger: "./icons/messenger.svg", whatsapp: "./icons/whatsapp.svg", microsoftedge: "./icons/microsoftedge.svg", motorola: "./icons/motorola.svg", oneplus: "./icons/oneplus.svg", oppo: "./icons/oppo.svg", opera: "./icons/opera.svg", nothing: "./icons/nothing.svg", realme: "./icons/realme.svg", pinterest: "./icons/pinterest.svg", reddit: "./icons/reddit.svg", safari: "./icons/safari.svg", samsung: "./icons/samsung.svg", samsunginternet: "./icons/samsunginternet.svg", snapchat: "./icons/snapchat.svg", sinaweibo: "./icons/sinaweibo.svg", sony: "./icons/sony.svg", telegram: "./icons/telegram.svg", threads: "./icons/threads.svg", tiktok: "./icons/tiktok.svg", torbrowser: "./icons/torbrowser.svg", ubuntu: "./icons/ubuntu.svg", vivaldi: "./icons/vivaldi.svg", viber: "./icons/viber.svg", vivo: "./icons/vivo.svg", wechat: "./icons/wechat.svg", windows11: "./icons/windows11.svg", x: "./icons/x.svg", xiaomi: "./icons/xiaomi.svg" };
 function brandLogo(name, label, extraClass = "") {
   const key = String(name || "").toLowerCase();
   const brand = BRAND_ICON_MAP[key] || BRAND_ICON_MAP[brandKey(label)] || null;
@@ -375,6 +375,9 @@ function validateUaStep(step) {
     }
   }
   if (step === "browsers") {
+    // Social selection and partial/blocked outcomes are evaluated by its app-only generator.
+    // Hidden browser selections must not validate or invalidate Social requests.
+    if (state.genMode === "social") return "";
     for (const platform of ["android", "ios", "windows", "macos", "linux"]) {
       if (!qty[platform]) continue;
       const chosen = getSelectedBrowsers(platform);
@@ -455,8 +458,26 @@ const UA_APP_NAMES = {
   facebook:"Facebook", fb_lite:"Facebook Lite", instagram:"Instagram", tiktok:"TikTok", x:"X",
   threads:"Threads", linkedin:"LinkedIn", pinterest:"Pinterest", reddit:"Reddit", snapchat:"Snapchat",
   weibo:"Weibo", telegram:"Telegram", messenger:"Messenger", wechat:"WeChat", line:"LINE",
-  kik:"Kik", discord:"Discord", viber:"Viber"
+  kik:"Kik", discord:"Discord", viber:"Viber", whatsapp:"WhatsApp"
 };
+// Social policy is separate from the immutable historical catalog.
+const SOCIAL_ACTIVE = new Set(["facebook", "messenger", "instagram", "tiktok", "threads", "wechat", "line"]);
+const SOCIAL_HOLD = new Set(["pinterest", "weibo", "viber", "kik"]);
+const SOCIAL_REMOVED = new Set(["reddit", "teams", "microsoft_teams", "snapchat", "discord", "x", "fb_lite", "instagram_lite", "linkedin", "telegram"]);
+const WHATSAPP_OBSERVED = Object.freeze({ version: "2.26.47.82", platform: "android", device: "POCO F3 (Android 13)", source: "Owner capture, 2026-12-08; complete raw capture on file", format: "Mozilla/5.0 (Linux; Android 13; M2012K11AG Build/TKQ1.221114.001) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/158.0.8127.92 Mobile Safari/537.36 WA4A/2.26.47.82" });
+const SOCIAL_TOKENS = {
+  facebook: /(?:FB_IAB\/FB4A|FBAN\/FBIOS)[;\]]/,
+  messenger: /(?:FB_IAB\/Orca-Android|FBAN\/(?:Orca-Android|MessengerForiOS))[;\]]/,
+  instagram: /\bInstagram\s+[0-9]+(?:\.[0-9]+)+\s/,
+  tiktok: /(?:musical_ly[_\/]|trill_|TikTok\/)/i,
+  threads: /\bBarcelona\s+[0-9]/,
+  wechat: /\bMicroMessenger\/[0-9]/,
+  line: /\bLine\/[0-9]/i
+};
+function socialTokenValid(id, ua) { return SOCIAL_ACTIVE.has(id) && !!SOCIAL_TOKENS[id]?.test(ua); }
+function socialPolicyReason(id) {
+  return id === "whatsapp" ? "Observed Android reference only; complete raw capture on file; iOS and all generated versions blocked" : SOCIAL_HOLD.has(id) ? "Evidence hold" : SOCIAL_REMOVED.has(id) ? "Excluded by Social token policy" : "Not eligible under Social token policy";
+}
 function templateRecords() {
   const source = state.uaTemplates;
   if (!source) return [];
@@ -483,14 +504,17 @@ function candidateFormsFor(appId, platform) {
     .map(k => ({ form: k, pattern: all[k] }));
 }
 function appGeneratable(appId, platform) {
+  if (!SOCIAL_ACTIVE.has(appId)) return false;
   return verifiedTemplates(appId, platform).length > 0 || candidateFormsFor(appId, platform).length > 0;
 }
 function appCompletable(appId, platform) {
+  if (!SOCIAL_ACTIVE.has(appId)) return false;
   if (verifiedTemplates(appId, platform).length > 0) return true;
   if (!candidateFormsFor(appId, platform).length) return false;
   return probeCandidateApp(appId, platform) === null;
 }
 function buildCandidateAppUa(appId, platform, device, osVersion) {
+  if (!SOCIAL_ACTIVE.has(appId)) throw new Error(socialPolicyReason(appId));
   const context = uaSlotContext(device, osVersion, appId, platform);
   context.manufacturer = device.manufacturer || device.brand || "";
   if (platform === "ios") {
@@ -503,6 +527,7 @@ function buildCandidateAppUa(appId, platform, device, osVersion) {
     if (!/\{[A-Za-z0-9_]+\}/.test(pattern)) continue;
     try {
       const ua = fillUaTemplate(pattern, context, appId, platform);
+      if (!socialTokenValid(appId, ua)) throw new Error("Missing app-specific UA token");
       return { ua, appVersion: context.appVersion, appBuild: context.appBuild, templateId: `candidate-${appId}-${form}`, evidence: [] };
     } catch (e) { lastError = e; }
   }
@@ -672,19 +697,21 @@ function renderUaDevicePicker() {
 function selectedAppsFor(platform) { return state.appSelection[platform] || []; }
 function versionSettings(platform) { return state.appVersionSettings[platform] || state.appVersionSettings.android; }
 function appStatusInfo(id) {
+  if (id === "whatsapp") return { ready: false, candidate: null, status: "Observed reference only", kind: "pending" };
+  if (SOCIAL_HOLD.has(id)) return { ready: false, candidate: null, status: "Evidence hold", kind: "pending" };
   const ready = verifiedTemplates(id, "android").concat(verifiedTemplates(id, "ios")).length > 0;
   const candidate = UA_CANDIDATE_FORMATS[id] || null;
   const status = ready ? "READY" : candidate ? candidateKind(id) : "TEMPLATE PENDING";
   return { ready, candidate, status, kind: ready ? "verified" : candidate ? "candidate" : "pending" };
 }
 function appOsAvailable(id, os) {
-  return verifiedTemplates(id, os).length > 0 || candidateFormsFor(id, os).length > 0;
+  return (os === "android" || os === "ios") && SOCIAL_ACTIVE.has(id) && appCompletable(id, os);
 }
 function renderUaApps() {
-  const records = Object.entries(apps()).sort((a,b) => (UA_APP_NAMES[a[0]] || a[0]).localeCompare(UA_APP_NAMES[b[0]] || b[0]));
-  const verified = templateRecords().filter(x => x.status === "verified");
-  const candidateCount = Object.keys(UA_CANDIDATE_FORMATS).length;
-  $("uaTemplateSummary").textContent = `${verified.length} verified · ${candidateCount} candidate apps · ${records.length} apps`;
+  const records = [...Object.entries(apps()).filter(([id]) => SOCIAL_ACTIVE.has(id) || SOCIAL_HOLD.has(id)), ["whatsapp", {}]].sort((a,b) => (UA_APP_NAMES[a[0]] || a[0]).localeCompare(UA_APP_NAMES[b[0]] || b[0]));
+  const verified = templateRecords().filter(x => x.status === "verified" && SOCIAL_ACTIVE.has(x.app));
+  const candidateCount = Object.keys(UA_CANDIDATE_FORMATS).filter(id => SOCIAL_ACTIVE.has(id)).length;
+  $("uaTemplateSummary").textContent = `${verified.length} verified · ${candidateCount} candidate apps · ${records.length} listed (incl. holds/reference)`;
   const countEl = $("uaAppSelectedCount");
   if (countEl) {
     const a = state.appSelection.android.length, i2 = state.appSelection.ios.length;
@@ -699,8 +726,8 @@ function renderUaApps() {
     const pending = info.kind === "pending";
     const focused = state.focusedApp === id;
     const tgl = os => {
-      const avail = appOsAvailable(id, os);
       const on = state.appSelection[os].includes(id);
+      const avail = SOCIAL_ACTIVE.has(id) && (on || appOsAvailable(id, os));
       return `<button type="button" class="os-toggle ${on ? "on" : ""}" data-app-toggle="${os}" data-app="${esc(id)}" ${avail ? "" : "disabled"} aria-pressed="${on ? "true" : "false"}">${os === "android" ? "Android" : "iOS"}</button>`;
     };
     return `<div class="drawer-app ${focused ? "focused" : ""} ${pending ? "pending" : ""}" data-app-cell="${esc(id)}">
@@ -709,7 +736,7 @@ function renderUaApps() {
         <span class="drawer-name">${esc(label)}</span>
       </button>
       <span class="drawer-app-toggles">${tgl("android")}${tgl("ios")}</span>
-      ${pending ? '<span class="drawer-pending-label">Pending</span>' : ""}
+      ${pending ? `<span class="drawer-pending-label">${esc(info.status)}</span>` : ""}
     </div>`;
   }).join("");
   $("uaAppGrid").innerHTML = cells || '<div class="device-list-empty">No matching applications.</div>';
@@ -718,7 +745,15 @@ function renderUaApps() {
 function renderAppDetails() {
   const host = $("uaAppDetails");
   if (!host) return;
-  const id = state.focusedApp && apps()[state.focusedApp] ? state.focusedApp : (selectedAppsFor("android")[0] || selectedAppsFor("ios")[0] || "facebook");
+  const id = (SOCIAL_ACTIVE.has(state.focusedApp) || SOCIAL_HOLD.has(state.focusedApp) || state.focusedApp === "whatsapp") ? state.focusedApp : "facebook";
+  if (id === "whatsapp") {
+    host.innerHTML = `<div class="drawer-details-head">${brandLogo(id, "WhatsApp", "app-logo")}<span class="drawer-details-name">WhatsApp</span></div><p>Observed Android candidate reference — ${esc(WHATSAPP_OBSERVED.source)}, ${esc(WHATSAPP_OBSERVED.device)}. Version ${esc(WHATSAPP_OBSERVED.version)}. Complete raw owner capture on file. No generated output; iOS blocked.</p><pre class="candidate-format">${esc(WHATSAPP_OBSERVED.format)}</pre>`;
+    return;
+  }
+  if (SOCIAL_HOLD.has(id)) {
+    host.textContent = `${UA_APP_NAMES[id]} — evidence hold. No Social output on Android or iOS.`;
+    return;
+  }
   const label = UA_APP_NAMES[id] || id;
   const info = appStatusInfo(id);
   const app = apps()[id] || {};
@@ -735,7 +770,7 @@ function renderAppDetails() {
     const probeReason = !verifiedTemplates(id, os).length && candidateFormsFor(id, os).length ? probeCandidateApp(id, os) : null;
     const probeLine = probeReason ? `<p class="drawer-preview-note">Preview only on ${osName} — the catalog cannot complete this app's values yet (${esc(probeReason)}). Selecting it will not generate an app User-Agent.</p>` : "";
     let pairList = "";
-    if (mode === "select" && Array.isArray(app.versions) && app.versions.length) {
+    if (mode === "select" && appOsAvailable(id, os) && Array.isArray(app.versions) && app.versions.length) {
       const active = pick || current;
       pairList = `<div class="drawer-pairs"><strong>Choose ${osName} version</strong>${app.versions.map(v => `<button type="button" class="pair-row ${v.version === active.version && String(v.build) === String(active.build) ? "active" : ""}" data-pair-pick="${esc(id)}" data-pair-os="${os}" data-version="${esc(v.version)}" data-build="${esc(v.build || "")}"><span>${esc(v.version)}</span><small>build ${esc(v.build || "")}</small></button>`).join("")}</div>`;
     }
@@ -787,6 +822,7 @@ function computeActiveAppPairs(platform) {
   if (!$("uaIncludeApps")?.checked) return map;
   const settings = versionSettings(platform);
   for (const id of selectedAppsFor(platform)) {
+    if (!SOCIAL_ACTIVE.has(id)) continue;
     const app = apps()[id];
     if (!app || typeof app !== "object") continue;
     const history = Array.isArray(app.versions) ? app.versions.filter(v => v && v.version) : [];
@@ -1175,10 +1211,12 @@ function buildBrowserUa(platform, device, osVersion, browser, versionOverride = 
 }
 
 function buildVerifiedAppUa(appId, platform, device, osVersion) {
+  if (!SOCIAL_ACTIVE.has(appId)) throw new Error(socialPolicyReason(appId));
   const row = verifiedTemplates(appId, platform)[0];
   if (!row) throw new Error(`${UA_APP_NAMES[appId] || appId} has no verified ${platform} template.`);
   const context = uaSlotContext(device, osVersion, appId, platform);
   const ua = fillUaTemplate(row.template || "", context, appId, platform);
+  if (!socialTokenValid(appId, ua)) throw new Error("Missing app-specific UA token");
   return { ua, appVersion: context.appVersion, appBuild: context.appBuild, templateId: row.id || `${appId}-${platform}`, evidence: row.evidence || [] };
 }
 function chooseOsVersion(device, platform) {
@@ -1279,7 +1317,7 @@ function generateUaBatchInner() {
     if (social && !isDesktop) {
       const selected = selectedAppsFor(platform);
       const gen = selected.filter(id => appCompletable(id, platform));
-      for (const id of selected) if (!gen.includes(id)) warnings.push(`${UA_APP_NAMES[id] || id} — no completable format for ${platformLabel}.`);
+      for (const id of selected) if (!gen.includes(id)) warnings.push(`${UA_APP_NAMES[id] || id} — ${SOCIAL_ACTIVE.has(id) ? "no completable format" : socialPolicyReason(id)} for ${platformLabel}.`);
       appSequence = [];
       if (gen.length) {
         const base = Math.floor(qty[platform] / gen.length), rem = qty[platform] % gen.length;
@@ -1335,7 +1373,7 @@ function generateUaBatchInner() {
           } catch (e) {
             warnings.push(`${UA_APP_NAMES[appId] || appId} — no completable format for ${platformLabel}.`);
             appId = null; appSource = null;
-            if (!browsers.length) continue;
+            if (social || !browsers.length) continue;
             browser = browsers[browserCursor++ % browsers.length];
             selectedBrowserVersion = browserVersion(platform, browser);
             ua = buildBrowserUa(platform, device, osVersion, browser, selectedBrowserVersion);
@@ -1347,6 +1385,7 @@ function generateUaBatchInner() {
         selectedBrowserVersion = browserVersion(platform, browser);
         ua = buildBrowserUa(platform, device, osVersion, browser, selectedBrowserVersion);
       }
+      if (social && !socialTokenValid(appId, ua)) { warnings.push("Social output blocked: missing eligible app token."); continue; }
       if (dedupe && seen.has(ua)) { duplicatesBlocked++; continue; }
       seen.add(ua);
       const buildId = isDesktop ? null : (device.builds?.[osVersion] || device.buildsRecent?.find(x => String(x.version) === String(osVersion))?.build || null);
@@ -1660,7 +1699,8 @@ function bindEvents() {
   try {
     const savedSel = JSON.parse(localStorage.getItem("nexora-app-selection") || "null");
     if (savedSel && Array.isArray(savedSel.android) && Array.isArray(savedSel.ios)) {
-      state.appSelection = { android: savedSel.android.filter(id => typeof id === "string"), ios: savedSel.ios.filter(id => typeof id === "string") };
+      state.appSelection = { android: savedSel.android.filter(id => SOCIAL_ACTIVE.has(id)), ios: savedSel.ios.filter(id => SOCIAL_ACTIVE.has(id)) };
+      localStorage.setItem("nexora-app-selection", JSON.stringify(state.appSelection));
     }
   } catch (e) {}
   setGenMode(savedGenMode);
@@ -1743,7 +1783,7 @@ function bindEvents() {
     });
     uaRoot.addEventListener("click", event => {
       const appToggle = event.target.closest("[data-app-toggle]");
-      if (appToggle && !appToggle.disabled) {
+      if (appToggle && !appToggle.disabled && ["android", "ios"].includes(appToggle.dataset.appToggle) && SOCIAL_ACTIVE.has(appToggle.dataset.app) && (selectedAppsFor(appToggle.dataset.appToggle).includes(appToggle.dataset.app) || appOsAvailable(appToggle.dataset.app, appToggle.dataset.appToggle))) {
         const id = appToggle.dataset.app;
         const list = new Set(selectedAppsFor(appToggle.dataset.appToggle));
         if (list.has(id)) list.delete(id); else list.add(id);
@@ -1753,11 +1793,11 @@ function bindEvents() {
         renderUaApps(); updateUaFlowSummary(); return;
       }
       const appFocus = event.target.closest("[data-app-focus]");
-      if (appFocus) { state.focusedApp = appFocus.dataset.appFocus; renderUaApps(); return; }
+      if (appFocus && (SOCIAL_ACTIVE.has(appFocus.dataset.appFocus) || SOCIAL_HOLD.has(appFocus.dataset.appFocus) || appFocus.dataset.appFocus === "whatsapp")) { state.focusedApp = appFocus.dataset.appFocus; renderUaApps(); return; }
       const vmButton = event.target.closest("[data-app-version-mode]");
       if (vmButton) { versionSettings(vmButton.dataset.versionOs).mode = vmButton.dataset.appVersionMode; renderUaApps(); return; }
       const pairButton = event.target.closest("[data-pair-pick]");
-      if (pairButton) {
+      if (pairButton && appOsAvailable(pairButton.dataset.pairPick, pairButton.dataset.pairOs)) {
         versionSettings(pairButton.dataset.pairOs).picks[pairButton.dataset.pairPick] = { version: pairButton.dataset.version, build: pairButton.dataset.build };
         renderUaApps(); return;
       }
