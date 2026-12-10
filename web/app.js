@@ -70,6 +70,9 @@ const UA_CANDIDATE_FORMATS = {
     android: "Mozilla/5.0 (Linux; Android {osVersion}; {model} Build/{buildId}; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/{chromeVersion} Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/{appVersion};IABMV/1;]",
     ios: "Mozilla/5.0 (iPhone; CPU iPhone OS {iosVersion} like Mac OS X) AppleWebKit/{webkitVersion} (KHTML, like Gecko) Mobile/{iosBuild} Safari/604.1 [FBAN/FBIOS;FBAV/{appVersion};FBBV/{appBuild};FBDV/{deviceModel};FBMD/iPhone;FBSN/iOS;FBSV/{iosVersion};FBSS/{scale};FBID/phone;FBLC/{locale};FBOP/5;FBRV/{runtimeVersion};IABMV/1]"
   },
+  whatsapp: {
+    androidObserved: "Mozilla/5.0 (Linux; Android {osVersion}; {model} Build/{buildId}) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/{chromeVersion} Mobile Safari/537.36 WA4A/{appVersion}"
+  },
   instagram: {
     androidSamsung: "Mozilla/5.0 (Linux; {androidFull}; {model} Build/{buildId}; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/{chromeVersion} Mobile Safari/537.36 Instagram {appVersion} Android ({sdkVersion}/{osVersion}; {density}; {resolution}; {brand}; {model}; {codename}; {chipset}; {locale}; {appBuildId}; IABMV/1)",
     androidMotorola: "Mozilla/5.0 (Linux; Android {osVersion}; {model} Build/{buildId}; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/{chromeVersion} Mobile Safari/537.36 Instagram {appVersion} Android ({sdkVersion}/{osVersion}; {density}; {resolution}; motorola; {model}; {chipset}; {locale}; {appBuildId}; IABMV/1)",
@@ -461,7 +464,7 @@ const UA_APP_NAMES = {
   kik:"Kik", discord:"Discord", viber:"Viber", whatsapp:"WhatsApp"
 };
 // Social policy is separate from the immutable historical catalog.
-const SOCIAL_ACTIVE = new Set(["facebook", "messenger", "instagram", "tiktok", "threads", "wechat", "line"]);
+const SOCIAL_ACTIVE = new Set(["facebook", "messenger", "instagram", "tiktok", "threads", "wechat", "line", "whatsapp"]);
 const SOCIAL_HOLD = new Set(["pinterest", "weibo", "viber", "kik"]);
 const SOCIAL_REMOVED = new Set(["reddit", "teams", "microsoft_teams", "snapchat", "discord", "x", "fb_lite", "instagram_lite", "linkedin", "telegram"]);
 const WHATSAPP_OBSERVED = Object.freeze({ version: "2.26.47.82", platform: "android", device: "POCO F3 (Android 13)", source: "Owner capture, 2026-12-08; complete raw capture on file", format: "Mozilla/5.0 (Linux; Android 13; M2012K11AG Build/TKQ1.221114.001) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/158.0.8127.92 Mobile Safari/537.36 WA4A/2.26.47.82" });
@@ -472,11 +475,12 @@ const SOCIAL_TOKENS = {
   tiktok: /(?:musical_ly[_\/]|trill_|TikTok\/)/i,
   threads: /\bBarcelona\s+[0-9]/,
   wechat: /\bMicroMessenger\/[0-9]/,
-  line: /\bLine\/[0-9]/i
+  line: /\bLine\/[0-9]/i,
+  whatsapp: /\bWA4A\/[0-9]+(?:\.[0-9]+)+/
 };
 function socialTokenValid(id, ua) { return SOCIAL_ACTIVE.has(id) && !!SOCIAL_TOKENS[id]?.test(ua); }
 function socialPolicyReason(id) {
-  return id === "whatsapp" ? "Observed Android reference only; complete raw capture on file; iOS and all generated versions blocked" : SOCIAL_HOLD.has(id) ? "Evidence hold" : SOCIAL_REMOVED.has(id) ? "Excluded by Social token policy" : "Not eligible under Social token policy";
+  return id === "whatsapp" ? "Android candidate generation uses collected APKMirror versions and the observed WA4A format; iOS blocked pending evidence" : SOCIAL_HOLD.has(id) ? "Evidence hold" : SOCIAL_REMOVED.has(id) ? "Excluded by Social token policy" : "Not eligible under Social token policy";
 }
 function templateRecords() {
   const source = state.uaTemplates;
@@ -697,7 +701,7 @@ function renderUaDevicePicker() {
 function selectedAppsFor(platform) { return state.appSelection[platform] || []; }
 function versionSettings(platform) { return state.appVersionSettings[platform] || state.appVersionSettings.android; }
 function appStatusInfo(id) {
-  if (id === "whatsapp") return { ready: false, candidate: null, status: "Observed reference only", kind: "pending" };
+  if (id === "whatsapp") return { ready: false, candidate: UA_CANDIDATE_FORMATS.whatsapp, status: "ANDROID CANDIDATE", kind: "candidate" };
   if (SOCIAL_HOLD.has(id)) return { ready: false, candidate: null, status: "Evidence hold", kind: "pending" };
   const ready = verifiedTemplates(id, "android").concat(verifiedTemplates(id, "ios")).length > 0;
   const candidate = UA_CANDIDATE_FORMATS[id] || null;
@@ -733,9 +737,9 @@ function renderUaApps() {
       if (q && !(label + " " + id).toLowerCase().includes(q)) return "";
       const info = appStatusInfo(id);
       const focused = state.focusedApp === id;
-      const disabledReason = id === "whatsapp" ? "REFERENCE ONLY" : id === "threads" ? "PREVIEW" : SOCIAL_HOLD.has(id) ? "EVIDENCE HOLD" : "";
+      const disabledReason = id === "threads" ? "PREVIEW" : SOCIAL_HOLD.has(id) ? "EVIDENCE HOLD" : "";
       const tgl = os => {
-        const specialDisabled = id === "whatsapp" || id === "threads" || SOCIAL_HOLD.has(id);
+        const specialDisabled = (id === "threads" || SOCIAL_HOLD.has(id)) || (id === "whatsapp" && os === "ios");
         const on = !specialDisabled && state.appSelection[os].includes(id);
         const avail = !specialDisabled && SOCIAL_ACTIVE.has(id) && (on || appOsAvailable(id, os));
         return `<button type="button" class="os-toggle ${on ? "on" : ""}" data-app-toggle="${os}" data-app="${esc(id)}" ${avail ? "" : "disabled"} aria-pressed="${on ? "true" : "false"}">${on ? checkSvg : ""}<span>${os === "android" ? "Android" : "iOS"}</span></button>`;
@@ -759,7 +763,8 @@ function renderAppDetails() {
   if (!host) return;
   const id = (SOCIAL_ACTIVE.has(state.focusedApp) || SOCIAL_HOLD.has(state.focusedApp) || state.focusedApp === "whatsapp") ? state.focusedApp : "facebook";
   if (id === "whatsapp") {
-    host.innerHTML = `<div class="drawer-details-head">${brandLogo(id, "WhatsApp", "app-logo")}<span class="drawer-details-name">WhatsApp</span></div><p>Observed Android candidate reference — ${esc(WHATSAPP_OBSERVED.source)}, ${esc(WHATSAPP_OBSERVED.device)}. Version ${esc(WHATSAPP_OBSERVED.version)}. Complete raw owner capture on file. No generated output; iOS blocked.</p><pre class="candidate-format">${esc(WHATSAPP_OBSERVED.format)}</pre>`;
+    const versions = (apps().whatsapp?.versions || []).map(x => x.version).filter(Boolean);
+    host.innerHTML = `<div class="drawer-details-head">${brandLogo(id, "WhatsApp", "app-logo")}<span class="drawer-details-name">WhatsApp</span></div><p>Android candidate generation enabled using ${versions.length} collected stable APKMirror versions. The observed owner capture is retained as evidence (${esc(WHATSAPP_OBSERVED.source)}, ${esc(WHATSAPP_OBSERVED.device)}). iOS remains blocked pending evidence.</p><pre class="candidate-format">${esc(WHATSAPP_OBSERVED.format)}</pre>`;
     return;
   }
   if (SOCIAL_HOLD.has(id)) {
