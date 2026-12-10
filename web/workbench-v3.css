@@ -3080,3 +3080,104 @@ body.theme-light #uaGenerator .ua-platform-card.ios-card .platform-symbol.ios-sy
 #uaGenerator .drawer-icon .brand-logo.brand-nothing {
   width:48px !important; min-width:48px !important;
 }
+
+
+/* Social picker: unmistakable selected, unselected and unavailable states. */
+#uaGenerator .os-toggle {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid var(--nx-line);
+  border-style: solid;
+  background: transparent;
+  color: var(--nx-muted);
+  font-weight: 600;
+}
+#uaGenerator .os-toggle .os-toggle-check { width: 14px; height: 14px; flex: 0 0 14px; }
+#uaGenerator .os-toggle.on {
+  background: var(--nx-accent);
+  border-color: var(--nx-accent);
+  color: #FFFFFF;
+}
+body.theme-light #uaGenerator .os-toggle.on {
+  background: #1C1917;
+  border-color: #1C1917;
+  color: #FFFFFF;
+}
+#uaGenerator .os-toggle:disabled {
+  border: 1px dashed var(--nx-line);
+  background: transparent;
+  color: var(--nx-muted);
+  opacity: .78;
+  cursor: not-allowed;
+}
+#uaGenerator .drawer-app-section { margin: 0 0 14px; }
+#uaGenerator .drawer-app-section-title {
+  margin: 0 0 7px;
+  color: var(--nx-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .09em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+#uaGenerator .drawer-app-section-grid { display: grid; gap: 8px; }
+
+body:not(.theme-light) #uaGenerator .os-toggle.on {
+  background: var(--nx-accent);
+  border-color: var(--nx-accent);
+  color: #161513;
+}
+#uaGenerator .os-toggle:disabled {
+  border-style: dashed !important;
+  background: transparent !important;
+}
+
+body:not(.theme-light) #uaGenerator .os-toggle.on { background:var(--nx-accent) !important; border-color:var(--nx-accent) !important; color:#161513 !important; }
+body.theme-light #uaGenerator .os-toggle.on { background:#1C1917 !important; border-color:#1C1917 !important; color:#FFFFFF !important; }
+
+
+/* Judging correction: out-rank legacy Social toggle rules and keep sections
+   as full-width rows inside the existing drawer grid. */
+#uaAppGrid.drawer-grid > .drawer-app-section {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+#uaAppGrid.drawer-grid > .drawer-app-section > .drawer-app-section-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+#uaGenerator.mode-social #uaConfigColumn .drawer-app-toggles .os-toggle {
+  min-height: 36px !important;
+  border: 1px solid var(--nx-line) !important;
+  border-style: solid !important;
+  background: transparent !important;
+  color: var(--nx-muted) !important;
+  opacity: 1 !important;
+}
+#uaGenerator.mode-social #uaConfigColumn .drawer-app-toggles .os-toggle.on {
+  background: var(--nx-accent) !important;
+  border-color: var(--nx-accent) !important;
+  border-style: solid !important;
+  color: #161513 !important;
+}
+body.theme-light #uaGenerator.mode-social #uaConfigColumn .drawer-app-toggles .os-toggle.on {
+  background: #1C1917 !important;
+  border-color: #1C1917 !important;
+  color: #FFFFFF !important;
+}
+#uaGenerator.mode-social #uaConfigColumn .drawer-app-toggles .os-toggle:disabled,
+#uaGenerator.mode-social #uaConfigColumn .drawer-app-toggles .os-toggle[aria-disabled="true"] {
+  border: 1px dashed var(--nx-line) !important;
+  border-style: dashed !important;
+  background: transparent !important;
+  color: var(--nx-muted) !important;
+  opacity: .48 !important;
+  cursor: not-allowed !important;
+}

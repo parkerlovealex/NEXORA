@@ -708,10 +708,17 @@ function appOsAvailable(id, os) {
   return (os === "android" || os === "ios") && SOCIAL_ACTIVE.has(id) && appCompletable(id, os);
 }
 function renderUaApps() {
-  const records = [...Object.entries(apps()).filter(([id]) => SOCIAL_ACTIVE.has(id) || SOCIAL_HOLD.has(id)), ["whatsapp", {}]].sort((a,b) => (UA_APP_NAMES[a[0]] || a[0]).localeCompare(UA_APP_NAMES[b[0]] || b[0]));
+  const all = Object.keys(apps());
+  const ids = new Set([...all.filter(id => SOCIAL_ACTIVE.has(id) || SOCIAL_HOLD.has(id)), "whatsapp"]);
+  const sectionDefs = [
+    ["Real in-app User-Agent", ["whatsapp", "instagram", "facebook", "threads", "messenger"]],
+    ["Candidate", ["tiktok", "wechat", "line"]],
+    ["Evidence hold", ["kik", "pinterest", "viber", "weibo"]]
+  ];
+  const records = sectionDefs.map(([heading, members]) => [heading, members.filter(id => ids.has(id))]);
   const verified = templateRecords().filter(x => x.status === "verified" && SOCIAL_ACTIVE.has(x.app));
   const candidateCount = Object.keys(UA_CANDIDATE_FORMATS).filter(id => SOCIAL_ACTIVE.has(id)).length;
-  $("uaTemplateSummary").textContent = `${verified.length} verified · ${candidateCount} candidate apps · ${records.length} listed (incl. holds/reference)`;
+  $("uaTemplateSummary").textContent = `${verified.length} verified · ${candidateCount} candidate apps · ${records.reduce((n, x) => n + x[1].length, 0)} listed (incl. holds/reference)`;
   const countEl = $("uaAppSelectedCount");
   if (countEl) {
     const a = state.appSelection.android.length, i2 = state.appSelection.ios.length;
@@ -719,25 +726,30 @@ function renderUaApps() {
   }
   document.querySelectorAll("[data-app-version-mode]").forEach(b => b.classList.toggle("active", b.dataset.appVersionMode === versionSettings(b.dataset.versionOs).mode));
   const q = ($("uaAppSearch")?.value || "").trim().toLowerCase();
-  const cells = records.map(([id]) => {
-    const label = UA_APP_NAMES[id] || id;
-    if (q && !(label + " " + id).toLowerCase().includes(q)) return "";
-    const info = appStatusInfo(id);
-    const pending = info.kind === "pending";
-    const focused = state.focusedApp === id;
-    const tgl = os => {
-      const on = state.appSelection[os].includes(id);
-      const avail = SOCIAL_ACTIVE.has(id) && (on || appOsAvailable(id, os));
-      return `<button type="button" class="os-toggle ${on ? "on" : ""}" data-app-toggle="${os}" data-app="${esc(id)}" ${avail ? "" : "disabled"} aria-pressed="${on ? "true" : "false"}">${os === "android" ? "Android" : "iOS"}</button>`;
-    };
-    return `<div class="drawer-app ${focused ? "focused" : ""} ${pending ? "pending" : ""}" data-app-cell="${esc(id)}">
-      <button type="button" class="drawer-app-main" data-app-focus="${esc(id)}" title="${esc(label)} — ${esc(info.status)}">
-        <span class="drawer-icon">${brandLogo(id, label, "app-logo")}<i class="dot dot-${info.kind}"></i></span>
-        <span class="drawer-name">${esc(label)}</span>
-      </button>
-      <span class="drawer-app-toggles">${tgl("android")}${tgl("ios")}</span>
-      ${pending ? `<span class="drawer-pending-label">${esc(info.status)}</span>` : ""}
-    </div>`;
+  const checkSvg = '<svg class="os-toggle-check" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3 8 3.1 3.1L13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const cells = records.map(([heading, members]) => {
+    const sectionCells = members.map(id => {
+      const label = UA_APP_NAMES[id] || id;
+      if (q && !(label + " " + id).toLowerCase().includes(q)) return "";
+      const info = appStatusInfo(id);
+      const focused = state.focusedApp === id;
+      const disabledReason = id === "whatsapp" ? "REFERENCE ONLY" : id === "threads" ? "PREVIEW" : SOCIAL_HOLD.has(id) ? "EVIDENCE HOLD" : "";
+      const tgl = os => {
+        const specialDisabled = id === "whatsapp" || id === "threads" || SOCIAL_HOLD.has(id);
+        const on = !specialDisabled && state.appSelection[os].includes(id);
+        const avail = !specialDisabled && SOCIAL_ACTIVE.has(id) && (on || appOsAvailable(id, os));
+        return `<button type="button" class="os-toggle ${on ? "on" : ""}" data-app-toggle="${os}" data-app="${esc(id)}" ${avail ? "" : "disabled"} aria-pressed="${on ? "true" : "false"}">${on ? checkSvg : ""}<span>${os === "android" ? "Android" : "iOS"}</span></button>`;
+      };
+      return `<div class="drawer-app ${focused ? "focused" : ""} ${disabledReason ? "pending" : ""}" data-app-cell="${esc(id)}">
+        <button type="button" class="drawer-app-main" data-app-focus="${esc(id)}" title="${esc(label)} — ${esc(info.status)}">
+          <span class="drawer-icon">${brandLogo(id, label, "app-logo")}<i class="dot dot-${info.kind}"></i></span>
+          <span class="drawer-name">${esc(label)}</span>
+        </button>
+        <span class="drawer-app-toggles">${tgl("android")}${tgl("ios")}</span>
+        ${disabledReason ? `<span class="drawer-pending-label">${disabledReason}</span>` : ""}
+      </div>`;
+    }).join("");
+    return sectionCells ? `<section class="drawer-app-section"><h4 class="drawer-app-section-title">${heading}</h4><div class="drawer-app-section-grid">${sectionCells}</div></section>` : "";
   }).join("");
   $("uaAppGrid").innerHTML = cells || '<div class="device-list-empty">No matching applications.</div>';
   renderAppDetails();
