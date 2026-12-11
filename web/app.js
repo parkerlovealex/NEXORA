@@ -221,6 +221,12 @@ async function loadData() {
   } catch (error) {
     state.desktopCatalogError = error.message || "Desktop catalog unavailable.";
   }
+  state.threadsObservedPairs = null; state.threadsObservedPairsError = "";
+  try {
+    const threadsResponse = await fetch("./threads-observed-pairs.json", { cache: "no-store" });
+    if (!threadsResponse.ok) throw new Error(`Threads observed-pair catalog unavailable (${threadsResponse.status}).`);
+    state.threadsObservedPairs = await threadsResponse.json();
+  } catch (error) { state.threadsObservedPairsError = error.message || "Threads observed-pair catalog unavailable."; }
   state.browserVersionCatalog = null; state.browserVersionCatalogError = "";
   try {
     const browserVersionResponse = await fetch("./browser-version-catalog.json", { cache: "no-store" });
@@ -513,12 +519,32 @@ function appGeneratable(appId, platform) {
 }
 function appCompletable(appId, platform) {
   if (!SOCIAL_ACTIVE.has(appId)) return false;
+  if (appId === "threads") return platform === "android" && !!state.threadsObservedPairs?.records?.some(row => row.generationEligible);
   if (verifiedTemplates(appId, platform).length > 0) return true;
   if (!candidateFormsFor(appId, platform).length) return false;
   return probeCandidateApp(appId, platform) === null;
 }
+function threadsObservedPairsFor(device) {
+  const key = String(device?.uaModel || "");
+  return (state.threadsObservedPairs?.records || []).filter(row => row.generationEligible && row.uaModel === key && row.segment && row.barcelonaVersion && row.trailingNumber);
+}
+function buildThreadsObservedCandidate(device) {
+  const pairs = threadsObservedPairsFor(device);
+  if (!pairs.length) throw new Error(`Threads has no observed Barcelona pair for exact device variant ${device?.uaModel || "unknown"}.`);
+  const pair = pairs[Math.floor(Math.random() * pairs.length)];
+  const osVersion = String(pair.androidVersion);
+  const context = uaSlotContext(device, osVersion, "threads", "android");
+  if (!context.buildId || !context.chromeVersion) throw new Error("Threads observed pair cannot be completed: device build or Chrome version unavailable.");
+  const ua = `Mozilla/5.0 (Linux; Android ${osVersion}; ${device.uaModel} Build/${context.buildId}; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/${context.chromeVersion} Mobile Safari/537.36 ${pair.segment}`;
+  if (!socialTokenValid("threads", ua)) throw new Error("Threads candidate missing Barcelona token.");
+  return { ua, appVersion: pair.barcelonaVersion, appBuild: pair.trailingNumber, osVersion, templateId: `observed-threads-${pair.barcelonaVersion}-${pair.trailingNumber}`, evidence: [{ sourceUrl: pair.sourceUrl, sourceDate: pair.sourceDate, uaModel: pair.uaModel, androidVersion: pair.androidVersion, notes: pair.notes }] };
+}
 function buildCandidateAppUa(appId, platform, device, osVersion) {
   if (!SOCIAL_ACTIVE.has(appId)) throw new Error(socialPolicyReason(appId));
+  if (appId === "threads") {
+    if (platform !== "android") throw new Error("Threads iOS is blocked: no observed iOS evidence.");
+    return buildThreadsObservedCandidate(device);
+  }
   const context = uaSlotContext(device, osVersion, appId, platform);
   context.manufacturer = device.manufacturer || device.brand || "";
   if (platform === "ios") {
@@ -701,6 +727,7 @@ function renderUaDevicePicker() {
 function selectedAppsFor(platform) { return state.appSelection[platform] || []; }
 function versionSettings(platform) { return state.appVersionSettings[platform] || state.appVersionSettings.android; }
 function appStatusInfo(id) {
+  if (id === "threads") return { ready: false, candidate: "Observed Android device/version pairs only", status: "OBSERVED-PAIR CANDIDATE", kind: "candidate" };
   if (id === "whatsapp") return { ready: false, candidate: UA_CANDIDATE_FORMATS.whatsapp, status: "ANDROID CANDIDATE", kind: "candidate" };
   if (SOCIAL_HOLD.has(id)) return { ready: false, candidate: null, status: "Evidence hold", kind: "pending" };
   const ready = verifiedTemplates(id, "android").concat(verifiedTemplates(id, "ios")).length > 0;
@@ -737,9 +764,9 @@ function renderUaApps() {
       if (q && !(label + " " + id).toLowerCase().includes(q)) return "";
       const info = appStatusInfo(id);
       const focused = state.focusedApp === id;
-      const disabledReason = id === "threads" ? "PREVIEW" : SOCIAL_HOLD.has(id) ? "EVIDENCE HOLD" : "";
+      const disabledReason = id === "threads" ? "OBSERVED PAIRS · ANDROID ONLY" : SOCIAL_HOLD.has(id) ? "EVIDENCE HOLD" : "";
       const tgl = os => {
-        const specialDisabled = (id === "threads" || SOCIAL_HOLD.has(id)) || (id === "whatsapp" && os === "ios");
+        const specialDisabled = (id === "threads" && os === "ios") || SOCIAL_HOLD.has(id) || (id === "whatsapp" && os === "ios");
         const on = !specialDisabled && state.appSelection[os].includes(id);
         const avail = !specialDisabled && SOCIAL_ACTIVE.has(id) && (on || appOsAvailable(id, os));
         return `<button type="button" class="os-toggle ${on ? "on" : ""}" data-app-toggle="${os}" data-app="${esc(id)}" ${avail ? "" : "disabled"} aria-pressed="${on ? "true" : "false"}">${on ? checkSvg : ""}<span>${os === "android" ? "Android" : "iOS"}</span></button>`;
@@ -762,6 +789,12 @@ function renderAppDetails() {
   const host = $("uaAppDetails");
   if (!host) return;
   const id = (SOCIAL_ACTIVE.has(state.focusedApp) || SOCIAL_HOLD.has(state.focusedApp) || state.focusedApp === "whatsapp") ? state.focusedApp : "facebook";
+  if (id === "threads") {
+    const rows = (state.threadsObservedPairs?.records || []).filter(row => row.generationEligible);
+    const devices = new Set(rows.map(row => row.uaModel)).size;
+    host.innerHTML = `<div class="drawer-details-head">${brandLogo(id, "Threads", "app-logo")}<span class="drawer-details-name">Threads</span></div><p>Unverified Android candidate. Generation is limited to ${devices} exact catalog device variants and ${rows.length} observed Barcelona version/trailing-number pairs. Each pair stays indivisible; unsupported devices are skipped. iOS is blocked.</p><p class="drawer-details-reason">OBSERVED PAIRS · ANDROID ONLY</p>`;
+    return;
+  }
   if (id === "whatsapp") {
     const versions = (apps().whatsapp?.versions || []).map(x => x.version).filter(Boolean);
     host.innerHTML = `<div class="drawer-details-head">${brandLogo(id, "WhatsApp", "app-logo")}<span class="drawer-details-name">WhatsApp</span></div><p>Android candidate generation enabled using ${versions.length} collected stable APKMirror versions. The observed owner capture is retained as evidence (${esc(WHATSAPP_OBSERVED.source)}, ${esc(WHATSAPP_OBSERVED.device)}). iOS remains blocked pending evidence.</p><pre class="candidate-format">${esc(WHATSAPP_OBSERVED.format)}</pre>`;
@@ -1388,9 +1421,9 @@ function generateUaBatchInner() {
           try {
             appSource = "candidate-app-template";
             const built = buildCandidateAppUa(appId, platform, device, osVersion);
-            ua = built.ua; appVersion = built.appVersion; appBuild = built.appBuild; templateId = built.templateId; templateEvidence = built.evidence; browser = "In-app";
+            ua = built.ua; appVersion = built.appVersion; appBuild = built.appBuild; templateId = built.templateId; templateEvidence = built.evidence; if (built.osVersion) osVersion = built.osVersion; browser = "In-app";
           } catch (e) {
-            warnings.push(`${UA_APP_NAMES[appId] || appId} — no completable format for ${platformLabel}.`);
+            warnings.push(appId === "threads" ? `Threads — no observed Barcelona pair for exact device variant ${device.uaModel || device.model} on Android; skipped.` : `${UA_APP_NAMES[appId] || appId} — no completable format for ${platformLabel}.`);
             appId = null; appSource = null;
             if (social || !browsers.length) continue;
             browser = browsers[browserCursor++ % browsers.length];
