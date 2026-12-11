@@ -209,6 +209,41 @@
               "releaseDate": null,
               "note": "Chrome UA reduction emits major.0.0.0; this entry records the stable release train/build where sourced.",
               "channel": "Stable release train"
+            },
+            {
+              "uaVersion": "153.0.0.0",
+              "releaseVersion": "153.0.8010.55",
+              "engineVersion": "153.0.0.0",
+              "releaseDate": "2026-09-23",
+              "sourceUrl": "https://versionhistory.googleapis.com/v1/chrome/platforms/win/channels/stable/versions/153.0.8010.55/releases"
+            },
+            {
+              "uaVersion": "152.0.0.0",
+              "releaseVersion": "152.0.7977.85",
+              "engineVersion": "152.0.0.0",
+              "releaseDate": "2026-09-09",
+              "sourceUrl": "https://versionhistory.googleapis.com/v1/chrome/platforms/win/channels/stable/versions/152.0.7977.85/releases"
+            },
+            {
+              "uaVersion": "151.0.0.0",
+              "releaseVersion": "151.0.7922.176",
+              "engineVersion": "151.0.0.0",
+              "releaseDate": "2026-08-26",
+              "sourceUrl": "https://versionhistory.googleapis.com/v1/chrome/platforms/win/channels/stable/versions/151.0.7922.176/releases"
+            },
+            {
+              "uaVersion": "150.0.0.0",
+              "releaseVersion": "150.0.7871.189",
+              "engineVersion": "150.0.0.0",
+              "releaseDate": "2026-08-04",
+              "sourceUrl": "https://versionhistory.googleapis.com/v1/chrome/platforms/win/channels/stable/versions/150.0.7871.189/releases"
+            },
+            {
+              "uaVersion": "149.0.0.0",
+              "releaseVersion": "149.0.7827.201",
+              "engineVersion": "149.0.0.0",
+              "releaseDate": "2026-06-25",
+              "sourceUrl": "https://versionhistory.googleapis.com/v1/chrome/platforms/win/channels/stable/versions/149.0.7827.201/releases"
             }
           ]
         },
@@ -284,6 +319,41 @@
               },
               "releaseDate": "2026-10-06",
               "note": null
+            },
+            {
+              "uaVersion": "156.0.1",
+              "releaseVersion": "156.0.1",
+              "engineVersion": "156.0.1",
+              "releaseDate": "2026-09-22",
+              "sourceUrl": "https://www.firefox.com/en-GB/firefox/156.0.1/releasenotes/"
+            },
+            {
+              "uaVersion": "155.0.1",
+              "releaseVersion": "155.0.1",
+              "engineVersion": "155.0.1",
+              "releaseDate": "2026-09-04",
+              "sourceUrl": "https://product-details.mozilla.org/1.0/firefox.json"
+            },
+            {
+              "uaVersion": "154.0.1",
+              "releaseVersion": "154.0.1",
+              "engineVersion": "154.0.1",
+              "releaseDate": "2026-08-25",
+              "sourceUrl": "https://www.firefox.com/en-US/firefox/154.0.1/releasenotes/"
+            },
+            {
+              "uaVersion": "153.0.1",
+              "releaseVersion": "153.0.1",
+              "engineVersion": "153.0.1",
+              "releaseDate": "2026-07-28",
+              "sourceUrl": "https://www.firefox.com/en-US/firefox/153.0.1/releasenotes/"
+            },
+            {
+              "uaVersion": "152.0.1",
+              "releaseVersion": "152.0.1",
+              "engineVersion": "152.0.1",
+              "releaseDate": "2026-06-18",
+              "sourceUrl": "https://www.firefox.com/en-US/firefox/152.0.1/releasenotes/"
             }
           ]
         },
@@ -364,6 +434,41 @@
               "releaseDate": "2026-09-24",
               "note": "Stable-channel release build; reduced UA token remains major.0.0.0.",
               "channel": "Stable"
+            },
+            {
+              "uaVersion": "153.0.0.0",
+              "releaseVersion": "153.0.4234.48",
+              "engineVersion": "153.0.0.0",
+              "releaseDate": "2026-09-18",
+              "sourceUrl": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-relnote-archive-stable-channel"
+            },
+            {
+              "uaVersion": "152.0.0.0",
+              "releaseVersion": "152.0.4191.66",
+              "engineVersion": "152.0.0.0",
+              "releaseDate": "2026-09-04",
+              "sourceUrl": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-relnote-archive-stable-channel"
+            },
+            {
+              "uaVersion": "151.0.0.0",
+              "releaseVersion": "151.0.4129.107",
+              "engineVersion": "151.0.0.0",
+              "releaseDate": "2026-08-24",
+              "sourceUrl": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-relnote-archive-stable-channel"
+            },
+            {
+              "uaVersion": "150.0.0.0",
+              "releaseVersion": "150.0.4078.105",
+              "engineVersion": "150.0.0.0",
+              "releaseDate": "2026-07-27",
+              "sourceUrl": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-relnote-archive-stable-channel"
+            },
+            {
+              "uaVersion": "149.0.0.0",
+              "releaseVersion": "149.0.4022.98",
+              "engineVersion": "149.0.0.0",
+              "releaseDate": "2026-06-26",
+              "sourceUrl": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-relnote-archive-stable-channel"
             }
           ]
         },
@@ -439,6 +544,41 @@
               },
               "releaseDate": "2026-09-30",
               "note": "OPR token uses major-only UA value; Chromium engine token maps to 152."
+            },
+            {
+              "uaVersion": "135.0.0.0",
+              "releaseVersion": "135.0.5973.142",
+              "engineVersion": "151.0.0.0",
+              "releaseDate": "2026-09-15",
+              "sourceUrl": "http://blogs.opera.com/desktop/changelog-for-135/; https://blogs.opera.com/desktop/2026/08/opera-135-stable/"
+            },
+            {
+              "uaVersion": "134.0.0.0",
+              "releaseVersion": "134.0.5954.66",
+              "engineVersion": "150.0.0.0",
+              "releaseDate": "2026-08-18",
+              "sourceUrl": "http://blogs.opera.com/desktop/changelog-for-134/; https://blogs.opera.com/desktop/2026/08/opera-134-stable/; https://blogs.opera.com/desktop/2026/08/opera-134-0-5954-66-stable-update/"
+            },
+            {
+              "uaVersion": "133.0.0.0",
+              "releaseVersion": "133.0.5932.85",
+              "engineVersion": "149.0.0.0",
+              "releaseDate": "2026-07-23",
+              "sourceUrl": "https://blogs.opera.com/desktop/changelog-for-133/; https://blogs.opera.com/desktop/2026/06/opera-133-stable/"
+            },
+            {
+              "uaVersion": "132.0.0.0",
+              "releaseVersion": "132.0.5905.102",
+              "engineVersion": "148.0.0.0",
+              "releaseDate": "2026-06-24",
+              "sourceUrl": "https://blogs.opera.com/desktop/changelog-for-132/; https://blogs.opera.com/desktop/2026/06/opera-132-0-5905-102-stable-update/"
+            },
+            {
+              "uaVersion": "131.0.0.0",
+              "releaseVersion": "131.0.5877.74",
+              "engineVersion": "147.0.0.0",
+              "releaseDate": "2026-05-20",
+              "sourceUrl": "https://blogs.opera.com/desktop/changelog-for-131/; https://blogs.opera.com/desktop/2026/04/opera-131-stable/"
             }
           ]
         }
@@ -596,6 +736,41 @@
               "releaseDate": null,
               "note": "Chrome UA reduction emits major.0.0.0; this entry records the stable release train/build where sourced.",
               "channel": "Stable release train"
+            },
+            {
+              "uaVersion": "153.0.0.0",
+              "releaseVersion": "153.0.8010.55",
+              "engineVersion": "153.0.0.0",
+              "releaseDate": "2026-09-23",
+              "sourceUrl": "https://versionhistory.googleapis.com/v1/chrome/platforms/mac/channels/stable/versions/153.0.8010.55/releases"
+            },
+            {
+              "uaVersion": "152.0.0.0",
+              "releaseVersion": "152.0.7977.85",
+              "engineVersion": "152.0.0.0",
+              "releaseDate": "2026-09-09",
+              "sourceUrl": "https://versionhistory.googleapis.com/v1/chrome/platforms/mac/channels/stable/versions/152.0.7977.85/releases"
+            },
+            {
+              "uaVersion": "151.0.0.0",
+              "releaseVersion": "151.0.7922.176",
+              "engineVersion": "151.0.0.0",
+              "releaseDate": "2026-08-26",
+              "sourceUrl": "https://versionhistory.googleapis.com/v1/chrome/platforms/mac/channels/stable/versions/151.0.7922.176/releases"
+            },
+            {
+              "uaVersion": "150.0.0.0",
+              "releaseVersion": "150.0.7871.189",
+              "engineVersion": "150.0.0.0",
+              "releaseDate": "2026-08-04",
+              "sourceUrl": "https://versionhistory.googleapis.com/v1/chrome/platforms/mac/channels/stable/versions/150.0.7871.189/releases"
+            },
+            {
+              "uaVersion": "149.0.0.0",
+              "releaseVersion": "149.0.7827.201",
+              "engineVersion": "149.0.0.0",
+              "releaseDate": "2026-06-25",
+              "sourceUrl": "https://versionhistory.googleapis.com/v1/chrome/platforms/mac/channels/stable/versions/149.0.7827.201/releases"
             }
           ]
         },
@@ -671,6 +846,41 @@
               },
               "releaseDate": "2026-10-06",
               "note": null
+            },
+            {
+              "uaVersion": "156.0.1",
+              "releaseVersion": "156.0.1",
+              "engineVersion": "156.0.1",
+              "releaseDate": "2026-09-22",
+              "sourceUrl": "https://www.firefox.com/en-GB/firefox/156.0.1/releasenotes/"
+            },
+            {
+              "uaVersion": "155.0.1",
+              "releaseVersion": "155.0.1",
+              "engineVersion": "155.0.1",
+              "releaseDate": "2026-09-04",
+              "sourceUrl": "https://product-details.mozilla.org/1.0/firefox.json"
+            },
+            {
+              "uaVersion": "154.0.1",
+              "releaseVersion": "154.0.1",
+              "engineVersion": "154.0.1",
+              "releaseDate": "2026-08-25",
+              "sourceUrl": "https://www.firefox.com/en-US/firefox/154.0.1/releasenotes/"
+            },
+            {
+              "uaVersion": "153.0.1",
+              "releaseVersion": "153.0.1",
+              "engineVersion": "153.0.1",
+              "releaseDate": "2026-07-28",
+              "sourceUrl": "https://www.firefox.com/en-US/firefox/153.0.1/releasenotes/"
+            },
+            {
+              "uaVersion": "152.0.1",
+              "releaseVersion": "152.0.1",
+              "engineVersion": "152.0.1",
+              "releaseDate": "2026-06-18",
+              "sourceUrl": "https://www.firefox.com/en-US/firefox/152.0.1/releasenotes/"
             }
           ]
         },
@@ -751,6 +961,41 @@
               "releaseDate": "2026-09-24",
               "note": "Stable-channel release build; reduced UA token remains major.0.0.0.",
               "channel": "Stable"
+            },
+            {
+              "uaVersion": "153.0.0.0",
+              "releaseVersion": "153.0.4234.48",
+              "engineVersion": "153.0.0.0",
+              "releaseDate": "2026-09-18",
+              "sourceUrl": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-relnote-archive-stable-channel"
+            },
+            {
+              "uaVersion": "152.0.0.0",
+              "releaseVersion": "152.0.4191.66",
+              "engineVersion": "152.0.0.0",
+              "releaseDate": "2026-09-04",
+              "sourceUrl": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-relnote-archive-stable-channel"
+            },
+            {
+              "uaVersion": "151.0.0.0",
+              "releaseVersion": "151.0.4129.107",
+              "engineVersion": "151.0.0.0",
+              "releaseDate": "2026-08-24",
+              "sourceUrl": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-relnote-archive-stable-channel"
+            },
+            {
+              "uaVersion": "150.0.0.0",
+              "releaseVersion": "150.0.4078.105",
+              "engineVersion": "150.0.0.0",
+              "releaseDate": "2026-07-27",
+              "sourceUrl": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-relnote-archive-stable-channel"
+            },
+            {
+              "uaVersion": "149.0.0.0",
+              "releaseVersion": "149.0.4022.98",
+              "engineVersion": "149.0.0.0",
+              "releaseDate": "2026-06-26",
+              "sourceUrl": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-relnote-archive-stable-channel"
             }
           ]
         },
@@ -826,6 +1071,41 @@
               },
               "releaseDate": "2026-09-30",
               "note": "OPR token uses major-only UA value; Chromium engine token maps to 152."
+            },
+            {
+              "uaVersion": "135.0.0.0",
+              "releaseVersion": "135.0.5973.142",
+              "engineVersion": "151.0.0.0",
+              "releaseDate": "2026-09-15",
+              "sourceUrl": "http://blogs.opera.com/desktop/changelog-for-135/; https://blogs.opera.com/desktop/2026/08/opera-135-stable/"
+            },
+            {
+              "uaVersion": "134.0.0.0",
+              "releaseVersion": "134.0.5954.66",
+              "engineVersion": "150.0.0.0",
+              "releaseDate": "2026-08-18",
+              "sourceUrl": "http://blogs.opera.com/desktop/changelog-for-134/; https://blogs.opera.com/desktop/2026/08/opera-134-stable/; https://blogs.opera.com/desktop/2026/08/opera-134-0-5954-66-stable-update/"
+            },
+            {
+              "uaVersion": "133.0.0.0",
+              "releaseVersion": "133.0.5932.85",
+              "engineVersion": "149.0.0.0",
+              "releaseDate": "2026-07-23",
+              "sourceUrl": "https://blogs.opera.com/desktop/changelog-for-133/; https://blogs.opera.com/desktop/2026/06/opera-133-stable/"
+            },
+            {
+              "uaVersion": "132.0.0.0",
+              "releaseVersion": "132.0.5905.102",
+              "engineVersion": "148.0.0.0",
+              "releaseDate": "2026-06-24",
+              "sourceUrl": "https://blogs.opera.com/desktop/changelog-for-132/; https://blogs.opera.com/desktop/2026/06/opera-132-0-5905-102-stable-update/"
+            },
+            {
+              "uaVersion": "131.0.0.0",
+              "releaseVersion": "131.0.5877.74",
+              "engineVersion": "147.0.0.0",
+              "releaseDate": "2026-05-20",
+              "sourceUrl": "https://blogs.opera.com/desktop/changelog-for-131/; https://blogs.opera.com/desktop/2026/04/opera-131-stable/"
             }
           ]
         },
@@ -901,6 +1181,46 @@
               },
               "releaseDate": "2026-05-11",
               "note": null
+            },
+            {
+              "uaVersion": "26.4",
+              "releaseVersion": "26.4",
+              "engineVersion": "26.4",
+              "releaseDate": "2026-03-24",
+              "sourceUrl": "https://developer.apple.com/documentation/safari-release-notes/; https://support.apple.com/HT201222",
+              "webkitBuild": "20624.1.16"
+            },
+            {
+              "uaVersion": "26.3",
+              "releaseVersion": "26.3",
+              "engineVersion": "26.3",
+              "releaseDate": "2026-02-11",
+              "sourceUrl": "https://developer.apple.com/documentation/safari-release-notes/; https://support.apple.com/HT201222",
+              "webkitBuild": "20623.2.7"
+            },
+            {
+              "uaVersion": "26.2",
+              "releaseVersion": "26.2",
+              "engineVersion": "26.2",
+              "releaseDate": "2025-12-12",
+              "sourceUrl": "https://developer.apple.com/documentation/safari-release-notes/; https://support.apple.com/HT201222",
+              "webkitBuild": "20623.1.14"
+            },
+            {
+              "uaVersion": "26.1",
+              "releaseVersion": "26.1",
+              "engineVersion": "26.1",
+              "releaseDate": "2025-11-03",
+              "sourceUrl": "https://developer.apple.com/documentation/safari-release-notes/; https://support.apple.com/HT201222",
+              "webkitBuild": "20622.2.11"
+            },
+            {
+              "uaVersion": "26.0",
+              "releaseVersion": "26.0",
+              "engineVersion": "26.0",
+              "releaseDate": "2025-09-15",
+              "sourceUrl": "https://developer.apple.com/documentation/safari-release-notes/; https://support.apple.com/HT201222",
+              "webkitBuild": "20622.1.22"
             }
           ]
         }

@@ -12,8 +12,8 @@
         "name": "",
         "url": "",
         "releaseDate": "",
-        "checkedAt": "",
-        "evidence": ""
+        "checkedAt": "2026-12-11",
+        "evidence": "No official product-version or engine-version history supplied; generation blocked."
       }
     },
     {
@@ -27,39 +27,163 @@
         "name": "",
         "url": "",
         "releaseDate": "",
-        "checkedAt": "",
-        "evidence": ""
+        "checkedAt": "2026-12-11",
+        "evidence": "No official product-version or engine-version history supplied; generation blocked."
       }
     },
     {
       "id": "android-yandex",
       "platform": "android",
       "browser": "yandex",
-      "productVersion": null,
+      "productVersion": "26.12.0.205",
       "engineVersion": null,
       "status": "unverified",
       "source": {
-        "name": "",
-        "url": "",
-        "releaseDate": "",
-        "checkedAt": "",
-        "evidence": ""
-      }
+        "name": "RuStore official listing",
+        "url": "https://www.rustore.ru/catalog/app/com.yandex.browser/versions",
+        "releaseDate": "2026-12-11",
+        "checkedAt": "2026-12-11",
+        "evidence": "Owner-supplied official version history; product versions confirmed, Chromium engine version not evidenced. Generation remains blocked."
+      },
+      "productVersions": [
+        {
+          "version": "26.12.0.205",
+          "sourceName": "RuStore official listing",
+          "sourceUrl": "https://www.rustore.ru/catalog/app/com.yandex.browser/versions",
+          "collectedAt": "2026-12-11"
+        },
+        {
+          "version": "26.11.2.59",
+          "sourceName": "RuStore official listing",
+          "sourceUrl": "https://www.rustore.ru/catalog/app/com.yandex.browser/versions",
+          "collectedAt": "2026-12-11"
+        },
+        {
+          "version": "26.11.1.131",
+          "sourceName": "RuStore official listing",
+          "sourceUrl": "https://www.rustore.ru/catalog/app/com.yandex.browser/versions",
+          "collectedAt": "2026-12-11"
+        },
+        {
+          "version": "26.11.0.315",
+          "sourceName": "RuStore official listing",
+          "sourceUrl": "https://www.rustore.ru/catalog/app/com.yandex.browser/versions",
+          "collectedAt": "2026-12-11"
+        },
+        {
+          "version": "26.10.4.45",
+          "sourceName": "RuStore official listing",
+          "sourceUrl": "https://www.rustore.ru/catalog/app/com.yandex.browser/versions",
+          "collectedAt": "2026-12-11"
+        },
+        {
+          "version": "26.10.4.38",
+          "sourceName": "RuStore official listing",
+          "sourceUrl": "https://www.rustore.ru/catalog/app/com.yandex.browser/versions",
+          "collectedAt": "2026-12-11"
+        },
+        {
+          "version": "26.10.3.52",
+          "sourceName": "RuStore official listing",
+          "sourceUrl": "https://www.rustore.ru/catalog/app/com.yandex.browser/versions",
+          "collectedAt": "2026-12-11"
+        },
+        {
+          "version": "26.10.2.125",
+          "sourceName": "RuStore official listing",
+          "sourceUrl": "https://www.rustore.ru/catalog/app/com.yandex.browser/versions",
+          "collectedAt": "2026-12-11"
+        },
+        {
+          "version": "26.8.7.41",
+          "sourceName": "RuStore official listing",
+          "sourceUrl": "https://www.rustore.ru/catalog/app/com.yandex.browser/versions",
+          "collectedAt": "2026-12-11"
+        },
+        {
+          "version": "26.8.6.59",
+          "sourceName": "RuStore official listing",
+          "sourceUrl": "https://www.rustore.ru/catalog/app/com.yandex.browser/versions",
+          "collectedAt": "2026-12-11"
+        }
+      ]
     },
     {
       "id": "iphone-yandex",
       "platform": "ios",
       "browser": "yandex",
-      "productVersion": null,
+      "productVersion": "26.12.1.2313",
       "engineVersion": null,
       "status": "unverified",
       "source": {
-        "name": "",
-        "url": "",
-        "releaseDate": "",
-        "checkedAt": "",
-        "evidence": ""
-      }
+        "name": "Apple App Store version history",
+        "url": "https://apps.apple.com/us/app/yandex-browser-with-alice-ai/id483693909",
+        "releaseDate": "2026-12-11",
+        "checkedAt": "2026-12-11",
+        "evidence": "Owner-supplied official version history; product versions confirmed, Chromium engine version not evidenced. Generation remains blocked."
+      },
+      "productVersions": [
+        {
+          "version": "26.12.1.2313",
+          "sourceName": "Apple App Store version history",
+          "sourceUrl": "https://apps.apple.com/us/app/yandex-browser-with-alice-ai/id483693909",
+          "collectedAt": "2026-12-11"
+        },
+        {
+          "version": "26.12.0.3299",
+          "sourceName": "Apple App Store version history",
+          "sourceUrl": "https://apps.apple.com/us/app/yandex-browser-with-alice-ai/id483693909",
+          "collectedAt": "2026-12-11"
+        },
+        {
+          "version": "26.11.3.881",
+          "sourceName": "Apple App Store version history",
+          "sourceUrl": "https://apps.apple.com/us/app/yandex-browser-with-alice-ai/id483693909",
+          "collectedAt": "2026-12-11"
+        },
+        {
+          "version": "26.11.2.1177",
+          "sourceName": "Apple App Store version history",
+          "sourceUrl": "https://apps.apple.com/us/app/yandex-browser-with-alice-ai/id483693909",
+          "collectedAt": "2026-12-11"
+        },
+        {
+          "version": "26.11.1.1025",
+          "sourceName": "Apple App Store version history",
+          "sourceUrl": "https://apps.apple.com/us/app/yandex-browser-with-alice-ai/id483693909",
+          "collectedAt": "2026-12-11"
+        },
+        {
+          "version": "26.11.0.1945",
+          "sourceName": "Apple App Store version history",
+          "sourceUrl": "https://apps.apple.com/us/app/yandex-browser-with-alice-ai/id483693909",
+          "collectedAt": "2026-12-11"
+        },
+        {
+          "version": "26.10.4.504",
+          "sourceName": "Apple App Store version history",
+          "sourceUrl": "https://apps.apple.com/us/app/yandex-browser-with-alice-ai/id483693909",
+          "collectedAt": "2026-12-11"
+        },
+        {
+          "version": "26.10.3.674",
+          "sourceName": "Apple App Store version history",
+          "sourceUrl": "https://apps.apple.com/us/app/yandex-browser-with-alice-ai/id483693909",
+          "collectedAt": "2026-12-11"
+        },
+        {
+          "version": "26.10.1.984",
+          "sourceName": "Apple App Store version history",
+          "sourceUrl": "https://apps.apple.com/us/app/yandex-browser-with-alice-ai/id483693909",
+          "collectedAt": "2026-12-11"
+        },
+        {
+          "version": "26.10.1.939",
+          "sourceName": "Apple App Store version history",
+          "sourceUrl": "https://apps.apple.com/us/app/yandex-browser-with-alice-ai/id483693909",
+          "collectedAt": "2026-12-11"
+        }
+      ]
     },
     {
       "id": "iphone-opera",

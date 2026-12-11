@@ -283,7 +283,7 @@ function updateUaFlowSummary() {
   const country = $("uaCountry")?.value || "";
   const locale = $("uaLanguage")?.value || "auto";
   const localeSummary = locale !== "auto" ? locale : country || "Automatic";
-  const versionMode = $("uaVersionMode")?.value === "random5" ? "Random last 5" : "Latest available";
+  const versionMode = $("uaVersionMode")?.value === "random10" ? "Random last 10" : "Latest available";
   const sourceSummary = state.apiOnline ? "Live catalog" : state.data ? "Bundled data" : "Checking…";
   setText("v2SummaryTotal", total);
   setText("v2SummaryPlatforms", platformSummary);
@@ -1089,12 +1089,14 @@ function browserVersion(platform, browser) {
   if (["android", "ios", "windows", "macos"].includes(platform) && browser === "yandex") {
     const record = state.browserVersionCatalog?.records?.find(item => item.platform === platform && item.browser === "yandex");
     const mode = $("uaVersionMode")?.value;
-    if (mode === "manual") return $(browserVersionInputId(platform, browser))?.value.trim() || "";
-    if (mode === "latest" && record?.status === "verified" && record.productVersion && record.engineVersion) return String(record.productVersion);
-    // Yandex has no approved Random-five feed. Unverified records stay unavailable.
+    // Yandex remains blocked in every mode until an evidenced product + engine pair is verified.
+    if (record?.status === "verified" && record.productVersion && record.engineVersion) {
+      if (mode === "manual") return $(browserVersionInputId(platform, browser))?.value.trim() || String(record.productVersion);
+      if (mode === "latest") return String(record.productVersion);
+    }
     return "";
   }
-  if (browser !== "webview" && $("uaVersionMode")?.value === "random5") {
+  if (browser !== "webview" && $("uaVersionMode")?.value === "random10") {
     let list = [];
     if (platform === "windows" || platform === "macos" || platform === "linux") {
       list = desktopBrowserEntries(platform, browser).map(entry => entry.uaVersion);
@@ -1105,7 +1107,7 @@ function browserVersion(platform, browser) {
       }[platform]?.[browser];
       list = key ? (meta().browserVersions || {})[key] || [] : [];
     }
-    if (list.length) return list[Math.floor(Math.random() * Math.min(5, list.length))];
+    if (list.length) return list[Math.floor(Math.random() * Math.min(10, list.length))];
   }
   const id = browserVersionInputId(platform, browser);
   return id ? $(id)?.value.trim() || "" : "";
