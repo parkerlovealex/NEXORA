@@ -6590,8 +6590,8 @@
         ]
       },
       "messenger": {
-        "build": "347617572",
-        "version": "588.1.0.66.98",
+        "build": null,
+        "version": "589.0.0.118.98",
         "versions": [
           {
             "version": "587.0.0.54.96",
@@ -6633,7 +6633,18 @@
             "version": "580.0.0.49.91",
             "build": "346213473"
           }
-        ]
+        ],
+        "generationVersions": [
+          {
+            "version": "589.0.0.118.98"
+          }
+        ],
+        "source": {
+          "name": "Owner capture plus seven independent Android observations",
+          "url": "Owner-supplied evidence pack nexora-messenger-evidence-2026-12-12.md",
+          "checkedAt": "2026-12-12",
+          "evidence": "Only FBAV/589.0.0.118.98 is generation-eligible. No app build/trailing token exists in this format. Older catalog versions remain historical and blocked pending stronger Messenger attribution."
+        }
       },
       "pinterest": {
         "build": "14458020",

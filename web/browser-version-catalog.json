@@ -37,13 +37,13 @@
       "browser": "yandex",
       "productVersion": "26.12.0.205",
       "engineVersion": null,
-      "status": "unverified",
+      "status": "candidate",
       "source": {
         "name": "RuStore official listing",
         "url": "https://www.rustore.ru/catalog/app/com.yandex.browser/versions",
         "releaseDate": "2026-12-11",
-        "checkedAt": "2026-12-11",
-        "evidence": "Owner-supplied official version history; product versions confirmed, Chromium engine version not evidenced. Generation remains blocked."
+        "checkedAt": "2026-12-12",
+        "evidence": "Observed pair evidence from nexora-yandex-evidence-2026-12-12.md. No engine-version inference permitted."
       },
       "productVersions": [
         {
@@ -106,7 +106,112 @@
           "sourceUrl": "https://www.rustore.ru/catalog/app/com.yandex.browser/versions",
           "collectedAt": "2026-12-11"
         }
-      ]
+      ],
+      "observedPairs": [
+        {
+          "id": "android-yandex-26.10.4.44.00-sm-a156u1",
+          "productVersion": "26.10.4.44.00",
+          "engineVersion": "152.0.7977.44",
+          "channel": "stable",
+          "device": "SM-A156U1",
+          "androidVersion": "16",
+          "sourceUrl": "https://explore.whatismybrowser.com/useragents/parse/5080111-yandex-browser-android-samsung-sm-a156u1-webkit",
+          "crawledAt": "2026-12-11"
+        },
+        {
+          "id": "android-yandex-26.10.4.44.01-sm-f966b",
+          "productVersion": "26.10.4.44.01",
+          "engineVersion": "152.0.7977.44",
+          "channel": "stable",
+          "device": "SM-F966B",
+          "androidVersion": "17",
+          "sourceUrl": "https://explore.whatismybrowser.com/useragents/parse/5080631-yandex-browser-android-samsung-sm-f966b-webkit",
+          "crawledAt": "2026-12-11"
+        },
+        {
+          "id": "android-yandex-26.10.4.45.00-sm-s938b",
+          "productVersion": "26.10.4.45.00",
+          "engineVersion": "152.0.7977.45",
+          "channel": "stable",
+          "device": "SM-S938B",
+          "androidVersion": "16",
+          "sourceUrl": "https://explore.whatismybrowser.com/useragents/explore/operating_platform_string/samsung-sm-s938b/4",
+          "crawledAt": "2026-12-01",
+          "latestForGeneration": true
+        },
+        {
+          "id": "android-yandex-26.10.4.44.00-sm-m536b",
+          "productVersion": "26.10.4.44.00",
+          "engineVersion": "152.0.7977.44",
+          "channel": "stable",
+          "device": "SM-M536B",
+          "androidVersion": "16",
+          "sourceUrl": "https://explore.whatismybrowser.com/useragents/explore/operating_platform_string/samsung-sm-m536b/",
+          "crawledAt": "2026-12-06"
+        },
+        {
+          "id": "android-yandex-26.10.2.123.00-redmi-note-8",
+          "productVersion": "26.10.2.123.00",
+          "engineVersion": "152.0.7977.123",
+          "channel": "stable",
+          "device": "Redmi Note 8",
+          "androidVersion": "14",
+          "sourceUrl": "http://myip.ms/view/comp_browseragents/5359429/Mozilla_5_0_Linux_arm_64_Android_14_Redmi_Note_8_AppleWebKit_537_36_KHTML_like_Gecko_Chrome_152_0_7977_123_YaBrowser_26_10_2_123_00_Mobile_Safari_537_36.html",
+          "crawledAt": "2026-11-04"
+        },
+        {
+          "id": "android-yandex-26.11.0.308.00-sm-a035f-beta",
+          "productVersion": "26.11.0.308.00",
+          "engineVersion": "154.0.8037.308",
+          "channel": "beta",
+          "device": "SM-A035F",
+          "androidVersion": "13",
+          "sourceUrl": "https://explore.whatismybrowser.com/useragents/parse/5080794-yandex-browser-android-samsung-sm-a035f-webkit",
+          "crawledAt": "2026-12-09"
+        },
+        {
+          "id": "android-yandex-26.10.4.10.00-sm-a035f-beta",
+          "productVersion": "26.10.4.10.00",
+          "engineVersion": "152.0.7977.10",
+          "channel": "beta",
+          "device": "SM-A035F",
+          "androidVersion": "13",
+          "sourceUrl": "https://explore.whatismybrowser.com/useragents/parse/5080032-yandex-browser-android-samsung-sm-a035f-webkit",
+          "crawledAt": "2026-12-09"
+        },
+        {
+          "id": "android-yandex-26.8.2.38.00-lg-g900-alpha",
+          "productVersion": "26.8.2.38.00",
+          "engineVersion": "150.0.7871.38",
+          "channel": "alpha",
+          "device": "LM-G900",
+          "androidVersion": "11",
+          "sourceUrl": "https://explore.whatismybrowser.com/useragents/explore/operating_platform_string/lg-lm-g900/",
+          "crawledAt": "2026-11-26"
+        },
+        {
+          "id": "android-yandex-26.6.3.115.00-sm-a305fn",
+          "productVersion": "26.6.3.115.00",
+          "engineVersion": "148.0.7778.115",
+          "channel": "stable",
+          "device": "SM-A305FN",
+          "androidVersion": "11",
+          "sourceUrl": "https://explore.whatismybrowser.com/useragents/explore/operating_platform_string/samsung-sm-a305fn/",
+          "crawledAt": "2026-11-24"
+        },
+        {
+          "id": "android-yandex-26.6.7.33.00-sm-a305fn",
+          "productVersion": "26.6.7.33.00",
+          "engineVersion": "148.0.7778.33",
+          "channel": "stable",
+          "device": "SM-A305FN",
+          "androidVersion": "11",
+          "sourceUrl": "https://explore.whatismybrowser.com/useragents/explore/operating_platform_string/samsung-sm-a305fn/",
+          "crawledAt": "2026-11-24"
+        }
+      ],
+      "latestObservedPairId": "android-yandex-26.10.4.45.00-sm-s938b",
+      "generationPolicy": "Latest selects the newest evidenced stable pair; Random samples the recorded observed-pair pool, preserving stable/beta/alpha channel labels. Product and engine versions are indivisible. Candidate only; not current-train verification."
     },
     {
       "id": "iphone-yandex",
@@ -114,13 +219,13 @@
       "browser": "yandex",
       "productVersion": "26.12.1.2313",
       "engineVersion": null,
-      "status": "unverified",
+      "status": "candidate",
       "source": {
         "name": "Apple App Store version history",
         "url": "https://apps.apple.com/us/app/yandex-browser-with-alice-ai/id483693909",
         "releaseDate": "2026-12-11",
-        "checkedAt": "2026-12-11",
-        "evidence": "Owner-supplied official version history; product versions confirmed, Chromium engine version not evidenced. Generation remains blocked."
+        "checkedAt": "2026-12-12",
+        "evidence": "Observed pair evidence from nexora-yandex-evidence-2026-12-12.md. No engine-version inference permitted."
       },
       "productVersions": [
         {
@@ -183,7 +288,42 @@
           "sourceUrl": "https://apps.apple.com/us/app/yandex-browser-with-alice-ai/id483693909",
           "collectedAt": "2026-12-11"
         }
-      ]
+      ],
+      "observedPairs": [
+        {
+          "id": "ios-yandex-26.4.3.651",
+          "productVersion": "26.4.3.651",
+          "engineVersion": "146.0.7680.651",
+          "iosVersionObserved": "26_4_2",
+          "versionToken": "26.0",
+          "yaAppIos": "2604.3",
+          "sourceUrl": "https://useragents.io/uas/mozilla-5-0-iphone-cpu-iphone-os-26-4-2-like-mac-os-x-applewebkit-605-1-15-khtml-like-gecko-version-26-0-crios-146-0-7680-651-yabrowser-26-4-3-651-yaapp-ios-2604-3-yaapp-ios-browser-2604-3-sa-3-mobile-15e148-safari-604-1_6b9716ab0d7bfe9e47a4f7841c113dd1",
+          "crawledAt": "2026-12-11",
+          "latestForGeneration": true
+        },
+        {
+          "id": "ios-yandex-26.4.0.1847",
+          "productVersion": "26.4.0.1847",
+          "engineVersion": "146.0.7680.1847",
+          "iosVersionObserved": "26_3_1",
+          "versionToken": "26.0",
+          "yaAppIos": "2604.0",
+          "sourceUrl": "https://useragents.io/uas/mozilla-5-0-iphone-cpu-iphone-os-26-3-1-like-mac-os-x-applewebkit-605-1-15-khtml-like-gecko-version-26-0-crios-146-0-7680-1847-yabrowser-26-4-0-1847-yaapp-ios-2604-0-yaapp-ios-browser-2604-0-sa-3-mobile-15e148-safari-604-1_4353081619a4ae5b73914cafa1952698",
+          "crawledAt": "2026-12-09"
+        },
+        {
+          "id": "ios-yandex-25.12.3.614.10",
+          "productVersion": "25.12.3.614.10",
+          "engineVersion": "142.0.7444.614",
+          "iosVersionObserved": "26_2_0",
+          "versionToken": "26.0",
+          "yaAppIos": null,
+          "sourceUrl": "https://useragents.io/uas/mozilla-5-0-iphone-cpu-iphone-os-26-2-0-like-mac-os-x-applewebkit-605-1-15-khtml-like-gecko-version-26-0-crios-142-0-7444-614-yabrowser-25-12-3-614-10-sa-3-mobile-15e148-safari-604-1_0dc807dcfa2730b857299950ae5ce2ab",
+          "crawledAt": "2026-12-11"
+        }
+      ],
+      "latestObservedPairId": "ios-yandex-26.4.3.651",
+      "generationPolicy": "Latest selects the newest evidenced stable pair; Random samples the recorded observed-pair pool, preserving stable/beta/alpha channel labels. Product and engine versions are indivisible. Candidate only; not current-train verification."
     },
     {
       "id": "iphone-opera",
@@ -200,5 +340,7 @@
         "evidence": ""
       }
     }
-  ]
+  ],
+  "dataVersion": "2026.12.12.3",
+  "updatedAt": "2026-12-12"
 }

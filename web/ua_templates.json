@@ -1,6 +1,6 @@
 {
   "uaTemplatesSchema": 1,
-  "dataVersion": "2026.12.12.2",
+  "dataVersion": "2026.12.12.3",
   "updatedAt": "2026-12-12",
   "deviceCatalogVersion": "2026.11.28.1",
   "catalogReleaseId": "2026.11.28.3",
@@ -2089,6 +2089,97 @@
       ],
       "instagramVersion": "457.0.0.55.73",
       "instagramInstallId": "1122313609"
+    },
+    {
+      "id": "messenger-android-fbav-589-verified-v1",
+      "app": "messenger",
+      "platform": "android",
+      "status": "verified",
+      "appVersion": "589.0.0.118.98",
+      "deviceScope": "catalog-composed",
+      "template": "Mozilla/5.0 (Linux; Android {osVersion}; {model} Build/{buildId}; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/{chromeVersion} Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/589.0.0.118.98;]",
+      "source_format": "Mozilla/5.0 (Linux; Android <v>; <model> Build/<build>; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/<v> Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/589.0.0.118.98;]",
+      "slots": {
+        "osVersion": "Android OS release from selected catalog device",
+        "model": "Exact catalog uaModel",
+        "buildId": "Exact catalog build for selected Android OS",
+        "chromeVersion": "Current Chrome catalog version"
+      },
+      "unresolved_slots": [],
+      "review_notes": [
+        "Verified Android markerless Messenger WebView format for exactly FBAV/589.0.0.118.98.",
+        "FBAV is the only Messenger app token in this format. There is no FBBV, app build, trailing number, or IABMV/1.",
+        "Android OS, model, build, and Chrome slots are filled from catalog values; the app version is fixed and never sampled.",
+        "Owner capture plus seven independent observations establish the same structure across multiple OEMs and Android 11–16. Two external records identify Messenger with X-Requested-With: com.facebook.orca.",
+        "Other Messenger versions remain historical-only and are not eligible for generation until independently attributed.",
+        "Verified scope is the markerless FBAV format and fixed app token; generated device/OS combinations are catalog-composed values, not claims of independent traffic capture for every catalog device."
+      ],
+      "schemaVersion": 1,
+      "evidence": [
+        {
+          "source_id": "messenger-owner-capture-2026-12-10",
+          "source_ref": "Owner POCO F3 M2012K11AG capture, Android 13, 2026-12-10",
+          "quoted_text": "... [FB_IAB/FB4A;FBAV/589.0.0.118.98;]",
+          "observed_at": "2026-12-10",
+          "kind": "owner-captured-ua"
+        },
+        {
+          "source_id": "messenger-profiler-sm-a528b",
+          "source_ref": "https://hpcstat.jabeztech.com/_profiler/347875?panel=request",
+          "quoted_text": "FBAV/589.0.0.118.98; X-Requested-With: com.facebook.orca",
+          "observed_at": null,
+          "kind": "independent-profiler-observation",
+          "fetched_at": "2026-12-12"
+        },
+        {
+          "source_id": "messenger-profiler-sm-a507fn",
+          "source_ref": "https://hpcstat.jabeztech.com/_profiler/3cf9fd?panel=request",
+          "quoted_text": "FBAV/589.0.0.118.98; X-Requested-With: com.facebook.orca",
+          "observed_at": null,
+          "kind": "independent-profiler-observation",
+          "fetched_at": "2026-12-12"
+        },
+        {
+          "source_id": "messenger-profiler-honor-brp-nx1",
+          "source_ref": "https://www.dxnarabia.com/pws/debug/default/view?tag=6b131ea897dd0&panel=request",
+          "quoted_text": "FBAV/589.0.0.118.98; Android 16; BRP-NX1",
+          "observed_at": null,
+          "kind": "independent-profiler-observation",
+          "fetched_at": "2026-12-12"
+        },
+        {
+          "source_id": "messenger-profiler-cph2059",
+          "source_ref": "https://hpcstat.jabeztech.com/_profiler/6c0ef7?panel=request",
+          "quoted_text": "FBAV/589.0.0.118.98; Android 11; Chrome/158.0.8127.94",
+          "observed_at": null,
+          "kind": "independent-profiler-observation",
+          "fetched_at": "2026-12-12"
+        },
+        {
+          "source_id": "messenger-profiler-v2025",
+          "source_ref": "https://www.dxn2uasia.com/pws/debug/default/view?panel=request&tag=6b19ff45b39e1",
+          "quoted_text": "FBAV/589.0.0.118.98; Android 13; V2025",
+          "observed_at": null,
+          "kind": "independent-profiler-observation",
+          "fetched_at": "2026-12-12"
+        },
+        {
+          "source_id": "messenger-profiler-cph2591",
+          "source_ref": "https://hpcstat.jabeztech.com/_profiler/a4ff03?panel=request",
+          "quoted_text": "FBAV/589.0.0.118.98; Android 15; CPH2591",
+          "observed_at": null,
+          "kind": "independent-profiler-observation",
+          "fetched_at": "2026-12-12"
+        },
+        {
+          "source_id": "messenger-profiler-sm-a556e",
+          "source_ref": "https://hpcstat.jabeztech.com/index.php/_profiler/latest?limit=10&method=GET&url=https://hpcstat.jabeztech.com/login/wp/wp-includes/wlwmanifest.xml&ip=57.141.14.6",
+          "quoted_text": "FBAV/589.0.0.118.98; Android 16; Chrome/158.0.8127.46",
+          "observed_at": null,
+          "kind": "independent-profiler-observation",
+          "fetched_at": "2026-12-12"
+        }
+      ]
     }
   ],
   "sources": [
@@ -2206,6 +2297,19 @@
         "Published 2026-11-25; author says example strings were collected in October 2026.",
         "Confirms current Facebook Android FB_IAB/FB4A token and that current Facebook Android builds no longer send wv.",
         "Messenger, Threads, LinkedIn, Snapchat and X entries are explicitly attributed to inapp-spy rules and marked not tested in the article; treat them as token leads only."
+      ]
+    },
+    {
+      "sourceId": "messenger-evidence-pack-2026-12-12",
+      "name": "Messenger FBAV/589.0.0.118.98 evidence pack",
+      "sourceUrl": "Owner-supplied nexora-messenger-evidence-2026-12-12.md",
+      "category": "observed-ua",
+      "retrievalStatus": "owner-supplied-evidence-pack",
+      "retrievedAt": "2026-12-12",
+      "sourceNotes": [
+        "Owner POCO F3 capture plus seven independent observations for the exact markerless FB_IAB/FB4A;FBAV/589.0.0.118.98; form.",
+        "Two independent profiler records include X-Requested-With: com.facebook.orca.",
+        "The format contains no IABMV/1 and no app build/trailing token."
       ]
     }
   ]

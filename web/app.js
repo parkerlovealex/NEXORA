@@ -476,7 +476,7 @@ const SOCIAL_REMOVED = new Set(["reddit", "teams", "microsoft_teams", "snapchat"
 const WHATSAPP_OBSERVED = Object.freeze({ version: "2.26.47.82", platform: "android", device: "POCO F3 (Android 13)", source: "Owner capture, 2026-12-08; complete raw capture on file", format: "Mozilla/5.0 (Linux; Android 13; M2012K11AG Build/TKQ1.221114.001) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/158.0.8127.92 Mobile Safari/537.36 WA4A/2.26.47.82" });
 const SOCIAL_TOKENS = {
   facebook: /(?:FB_IAB\/FB4A|FBAN\/FBIOS)[;\]]/,
-  messenger: /(?:FB_IAB\/Orca-Android|FBAN\/(?:Orca-Android|MessengerForiOS))[;\]]/,
+  messenger: /(?:FB_IAB\/FB4A;FBAV\/589\.0\.0\.118\.98;|FB_IAB\/Orca-Android|FBAN\/(?:Orca-Android|MessengerForiOS))[;\]]/,
   instagram: /\bInstagram\s+[0-9]+(?:\.[0-9]+)+\s/,
   tiktok: /(?:musical_ly[_\/]|trill_|TikTok\/)/i,
   threads: /\bBarcelona\s+[0-9]/,
@@ -484,7 +484,10 @@ const SOCIAL_TOKENS = {
   line: /\bLine\/[0-9]/i,
   whatsapp: /\bWA4A\/[0-9]+(?:\.[0-9]+)+/
 };
-function socialTokenValid(id, ua) { return SOCIAL_ACTIVE.has(id) && !!SOCIAL_TOKENS[id]?.test(ua); }
+function socialTokenValid(id, ua) {
+  if (id === "messenger") return /\[FB_IAB\/FB4A;FBAV\/589\.0\.0\.118\.98;\]/.test(ua) && !/IABMV\/1/.test(ua);
+  return SOCIAL_ACTIVE.has(id) && !!SOCIAL_TOKENS[id]?.test(ua);
+}
 function socialPolicyReason(id) {
   return id === "whatsapp" ? "Android candidate generation uses collected APKMirror versions and the observed WA4A format; iOS blocked pending evidence" : SOCIAL_HOLD.has(id) ? "Evidence hold" : SOCIAL_REMOVED.has(id) ? "Excluded by Social token policy" : "Not eligible under Social token policy";
 }
@@ -799,13 +802,14 @@ function renderUaApps() {
   renderAppDetails();
 }
 function renderAppVersionPanel(id, os) {
-  if (id === "threads" || (id === "whatsapp" && os === "ios")) return "";
+  if (id === "threads" || ((id === "whatsapp" || id === "messenger") && os === "ios")) return "";
   const app = apps()[id];
   if (!app || typeof app !== "object") return "";
   const settings = versionSettings(os);
   const mode = appVersionMode(os, id);
   const current = { version: app.version || "", build: app.build ?? "" };
-  const versions = Array.isArray(app.versions) ? app.versions.filter(v => v && v.version) : [];
+  const versionSource = Array.isArray(app.generationVersions) ? app.generationVersions : app.versions;
+  const versions = Array.isArray(versionSource) ? versionSource.filter(v => v && v.version) : [];
   const selectPairs = [];
   const seen = new Set();
   for (const pair of [current, ...versions]) {
@@ -813,17 +817,19 @@ function renderAppVersionPanel(id, os) {
     if (!pair.version || seen.has(key)) continue;
     seen.add(key); selectPairs.push(pair);
   }
-  const active = settings.picks[id] || current;
+  const requestedPick = settings.picks[id];
+  const active = requestedPick && selectPairs.some(pair => String(pair.version) === String(requestedPick.version) && String(pair.build ?? "") === String(requestedPick.build ?? "")) ? requestedPick : current;
   const locked = id === "wechat";
   const pairList = mode === "select" && !locked && selectPairs.length
     ? `<div class="drawer-pairs"><strong>Choose ${os === "android" ? "Android" : "iOS"} version</strong>${selectPairs.map(v => `<button type="button" class="pair-row ${String(v.version) === String(active.version) && String(v.build ?? "") === String(active.build ?? "") ? "active" : ""}" data-pair-pick="${esc(id)}" data-pair-os="${os}" data-version="${esc(v.version)}" data-build="${esc(v.build ?? "")}"><span>${esc(v.version)}</span><small>build ${esc(v.build ?? "not published")}</small></button>`).join("")}</div>`
     : "";
   const label = mode === "latest" ? `Current · ${esc(current.version)} · build ${esc(current.build || "not published")}`
-    : mode === "random" ? "Random · sample one of the last 10 stored version/build pairs"
-    : `Selected · ${esc((settings.picks[id] || current).version)} · build ${esc((settings.picks[id] || current).build || "not published")}`;
+    : mode === "random" ? (Array.isArray(app.generationVersions) ? `Random · ${versions.length} evidence-approved version${versions.length === 1 ? "" : "s"}` : "Random · sample one of the last 10 stored version/build pairs")
+    : `Selected · ${esc(active.version)} · build ${esc(active.build || "not published")}`;
+  const randomLabel = Array.isArray(app.generationVersions) ? `Random · ${versions.length} approved` : "Random · last 10";
   return `<div class="drawer-app-version-settings"><div class="drawer-seg" role="group" aria-label="${esc(UA_APP_NAMES[id] || id)} ${os} version mode">
     <button type="button" data-app-version-mode="latest" data-version-os="${os}" data-version-app="${esc(id)}" class="${mode === "latest" ? "active" : ""}">Latest</button>
-    <button type="button" data-app-version-mode="random" data-version-os="${os}" data-version-app="${esc(id)}" class="${mode === "random" ? "active" : ""}" ${locked ? "disabled" : ""}>Random · last 10</button>
+    <button type="button" data-app-version-mode="random" data-version-os="${os}" data-version-app="${esc(id)}" class="${mode === "random" ? "active" : ""}" ${locked ? "disabled" : ""}>${randomLabel}</button>
     <button type="button" data-app-version-mode="select" data-version-os="${os}" data-version-app="${esc(id)}" class="${mode === "select" ? "active" : ""}" ${locked ? "disabled" : ""}>Select</button>
   </div><p class="drawer-details-pair">${label}${locked ? " · current-only (build token unproven)" : ""}</p>${pairList}</div>`;
 }
@@ -870,6 +876,7 @@ function renderAppDetails() {
   host.innerHTML = `
     <div class="drawer-details-head">${brandLogo(id, label, "app-logo")}<span class="drawer-details-name">${esc(label)}</span><span class="app-template-status ${info.kind === "verified" ? "ready" : info.kind}">${info.status}</span></div>
     ${id === "instagram" ? '<p class="drawer-note-sm">Verified Android scope is limited to Galaxy A35 (SM-A356B) and Pixel 10a. Other device variants are blocked from verified output; POCO F3 remains evidence-only.</p>' : ""}
+    ${id === "messenger" ? '<p class="drawer-note-sm">Verified Android output is restricted to FBAV/589.0.0.118.98. Older catalog versions remain historical-only until Messenger-specific evidence is available. This markerless format has no app build/trailing token and no IABMV/1.</p>' : ""}
     ${osBlock("android")}
     ${osBlock("ios")}
     ${formats ? `<div class="candidate-format-list">${formats}</div>` : ""}
@@ -908,7 +915,8 @@ function computeActiveAppPairs(platform) {
     if (!SOCIAL_ACTIVE.has(id) || id === "threads") continue;
     const app = apps()[id];
     if (!app || typeof app !== "object") continue;
-    const allVersions = Array.isArray(app.versions) ? app.versions.filter(v => v && v.version) : [];
+    const versionSource = Array.isArray(app.generationVersions) ? app.generationVersions : app.versions;
+    const allVersions = Array.isArray(versionSource) ? versionSource.filter(v => v && v.version) : [];
     const current = { version: app.version || "", build: app.build || "" };
     const mode = appVersionMode(platform, id);
     if (id === "wechat" || mode === "latest") {
@@ -1165,14 +1173,32 @@ function browserVersionInputId(platform, browser) {
 function browserUsable(platform, browser) {
   return Boolean(browserVersion(platform, browser));
 }
+let activeYandexPairs = {};
+function yandexObservedPairs(platform) {
+  const record = state.browserVersionCatalog?.records?.find(item => item.platform === platform && item.browser === "yandex");
+  return Array.isArray(record?.observedPairs) ? record.observedPairs : [];
+}
+function activeYandexPairFor(platform, productVersion) {
+  const active = activeYandexPairs?.[platform];
+  if (active && String(active.productVersion) === String(productVersion)) return active;
+  return yandexObservedPairs(platform).find(pair => String(pair.productVersion) === String(productVersion)) || null;
+}
 function browserVersion(platform, browser) {
   if (platform === "ios" && browser === "opera") {
     return $("uaVersionMode")?.value === "manual" ? ($(browserVersionInputId(platform, browser))?.value.trim() || "") : "";
   }
   if (["android", "ios", "windows", "macos"].includes(platform) && browser === "yandex") {
     const record = state.browserVersionCatalog?.records?.find(item => item.platform === platform && item.browser === "yandex");
-    const mode = $("uaVersionMode")?.value;
-    // Yandex remains blocked in every mode until an evidenced product + engine pair is verified.
+    const mode = $("uaVersionMode")?.value || "latest";
+    if (record?.status === "candidate" && Array.isArray(record.observedPairs) && record.observedPairs.length) {
+      const pool = record.observedPairs;
+      const pair = mode === "random10"
+        ? pool[Math.floor(Math.random() * Math.min(10, pool.length))]
+        : pool.find(item => item.id === record.latestObservedPairId) || null;
+      if (!pair) return "";
+      activeYandexPairs[platform] = pair;
+      return String(pair.productVersion || "");
+    }
     if (record?.status === "verified" && record.productVersion && record.engineVersion) {
       if (mode === "manual") return $(browserVersionInputId(platform, browser))?.value.trim() || String(record.productVersion);
       if (mode === "latest") return String(record.productVersion);
@@ -1200,14 +1226,17 @@ function buildBrowserUa(platform, device, osVersion, browser, versionOverride = 
   if (browser === "headless" && platform !== "linux") throw new Error("Headless Chrome is only available for Linux.");
   const version = versionOverride ?? browserVersion(platform, browser);
   if (platform === "android" && browser === "yandex") {
-    const record = state.browserVersionCatalog?.records?.find(item => item.platform === "android" && item.browser === "yandex");
-    const chromiumVersion = $("uaVersionMode")?.value === "manual"
-      ? ($("uaChromiumEngineVersion")?.value.trim() || "")
-      : String(record?.engineVersion ?? "").trim();
-    if (!chromiumVersion) throw new Error("Yandex Chromium engine version is required.");
-    if (!version) throw new Error("Yandex product version is required.");
+    const pair = activeYandexPairFor("android", version);
+    if (!pair?.engineVersion) throw new Error(`Yandex Android product version ${version || "(missing)"} has no exact observed Chromium pair.`);
     const androidModel = device.uaModel || device.id;
-    return `Mozilla/5.0 (Linux; arm_64; Android ${osVersion}; ${androidModel}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromiumVersion} YaBrowser/${version} Mobile Safari/537.36`;
+    return `Mozilla/5.0 (Linux; arm_64; Android ${osVersion}; ${androidModel}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${pair.engineVersion} YaBrowser/${pair.productVersion} Mobile Safari/537.36`;
+  }
+  if (platform === "ios" && browser === "yandex") {
+    const pair = activeYandexPairFor("ios", version);
+    if (!pair?.engineVersion) throw new Error(`Yandex iOS product version ${version || "(missing)"} has no exact observed CriOS pair.`);
+    const iosToken = String(osVersion).replace(/\./g, "_");
+    const yaApp = pair.yaAppIos ? ` YaApp_iOS/${pair.yaAppIos} YaApp_iOS_Browser/${pair.yaAppIos}` : "";
+    return `Mozilla/5.0 (iPhone; CPU iPhone OS ${iosToken} like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/${pair.versionToken} CriOS/${pair.engineVersion} YaBrowser/${pair.productVersion}${yaApp} SA/3 Mobile/15E148 Safari/604.1`;
   }
   if (platform === "windows" || platform === "macos" || platform === "linux") {
     if (!version) throw new Error(`${BROWSER_LABELS[browser] || browser} ${platform} version is required. Open Advanced options.`);
@@ -1317,6 +1346,9 @@ function buildVerifiedAppUa(appId, platform, device, osVersion) {
   const row = verifiedTemplates(appId, platform, device)[0];
   if (!row) throw new Error(`${UA_APP_NAMES[appId] || appId} has no verified ${platform} template for exact device variant ${device?.uaModel || device?.model || "unknown"}.`);
   const context = uaSlotContext(device, osVersion, appId, platform);
+  if (appId === "messenger" && platform === "android" && row.appVersion && context.appVersion !== row.appVersion) {
+    throw new Error(`Messenger verified template blocked: only FBAV/${row.appVersion} is evidence-approved.`);
+  }
   if (appId === "instagram" && platform === "android") {
     if (!context.instagramVendor || !context.instagramChipset) {
       throw new Error("Instagram verified template blocked: exact instagramVendor/instagramChipset evidence is missing for this device.");
@@ -1395,8 +1427,9 @@ function deviceSchedule(platform, quantity, mode) {
 }
 
 function generateUaBatch() {
+  activeYandexPairs = {};
   activeAppPairs = { android: computeActiveAppPairs("android"), ios: computeActiveAppPairs("ios") };
-  try { return generateUaBatchInner(); } finally { activeAppPairs = null; }
+  try { return generateUaBatchInner(); } finally { activeAppPairs = null; activeYandexPairs = {}; }
 }
 function generateUaBatchInner() {
   const social = state.genMode === "social";
@@ -1424,6 +1457,9 @@ function generateUaBatchInner() {
     const selectedBrowsers = getSelectedBrowsers(platform);
     const browsers = selectedBrowsers.filter(b => browserUsable(platform, b));
     const skippedBrowsers = selectedBrowsers.filter(b => !browserUsable(platform, b));
+    if (!social && browsers.includes("yandex")) {
+      warnings.push(`Yandex ${platformLabel} — UNVERIFIED OBSERVED-PAIR CANDIDATE; output uses only recorded product/engine pairs, not the current unevidenced train.`);
+    }
     const selectedAppIds = !isDesktop && $("uaIncludeApps").checked
       ? selectedAppsFor(platform).filter(id => appGeneratable(id, platform))
       : [];
@@ -1515,6 +1551,7 @@ function generateUaBatchInner() {
       seen.add(ua);
       const buildId = isDesktop ? null : (device.builds?.[osVersion] || device.buildsRecent?.find(x => String(x.version) === String(osVersion))?.build || null);
       const resolvedBrowserVersion = appId ? null : selectedBrowserVersion;
+      const yandexPair = !appId && browser === "yandex" ? activeYandexPairFor(platform, selectedBrowserVersion) : null;
       const desktopBrowser = isDesktop ? desktopBrowserEntry(platform, browser, resolvedBrowserVersion) : null;
       const browserVersionValue = appId ? null : (isDesktop ? (desktopBrowser?.releaseVersion || resolvedBrowserVersion) : (resolvedBrowserVersion || null));
       const versionInputId = browserVersionInputId(platform, browser);
@@ -1546,12 +1583,12 @@ function generateUaBatchInner() {
         browser,
         browserVersion: browserVersionValue,
         browserVersionToken: isDesktop ? resolvedBrowserVersion : null,
-        browserVersionSource: appId ? (appSource === "candidate-app-template" ? "candidate-template" : "verified-template") : (isDesktop ? (desktopBrowser ? "desktop-catalog" : "manual") : (platform === "android" && ["chrome","webview"].includes(browser) && !$(versionInputId)?.dataset.manual ? "database" : "manual")),
-        appId, appVersion, appBuild, templateId, templateEvidence, templateStatus: appId ? (appSource === "candidate-app-template" ? "candidate" : "verified") : null, userAgent: ua,
+        browserVersionSource: yandexPair ? "observed-pair-candidate" : appId ? (appSource === "candidate-app-template" ? "candidate-template" : "verified-template") : (isDesktop ? (desktopBrowser ? "desktop-catalog" : "manual") : (platform === "android" && ["chrome","webview"].includes(browser) && !$(versionInputId)?.dataset.manual ? "database" : "manual")),
+        appId, appVersion, appBuild, templateId: yandexPair ? `observed-yandex-${yandexPair.id}` : templateId, templateEvidence: yandexPair ? [{sourceUrl:yandexPair.sourceUrl,crawledAt:yandexPair.crawledAt,channel:yandexPair.channel || "stable",productVersion:yandexPair.productVersion,engineVersion:yandexPair.engineVersion}] : templateEvidence, templateStatus: appId ? (appSource === "candidate-app-template" ? "candidate" : "verified") : yandexPair ? "candidate" : null, userAgent: ua,
         country: locale.country, language: locale.language, acceptLanguage: locale.acceptLanguage,
         catalogDataVersion: meta().dataVersion || null,
         desktopCatalogDate: isDesktop ? state.desktopCatalog?.collectedAt || null : null,
-        sourceType: appId ? appSource : "browser-template",
+        sourceType: yandexPair ? "observed-pair-candidate" : appId ? appSource : "browser-template",
         note: platformNote
       });
     }
