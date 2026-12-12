@@ -5,8 +5,16 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
 <meta content="#101c27" name="theme-color"/>
-<meta content="Build and edit accurate browser User-Agent test fixtures across Android, iOS, Windows, macOS and Linux." name="description"/>
-<title>NEXORA — UA Workbench</title>
+<meta name="description" content="Generate, edit and export browser and app User-Agent test fixtures for Android, iOS, Windows, macOS and Linux."/>
+<meta property="og:type" content="website"/>
+<meta property="og:title" content="NEXORA UA Workbench"/>
+<meta property="og:description" content="Generate, edit and export browser and app User-Agent test fixtures."/>
+<meta property="og:url" content="https://ua-checker.vercel.app/"/>
+<meta name="twitter:card" content="summary"/>
+<meta name="twitter:title" content="NEXORA UA Workbench"/>
+<meta name="twitter:description" content="Generate, edit and export browser and app User-Agent test fixtures."/>
+<link rel="canonical" href="https://ua-checker.vercel.app/"/>
+<title>NEXORA UA Workbench</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
@@ -16,13 +24,13 @@
 <link href="./atelier.css?v=20261206-p10-gray-1" rel="stylesheet"/>
 <link href="./design-tokens.css?v=20261206-p13-2" rel="stylesheet"/>
 <link href="./icons/nexora.svg" rel="icon" type="image/svg+xml"/>
-<link href="./workbench-v3.css?v=20261206-p13-5" rel="stylesheet"/>
-<link href="./card-minimal.css?v=20261212-karn-browser-icons-r3-dark-theme" rel="stylesheet"/></head>
+<link href="./workbench-v3.css?v=20261212-two-pass-karn" rel="stylesheet"/>
+<link href="./card-minimal.css?v=20261212-two-pass-karn" rel="stylesheet"/></head>
 <body>
 <div class="app-shell">
 <aside class="sidebar" id="sidebar"><div class="brand">
 <div class="brand-mark"><img alt="" aria-hidden="true" src="./icons/nexora.svg"/></div>
-<div class="brand-copy"><strong>NEXORA</strong><small>BROWSER TESTING LAB</small></div>
+<div class="brand-copy"><strong>NEXORA</strong><small>UA WORKBENCH</small></div>
 </div><nav aria-label="Main navigation" class="nav"><div class="nav-label">WORKBENCH</div><button aria-current="page" class="nav-item active" data-gen-mode="browser" type="button"><span class="nav-icon"><svg aria-hidden="true" viewbox="0 0 24 24"><rect fill="none" height="14" rx="2" stroke="currentColor" stroke-width="1.7" width="18" x="3" y="4"></rect><path d="M8 21h8M12 18v3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"></path></svg></span><span>Browser</span></button><button class="nav-item" data-gen-mode="social" type="button"><span class="nav-icon"><svg aria-hidden="true" viewbox="0 0 24 24"><rect fill="none" height="19" rx="3" stroke="currentColor" stroke-width="1.7" width="14" x="5" y="2.5"></rect><path d="M10 18.5h4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"></path></svg></span><span>Social Media</span></button></nav></aside>
 <button aria-label="Close navigation" class="sidebar-scrim" id="sidebarScrim" type="button"></button>
 <main class="main-column">
@@ -34,7 +42,7 @@
 <div class="phone-topbar-brand" aria-label="NEXORA">
 <img src="./icons/nexora.svg" alt="" aria-hidden="true"><strong>NEXORA</strong>
 </div>
-<div class="breadcrumbs"><span>NEXORA</span><b>/</b><strong id="breadcrumbCurrent">User-Agent Studio</strong></div>
+<div class="breadcrumbs"><strong id="breadcrumbCurrent">UA Workbench</strong></div>
 </div>
 <div class="topbar-actions">
 <button aria-label="Switch to light theme" aria-pressed="false" class="icon-button theme-toggle" id="themeToggle" title="Toggle theme" type="button">
@@ -43,30 +51,30 @@
 </button>
 <div class="catalog-status topbar-status">
 <span class="status-dot" id="catalogStatusDot"></span>
-<span><strong id="uaCatalogVersion">Connecting catalog</strong><small id="uaDeviceMeta">59 device records expected</small></span>
+<span><strong id="uaCatalogVersion">Loading catalog…</strong><small id="uaDeviceMeta">Loading device catalog…</small></span>
 </div>
-<div class="data-status"><span class="status-dot" id="topStatusDot"></span><span id="topStatusText">DATA READY</span></div>
+<div class="data-status"><span class="status-dot" id="topStatusDot"></span><span id="topStatusText">CHECKING…</span></div>
 </div>
 </header>
 <div class="content">
 <section class="view active" id="view-generator"><div class="studio-heading">
 <div class="studio-heading-copy">
-<div class="eyebrow">Browser compatibility lab</div>
-<h1>Generate test-ready User-Agents.</h1>
+<div class="eyebrow">UA Workbench</div>
+<h1>Generate User-Agent test fixtures.</h1>
 <p>Select a platform, device and browser. Edit each string before copying.</p>
 </div>
 <div class="studio-heading-meta">
-<span class="studio-live"><i></i> <span id="uaStudioStatus">CATALOG CONNECTING</span></span>
-<span class="studio-limit">500 profiles per batch</span>
+<span class="studio-live"><i></i> <span id="uaStudioStatus">CHECKING…</span></span>
+
 </div>
-</div><div aria-live="polite" class="ua-catalog-notice hidden" id="uaCatalogNotice" role="status"></div><div class="ua-workspace" data-current-step="desktop" data-experience="desktop" id="uaGenerator"><nav aria-label="User-Agent generation steps" class="ua-step-rail">
+</div><div aria-live="polite" class="ua-catalog-notice hidden" id="uaCatalogNotice" role="status"></div><div class="ua-workspace" data-current-step="desktop" data-experience="desktop" id="uaGenerator"><nav aria-label="Workbench steps" class="ua-step-rail">
 <div class="step-rail-heading"><span class="step-rail-mark">NX</span><div><strong>Build a dataset</strong><small>Configuration flow</small></div></div>
-<div class="step-rail-list">
-<button aria-current="step" class="ua-step-link active" data-ua-nav-step="target" type="button"><span class="ua-step-link-number">01</span><span><strong>Target &amp; quantity</strong><small>Platforms and batch size</small></span><i>✓</i></button>
-<button class="ua-step-link" data-ua-nav-step="coverage" type="button"><span class="ua-step-link-number">02</span><span><strong>Device coverage</strong><small>Models and OS releases</small></span><i>✓</i></button>
-<button class="ua-step-link" data-ua-nav-step="browsers" type="button"><span class="ua-step-link-number">03</span><span><strong>Browsers &amp; apps</strong><small>Choose client families</small></span><i>✓</i></button>
-<button class="ua-step-link" data-ua-nav-step="options" type="button"><span class="ua-step-link-number">04</span><span><strong>Versions &amp; locale</strong><small>Fine-tune the output</small></span><i>✓</i></button>
-<button class="ua-step-link ua-step-link-results" data-ua-nav-step="results" disabled="" type="button"><span class="ua-step-link-number">05</span><span><strong>Results</strong><small>Inspect and export</small></span><i>✓</i></button>
+<div class="step-rail-list" role="list" aria-label="Workbench steps">
+<button aria-current="step" role="listitem" class="ua-step-link active" data-ua-nav-step="target" type="button"><span role="listitem" class="ua-step-link-number">01</span><span><strong>Target &amp; quantity</strong><small>Platforms and batch size</small></span><i aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8 3 3 7-7"/></svg></i></button>
+<button role="listitem" class="ua-step-link" data-ua-nav-step="coverage" type="button"><span role="listitem" class="ua-step-link-number">02</span><span><strong>Device coverage</strong><small>Models and OS releases</small></span><i aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8 3 3 7-7"/></svg></i></button>
+<button role="listitem" class="ua-step-link" data-ua-nav-step="browsers" type="button"><span role="listitem" class="ua-step-link-number">03</span><span><strong>Browsers &amp; apps</strong><small>Choose client families</small></span><i aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8 3 3 7-7"/></svg></i></button>
+<button role="listitem" class="ua-step-link" data-ua-nav-step="options" type="button"><span role="listitem" class="ua-step-link-number">04</span><span><strong>Versions &amp; locale</strong><small>Fine-tune the output</small></span><i aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8 3 3 7-7"/></svg></i></button>
+<button role="listitem" class="ua-step-link ua-step-link-results" data-ua-nav-step="results" disabled="" type="button"><span role="listitem" class="ua-step-link-number">05</span><span><strong>Results</strong><small>Inspect and export</small></span><i aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8 3 3 7-7"/></svg></i></button>
 </div>
 <div class="ua-rail-summary">
 <div class="ua-rail-summary-top"><span>Configuration summary</span><span class="summary-live-dot"></span></div>
@@ -75,37 +83,37 @@
 <div class="ua-rail-summary-line"><span>Browsers</span><b id="v2SummaryBrowsers">Chrome</b></div>
 <div class="ua-rail-summary-line"><span>Data source</span><b id="v2SummarySource">Checking…</b></div>
 </div>
-<p class="ua-rail-footnote">Test fixtures only. This does not change a device's real identity.</p>
+
 </nav>
 <div class="ua-config-column" id="uaConfigColumn"><section class="ua-card" data-ua-step="target">
 <div class="ua-section-head">
 <div class="ua-section-title"><span class="ua-step">01</span><div><h2>Choose your environment</h2><p>Pick one platform or combine device and desktop profiles.</p></div></div>
-<span class="step-note">UP TO 500</span>
+<span class="step-note">Maximum 500 per batch</span>
 </div>
 <div aria-label="Platform selection" class="platform-switch" role="group"><button aria-pressed="true" class="platform-mode active" data-platform-mode="android" type="button"><img alt="" loading="lazy" src="./icons/android.svg"/><span>Android</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="ios" type="button"><img alt="" loading="lazy" src="./icons/apple.svg"/><span>iOS</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="mixed" type="button"><svg aria-hidden="true" class="tile-glyph" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg><span>Both</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="windows" type="button"><img alt="" loading="lazy" src="./icons/windows11.svg"/><span>Windows</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="macos" type="button"><img alt="" loading="lazy" src="./icons/finder.svg"/><span>macOS</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="linux" type="button"><img alt="" loading="lazy" src="./icons/linux.svg"/><span>Linux</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="desktop" type="button"><svg aria-hidden="true" class="tile-glyph" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="14" rx="2" width="20" x="2" y="3"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line></svg><span>Desktop</span></button><button aria-pressed="false" class="platform-mode" data-platform-mode="all" type="button"><svg aria-hidden="true" class="tile-glyph" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="7" width="7" x="3" y="3"></rect><rect height="7" width="7" x="14" y="3"></rect><rect height="7" width="7" x="14" y="14"></rect><rect height="7" width="7" x="3" y="14"></rect></svg><span>All</span></button></div>
 <p class="scope-helper">Choose a scope to suggest a starting split. You can fine-tune each platform quantity below.</p>
 <div class="ua-platform-grid">
 <article class="ua-platform-card android-card" data-platform-card="android">
 <div class="platform-card-head"><span class="platform-symbol android-symbol"><img alt="Android" src="./icons/android.svg"/></span><span class="platform-name">ANDROID</span><span class="platform-live">CATALOG</span></div>
-<div class="qty-control"><button aria-label="Decrease Android quantity" data-qty-step="android" data-step="-1" type="button">−</button><input aria-label="Android quantity" id="uaAndroidQty" inputmode="numeric" max="500" min="0" type="number" value="10"/><button aria-label="Increase Android quantity" data-qty-step="android" data-step="1" type="button">+</button></div>
+<div class="qty-control"><button aria-label="Decrease Android quantity" data-qty-step="android" data-step="-1" type="button"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button><input aria-label="Android quantity" id="uaAndroidQty" inputmode="numeric" max="500" min="0" type="number" value="10"/><button aria-label="Increase Android quantity" data-qty-step="android" data-step="1" type="button"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
 <input aria-label="Android batch size" class="qty-range" id="uaAndroidRange" max="500" min="0" type="range" value="10"/>
 <small>Android device records</small>
 </article>
 <article class="ua-platform-card ios-card hidden" data-platform-card="ios">
 <div class="platform-card-head"><span class="platform-symbol ios-symbol"><img alt="Apple" src="./icons/apple.svg"/></span><span class="platform-name">APPLE / iOS</span><span class="platform-live">REFERENCE</span></div>
-<div class="qty-control"><button aria-label="Decrease iOS quantity" data-qty-step="ios" data-step="-1" type="button">−</button><input aria-label="iOS quantity" id="uaIosQty" inputmode="numeric" max="500" min="0" type="number" value="0"/><button aria-label="Increase iOS quantity" data-qty-step="ios" data-step="1" type="button">+</button></div>
+<div class="qty-control"><button aria-label="Decrease iOS quantity" data-qty-step="ios" data-step="-1" type="button"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button><input aria-label="iOS quantity" id="uaIosQty" inputmode="numeric" max="500" min="0" type="number" value="0"/><button aria-label="Increase iOS quantity" data-qty-step="ios" data-step="1" type="button"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
 <input aria-label="iOS batch size" class="qty-range" id="uaIosRange" max="500" min="0" type="range" value="0"/>
 <small>iPhone/iOS reference records</small>
 </article>
 <article class="ua-platform-card windows-card hidden" data-platform-card="windows">
 <div class="platform-card-head"><span class="platform-symbol windows-symbol"><img alt="Windows" src="./icons/windows11.svg"/></span><span class="platform-name">WINDOWS DESKTOP</span><span class="platform-live">OS CATALOG</span></div>
-<div class="qty-control"><button aria-label="Decrease Windows quantity" data-qty-step="windows" data-step="-1" type="button">−</button><input aria-label="Windows quantity" id="uaWindowsQty" inputmode="numeric" max="500" min="0" type="number" value="0"/><button aria-label="Increase Windows quantity" data-qty-step="windows" data-step="1" type="button">+</button></div>
+<div class="qty-control"><button aria-label="Decrease Windows quantity" data-qty-step="windows" data-step="-1" type="button"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button><input aria-label="Windows quantity" id="uaWindowsQty" inputmode="numeric" max="500" min="0" type="number" value="0"/><button aria-label="Increase Windows quantity" data-qty-step="windows" data-step="1" type="button"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
 <input aria-label="Windows batch size" class="qty-range" id="uaWindowsRange" max="500" min="0" type="range" value="0"/>
 <small>Windows 11 and Windows 10 releases</small>
 </article>
 <article class="ua-platform-card macos-card hidden" data-platform-card="macos">
 <div class="platform-card-head"><span class="platform-symbol macos-symbol"><img alt="macOS" src="./icons/finder.svg"/></span><span class="platform-name">macOS DESKTOP</span><span class="platform-live">OS CATALOG</span></div>
-<div class="qty-control"><button aria-label="Decrease macOS quantity" data-qty-step="macos" data-step="-1" type="button">−</button><input aria-label="macOS quantity" id="uaMacosQty" inputmode="numeric" max="500" min="0" type="number" value="0"/><button aria-label="Increase macOS quantity" data-qty-step="macos" data-step="1" type="button">+</button></div>
+<div class="qty-control"><button aria-label="Decrease macOS quantity" data-qty-step="macos" data-step="-1" type="button"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button><input aria-label="macOS quantity" id="uaMacosQty" inputmode="numeric" max="500" min="0" type="number" value="0"/><button aria-label="Increase macOS quantity" data-qty-step="macos" data-step="1" type="button"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
 <input aria-label="macOS batch size" class="qty-range" id="uaMacosRange" max="500" min="0" type="range" value="0"/>
 <small>Latest 10 macOS major releases</small>
 </article>
@@ -114,9 +122,9 @@
 <span class="platform-name">LINUX DESKTOP</span><span class="platform-live">GENERIC UA</span>
 </div>
 <div class="qty-control">
-<button aria-label="Decrease Linux quantity" data-qty-step="linux" data-step="-1" type="button">−</button>
+<button aria-label="Decrease Linux quantity" data-qty-step="linux" data-step="-1" type="button"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
 <input aria-label="Linux quantity" id="uaLinuxQty" inputmode="numeric" max="500" min="0" type="number" value="0"/>
-<button aria-label="Increase Linux quantity" data-qty-step="linux" data-step="1" type="button">+</button>
+<button aria-label="Increase Linux quantity" data-qty-step="linux" data-step="1" type="button"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 </div>
 <input aria-label="Linux batch size" class="qty-range" id="uaLinuxRange" max="500" min="0" type="range" value="0"/>
 <small>Generic Linux x86_64 profiles</small></article></div>
@@ -124,14 +132,14 @@
 <button class="active" data-batch-preset="10" type="button">10</button><button data-batch-preset="25" type="button">25</button><button data-batch-preset="50" type="button">50</button><button data-batch-preset="100" type="button">100</button><button data-batch-preset="250" type="button">250</button><button data-batch-preset="500" type="button">500</button>
 </div></div>
 <div class="ua-total-row"><div><span class="total-label">TOTAL</span><strong id="uaTotal">10</strong><span class="total-unit">User-Agents</span></div><span id="uaBatchSummary">10 Android · 0 iOS · 0 Windows · 0 macOS · 0 Linux</span></div>
-<p class="batch-limit-note" id="batchLimitNote">One batch can contain up to 500 records.</p>
+<p class="batch-limit-note" id="batchLimitNote">Adjust the platform quantities below.</p>
 </section><section class="ua-card device-os-card" data-ua-step="coverage" id="uaMobileDeviceCard">
 <div class="ua-section-head"><div class="ua-section-title"><span class="ua-step">02</span><div><h2>Device &amp; operating system</h2><p>Use the full device catalog or choose exact phone models.</p></div></div></div>
 <div aria-label="Device distribution" class="distribution-grid" role="radiogroup">
-<label class="distribution-option selected"><input checked="" name="uaDistribution" type="radio" value="random"/><span class="distribution-icon">↝</span><strong>Random</strong><small>Use all eligible models</small></label>
-<label class="distribution-option"><input name="uaDistribution" type="radio" value="specific"/><span class="distribution-icon">⌕</span><strong>Selected</strong><small>Choose exact devices</small></label>
-<label class="distribution-option"><input name="uaDistribution" type="radio" value="balanced"/><span class="distribution-icon">⇄</span><strong>Balanced</strong><small>Spread evenly</small></label>
-<label class="distribution-option"><input name="uaDistribution" type="radio" value="custom"/><span class="distribution-icon">≡</span><strong>Custom</strong><small>Set each quantity</small></label>
+<label class="distribution-option selected"><input checked="" name="uaDistribution" type="radio" value="random"/><span class="distribution-icon"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h12a4 4 0 0 1 0 8H8"/><path d="m11 11-4 4 4 4"/><path d="M7 4 4 7l3 3"/></svg></span><strong>Random</strong><small>Use all eligible models</small></label>
+<label class="distribution-option"><input name="uaDistribution" type="radio" value="specific"/><span class="distribution-icon"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></span><strong>Selected</strong><small>Choose exact devices</small></label>
+<label class="distribution-option"><input name="uaDistribution" type="radio" value="balanced"/><span class="distribution-icon"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15l-3-3m3 3-3 3M20 16H5l3 3m-3-3 3-3"/></svg></span><strong>Balanced</strong><small>Spread evenly</small></label>
+<label class="distribution-option"><input name="uaDistribution" type="radio" value="custom"/><span class="distribution-icon"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--nx-panel,#fff)"/><circle cx="15" cy="12" r="2" fill="var(--nx-panel,#fff)"/><circle cx="7" cy="18" r="2" fill="var(--nx-panel,#fff)"/></svg></span><strong>Custom</strong><small>Set each quantity</small></label>
 </div>
 <div class="ua-device-picker hidden" id="uaDevicePicker">
 <div class="device-picker-head"><div><strong>Choose devices</strong><small id="uaSelectedCount">0 selected</small></div><div class="device-picker-actions"><button data-device-action="select-visible" type="button">Select visible</button><button data-device-action="clear-visible" type="button">Clear</button></div></div>
@@ -140,7 +148,7 @@
 <button class="device-tab active" data-device-tab="android" type="button"><img alt="" src="./icons/android.svg"/> Android <span id="uaAndroidDeviceCount">0</span></button>
 <button class="device-tab" data-device-tab="ios" type="button"><img alt="" src="./icons/apple.svg"/> iOS <span id="uaIosDeviceCount">0</span></button>
 </div>
-<div class="ua-device-list" id="uaAndroidDeviceList"></div><div class="ua-device-list hidden" id="uaIosDeviceList"></div>
+<div aria-busy="true" class="ua-device-list catalog-skeleton" id="uaAndroidDeviceList"><span></span><span></span><span></span></div><div class="ua-device-list hidden catalog-skeleton" id="uaIosDeviceList"><span></span><span></span><span></span></div>
 <p class="field-hint" id="uaDistributionHint">Select the models you want included.</p>
 </div>
 <div class="ua-os-grid">
@@ -148,7 +156,7 @@
 <div class="field"><label for="uaIosOs">iOS VERSION</label><select class="form-control" id="uaIosOs"><option value="latest">Latest per device</option><option value="random">Random supported</option></select></div>
 </div>
 </section><section class="ua-card desktop-os-card hidden" data-ua-step="coverage" id="uaDesktopOsCard">
-<div class="ua-section-head"><div class="ua-section-title"><span class="ua-step">02B</span><div><h2>Desktop releases</h2><p>Select the OS profile used in output metadata.</p></div></div></div>
+<div class="ua-section-head"><div class="ua-section-title"><span class="ua-step">02</span><div><h2>Desktop releases</h2><p>Select the OS profile used in output metadata.</p></div></div></div>
 <div class="ua-os-grid desktop-os-grid">
 <div class="field" id="uaWindowsOsField"><label for="uaWindowsOs">WINDOWS RELEASE</label><select class="form-control" id="uaWindowsOs"><option value="latest">Latest Windows release</option><option value="random">Random Windows release</option></select></div>
 <div class="field" id="uaMacosOsField"><label for="uaMacosOs">macOS RELEASE</label><select class="form-control" id="uaMacosOs"><option value="latest">Latest macOS release</option><option value="random">Random macOS release</option></select></div>
@@ -172,8 +180,8 @@
 <label class="browser-choice"><input data-browser="firefox" data-platform="android" type="checkbox"/><span class="browser-logo"><img alt="Firefox" src="./icons/firefoxbrowser.svg"/></span><span><b>Firefox</b></span></label>
 <label class="browser-choice"><input data-browser="edge" data-platform="android" type="checkbox"/><span class="browser-logo"><img alt="Edge" onerror="this.remove()" src="./icons/microsoftedge.svg"/></span><span><b>Edge</b></span></label>
 <label class="browser-choice"><input data-browser="opera" data-platform="android" type="checkbox"/><span class="browser-logo"><img alt="Opera" src="./icons/opera.svg"/></span><span><b>Opera</b></span></label>
-<label class="browser-choice"><input data-browser="webview" data-platform="android" type="checkbox"/><span class="browser-logo browser-logo-karn"><img alt="WebView" data-karn-icon="webview-karn" data-karn-light-src="./icons/webview-karn.png" data-karn-dark-src="./icons/webview-karn-dark.png" src="./icons/webview-karn-dark.png"/></span><span><b>WebView</b></span></label>
-<label class="browser-choice"><input data-browser="yandex" data-platform="android" type="checkbox"/><span class="browser-logo browser-logo-karn"><img alt="Yandex" data-karn-icon="yandex-karn" data-karn-light-src="./icons/yandex-karn.png" data-karn-dark-src="./icons/yandex-karn-dark.png" src="./icons/yandex-karn-dark.png"/></span><span><b>Yandex</b></span></label>
+<label class="browser-choice"><input data-browser="webview" data-platform="android" type="checkbox"/><span class="browser-logo browser-logo-workbench"><img alt="WebView" data-karn-icon="webview" data-karn-light-src="./icons/webview.png" data-karn-dark-src="./icons/webview-dark.png" src="./icons/webview-dark.png"/></span><span><b>WebView</b></span></label>
+<label class="browser-choice"><input data-browser="yandex" data-platform="android" type="checkbox"/><span class="browser-logo browser-logo-workbench"><img alt="Yandex" data-karn-icon="yandex" data-karn-light-src="./icons/yandex.png" data-karn-dark-src="./icons/yandex-dark.png" src="./icons/yandex-dark.png"/></span><span><b>Yandex</b></span></label>
 </div>
 </div>
 <div class="browser-platform-block" data-mobile-browser-platform="ios">
@@ -183,7 +191,7 @@
 <label class="browser-choice"><input data-browser="chrome" data-platform="ios" type="checkbox"/><span class="browser-logo"><img alt="Chrome" src="./icons/googlechrome.svg"/></span><span><b>Chrome</b></span></label>
 <label class="browser-choice"><input data-browser="firefox" data-platform="ios" type="checkbox"/><span class="browser-logo"><img alt="Firefox" src="./icons/firefoxbrowser.svg"/></span><span><b>Firefox</b></span></label>
 <label class="browser-choice"><input data-browser="edge" data-platform="ios" type="checkbox"/><span class="browser-logo"><img alt="Edge" onerror="this.remove()" src="./icons/microsoftedge.svg"/></span><span><b>Edge</b></span></label>
-<label class="browser-choice"><input data-browser="yandex" data-platform="ios" type="checkbox"/><span class="browser-logo browser-logo-karn"><img alt="Yandex" data-karn-icon="yandex-karn" data-karn-light-src="./icons/yandex-karn.png" data-karn-dark-src="./icons/yandex-karn-dark.png" src="./icons/yandex-karn-dark.png"/></span><span><b>Yandex</b></span></label>
+<label class="browser-choice"><input data-browser="yandex" data-platform="ios" type="checkbox"/><span class="browser-logo browser-logo-workbench"><img alt="Yandex" data-karn-icon="yandex" data-karn-light-src="./icons/yandex.png" data-karn-dark-src="./icons/yandex-dark.png" src="./icons/yandex-dark.png"/></span><span><b>Yandex</b></span></label>
 </div>
 </div>
 <div class="browser-platform-block" data-desktop-browser-platform="windows">
@@ -193,7 +201,7 @@
 <label class="browser-choice"><input data-browser="firefox" data-platform="windows" type="checkbox"/><span class="browser-logo"><img alt="Firefox" src="./icons/firefoxbrowser.svg"/></span><span><b>Firefox</b></span></label>
 <label class="browser-choice"><input data-browser="edge" data-platform="windows" type="checkbox"/><span class="browser-logo"><img alt="Edge" onerror="this.remove()" src="./icons/microsoftedge.svg"/></span><span><b>Edge</b></span></label>
 <label class="browser-choice"><input data-browser="opera" data-platform="windows" type="checkbox"/><span class="browser-logo"><img alt="Opera" src="./icons/opera.svg"/></span><span><b>Opera</b></span></label>
-<label class="browser-choice browser-choice-unavailable" title="No observed Yandex evidence for windows; generation is disabled"><input aria-label="Yandex unavailable on windows" data-browser="yandex" data-platform="windows" disabled="" type="checkbox"/><span class="browser-logo browser-logo-karn"><img alt="Yandex" data-karn-icon="yandex-karn" data-karn-light-src="./icons/yandex-karn.png" data-karn-dark-src="./icons/yandex-karn-dark.png" src="./icons/yandex-karn-dark.png"/></span><span><b>Yandex</b></span></label></div>
+<label class="browser-choice browser-choice-unavailable" title="No observed Yandex evidence for windows; generation is disabled"><input aria-label="Yandex unavailable on windows" data-browser="yandex" data-platform="windows" disabled="" type="checkbox"/><span class="browser-logo browser-logo-workbench"><img alt="Yandex" data-karn-icon="yandex" data-karn-light-src="./icons/yandex.png" data-karn-dark-src="./icons/yandex-dark.png" src="./icons/yandex-dark.png"/></span><span><b>Yandex</b></span></label></div>
 </div>
 <div class="browser-platform-block" data-desktop-browser-platform="macos">
 <div class="browser-platform-title"><span class="mini-platform macos-mini"><img alt="" src="./icons/finder.svg"/></span><strong>macOS browsers</strong><small>Latest 5 stable releases per browser</small></div>
@@ -203,7 +211,7 @@
 <label class="browser-choice"><input data-browser="edge" data-platform="macos" type="checkbox"/><span class="browser-logo"><img alt="Edge" onerror="this.remove()" src="./icons/microsoftedge.svg"/></span><span><b>Edge</b></span></label>
 <label class="browser-choice"><input data-browser="opera" data-platform="macos" type="checkbox"/><span class="browser-logo"><img alt="Opera" src="./icons/opera.svg"/></span><span><b>Opera</b></span></label>
 <label class="browser-choice"><input checked="" data-browser="safari" data-platform="macos" type="checkbox"/><span class="browser-logo"><img alt="Safari" src="./icons/safari.svg"/></span><span><b>Safari</b></span></label>
-<label class="browser-choice browser-choice-unavailable" title="No observed Yandex evidence for macos; generation is disabled"><input aria-label="Yandex unavailable on macos" data-browser="yandex" data-platform="macos" disabled="" type="checkbox"/><span class="browser-logo browser-logo-karn"><img alt="Yandex" data-karn-icon="yandex-karn" data-karn-light-src="./icons/yandex-karn.png" data-karn-dark-src="./icons/yandex-karn-dark.png" src="./icons/yandex-karn-dark.png"/></span><span><b>Yandex</b></span></label></div>
+<label class="browser-choice browser-choice-unavailable" title="No observed Yandex evidence for macos; generation is disabled"><input aria-label="Yandex unavailable on macos" data-browser="yandex" data-platform="macos" disabled="" type="checkbox"/><span class="browser-logo browser-logo-workbench"><img alt="Yandex" data-karn-icon="yandex" data-karn-light-src="./icons/yandex.png" data-karn-dark-src="./icons/yandex-dark.png" src="./icons/yandex-dark.png"/></span><span><b>Yandex</b></span></label></div>
 </div>
 <label class="include-apps-toggle" id="uaIncludeAppsToggle"><span class="include-apps-copy"><strong>Include in-app User-Agents</strong><small>Facebook, Instagram and other app formats</small></span><input id="uaIncludeApps" type="checkbox"/><i></i></label>
 <div class="in-app-panel hidden" id="uaInAppPanel">
@@ -212,12 +220,12 @@
 <div class="drawer-version-panel"><span class="drawer-version-title">Android versions</span><div aria-label="Android app version mode" class="drawer-seg" role="group"><button class="active" data-app-version-mode="latest" data-version-os="android" type="button">Latest</button><button data-app-version-mode="random" data-version-os="android" type="button">Random</button><button data-app-version-mode="select" data-version-os="android" type="button">Select</button></div></div>
 <div class="drawer-version-panel"><span class="drawer-version-title">iOS versions</span><div aria-label="iOS app version mode" class="drawer-seg" role="group"><button class="active" data-app-version-mode="latest" data-version-os="ios" type="button">Latest</button><button data-app-version-mode="random" data-version-os="ios" type="button">Random</button><button data-app-version-mode="select" data-version-os="ios" type="button">Select</button></div></div>
 </div>
-<div class="drawer-legend"><span><i class="dot dot-verified"></i>Verified</span><span><i class="dot dot-candidate"></i>Candidate</span><span><i class="dot dot-pending"></i>Template pending</span></div>
-<p class="drawer-legend-note">Every app has two buttons — Android and iOS. Tap one to select the app for that platform; both can be on at the same time.</p>
+<div class="drawer-legend"><span><i class="dot dot-verified"></i>Verified</span></div>
+<p class="drawer-legend-note">Every app has two buttons - Android and iOS. Tap one to select the app for that platform; both can be on at the same time.</p>
 <input autocomplete="off" class="form-control drawer-search" id="uaAppSearch" placeholder="Search apps…"/>
 <div class="drawer-grid" id="uaAppGrid"></div>
 <details class="drawer-detail-disclosure"><summary>App format details <span>Version, status and format preview</span></summary><div class="drawer-details" id="uaAppDetails"></div></details>
-<p class="drawer-note">Social Media mode generates app User-Agents only — no browser User-Agents.</p>
+<p class="drawer-note">Social Media mode generates app User-Agents only - no browser User-Agents.</p>
 </div>
 <div class="browser-platform-block" data-desktop-browser-platform="linux">
 <div class="browser-platform-title"><span class="mini-platform windows-mini"><img alt="Linux" src="./icons/linux.svg"/></span><strong>Linux browsers</strong><small>Stable desktop release versions</small></div>
@@ -226,8 +234,8 @@
 <label class="browser-choice"><input data-browser="firefox" data-platform="linux" type="checkbox"/><span class="browser-logo"><img alt="Firefox" src="./icons/firefoxbrowser.svg"/></span><span><b>Firefox</b></span></label>
 <label class="browser-choice"><input data-browser="edge" data-platform="linux" type="checkbox"/><span class="browser-logo"><img alt="Edge" onerror="this.remove()" src="./icons/microsoftedge.svg"/></span><span><b>Edge</b></span></label>
 <label class="browser-choice"><input data-browser="opera" data-platform="linux" type="checkbox"/><span class="browser-logo"><img alt="Opera" src="./icons/opera.svg"/></span><span><b>Opera</b></span></label>
-<label class="browser-choice"><input data-browser="headless" data-platform="linux" type="checkbox"/><span class="browser-logo"><img alt="Headless Chrome" src="./icons/googlechrome.svg"/></span><span><b>Headless Chrome</b></span></label>
-<label class="browser-choice browser-choice-unavailable" title="No observed Yandex evidence for linux; generation is disabled"><input aria-label="Yandex unavailable on linux" data-browser="yandex" data-platform="linux" disabled="" type="checkbox"/><span class="browser-logo browser-logo-karn"><img alt="Yandex" data-karn-icon="yandex-karn" data-karn-light-src="./icons/yandex-karn.png" data-karn-dark-src="./icons/yandex-karn-dark.png" src="./icons/yandex-karn-dark.png"/></span><span><b>Yandex</b></span></label></div>
+<label class="browser-choice"><input data-browser="headless" data-platform="linux" type="checkbox"/><span class="browser-logo"><img alt="Headless Chrome" src="./icons/headless-chrome.svg"/></span><span><b>Headless Chrome</b></span></label>
+<label class="browser-choice browser-choice-unavailable" title="No observed Yandex evidence for linux; generation is disabled"><input aria-label="Yandex unavailable on linux" data-browser="yandex" data-platform="linux" disabled="" type="checkbox"/><span class="browser-logo browser-logo-workbench"><img alt="Yandex" data-karn-icon="yandex" data-karn-light-src="./icons/yandex.png" data-karn-dark-src="./icons/yandex-dark.png" src="./icons/yandex-dark.png"/></span><span><b>Yandex</b></span></label></div>
 </div></section><details class="ua-card advanced-card" data-ua-step="options">
 <summary><span class="ua-step">04</span><span><strong>Advanced options</strong><small>Browser versions · country · language · output</small></span><b class="advanced-chevron">+</b></summary>
 <div class="advanced-content">
@@ -254,176 +262,177 @@
 <div class="field"><label for="uaOperaMacosVersion">OPERA macOS</label><input autocomplete="off" class="form-control" id="uaOperaMacosVersion" placeholder="Desktop UA token version"/></div>
 <div class="field"><label for="uaSafariMacosVersion">SAFARI macOS</label><input autocomplete="off" class="form-control" id="uaSafariMacosVersion" placeholder="Pick stable release"/></div>
 <div class="field"><label for="uaChromeLinuxVersion">CHROME LINUX</label><input autocomplete="off" class="form-control" id="uaChromeLinuxVersion" placeholder="Stable Linux browser token"/></div><div class="field"><label for="uaFirefoxLinuxVersion">FIREFOX LINUX</label><input autocomplete="off" class="form-control" id="uaFirefoxLinuxVersion" placeholder="Stable Linux browser token"/></div><div class="field"><label for="uaEdgeLinuxVersion">EDGE LINUX</label><input autocomplete="off" class="form-control" id="uaEdgeLinuxVersion" placeholder="Stable Linux browser token"/></div><div class="field"><label for="uaOperaLinuxVersion">OPERA LINUX</label><input autocomplete="off" class="form-control" id="uaOperaLinuxVersion" placeholder="Stable Linux browser token"/></div></div>
-<p class="field-hint">Pick a version from each field's list, enter an exact token, or use Random mode to vary each result across up to 10 catalog entries. Chromium-family desktop tokens are reduced to major.0.0.0. Yandex uses only observed product/engine pairs; Latest selects the newest evidenced stable pair, not the current unevidenced product train.</p>
+<p class="field-hint">Pick a version from each list or enter an exact token. Random mode varies each result across the last 10 catalog entries. Chrome desktop strings use the reduced version format. Latest picks the newest Yandex version we have confirmed.</p>
 </div>
 <div class="advanced-block">
 <div class="advanced-block-title">Locale</div>
 <div class="locale-grid">
 <div class="field"><label for="uaCountry">COUNTRY / MARKET</label><select class="form-control" id="uaCountry"><option value="">All countries</option></select></div>
 <div class="field"><label for="uaLanguage">LANGUAGE / ACCEPT-LANGUAGE</label><select class="form-control" id="uaLanguage"><option value="auto">Automatic from country</option>
-<option value="af-ZA">Afrikaans (South Africa) — af-ZA</option>
-<option value="sq-AL">Shqip / Albanian — sq-AL</option>
-<option value="am-ET">Amharic — am-ET</option>
-<option value="ar-SA">العربية (Saudi Arabia) — ar-SA</option>
-<option value="ar-AE">العربية (UAE) — ar-AE</option>
-<option value="ar-EG">العربية (Egypt) — ar-EG</option>
-<option value="hy-AM">Armenian — hy-AM</option>
-<option value="az-AZ">Azerbaijani — az-AZ</option>
-<option value="eu-ES">Basque — eu-ES</option>
-<option value="be-BY">Belarusian — be-BY</option>
-<option value="bn-BD">বাংলা (বাংলাদেশ) — bn-BD</option>
-<option value="bn-IN">বাংলা (ভারত) — bn-IN</option>
-<option value="bs-BA">Bosnian — bs-BA</option>
-<option value="bg-BG">Bulgarian — bg-BG</option>
-<option value="my-MM">Burmese — my-MM</option>
-<option value="ca-ES">Catalan — ca-ES</option>
-<option value="zh-CN">中文 (简体) — zh-CN</option>
-<option value="zh-TW">中文 (繁體) — zh-TW</option>
-<option value="zh-HK">中文 (香港) — zh-HK</option>
-<option value="hr-HR">Croatian — hr-HR</option>
-<option value="cs-CZ">Czech — cs-CZ</option>
-<option value="da-DK">Danish — da-DK</option>
-<option value="nl-NL">Dutch — nl-NL</option>
-<option value="nl-BE">Dutch (Belgium) — nl-BE</option>
-<option value="en-US">English (United States) — en-US</option>
-<option value="en-GB">English (United Kingdom) — en-GB</option>
-<option value="en-CA">English (Canada) — en-CA</option>
-<option value="en-AU">English (Australia) — en-AU</option>
-<option value="en-NZ">English (New Zealand) — en-NZ</option>
-<option value="en-IN">English (India) — en-IN</option>
-<option value="en-SG">English (Singapore) — en-SG</option>
-<option value="en-ZA">English (South Africa) — en-ZA</option>
-<option value="et-EE">Estonian — et-EE</option>
-<option value="fa-IR">فارسی / Persian — fa-IR</option>
-<option value="fil-PH">Filipino — fil-PH</option>
-<option value="fi-FI">Finnish — fi-FI</option>
-<option value="fr-FR">French (France) — fr-FR</option>
-<option value="fr-CA">French (Canada) — fr-CA</option>
-<option value="fr-BE">French (Belgium) — fr-BE</option>
-<option value="gl-ES">Galician — gl-ES</option>
-<option value="ka-GE">Georgian — ka-GE</option>
-<option value="de-DE">German (Germany) — de-DE</option>
-<option value="de-AT">German (Austria) — de-AT</option>
-<option value="de-CH">German (Switzerland) — de-CH</option>
-<option value="el-GR">Greek — el-GR</option>
-<option value="gu-IN">Gujarati — gu-IN</option>
-<option value="he-IL">עברית / Hebrew — he-IL</option>
-<option value="hi-IN">हिन्दी / Hindi — hi-IN</option>
-<option value="hu-HU">Hungarian — hu-HU</option>
-<option value="is-IS">Icelandic — is-IS</option>
-<option value="id-ID">Bahasa Indonesia — id-ID</option>
-<option value="ga-IE">Irish — ga-IE</option>
-<option value="it-IT">Italian — it-IT</option>
-<option value="ja-JP">日本語 / Japanese — ja-JP</option>
-<option value="kn-IN">Kannada — kn-IN</option>
-<option value="kk-KZ">Kazakh — kk-KZ</option>
-<option value="km-KH">Khmer — km-KH</option>
-<option value="ko-KR">한국어 / Korean — ko-KR</option>
-<option value="lo-LA">Lao — lo-LA</option>
-<option value="lv-LV">Latvian — lv-LV</option>
-<option value="lt-LT">Lithuanian — lt-LT</option>
-<option value="mk-MK">Macedonian — mk-MK</option>
-<option value="ms-MY">Bahasa Melayu — ms-MY</option>
-<option value="ml-IN">Malayalam — ml-IN</option>
-<option value="mr-IN">Marathi — mr-IN</option>
-<option value="mn-MN">Mongolian — mn-MN</option>
-<option value="ne-NP">Nepali — ne-NP</option>
-<option value="no-NO">Norwegian — no-NO</option>
-<option value="ps-AF">Pashto — ps-AF</option>
-<option value="pl-PL">Polish — pl-PL</option>
-<option value="pt-BR">Português (Brasil) — pt-BR</option>
-<option value="pt-PT">Português (Portugal) — pt-PT</option>
-<option value="pa-IN">Punjabi (India) — pa-IN</option>
-<option value="pa-PK">Punjabi (Pakistan) — pa-PK</option>
-<option value="ro-RO">Romanian — ro-RO</option>
-<option value="ru-RU">Русский / Russian — ru-RU</option>
-<option value="sr-RS">Serbian — sr-RS</option>
-<option value="si-LK">Sinhala — si-LK</option>
-<option value="sk-SK">Slovak — sk-SK</option>
-<option value="sl-SI">Slovenian — sl-SI</option>
-<option value="es-ES">Español (España) — es-ES</option>
-<option value="es-MX">Español (México) — es-MX</option>
-<option value="es-AR">Español (Argentina) — es-AR</option>
-<option value="es-CO">Español (Colombia) — es-CO</option>
-<option value="es-CL">Español (Chile) — es-CL</option>
-<option value="es-PE">Español (Peru) — es-PE</option>
-<option value="sw-KE">Swahili — sw-KE</option>
-<option value="sv-SE">Swedish — sv-SE</option>
-<option value="ta-IN">தமிழ் / Tamil — ta-IN</option>
-<option value="ta-LK">Tamil (Sri Lanka) — ta-LK</option>
-<option value="te-IN">Telugu — te-IN</option>
-<option value="th-TH">ไทย / Thai — th-TH</option>
-<option value="tr-TR">Türkçe / Turkish — tr-TR</option>
-<option value="uk-UA">Ukrainian — uk-UA</option>
-<option value="ur-PK">اردو / Urdu — ur-PK</option>
-<option value="ur-IN">Urdu (India) — ur-IN</option>
-<option value="uz-UZ">Uzbek — uz-UZ</option>
-<option value="vi-VN">Tiếng Việt / Vietnamese — vi-VN</option>
-<option value="cy-GB">Welsh — cy-GB</option>
-<option value="zu-ZA">Zulu — zu-ZA</option>
-<option value="es-US">Spanish (United States) — es-US</option>
-<option value="fr-CH">French (Switzerland) — fr-CH</option>
-<option value="it-CH">Italian (Switzerland) — it-CH</option>
-<option value="ar-QA">Arabic (Qatar) — ar-QA</option>
-<option value="ar-KW">Arabic (Kuwait) — ar-KW</option>
-<option value="ar-BH">Arabic (Bahrain) — ar-BH</option>
-<option value="ar-OM">Arabic (Oman) — ar-OM</option>
-<option value="ar-JO">Arabic (Jordan) — ar-JO</option>
-<option value="ar-LB">Arabic (Lebanon) — ar-LB</option>
-<option value="ar-MA">Arabic (Morocco) — ar-MA</option>
-<option value="ar-DZ">Arabic (Algeria) — ar-DZ</option>
-<option value="ar-TN">Arabic (Tunisia) — ar-TN</option>
-<option value="en-IE">English (Ireland) — en-IE</option>
-<option value="en-PH">English (Philippines) — en-PH</option>
-<option value="en-MY">English (Malaysia) — en-MY</option>
-<option value="en-HK">English (Hong Kong) — en-HK</option>
-<option value="en-AE">English (UAE) — en-AE</option>
-<option value="en-PK">English (Pakistan) — en-PK</option>
-<option value="en-BD">English (Bangladesh) — en-BD</option>
-<option value="fr-MA">French (Morocco) — fr-MA</option>
-<option value="fr-DZ">French (Algeria) — fr-DZ</option>
-<option value="pt-AO">Portuguese (Angola) — pt-AO</option>
-<option value="pt-MZ">Portuguese (Mozambique) — pt-MZ</option>
-<option value="es-VE">Spanish (Venezuela) — es-VE</option>
-<option value="es-EC">Spanish (Ecuador) — es-EC</option>
-<option value="es-UY">Spanish (Uruguay) — es-UY</option>
-<option value="es-PY">Spanish (Paraguay) — es-PY</option>
-<option value="es-BO">Spanish (Bolivia) — es-BO</option>
-<option value="es-CR">Spanish (Costa Rica) — es-CR</option>
-<option value="es-PA">Spanish (Panama) — es-PA</option>
-<option value="es-GT">Spanish (Guatemala) — es-GT</option>
-<option value="es-DO">Spanish (Dominican Republic) — es-DO</option>
-<option value="es-PR">Spanish (Puerto Rico) — es-PR</option>
-<option value="es-CU">Spanish (Cuba) — es-CU</option>
-<option value="zh-SG">Chinese (Singapore) — zh-SG</option>
-<option value="yue-HK">Cantonese (Hong Kong) — yue-HK</option>
-<option value="hak-TW">Hakka — hak-TW</option>
-<option value="jv-ID">Javanese — jv-ID</option>
-<option value="su-ID">Sundanese — su-ID</option>
-<option value="ceb-PH">Cebuano — ceb-PH</option>
-<option value="ha-NG">Hausa — ha-NG</option>
-<option value="yo-NG">Yoruba — yo-NG</option>
-<option value="ig-NG">Igbo — ig-NG</option>
-<option value="so-SO">Somali — so-SO</option>
-<option value="rw-RW">Kinyarwanda — rw-RW</option>
-<option value="mg-MG">Malagasy — mg-MG</option>
-<option value="st-ZA">Sesotho — st-ZA</option>
-<option value="xh-ZA">Xhosa — xh-ZA</option></select></div>
+<option value="ar-SA">Arabic (العربية) - ar-SA</option>
+<option value="bn-BD">Bangla (বাংলা) - bn-BD</option>
+<option value="zh-CN">Chinese (中文) - zh-CN</option>
+<option value="en-AU">English - en-AU</option>
+<option value="en-CA">English - en-CA</option>
+<option value="en-GB">English - en-GB</option>
+<option value="en-IN">English - en-IN</option>
+<option value="en-US">English - en-US</option>
+<option value="fr-FR">French (français) - fr-FR</option>
+<option value="de-DE">German (Deutsch) - de-DE</option>
+<option value="ja-JP">Japanese (日本語) - ja-JP</option>
+<option value="ko-KR">Korean (한국어) - ko-KR</option>
+<option value="pt-BR">Portuguese (português) - pt-BR</option>
+<option value="es-ES">Spanish (español) - es-ES</option>
+<option value="ur-PK">Urdu (اردو) - ur-PK</option>
+<option value="af-ZA">Afrikaans - af-ZA</option>
+<option value="sq-AL">Albanian (shqip) - sq-AL</option>
+<option value="am-ET">Amharic (አማርኛ) - am-ET</option>
+<option value="ar-AE">Arabic (العربية) - ar-AE</option>
+<option value="ar-BH">Arabic (العربية) - ar-BH</option>
+<option value="ar-DZ">Arabic (العربية) - ar-DZ</option>
+<option value="ar-EG">Arabic (العربية) - ar-EG</option>
+<option value="ar-JO">Arabic (العربية) - ar-JO</option>
+<option value="ar-KW">Arabic (العربية) - ar-KW</option>
+<option value="ar-LB">Arabic (العربية) - ar-LB</option>
+<option value="ar-MA">Arabic (العربية) - ar-MA</option>
+<option value="ar-OM">Arabic (العربية) - ar-OM</option>
+<option value="ar-QA">Arabic (العربية) - ar-QA</option>
+<option value="ar-TN">Arabic (العربية) - ar-TN</option>
+<option value="hy-AM">Armenian (հայերեն) - hy-AM</option>
+<option value="az-AZ">Azerbaijani (azərbaycan) - az-AZ</option>
+<option value="bn-IN">Bangla (বাংলা) - bn-IN</option>
+<option value="eu-ES">Basque (euskara) - eu-ES</option>
+<option value="be-BY">Belarusian (беларуская) - be-BY</option>
+<option value="bs-BA">Bosnian (bosanski) - bs-BA</option>
+<option value="bg-BG">Bulgarian (български) - bg-BG</option>
+<option value="my-MM">Burmese (မြန်မာ) - my-MM</option>
+<option value="yue-HK">Cantonese (粵語) - yue-HK</option>
+<option value="ca-ES">Catalan (català) - ca-ES</option>
+<option value="ceb-PH">Cebuano - ceb-PH</option>
+<option value="zh-HK">Chinese (中文) - zh-HK</option>
+<option value="zh-SG">Chinese (中文) - zh-SG</option>
+<option value="zh-TW">Chinese (中文) - zh-TW</option>
+<option value="hr-HR">Croatian (hrvatski) - hr-HR</option>
+<option value="cs-CZ">Czech (čeština) - cs-CZ</option>
+<option value="da-DK">Danish (dansk) - da-DK</option>
+<option value="nl-BE">Dutch (Nederlands) - nl-BE</option>
+<option value="nl-NL">Dutch (Nederlands) - nl-NL</option>
+<option value="en-AE">English - en-AE</option>
+<option value="en-BD">English - en-BD</option>
+<option value="en-HK">English - en-HK</option>
+<option value="en-IE">English - en-IE</option>
+<option value="en-MY">English - en-MY</option>
+<option value="en-NZ">English - en-NZ</option>
+<option value="en-PH">English - en-PH</option>
+<option value="en-PK">English - en-PK</option>
+<option value="en-SG">English - en-SG</option>
+<option value="en-ZA">English - en-ZA</option>
+<option value="et-EE">Estonian (eesti) - et-EE</option>
+<option value="fil-PH">Filipino - fil-PH</option>
+<option value="fi-FI">Finnish (suomi) - fi-FI</option>
+<option value="fr-BE">French (français) - fr-BE</option>
+<option value="fr-CA">French (français) - fr-CA</option>
+<option value="fr-CH">French (français) - fr-CH</option>
+<option value="fr-DZ">French (français) - fr-DZ</option>
+<option value="fr-MA">French (français) - fr-MA</option>
+<option value="gl-ES">Galician (galego) - gl-ES</option>
+<option value="ka-GE">Georgian (ქართული) - ka-GE</option>
+<option value="de-AT">German (Deutsch) - de-AT</option>
+<option value="de-CH">German (Deutsch) - de-CH</option>
+<option value="el-GR">Greek (Ελληνικά) - el-GR</option>
+<option value="gu-IN">Gujarati (ગુજરાતી) - gu-IN</option>
+<option value="hak-TW">Hakka Chinese - hak-TW</option>
+<option value="ha-NG">Hausa - ha-NG</option>
+<option value="he-IL">Hebrew (עברית) - he-IL</option>
+<option value="hi-IN">Hindi (हिन्दी) - hi-IN</option>
+<option value="hu-HU">Hungarian (magyar) - hu-HU</option>
+<option value="is-IS">Icelandic (íslenska) - is-IS</option>
+<option value="ig-NG">Igbo - ig-NG</option>
+<option value="id-ID">Indonesian (Indonesia) - id-ID</option>
+<option value="ga-IE">Irish (Gaeilge) - ga-IE</option>
+<option value="it-CH">Italian (italiano) - it-CH</option>
+<option value="it-IT">Italian (italiano) - it-IT</option>
+<option value="jv-ID">Javanese (Jawa) - jv-ID</option>
+<option value="kn-IN">Kannada (ಕನ್ನಡ) - kn-IN</option>
+<option value="kk-KZ">Kazakh (қазақ тілі) - kk-KZ</option>
+<option value="km-KH">Khmer (ខ្មែរ) - km-KH</option>
+<option value="rw-RW">Kinyarwanda (Ikinyarwanda) - rw-RW</option>
+<option value="lo-LA">Lao (ລາວ) - lo-LA</option>
+<option value="lv-LV">Latvian (latviešu) - lv-LV</option>
+<option value="lt-LT">Lithuanian (lietuvių) - lt-LT</option>
+<option value="mk-MK">Macedonian (македонски) - mk-MK</option>
+<option value="mg-MG">Malagasy - mg-MG</option>
+<option value="ms-MY">Malay (Melayu) - ms-MY</option>
+<option value="ml-IN">Malayalam (മലയാളം) - ml-IN</option>
+<option value="mr-IN">Marathi (मराठी) - mr-IN</option>
+<option value="mn-MN">Mongolian (монгол) - mn-MN</option>
+<option value="ne-NP">Nepali (नेपाली) - ne-NP</option>
+<option value="no-NO">Norwegian (norsk) - no-NO</option>
+<option value="ps-AF">Pashto (پښتو) - ps-AF</option>
+<option value="fa-IR">Persian (فارسی) - fa-IR</option>
+<option value="pl-PL">Polish (polski) - pl-PL</option>
+<option value="pt-AO">Portuguese (português) - pt-AO</option>
+<option value="pt-MZ">Portuguese (português) - pt-MZ</option>
+<option value="pt-PT">Portuguese (português) - pt-PT</option>
+<option value="pa-IN">Punjabi (ਪੰਜਾਬੀ) - pa-IN</option>
+<option value="pa-PK">Punjabi (پنجابی) - pa-PK</option>
+<option value="ro-RO">Romanian (română) - ro-RO</option>
+<option value="ru-RU">Russian (русский) - ru-RU</option>
+<option value="sr-RS">Serbian (српски) - sr-RS</option>
+<option value="si-LK">Sinhala (සිංහල) - si-LK</option>
+<option value="sk-SK">Slovak (slovenčina) - sk-SK</option>
+<option value="sl-SI">Slovenian (slovenščina) - sl-SI</option>
+<option value="so-SO">Somali (Soomaali) - so-SO</option>
+<option value="st-ZA">Southern Sotho (Sesotho) - st-ZA</option>
+<option value="es-AR">Spanish (español) - es-AR</option>
+<option value="es-BO">Spanish (español) - es-BO</option>
+<option value="es-CL">Spanish (español) - es-CL</option>
+<option value="es-CO">Spanish (español) - es-CO</option>
+<option value="es-CR">Spanish (español) - es-CR</option>
+<option value="es-CU">Spanish (español) - es-CU</option>
+<option value="es-DO">Spanish (español) - es-DO</option>
+<option value="es-EC">Spanish (español) - es-EC</option>
+<option value="es-GT">Spanish (español) - es-GT</option>
+<option value="es-MX">Spanish (español) - es-MX</option>
+<option value="es-PA">Spanish (español) - es-PA</option>
+<option value="es-PE">Spanish (español) - es-PE</option>
+<option value="es-PR">Spanish (español) - es-PR</option>
+<option value="es-PY">Spanish (español) - es-PY</option>
+<option value="es-US">Spanish (español) - es-US</option>
+<option value="es-UY">Spanish (español) - es-UY</option>
+<option value="es-VE">Spanish (español) - es-VE</option>
+<option value="su-ID">Sundanese (Basa Sunda) - su-ID</option>
+<option value="sw-KE">Swahili (Kiswahili) - sw-KE</option>
+<option value="sv-SE">Swedish (svenska) - sv-SE</option>
+<option value="ta-IN">Tamil (தமிழ்) - ta-IN</option>
+<option value="ta-LK">Tamil (தமிழ்) - ta-LK</option>
+<option value="te-IN">Telugu (తెలుగు) - te-IN</option>
+<option value="th-TH">Thai (ไทย) - th-TH</option>
+<option value="tr-TR">Turkish (Türkçe) - tr-TR</option>
+<option value="uk-UA">Ukrainian (українська) - uk-UA</option>
+<option value="ur-IN">Urdu (اردو) - ur-IN</option>
+<option value="uz-UZ">Uzbek (o‘zbek) - uz-UZ</option>
+<option value="vi-VN">Vietnamese (Tiếng Việt) - vi-VN</option>
+<option value="cy-GB">Welsh (Cymraeg) - cy-GB</option>
+<option value="xh-ZA">Xhosa (IsiXhosa) - xh-ZA</option>
+<option value="yo-NG">Yoruba (Èdè Yorùbá) - yo-NG</option>
+<option value="zu-ZA">Zulu (isiZulu) - zu-ZA</option></select></div>
 </div>
-<p class="field-hint">Locale is exported as Accept-Language metadata. It is not inserted into standard browser User-Agent strings.</p>
+<p class="field-hint">Locale only changes the exported Accept-Language metadata.</p>
 </div>
 <div class="advanced-block output-options">
 <label class="toggle-line"><span><b>Remove duplicate strings</b><small>Return only unique User-Agent strings.</small></span><input id="uaDeduplicate" type="checkbox"/><i></i></label>
-<label class="toggle-line"><span><b>Interface sounds</b><small>Subtle click and completion feedback.</small></span><input id="uaSound" type="checkbox"/><i></i></label>
+
+<button class="button button-secondary ua-reset-settings" id="uaResetSettings" type="button">Reset settings</button>
 </div>
 </div>
 </details><div class="ua-generate-bar" id="uaGenerateBar">
 <div><span class="eyebrow">BATCH READY</span><strong id="uaReadySummary">10 Android · 0 iOS</strong></div>
-<button aria-describedby="generateActionStatus" class="button button-primary ua-generate-button" id="generateButton"><span>Generate <b id="generateButtonCount">10</b></span><span class="generate-arrow">↗</span></button><p aria-live="polite" class="generate-action-status" id="generateActionStatus" role="status"></p>
-</div><p class="ua-disclaimer">Generated strings are compatibility templates. They do not change the real device, browser engine, hardware or network identity.</p></div><aside class="ua-results-column" data-ua-step="results" id="uaResultsColumn">
+<button aria-describedby="generateActionStatus" class="button button-primary ua-generate-button" id="generateButton"><span>Generate <b id="generateButtonCount">10</b></span><span class="generate-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></button><p aria-live="polite" class="generate-action-status" id="generateActionStatus" role="status"></p>
+</div></div><aside class="ua-results-column" data-ua-step="results" id="uaResultsColumn">
 <div class="ua-config-summary" id="uaConfigSummary">
 <div class="desktop-summary-head"><div><div class="eyebrow">CONFIGURATION</div><h2>Your test set</h2><p>Live summary of the profiles you are building.</p></div><span class="summary-signal">NX</span></div>
-<div class="desktop-summary-total"><strong id="desktopSummaryTotal">10</strong><span>profiles requested<br/><small>Maximum 500 per batch</small></span></div>
+<div class="desktop-summary-total"><strong id="desktopSummaryTotal">10</strong><span>profiles requested<br/><small></small></span></div>
 <div class="desktop-summary-list">
 <div><span>Platforms</span><strong id="desktopSummaryPlatforms">Android</strong></div>
 <div><span>Browsers</span><strong id="desktopSummaryBrowsers">Chrome</strong></div>
@@ -434,25 +443,34 @@
 </div>
 <div aria-live="polite" class="desktop-summary-validation hidden" id="desktopSummaryValidation" role="status"></div>
 <button class="button button-primary desktop-summary-action" id="desktopSummaryAction" type="button">Continue to device coverage</button>
-<p class="desktop-summary-note">Generated strings are compatibility fixtures. They do not change a real device or browser.</p>
+
 </div>
 <div class="ua-results-card">
-<div class="results-heading" id="uaResultsHeading"><div class="results-heading-copy"><div class="eyebrow">OUTPUT</div><h2>Generated User-Agents</h2><p id="uaResultSubtitle">Your batch will appear here.</p><p class="results-mode-context" id="uaResultsModeContext">Browser profiles</p></div><div class="results-heading-actions"><div class="results-batch-actions hidden" id="resultsBatchActions"><button class="button button-primary copy-all-button" id="copyDataset" type="button">Copy all</button><label class="results-export-control"><span class="visually-hidden">Export format</span><select aria-label="Export format" class="form-control" id="uaExportFormat"><option value="txt">TXT</option><option value="json">JSON</option><option value="csv">CSV</option></select></label><button class="button button-secondary" id="downloadDataset" type="button">Download</button></div><button class="results-edit-setup" id="editConfiguration" type="button">Edit setup</button></div></div>
+<div class="results-heading" id="uaResultsHeading"><div class="results-heading-copy"><div class="eyebrow">OUTPUT</div><h2>Generated User-Agents</h2><p id="uaResultSubtitle">Your results will appear here.</p><p class="results-mode-context" id="uaResultsModeContext">Browser profiles</p></div><div class="results-heading-actions"><div class="results-batch-actions hidden" id="resultsBatchActions"><button class="button button-primary copy-all-button" id="copyDataset" type="button">Copy all</button><label class="results-export-control"><span class="visually-hidden">Export format</span><select aria-label="Export format" class="form-control" id="uaExportFormat"><option value="txt">TXT</option><option value="json">JSON</option><option value="csv">CSV</option></select></label><button class="button button-secondary" id="downloadDataset" type="button">Download</button></div><button class="results-edit-setup" id="editConfiguration" type="button">Edit setup</button></div></div>
 <div class="results-summary"><div><span>TOTAL</span><strong id="uaResultTotal">0</strong></div><div><span>ANDROID</span><strong id="uaResultAndroid">0</strong></div><div><span>iOS</span><strong id="uaResultIos">0</strong></div><div><span>WINDOWS</span><strong id="uaResultWindows">0</strong></div><div><span>macOS</span><strong id="uaResultMacos">0</strong></div><div><span>LINUX</span><strong id="uaResultLinux">0</strong></div></div>
 <div aria-label="Filter generated profiles" class="result-filters" role="group"><button class="active" data-result-filter="all" type="button">All</button><button data-result-filter="android" type="button">Android</button><button data-result-filter="ios" type="button">iOS</button><button data-result-filter="windows" type="button">Windows</button><button data-result-filter="macos" type="button">macOS</button><button data-result-filter="apps" type="button">In-app</button><button data-result-filter="linux" type="button">Linux</button></div>
-<div class="ua-results-empty" id="generatorPreview"><div class="empty-orbit"><img src="./icons/nexora.svg" alt="" aria-hidden="true"/></div><strong>Ready when you are</strong><p>Choose a platform, device and browser. Generate a batch, edit each string and copy it.</p></div>
+<div class="ua-results-empty" id="generatorPreview"><div class="empty-orbit"><img src="./icons/nexora.svg" alt="" aria-hidden="true"/></div><strong>No batch yet</strong><p>Choose a platform, device and browser. Generate a batch, edit the strings and copy them.</p></div>
 <div class="ua-results-list hidden" id="uaResultsList"></div>
 <div class="ua-result-actions hidden" id="exportActions"></div>
 </div>
 </aside><div class="ua-wizard-controls" id="uaWizardControls">
-<button class="wizard-back" disabled="" id="uaWizardBack" type="button"><span aria-hidden="true">←</span> Back</button>
-<div class="wizard-progress-copy"><strong id="uaWizardStepTitle">Choose your target</strong><span aria-live="polite" id="uaWizardStepCount">Step 1 of 4</span><span aria-live="polite" class="wizard-validation" id="uaFlowMessage" role="status"></span></div>
-<button class="button button-primary wizard-next" id="uaWizardNext" type="button">Continue <span aria-hidden="true">→</span></button>
+<button class="wizard-back" disabled="" id="uaWizardBack" type="button"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6M9 12h11"/></svg></span> Back</button>
+<div class="wizard-progress-copy"><strong id="uaWizardStepTitle">Choose your target</strong><span aria-live="polite" id="uaWizardStepCount">Step 1 of 5</span><span aria-live="polite" class="wizard-validation" id="uaFlowMessage" role="status"></span></div>
+<button class="button button-primary wizard-next" id="uaWizardNext" type="button">Continue <span aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6M4 12h11"/></svg></span></button>
 <button class="button button-primary wizard-generate hidden" id="uaWizardGenerate" type="button">Generate <b id="uaWizardGenerateCount">10</b></button>
 <button class="button button-secondary wizard-edit hidden" id="uaWizardEdit" type="button">Edit configuration</button>
 </div>
 </div></section>
 </div>
+
+<section class="workbench-help" id="workbenchFaq" aria-labelledby="workbenchFaqTitle">
+  <h2 id="workbenchFaqTitle">Help and limits</h2>
+  <details><summary>What is a User-Agent fixture?</summary><p>A User-Agent fixture is a test string that represents a browser or app request. It is for testing only.</p></details>
+  <details><summary>Why are Chrome User-Agents reduced?</summary><p>Modern Chromium browsers limit some version and device details in the User-Agent string. This Workbench follows the recorded format for each platform.</p></details>
+  <details><summary>What are the limits?</summary><p>Output depends on the available catalog entries and the evidence rules for each browser or app.</p></details>
+  <p class="privacy-note">Privacy: generated strings are created in this page. They are not applied to your device.</p>
+</section>
+<footer class="workbench-footer"><p>Test fixtures only. They do not change a real device or browser identity.</p><p>Catalog last updated: <time id="uaCatalogLastUpdated">Checking catalog date…</time></p></footer>
 </main>
 </div>
 <section aria-labelledby="appFatalTitle" class="app-fatal hidden" id="appFatal" role="alert">
@@ -460,7 +478,7 @@
 </section>
 <div aria-live="polite" class="toast-region" id="toastRegion"></div>
 <script src="./config.js"></script>
-<script src="./app.js?v=20261212-karn-icons-yandex-all-platforms-r3-dark-theme"></script><script src="./slider-fill.js"></script>
+<script src="./app.js?v=20261212-two-pass-karn"></script><script src="./slider-fill.js"></script>
 <script defer="" src="./workbench-v3.js?v=20261206-p13-3"></script>
 </body>
 </html>
