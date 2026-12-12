@@ -279,7 +279,7 @@ function updateUaFlowSummary() {
   const labels = { android: "Android", ios: "iOS", windows: "Windows", macos: "macOS", linux: "Linux" };
   const platforms = active.map(platform => labels[platform]);
   const browsers = [...new Set(active.flatMap(platform => getSelectedBrowsers(platform)))];
-  const browserLabels = { chrome: "Chrome", safari: "Safari", firefox: "Firefox", edge: "Edge", opera: "Opera", webview: "WebView" };
+  const browserLabels = { chrome: "Chrome", safari: "Safari", firefox: "Firefox", edge: "Edge", opera: "Opera", webview: "WebView", yandex: "Yandex Browser" };
   const browserText = browsers.map(browser => browserLabels[browser] || browser);
   const total = Object.values(qty).reduce((sum, value) => sum + value, 0);
   const platformSummary = platforms.join(", ") || "Choose a platform";
@@ -1159,7 +1159,7 @@ function localeMeta() {
 function getSelectedBrowsers(platform) {
   return [...document.querySelectorAll(`[data-browser][data-platform="${platform}"]:checked`)].map(x => x.dataset.browser);
 }
-const BROWSER_LABELS = { chrome:"Chrome", safari:"Safari", firefox:"Firefox", edge:"Edge", opera:"Opera", webview:"Android WebView", headless:"Headless Chrome" };
+const BROWSER_LABELS = { chrome:"Chrome", safari:"Safari", firefox:"Firefox", edge:"Edge", opera:"Opera", webview:"Android WebView", yandex:"Yandex Browser", headless:"Headless Chrome" };
 function browserVersionInputId(platform, browser) {
   const ids = {
     android: { chrome:"uaChromeVersion", firefox:"uaFirefoxAndroidVersion", edge:"uaEdgeAndroidVersion", opera:"uaOperaVersion", webview:"uaChromiumEngineVersion", yandex:"uaYandexAndroidVersion" },
@@ -1669,7 +1669,7 @@ function renderUaResultsView() {
 
   const visible = state.showAllResults ? filtered : filtered.slice(0, 30);
   $("uaResultsList").innerHTML = visible.map(({ record: r, index: i }) => {
-    const title = r.appId ? (UA_APP_NAMES[r.appId] || r.appId) : ({ chrome:"Chrome", safari:"Safari", firefox:"Firefox", edge:"Edge", opera:"Opera", webview:"Android WebView" }[r.browser] || r.browser);
+    const title = r.appId ? (UA_APP_NAMES[r.appId] || r.appId) : ({ chrome:"Chrome", safari:"Safari", firefox:"Firefox", edge:"Edge", opera:"Opera", webview:"Android WebView", yandex:"Yandex Browser" }[r.browser] || r.browser);
     const isSocial = Boolean(r.appId);
     const browserLabel = String(r.browser || "browser").toLowerCase();
     const platformKey = r.platform === "Android" ? "android"
