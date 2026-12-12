@@ -99,7 +99,9 @@
           "version": "17",
           "build": "S921BXXUIEZJD"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Samsung",
@@ -199,7 +201,9 @@
           "version": "17",
           "build": "S928BXXU6EZJB"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Samsung",
@@ -301,7 +305,9 @@
           "version": "16",
           "build": "S911BXXSAFZE1"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Samsung",
@@ -401,7 +407,9 @@
           "version": "16",
           "build": "A556BXXSHDZF4"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Samsung",
@@ -501,7 +509,9 @@
           "version": "16",
           "build": "A356BXXSACZD5"
         }
-      ]
+      ],
+      "instagramVendor": "samsung",
+      "instagramChipset": "s5e8835"
     },
     {
       "brand": "Google",
@@ -578,7 +588,9 @@
           "version": "17",
           "build": "CP2A.260805.005"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Google",
@@ -657,7 +669,9 @@
           "version": "17",
           "build": "CP2A.260805.005"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Google",
@@ -734,7 +748,9 @@
           "version": "17",
           "build": "CP2A.260705.006"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Google",
@@ -811,7 +827,9 @@
           "version": "17",
           "build": "CP2A.260705.006"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Google",
@@ -890,7 +908,9 @@
           "version": "17",
           "build": "CP2A.260605.012"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "OnePlus",
@@ -972,7 +992,9 @@
           "version": "16",
           "build": "CPH2573_16.0.8.300"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "OnePlus",
@@ -1048,7 +1070,9 @@
           "version": "16",
           "build": "CPH2585_16.0.5.701"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Xiaomi",
@@ -1135,7 +1159,9 @@
           "version": "16",
           "build": "OS3.0.302.0.WNCCNXM"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Xiaomi",
@@ -1223,7 +1249,9 @@
           "version": "15",
           "build": "OS2.0.209.0.VNGMIXM"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Xiaomi",
@@ -1306,7 +1334,9 @@
           "version": "16",
           "build": "OS3.0.4.0.WNRMIXM"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Nothing",
@@ -1386,7 +1416,9 @@
           "version": "16",
           "build": "Pong-B4.0-260226-0955"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Motorola",
@@ -1456,7 +1488,9 @@
           "version": "13",
           "build": "T2TLS33.3-62-3-8"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Samsung",
@@ -1557,7 +1591,9 @@
           "version": "16",
           "build": "S901BXXSKGYL3"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Google",
@@ -1637,7 +1673,9 @@
           "version": "17",
           "build": "CP2A.260705.006"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Samsung",
@@ -1738,7 +1776,9 @@
           "version": "16",
           "build": "A155FXXUAEZF1"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Samsung",
@@ -1838,7 +1878,9 @@
           "version": "17",
           "build": "S721BXXUEEZIF"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Samsung",
@@ -1937,7 +1979,9 @@
           "version": "17",
           "build": "F741BXXS4EZJ1"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Samsung",
@@ -2035,7 +2079,9 @@
           "version": "16",
           "build": "A256BXXSBDZB2"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Google",
@@ -2110,7 +2156,9 @@
           "version": "17",
           "build": "CP2A.260705.006"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Google",
@@ -2188,7 +2236,9 @@
           "version": "17",
           "build": "CP2A.260705.006"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Xiaomi",
@@ -2276,7 +2326,9 @@
           "version": "16",
           "build": "OS3.0.4.0.WNRMIXM"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Xiaomi",
@@ -2359,7 +2411,9 @@
           "version": "16",
           "build": "OS3.0.302.0.WNFMIXM"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Xiaomi",
@@ -2443,7 +2497,9 @@
           "version": "16",
           "build": "OS3.0.4.0.WNEMIXM"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "OnePlus",
@@ -2523,7 +2579,9 @@
           "version": "16",
           "build": "CPH2661_16.0.2.401"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Motorola",
@@ -2589,7 +2647,9 @@
           "version": "13",
           "build": "T3TCS33.18-48-6-4"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "vivo",
@@ -2666,7 +2726,9 @@
           "version": "16",
           "build": "16.2.7.0.W30.V000L1"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Oppo",
@@ -2751,7 +2813,9 @@
           "version": "15",
           "build": "CPH2625_15.0.0.890(EX01)"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Realme",
@@ -2832,7 +2896,9 @@
           "version": "15",
           "build": "RMX3840_15.0.0.700(EX01)"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Honor",
@@ -2907,7 +2973,9 @@
           "version": "14",
           "build": "8.0.0.227(C185E3R3P2)"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Tecno",
@@ -2975,7 +3043,9 @@
           "version": "14",
           "build": "KJ6-H897ILWX-T-EU-240819V1587"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Infinix",
@@ -3038,7 +3108,9 @@
           "version": "13",
           "build": "X6837_MT6789_OP_V1088_240313"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Samsung",
@@ -3183,7 +3255,9 @@
           "version": "16",
           "build": "S938BXXS9BZCK"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Samsung",
@@ -3294,7 +3368,9 @@
           "version": "16",
           "build": "A566BXXSCCZG7"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Samsung",
@@ -3404,7 +3480,9 @@
           "version": "16",
           "build": "A366BXXSACZE3"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Samsung",
@@ -3467,7 +3545,9 @@
           "version": "16",
           "build": "A176BXXS5CZF2"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Samsung",
@@ -3531,7 +3611,9 @@
           "version": "16",
           "build": "A166BXXS8CZDG"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Samsung",
@@ -3597,7 +3679,9 @@
           "version": "16",
           "build": "A065FXXSBCZC9"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     },
     {
       "brand": "Google",
@@ -3676,7 +3760,9 @@
           "version": "17",
           "build": "CP2A.260805.005"
         }
-      ]
+      ],
+      "instagramVendor": "Google/google",
+      "instagramChipset": "stallion"
     },
     {
       "brand": "Xiaomi",
@@ -3772,7 +3858,9 @@
           "version": "16",
           "build": "OS3.0.6.0.WGTMIXM"
         }
-      ]
+      ],
+      "instagramVendor": null,
+      "instagramChipset": null
     }
   ],
   "ios_emulation": [
@@ -7049,7 +7137,7 @@
     "dataVersion": "2026.11.28.1",
     "schemaVersion": 2,
     "source": "Bundled baseline migrated to schema v2. Weekly refresh updates versions and device rows.",
-    "updatedAt": "2026-11-25",
+    "updatedAt": "2026-12-12",
     "versions": {
       "chrome": "159.0.8154.33",
       "facebook": null,

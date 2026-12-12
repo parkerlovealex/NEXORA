@@ -494,9 +494,12 @@ function templateRecords() {
   if (Array.isArray(source)) return source;
   return source.records || source.templates || source.uaTemplates || [];
 }
-function verifiedTemplates(appId, platform) {
+function verifiedTemplates(appId, platform, device = null) {
   const aliases = appId === "fb_lite" ? ["fb_lite", "fblite", "facebook_lite"] : [appId];
-  return templateRecords().filter(row => aliases.includes(row.app) && row.platform === platform && row.status === "verified");
+  return templateRecords().filter(row =>
+    aliases.includes(row.app) && row.platform === platform && row.status === "verified" &&
+    (!Array.isArray(row.deviceUaModels) || !device || row.deviceUaModels.includes(String(device.uaModel || "")))
+  );
 }
 const CANDIDATE_FORM_PREFERENCE = {
   android: ["androidWebview", "android", "androidNative", "androidCollected"],
@@ -541,6 +544,9 @@ function buildThreadsObservedCandidate(device) {
 }
 function buildCandidateAppUa(appId, platform, device, osVersion) {
   if (!SOCIAL_ACTIVE.has(appId)) throw new Error(socialPolicyReason(appId));
+  if (appId === "instagram" && platform === "android") {
+    throw new Error(`Instagram Android verified evidence is limited to exact supported device variants; ${device?.uaModel || device?.model || "unknown device"} has no approved instagramVendor/instagramChipset pair.`);
+  }
   if (appId === "threads") {
     if (platform !== "android") throw new Error("Threads iOS is blocked: no observed iOS evidence.");
     return buildThreadsObservedCandidate(device);
@@ -580,6 +586,8 @@ function uaSlotContext(device, osVersion, appId, platform) {
     locale: (loc.language || "en-US").replace("-", "_"),
     brand: device.brand || "", width: display.w || "", height: display.h || "",
     codename: device.codename || "", chipset: device.soc || "",
+    instagramVendor: device.instagramVendor || "",
+    instagramChipset: device.instagramChipset || "",
     androidFull: `Android ${osVersion}`,
     sdkVersion: ({ "10":29,"11":30,"12":31,"13":33,"14":34,"15":35,"16":36,"17":37 })[String(osVersion).split(".")[0]] || ""
   };
@@ -726,6 +734,11 @@ function renderUaDevicePicker() {
 
 function selectedAppsFor(platform) { return state.appSelection[platform] || []; }
 function versionSettings(platform) { return state.appVersionSettings[platform] || state.appVersionSettings.android; }
+function appVersionMode(platform, appId) {
+  if (appId === "wechat") return "latest";
+  const settings = versionSettings(platform);
+  return settings.modes?.[appId] || settings.mode || "latest";
+}
 function appStatusInfo(id) {
   if (id === "threads") return { ready: false, candidate: "Observed Android device/version pairs only", status: "OBSERVED-PAIR CANDIDATE", kind: "candidate" };
   if (id === "whatsapp") return { ready: false, candidate: UA_CANDIDATE_FORMATS.whatsapp, status: "ANDROID CANDIDATE", kind: "candidate" };
@@ -785,6 +798,35 @@ function renderUaApps() {
   $("uaAppGrid").innerHTML = cells || '<div class="device-list-empty">No matching applications.</div>';
   renderAppDetails();
 }
+function renderAppVersionPanel(id, os) {
+  if (id === "threads" || (id === "whatsapp" && os === "ios")) return "";
+  const app = apps()[id];
+  if (!app || typeof app !== "object") return "";
+  const settings = versionSettings(os);
+  const mode = appVersionMode(os, id);
+  const current = { version: app.version || "", build: app.build ?? "" };
+  const versions = Array.isArray(app.versions) ? app.versions.filter(v => v && v.version) : [];
+  const selectPairs = [];
+  const seen = new Set();
+  for (const pair of [current, ...versions]) {
+    const key = `${pair.version}::${pair.build ?? ""}`;
+    if (!pair.version || seen.has(key)) continue;
+    seen.add(key); selectPairs.push(pair);
+  }
+  const active = settings.picks[id] || current;
+  const locked = id === "wechat";
+  const pairList = mode === "select" && !locked && selectPairs.length
+    ? `<div class="drawer-pairs"><strong>Choose ${os === "android" ? "Android" : "iOS"} version</strong>${selectPairs.map(v => `<button type="button" class="pair-row ${String(v.version) === String(active.version) && String(v.build ?? "") === String(active.build ?? "") ? "active" : ""}" data-pair-pick="${esc(id)}" data-pair-os="${os}" data-version="${esc(v.version)}" data-build="${esc(v.build ?? "")}"><span>${esc(v.version)}</span><small>build ${esc(v.build ?? "not published")}</small></button>`).join("")}</div>`
+    : "";
+  const label = mode === "latest" ? `Current · ${esc(current.version)} · build ${esc(current.build || "not published")}`
+    : mode === "random" ? "Random · sample one of the last 10 stored version/build pairs"
+    : `Selected · ${esc((settings.picks[id] || current).version)} · build ${esc((settings.picks[id] || current).build || "not published")}`;
+  return `<div class="drawer-app-version-settings"><div class="drawer-seg" role="group" aria-label="${esc(UA_APP_NAMES[id] || id)} ${os} version mode">
+    <button type="button" data-app-version-mode="latest" data-version-os="${os}" data-version-app="${esc(id)}" class="${mode === "latest" ? "active" : ""}">Latest</button>
+    <button type="button" data-app-version-mode="random" data-version-os="${os}" data-version-app="${esc(id)}" class="${mode === "random" ? "active" : ""}" ${locked ? "disabled" : ""}>Random · last 10</button>
+    <button type="button" data-app-version-mode="select" data-version-os="${os}" data-version-app="${esc(id)}" class="${mode === "select" ? "active" : ""}" ${locked ? "disabled" : ""}>Select</button>
+  </div><p class="drawer-details-pair">${label}${locked ? " · current-only (build token unproven)" : ""}</p>${pairList}</div>`;
+}
 function renderAppDetails() {
   const host = $("uaAppDetails");
   if (!host) return;
@@ -797,7 +839,7 @@ function renderAppDetails() {
   }
   if (id === "whatsapp") {
     const versions = (apps().whatsapp?.versions || []).map(x => x.version).filter(Boolean);
-    host.innerHTML = `<div class="drawer-details-head">${brandLogo(id, "WhatsApp", "app-logo")}<span class="drawer-details-name">WhatsApp</span></div><p>Android candidate generation enabled using ${versions.length} collected stable APKMirror versions. The observed owner capture is retained as evidence (${esc(WHATSAPP_OBSERVED.source)}, ${esc(WHATSAPP_OBSERVED.device)}). iOS remains blocked pending evidence.</p><pre class="candidate-format">${esc(WHATSAPP_OBSERVED.format)}</pre>`;
+    host.innerHTML = `<div class="drawer-details-head">${brandLogo(id, "WhatsApp", "app-logo")}<span class="drawer-details-name">WhatsApp</span></div><p>Android candidate generation enabled using ${versions.length} collected stable APKMirror versions. The observed owner capture is retained as evidence (${esc(WHATSAPP_OBSERVED.source)}, ${esc(WHATSAPP_OBSERVED.device)}). iOS remains blocked pending evidence.</p>${renderAppVersionPanel(id, "android")}<pre class="candidate-format">${esc(WHATSAPP_OBSERVED.format)}</pre>`;
     return;
   }
   if (SOCIAL_HOLD.has(id)) {
@@ -810,21 +852,11 @@ function renderAppDetails() {
   const current = { version: app.version || "", build: app.build || "" };
   const osBlock = os => {
     const osName = os === "android" ? "Android" : "iOS";
-    const settings = versionSettings(os);
-    const mode = settings.mode;
-    const pick = settings.picks[id];
-    const has = verifiedTemplates(id, os).length ? "Verified format" : candidateFormsFor(id, os).length ? "Candidate format" : "No format";
-    const pairLine = mode === "random"
-      ? "Random version — one real collected pair in each batch"
-      : `Version ${esc((pick || current).version)} · build ${esc((pick || current).build)}${mode === "select" && pick ? " (your pick)" : ""}`;
+    const mode = appVersionMode(os, id);
+    const has = id === "instagram" && os === "android" ? "Verified · 2 exact device variants" : verifiedTemplates(id, os).length ? "Verified format" : candidateFormsFor(id, os).length ? "Candidate format" : "No format";
     const probeReason = !verifiedTemplates(id, os).length && candidateFormsFor(id, os).length ? probeCandidateApp(id, os) : null;
     const probeLine = probeReason ? `<p class="drawer-preview-note">Preview only on ${osName} — the catalog cannot complete this app's values yet (${esc(probeReason)}). Selecting it will not generate an app User-Agent.</p>` : "";
-    let pairList = "";
-    if (mode === "select" && appOsAvailable(id, os) && Array.isArray(app.versions) && app.versions.length) {
-      const active = pick || current;
-      pairList = `<div class="drawer-pairs"><strong>Choose ${osName} version</strong>${app.versions.map(v => `<button type="button" class="pair-row ${v.version === active.version && String(v.build) === String(active.build) ? "active" : ""}" data-pair-pick="${esc(id)}" data-pair-os="${os}" data-version="${esc(v.version)}" data-build="${esc(v.build || "")}"><span>${esc(v.version)}</span><small>build ${esc(v.build || "")}</small></button>`).join("")}</div>`;
-    }
-    return `<div class="drawer-os-block"><div class="drawer-os-head"><strong>${osName}</strong><span>${has}</span></div><p class="drawer-details-pair">${pairLine}</p>${probeLine}${pairList}</div>`;
+    return `<div class="drawer-os-block"><div class="drawer-os-head"><strong>${osName}</strong><span>${has}</span></div>${renderAppVersionPanel(id, os)}${probeLine}</div>`;
   };
   let formats = "";
   if (info.ready) {
@@ -837,6 +869,7 @@ function renderAppDetails() {
   }
   host.innerHTML = `
     <div class="drawer-details-head">${brandLogo(id, label, "app-logo")}<span class="drawer-details-name">${esc(label)}</span><span class="app-template-status ${info.kind === "verified" ? "ready" : info.kind}">${info.status}</span></div>
+    ${id === "instagram" ? '<p class="drawer-note-sm">Verified Android scope is limited to Galaxy A35 (SM-A356B) and Pixel 10a. Other device variants are blocked from verified output; POCO F3 remains evidence-only.</p>' : ""}
     ${osBlock("android")}
     ${osBlock("ios")}
     ${formats ? `<div class="candidate-format-list">${formats}</div>` : ""}
@@ -872,21 +905,38 @@ function computeActiveAppPairs(platform) {
   if (!$("uaIncludeApps")?.checked) return map;
   const settings = versionSettings(platform);
   for (const id of selectedAppsFor(platform)) {
-    if (!SOCIAL_ACTIVE.has(id)) continue;
+    if (!SOCIAL_ACTIVE.has(id) || id === "threads") continue;
     const app = apps()[id];
     if (!app || typeof app !== "object") continue;
-    const history = Array.isArray(app.versions) ? app.versions.filter(v => v && v.version) : [];
+    const allVersions = Array.isArray(app.versions) ? app.versions.filter(v => v && v.version) : [];
     const current = { version: app.version || "", build: app.build || "" };
-    if (settings.mode === "random" && history.length) {
-      const chosen = history[Math.floor(Math.random() * history.length)];
-      map[id] = { version: chosen.version, build: chosen.build || "" };
-    } else if (settings.mode === "select" && settings.picks[id]) {
-      map[id] = settings.picks[id];
+    const mode = appVersionMode(platform, id);
+    if (id === "wechat" || mode === "latest") {
+      map[id] = current;
+    } else if (mode === "random") {
+      // The per-UA loop draws a fresh indivisible version/build pair for every candidate output.
+      map[id] = current;
+    } else if (mode === "select" && settings.picks[id]) {
+      const selected = allVersions.find(v => String(v.version) === String(settings.picks[id].version) && String(v.build ?? "") === String(settings.picks[id].build ?? ""));
+      map[id] = selected ? { version: selected.version, build: selected.build ?? "" } : current;
     } else {
       map[id] = current;
     }
   }
   return map;
+}
+function applyPerUaRandomAppPair(platform, appId) {
+  if (!appId || appId === "threads" || appId === "wechat") return null;
+  if (appVersionMode(platform, appId) !== "random") return null;
+  if (verifiedTemplates(appId, platform).length > 0) return null;
+  const app = apps()[appId];
+  const pool = Array.isArray(app?.versions) ? app.versions.filter(v => v && v.version).slice(0, 10) : [];
+  if (!pool.length) return null;
+  const chosen = pool[Math.floor(Math.random() * pool.length)];
+  activeAppPairs = activeAppPairs || { android: {}, ios: {} };
+  activeAppPairs[platform] = activeAppPairs[platform] || {};
+  activeAppPairs[platform][appId] = { version: chosen.version, build: chosen.build ?? "" };
+  return activeAppPairs[platform][appId];
 }
 let appsModeAnimToken = 0;
 function setAppsMode(on) {
@@ -1264,9 +1314,21 @@ function buildBrowserUa(platform, device, osVersion, browser, versionOverride = 
 
 function buildVerifiedAppUa(appId, platform, device, osVersion) {
   if (!SOCIAL_ACTIVE.has(appId)) throw new Error(socialPolicyReason(appId));
-  const row = verifiedTemplates(appId, platform)[0];
-  if (!row) throw new Error(`${UA_APP_NAMES[appId] || appId} has no verified ${platform} template.`);
+  const row = verifiedTemplates(appId, platform, device)[0];
+  if (!row) throw new Error(`${UA_APP_NAMES[appId] || appId} has no verified ${platform} template for exact device variant ${device?.uaModel || device?.model || "unknown"}.`);
   const context = uaSlotContext(device, osVersion, appId, platform);
+  if (appId === "instagram" && platform === "android") {
+    if (!context.instagramVendor || !context.instagramChipset) {
+      throw new Error("Instagram verified template blocked: exact instagramVendor/instagramChipset evidence is missing for this device.");
+    }
+    if (!row.instagramVersion || context.appVersion !== row.instagramVersion) {
+      throw new Error(`Instagram verified template blocked: no verified trailing/install number is recorded for app version ${context.appVersion || "(missing)"}.`);
+    }
+    if (!/^\d+$/.test(String(row.instagramInstallId || ""))) {
+      throw new Error("Instagram verified template blocked: immutable instagramInstallId is missing from the verified template record.");
+    }
+    context.instagramInstallId = String(row.instagramInstallId);
+  }
   const ua = fillUaTemplate(row.template || "", context, appId, platform);
   if (!socialTokenValid(appId, ua)) throw new Error("Missing app-specific UA token");
   return { ua, appVersion: context.appVersion, appBuild: context.appBuild, templateId: row.id || `${appId}-${platform}`, evidence: row.evidence || [] };
@@ -1413,10 +1475,21 @@ function generateUaBatchInner() {
       let ua, browser, selectedBrowserVersion = null, appId = null, appVersion = null, appBuild = null, templateId = null, templateEvidence = [], appSource = null;
       if (useApp) {
         appId = appSequence ? appSequence[i] : selectedAppIds[i];
+        applyPerUaRandomAppPair(platform, appId);
         if (verifiedTemplates(appId, platform).length > 0) {
-          appSource = "verified-app-template";
-          const built = buildVerifiedAppUa(appId, platform, device, osVersion);
-          ua = built.ua; appVersion = built.appVersion; appBuild = built.appBuild; templateId = built.templateId; templateEvidence = built.evidence; browser = "In-app";
+          try {
+            const built = buildVerifiedAppUa(appId, platform, device, osVersion);
+            appSource = "verified-app-template";
+            ua = built.ua; appVersion = built.appVersion; appBuild = built.appBuild; templateId = built.templateId; templateEvidence = built.evidence; browser = "In-app";
+          } catch (e) {
+            const failedApp = appId;
+            warnings.push(`${UA_APP_NAMES[failedApp] || failedApp} verified output blocked for ${device.uaModel || device.model}: ${e.message || "verified template could not be completed"}.`);
+            appId = null; appSource = null; appVersion = null; appBuild = null; templateId = null; templateEvidence = [];
+            if (social || !browsers.length) continue;
+            browser = browsers[browserCursor++ % browsers.length];
+            selectedBrowserVersion = browserVersion(platform, browser);
+            ua = buildBrowserUa(platform, device, osVersion, browser, selectedBrowserVersion);
+          }
         } else {
           try {
             appSource = "candidate-app-template";
@@ -1847,7 +1920,18 @@ function bindEvents() {
       const appFocus = event.target.closest("[data-app-focus]");
       if (appFocus && (SOCIAL_ACTIVE.has(appFocus.dataset.appFocus) || SOCIAL_HOLD.has(appFocus.dataset.appFocus) || appFocus.dataset.appFocus === "whatsapp")) { state.focusedApp = appFocus.dataset.appFocus; renderUaApps(); return; }
       const vmButton = event.target.closest("[data-app-version-mode]");
-      if (vmButton) { versionSettings(vmButton.dataset.versionOs).mode = vmButton.dataset.appVersionMode; renderUaApps(); return; }
+      if (vmButton) {
+        const settings = versionSettings(vmButton.dataset.versionOs);
+        const appId = vmButton.dataset.versionApp;
+        if (appId) {
+          settings.modes = settings.modes || {};
+          settings.modes[appId] = vmButton.dataset.appVersionMode;
+        } else {
+          settings.mode = vmButton.dataset.appVersionMode;
+          settings.modes = {};
+        }
+        renderUaApps(); return;
+      }
       const pairButton = event.target.closest("[data-pair-pick]");
       if (pairButton && appOsAvailable(pairButton.dataset.pairPick, pairButton.dataset.pairOs)) {
         versionSettings(pairButton.dataset.pairOs).picks[pairButton.dataset.pairPick] = { version: pairButton.dataset.version, build: pairButton.dataset.build };
