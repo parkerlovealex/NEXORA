@@ -208,3 +208,55 @@
   background:#000000 !important;
   border-color:#000000 !important;
 }
+
+
+/* Karn-supplied browser marks: neutral white tiles keep both supplied icons legible
+   in light and dark themes, with the same optical footprint as the other brands. */
+.browser-logo-karn {
+  background: #fff !important;
+  border: 1px solid rgba(20, 28, 36, .10);
+  overflow: hidden;
+}
+.browser-logo-karn img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain;
+  padding: 1px;
+}
+.brand-webview-karn, .brand-yandex-karn {
+  background: #fff !important;
+  border: 1px solid rgba(20, 28, 36, .10);
+  overflow: hidden;
+}
+.brand-webview-karn img, .brand-yandex-karn img {
+  width: 92% !important;
+  height: 92% !important;
+  object-fit: contain;
+}
+.browser-choice-unavailable {
+  opacity: .62;
+  cursor: not-allowed;
+}
+.browser-choice-unavailable input {
+  cursor: not-allowed;
+}
+.browser-choice-unavailable small {
+  color: var(--nx-warn, #b78332) !important;
+  white-space: normal !important;
+  line-height: 1.25;
+}
+
+
+/* Karn browser marks: dark-theme neutral tiles with theme-specific transparent glyph assets. */
+body:not(.theme-light) .browser-logo-karn,
+body:not(.theme-light) .brand-webview-karn,
+body:not(.theme-light) .brand-yandex-karn {
+  background: #192535 !important;
+  border: 1px solid rgba(255, 255, 255, .18) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .035), 0 1px 3px rgba(0, 0, 0, .22) !important;
+}
+body:not(.theme-light) .browser-logo-karn img,
+body:not(.theme-light) .brand-webview-karn img,
+body:not(.theme-light) .brand-yandex-karn img {
+  object-fit: contain !important;
+}

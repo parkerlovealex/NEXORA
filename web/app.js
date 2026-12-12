@@ -23,7 +23,7 @@ const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({"&":"&am
 
 const BRAND_ICON_MAP = {
   android:["android","3DDC84"], apple:["apple","FFFFFF"], windows:["windows11","FFFFFF"], microsoft:["microsoft","FFFFFF"],
-  chrome:["googlechrome","4285F4"], webview:["googlechrome","4285F4"],
+  chrome:["googlechrome","4285F4"], webview:["webview-karn","FFFFFF"], yandex:["yandex-karn","FFFFFF"],
   safari:["safari","0A84FF"], firefox:["firefoxbrowser","FF7139"],
   edge:["microsoftedge","0A84FF"], opera:["opera","FF1B2D"],
   brave:["brave","FB542B"], vivaldi:["vivaldi","EF3939"],
@@ -56,14 +56,33 @@ function brandKey(value) {
   const key = String(value || "").toLowerCase();
   return BRAND_ALIASES[key] || key.replace(/[^a-z0-9_]/g, "");
 }
-const LOCAL_ICONS = { android: "./icons/android.svg", apple: "./icons/apple.svg", archlinux: "./icons/archlinux.svg", asus: "./icons/asus.svg", brave: "./icons/brave.svg", debian: "./icons/debian.svg", discord: "./icons/discord.svg", duckduckgo: "./icons/duckduckgo.svg", facebook: "./icons/facebook.svg", fedora: "./icons/fedora.svg", firefoxbrowser: "./icons/firefoxbrowser.svg", finder: "./icons/finder.svg", googlechrome: "./icons/googlechrome.svg", googlepixel: "./icons/googlepixel.svg", honor: "./icons/honor.svg", huawei: "./icons/huawei.svg", instagram: "./icons/instagram.svg", kik: "./icons/kik.svg", line: "./icons/line.svg", linkedin: "./icons/linkedin.svg", linux: "./icons/linux.svg", messenger: "./icons/messenger.svg", whatsapp: "./icons/whatsapp.svg", microsoftedge: "./icons/microsoftedge.svg", motorola: "./icons/motorola.svg", oneplus: "./icons/oneplus.svg", oppo: "./icons/oppo.svg", opera: "./icons/opera.svg", nothing: "./icons/nothing.svg", realme: "./icons/realme.svg", pinterest: "./icons/pinterest.svg", reddit: "./icons/reddit.svg", safari: "./icons/safari.svg", samsung: "./icons/samsung.svg", samsunginternet: "./icons/samsunginternet.svg", snapchat: "./icons/snapchat.svg", sinaweibo: "./icons/sinaweibo.svg", sony: "./icons/sony.svg", telegram: "./icons/telegram.svg", threads: "./icons/threads.svg", tiktok: "./icons/tiktok.svg", torbrowser: "./icons/torbrowser.svg", ubuntu: "./icons/ubuntu.svg", vivaldi: "./icons/vivaldi.svg", viber: "./icons/viber.svg", vivo: "./icons/vivo.svg", wechat: "./icons/wechat.svg", windows11: "./icons/windows11.svg", x: "./icons/x.svg", xiaomi: "./icons/xiaomi.svg" };
+const LOCAL_ICONS = { "webview-karn": "./icons/webview-karn.png", "yandex-karn": "./icons/yandex-karn.png", android: "./icons/android.svg", apple: "./icons/apple.svg", archlinux: "./icons/archlinux.svg", asus: "./icons/asus.svg", brave: "./icons/brave.svg", debian: "./icons/debian.svg", discord: "./icons/discord.svg", duckduckgo: "./icons/duckduckgo.svg", facebook: "./icons/facebook.svg", fedora: "./icons/fedora.svg", firefoxbrowser: "./icons/firefoxbrowser.svg", finder: "./icons/finder.svg", googlechrome: "./icons/googlechrome.svg", googlepixel: "./icons/googlepixel.svg", honor: "./icons/honor.svg", huawei: "./icons/huawei.svg", instagram: "./icons/instagram.svg", kik: "./icons/kik.svg", line: "./icons/line.svg", linkedin: "./icons/linkedin.svg", linux: "./icons/linux.svg", messenger: "./icons/messenger.svg", whatsapp: "./icons/whatsapp.svg", microsoftedge: "./icons/microsoftedge.svg", motorola: "./icons/motorola.svg", oneplus: "./icons/oneplus.svg", oppo: "./icons/oppo.svg", opera: "./icons/opera.svg", nothing: "./icons/nothing.svg", realme: "./icons/realme.svg", pinterest: "./icons/pinterest.svg", reddit: "./icons/reddit.svg", safari: "./icons/safari.svg", samsung: "./icons/samsung.svg", samsunginternet: "./icons/samsunginternet.svg", snapchat: "./icons/snapchat.svg", sinaweibo: "./icons/sinaweibo.svg", sony: "./icons/sony.svg", telegram: "./icons/telegram.svg", threads: "./icons/threads.svg", tiktok: "./icons/tiktok.svg", torbrowser: "./icons/torbrowser.svg", ubuntu: "./icons/ubuntu.svg", vivaldi: "./icons/vivaldi.svg", viber: "./icons/viber.svg", vivo: "./icons/vivo.svg", wechat: "./icons/wechat.svg", windows11: "./icons/windows11.svg", x: "./icons/x.svg", xiaomi: "./icons/xiaomi.svg" };
+const KARN_THEME_ICONS = {
+  "webview-karn": { light: "./icons/webview-karn.png", dark: "./icons/webview-karn-dark.png" },
+  "yandex-karn": { light: "./icons/yandex-karn.png", dark: "./icons/yandex-karn-dark.png" }
+};
+function syncKarnIconTheme() {
+  const light = document.body?.classList.contains("theme-light");
+  document.querySelectorAll("img[data-karn-icon]").forEach(img => {
+    const next = light ? img.dataset.karnLightSrc : img.dataset.karnDarkSrc;
+    if (next && img.getAttribute("src") !== next) img.setAttribute("src", next);
+  });
+}
 function brandLogo(name, label, extraClass = "") {
   const key = String(name || "").toLowerCase();
   const brand = BRAND_ICON_MAP[key] || BRAND_ICON_MAP[brandKey(label)] || null;
   const fallback = String(label || name || "N").trim().slice(0,1).toUpperCase();
   if (!brand) return `<span class="brand-logo ${extraClass}"><span>${esc(fallback)}</span></span>`;
-  const src = LOCAL_ICONS[brand[0]] || `https://cdn.simpleicons.org/${brand[0]}/${brand[1]}`;
-  return `<span class="brand-logo brand-${brand[0]} ${extraClass}"><img src="${src}" alt="" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="logo-fallback" hidden>${esc(fallback)}</span></span>`;
+  const karnIcon = KARN_THEME_ICONS[brand[0]];
+  const lightSrc = karnIcon?.light || "";
+  const darkSrc = karnIcon?.dark || "";
+  const src = karnIcon
+    ? (document.body?.classList.contains("theme-light") ? lightSrc : darkSrc)
+    : (LOCAL_ICONS[brand[0]] || `https://cdn.simpleicons.org/${brand[0]}/${brand[1]}`);
+  const themeAttrs = karnIcon
+    ? ` data-karn-icon="${brand[0]}" data-karn-light-src="${lightSrc}" data-karn-dark-src="${darkSrc}"`
+    : "";
+  return `<span class="brand-logo brand-${brand[0]} ${extraClass}"><img src="${src}"${themeAttrs} alt="" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="logo-fallback" hidden>${esc(fallback)}</span></span>`;
 }
 const UA_CANDIDATE_FORMATS = {
   facebook: {
@@ -682,7 +701,7 @@ function setupUaGenerator() {
     if (!input.value) input.value = list[0];
   }
   if ($("uaChromiumEngineVersion") && !$("uaChromiumEngineVersion").value) $("uaChromiumEngineVersion").value = chromeVersion;
-  $("chromeCatalogVersion").textContent = chromeVersion ? `Catalog · ${chromeVersion}` : "Version not in catalog";
+  if ($("chromeCatalogVersion")) $("chromeCatalogVersion").textContent = chromeVersion ? `Catalog · ${chromeVersion}` : "Version not in catalog";
   $("uaCatalogVersion").textContent = `DATA ${meta().dataVersion || "LOCAL"}`;
   $("uaDeviceMeta").textContent = `${platformDevices("android").length} Android · ${platformDevices("ios").length} iOS · 3 desktop platforms`;
   if ($("uaStudioStatus")) $("uaStudioStatus").textContent = state.apiOnline ? "LIVE CATALOG" : "LOCAL CATALOG";
@@ -1171,6 +1190,7 @@ function browserVersionInputId(platform, browser) {
   return ids[platform]?.[browser] || "";
 }
 function browserUsable(platform, browser) {
+  if (browser === "yandex" && !["android", "ios"].includes(platform)) return false;
   return Boolean(browserVersion(platform, browser));
 }
 let activeYandexPairs = {};
@@ -1187,7 +1207,7 @@ function browserVersion(platform, browser) {
   if (platform === "ios" && browser === "opera") {
     return $("uaVersionMode")?.value === "manual" ? ($(browserVersionInputId(platform, browser))?.value.trim() || "") : "";
   }
-  if (["android", "ios", "windows", "macos"].includes(platform) && browser === "yandex") {
+  if (["android", "ios", "windows", "macos", "linux"].includes(platform) && browser === "yandex") {
     const record = state.browserVersionCatalog?.records?.find(item => item.platform === platform && item.browser === "yandex");
     const mode = $("uaVersionMode")?.value || "latest";
     if (record?.status === "candidate" && Array.isArray(record.observedPairs) && record.observedPairs.length) {
@@ -1482,11 +1502,11 @@ function generateUaBatchInner() {
         continue;
       }
     } else if (!browsers.length && !selectedAppIds.length) {
-      if (skippedBrowsers.length) warnings.push(...skippedBrowsers.map(b => `${BROWSER_LABELS[b] || b} ${platformLabel} version is required. Open Advanced options.`));
+      if (skippedBrowsers.length) warnings.push(...skippedBrowsers.map(b => b === "yandex" && isDesktop ? `Yandex Browser ${platformLabel} unavailable — no observed User-Agent evidence yet; generation is blocked.` : `${BROWSER_LABELS[b] || b} ${platformLabel} version is required. Open Advanced options.`));
       else warnings.push(`Choose a compatible ${platformLabel} browser${isDesktop ? "" : " or an in-app app"}.`);
       continue;
     }
-    if (!social && skippedBrowsers.length) warnings.push(...skippedBrowsers.map(b => `${BROWSER_LABELS[b] || b} skipped — no version set in Advanced options.`));
+    if (!social && skippedBrowsers.length) warnings.push(...skippedBrowsers.map(b => b === "yandex" && isDesktop ? `Yandex Browser ${platformLabel} unavailable — no observed User-Agent evidence yet; generation is blocked.` : `${BROWSER_LABELS[b] || b} skipped — no version set in Advanced options.`));
     const schedule = isDesktop
       ? Array.from({length: qty[platform]}, () => null)
       : deviceSchedule(platform, qty[platform], mode);
@@ -1762,9 +1782,11 @@ function bindEvents() {
   let savedTheme = "dark";
   try { savedTheme = localStorage.getItem("nexora_theme") || "dark"; } catch {}
   document.body.classList.toggle("theme-light", savedTheme !== "dark");
+  syncKarnIconTheme();
   const themeToggle = $("themeToggle");
   if (themeToggle) {
     const syncThemeToggle = () => {
+      syncKarnIconTheme();
       const light = document.body.classList.contains("theme-light");
       themeToggle.setAttribute("aria-pressed", light ? "true" : "false");
       themeToggle.setAttribute("aria-label", light ? "Switch to dark theme" : "Switch to light theme");
