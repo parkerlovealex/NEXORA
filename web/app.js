@@ -4,6 +4,7 @@
 const API_BASE = String(window.NEXORA_CONFIG?.apiBase || "").replace(/\/$/, "");
 const state = {
   data: null, devices: [], desktopCatalog: null, desktopCatalogError: "", browserVersionCatalog: null, browserVersionCatalogError: "", apiOnline: false, apiError: "",
+  researchInventory: null, researchStatus: null, catalogLoading: true,
   dataset: [], uaTemplates: null, uaTemplateError: "",
   uaResults: [], modeResults: { browser: null, social: null }, resultsDisplayMode: "browser", _resultsMode: null, uaWarnings: [], selectedDevices: { android: [], ios: [] }, customQuantities: {}, appSelection: { android: [], ios: [] }, platformMode: "android", appMode: false, genMode: "browser", drawerOs: "android", focusedApp: "facebook", appVersionSettings: { android: { mode: "latest", picks: {} }, ios: { mode: "latest", picks: {} } }, resultFilter: "all", showAllResults: false, duplicatesBlocked: 0,
   deviceTab: "android", completedSteps: []
@@ -199,32 +200,28 @@ function candidateFormLabel(key) {
   return key;
 }
 
-async function api(path, options = {}) {
-  const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
-  const response = await fetch(`${API_BASE}${path}`, { ...options, headers });
-  let body = {};
-  const text = await response.text();
-  try { body = text ? JSON.parse(text) : {}; } catch { body = { detail: text || response.statusText }; }
-  if (!response.ok) {
-    const detail = body.detail;
-    throw new Error(typeof detail === "string" ? detail : detail?.message || JSON.stringify(detail) || `Request failed (${response.status})`);
-  }
-  return body;
-}
-
+// The signed research inventory is not a source of UA fixture fields.
 async function loadData() {
-  try {
-    state.data = await api("/api/v1/data");
-    state.apiOnline = true; state.apiError = "";
-  } catch (error) {
-    state.apiOnline = false; state.apiError = error.message;
-    const response = await fetch("./devices.json", { cache: "no-store" });
-    if (!response.ok) throw new Error("Could not load the local catalog or connect to the NEXORA API.");
-    state.data = await response.json();
-  }
+  state.catalogLoading = true;
+  state.researchInventory = null;
+  state.researchStatus = null;
+  setText("uaDeviceMeta", "Checking catalog…");
+  setText("uaResearchStatus", "Checking catalog…");
+  setText("uaStudioStatus", "CHECKING…");
+  setText("topStatusText", "CHECKING…");
+  $("generateButton")?.setAttribute("disabled", "");
+  const loaded = await window.NexoraCatalogGate.load({
+    apiBase: API_BASE,
+    researchEnabled: window.NEXORA_CONFIG?.researchCatalogEnabled === true
+  });
+  state.data = loaded.fixtures;
+  state.apiOnline = loaded.apiOnline;
+  state.apiError = loaded.apiError;
+  state.researchInventory = loaded.research;
+  state.researchStatus = { source: loaded.source, rejection: loaded.rejection, fixtureWarning: loaded.fixtureWarning, enabled: loaded.researchEnabled };
   state.devices = [
-    ...(state.data.android || []).map(record => ({ platform: "android", record, sourceStatus: record.sourceStatus || "bundled" })),
-    ...(state.data.ios_emulation || []).map(record => ({ platform: "ios_emulation", record, sourceStatus: record.sourceStatus || "bundled" }))
+    ...state.data.android.map(record => ({ platform: "android", record, sourceStatus: record.sourceStatus || "bundled" })),
+    ...state.data.ios_emulation.map(record => ({ platform: "ios_emulation", record, sourceStatus: record.sourceStatus || "bundled" }))
   ];
   state.uaTemplates = null; state.uaTemplateError = "";
   try {
@@ -254,8 +251,11 @@ async function loadData() {
   } catch (error) {
     state.browserVersionCatalogError = error.message || "Browser version catalog unavailable.";
   }
+  state.catalogLoading = false;
   renderAll();
   updateHealth();
+  document.body.classList.remove("has-fatal-error");
+  $("appFatal")?.classList.add("hidden");
 }
 
 function allRecords() { return state.devices.map(item => ({ ...item.record, platform: item.platform, sourceStatus: item.sourceStatus })); }
@@ -279,6 +279,8 @@ function updateCatalogNotice() {
   const notice = $("uaCatalogNotice");
   if (!notice) return;
   const messages = [];
+  if (state.researchStatus?.rejection) messages.push(state.researchStatus.rejection + " Research inventory not loaded. Verified fixtures retained.");
+  if (state.researchStatus?.fixtureWarning) messages.push(state.researchStatus.fixtureWarning);
   // Bundled-catalog fallback is the normal state for the static site; the owner asked not to show a notice for it (2026-12-05).
   if (state.desktopCatalogError) messages.push("Desktop browser release data could not be loaded. Desktop browser choices may be limited.");
   if (state.uaTemplateError) messages.push("The in-app User-Agent template catalog could not be loaded. Browser-based profiles remain available.");
@@ -309,7 +311,7 @@ function updateUaFlowSummary() {
   const locale = $("uaLanguage")?.value || "auto";
   const localeSummary = locale !== "auto" ? locale : country || "Automatic";
   const versionMode = $("uaVersionMode")?.value === "random10" ? "Random last 10" : "Latest";
-  const sourceSummary = state.apiOnline ? "Live catalog" : state.data ? "Bundled data" : "Checking…";
+  const sourceSummary = state.catalogLoading ? "Checking…" : state.data ? "Verified fixtures" : "Unavailable";
   setText("v2SummaryTotal", total);
   setText("v2SummaryPlatforms", platformSummary);
   setText("v2SummaryBrowsers", browserSummary);
@@ -385,6 +387,7 @@ function showUaFlowMessage(message = "") {
 }
 
 function validateUaStep(step) {
+  if (state.catalogLoading || !state.data) return "Verified fixture catalog is not ready.";
   const qty = currentPlatformQuantities();
   const total = Object.values(qty).reduce((sum, value) => sum + value, 0);
   if (step === "target" && (total < 1 || total > 500)) return "Choose a total between 1 and 500 profiles.";
@@ -455,15 +458,29 @@ function navigateUaFlow(target) {
   setUaFlowStep(target);
 }
 
+function updateResearchStatus() {
+  if (state.catalogLoading || !state.data) return;
+  const fixtures = state.devices.length;
+  const research = state.researchInventory;
+  const summary = research ? `Research: ${research.counts.total.toLocaleString("en-US")} · Fixtures: ${fixtures}`
+    : `Research: ${state.researchStatus?.enabled ? "unavailable" : "off"} · Fixtures: ${fixtures}`;
+  setText("uaDeviceMeta", `${fixtures} verified fixtures`);
+  setText("uaStudioStatus", "VERIFIED FIXTURES");
+  setText("uaResearchStatus", summary);
+  const details = research
+    ? `Signed read-only research inventory (${state.researchStatus.source}); ${research.counts.reviewPending} review-pending. Only ${fixtures} preserved fixtures are selectable.`
+    : state.researchStatus?.rejection || state.researchStatus?.fixtureWarning || "Research staging disabled. Only the preserved fixture catalog is available.";
+  $("uaResearchStatus")?.setAttribute("title", details);
+  $("uaDeviceMeta")?.setAttribute("title", details);
+}
+
 function updateHealth() {
   $("topStatusDot")?.classList.toggle("good", Boolean(state.data));
   $("catalogStatusDot")?.classList.toggle("good", Boolean(state.data));
   setText("topStatusText", state.data ? "DATA READY" : "CHECKING…");
   if (state.data) {
-    const androidCount = (state.data.android || []).length;
-    const iosCount = (state.data.ios_emulation || []).length;
     setText("uaCatalogVersion", `DATA ${meta().dataVersion || "LOCAL"}`);
-    setText("uaDeviceMeta", `${androidCount} Android · ${iosCount} iOS records · ${androidCount + iosCount} total`);
+    updateResearchStatus();
     setText("uaCatalogLastUpdated", meta().updatedAt || state.desktopCatalog?.collectedAt || "Not recorded");
   }
   updateCatalogNotice();
@@ -712,8 +729,7 @@ function setupUaGenerator() {
   if ($("uaChromiumEngineVersion") && !$("uaChromiumEngineVersion").value) $("uaChromiumEngineVersion").value = chromeVersion;
   if ($("chromeCatalogVersion")) $("chromeCatalogVersion").textContent = chromeVersion ? `Catalog · ${chromeVersion}` : "Version not in catalog";
   $("uaCatalogVersion").textContent = `DATA ${meta().dataVersion || "LOCAL"}`;
-  $("uaDeviceMeta").textContent = `${platformDevices("android").length} Android · ${platformDevices("ios").length} iOS records · ${platformDevices("android").length + platformDevices("ios").length} total`;
-  if ($("uaStudioStatus")) $("uaStudioStatus").textContent = state.apiOnline ? "LIVE CATALOG" : "LOCAL CATALOG";
+  updateResearchStatus();
   renderUaDevicePicker();
   renderUaApps();
   updateUaTotals();
@@ -757,7 +773,7 @@ function renderUaDevicePicker() {
   $("uaIosDeviceCount").textContent = platformDevices("ios").length;
   const totalSelected = state.selectedDevices.android.length + state.selectedDevices.ios.length;
   $("uaSelectedCount").textContent = `${totalSelected} selected`;
-  $("uaDeviceMeta").textContent = `${platformDevices("android").length} Android · ${platformDevices("ios").length} iOS records · ${platformDevices("android").length + platformDevices("ios").length} total`;
+  updateResearchStatus();
   $("uaDistributionHint").textContent = mode === "custom"
     ? "Set quantities beside selected models. Their sum must equal that platform's batch quantity."
     : mode === "balanced"
@@ -1170,7 +1186,7 @@ function updateUaTotals() {
   $("uaReadySummary").textContent = summary;
   if ($("uaBatchSummary")) $("uaBatchSummary").textContent = summary;
   $("generateButtonCount").textContent = total;
-  $("generateButton").disabled = total < 1 || total > 500;
+  $("generateButton").disabled = state.catalogLoading || !state.data || total < 1 || total > 500;
   $("batchLimitNote").textContent = total > 500 ? "Reduce one or more platform quantities." : `${500 - total} slots remaining in this batch.`;
   document.querySelectorAll("[data-batch-preset]").forEach(button => button.classList.toggle("active", Number(button.dataset.batchPreset) === total));
   updatePlatformCards();
@@ -1457,6 +1473,7 @@ function deviceSchedule(platform, quantity, mode) {
 }
 
 function generateUaBatch() {
+  if (state.catalogLoading || !state.data || state.devices.length !== 59) throw new Error("Verified fixture catalog is not ready.");
   activeYandexPairs = {};
   activeAppPairs = { android: computeActiveAppPairs("android"), ios: computeActiveAppPairs("ios") };
   try { return generateUaBatchInner(); } finally { activeAppPairs = null; activeYandexPairs = {}; }
@@ -2199,6 +2216,17 @@ function bindEvents() {
 }
 
 function showAppFatal(error) {
+  state.catalogLoading = false;
+  state.data = null;
+  state.devices = [];
+  state.researchInventory = null;
+  setText("uaDeviceMeta", "Fixtures unavailable");
+  setText("uaStudioStatus", "CATALOG UNAVAILABLE");
+  setText("uaResearchStatus", "Research unavailable · Fixtures unavailable");
+  setText("topStatusText", "CATALOG UNAVAILABLE");
+  $("generateButton")?.setAttribute("disabled", "");
+  $("topStatusDot")?.classList.remove("good");
+  $("catalogStatusDot")?.classList.remove("good");
   const fatal = $("appFatal");
   if (!fatal) return;
   setText("appFatalMessage", error?.message || "The catalog could not be loaded. Check the local data files and try again.");

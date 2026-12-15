@@ -171,21 +171,31 @@ function flatten(data) {
 }
 
 function appInfo(id) {
-  const raw = (DB.meta && DB.meta.apps && DB.meta.apps[id]) || null;
+  const raw = (DB?.meta?.apps?.[id]) || null;
   if (!raw) return { version: "", token: "" };
   if (typeof raw === "string") return { version: raw, token: "" };
   return { version: raw.version || "", token: raw.token || "" };
 }
 
+async function fetchPinnedFixture(url) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
+  try {
+    const response = await fetch(url, { cache: "no-store", signal: controller.signal });
+    if (!response.ok) throw new Error(`Catalog request failed (${response.status}).`);
+    const raw = new Uint8Array(await response.arrayBuffer());
+    if (raw.length > 1024 * 1024) throw new Error("Fixture response exceeds size limit.");
+    return await window.NexoraCatalogGate.verifyFixture(raw);
+  } finally { clearTimeout(timer); }
+}
+
 async function fetchData(live) {
+  let rejected = false;
   if (live) {
-    try {
-      const r = await fetch(DATA_URL, { cache: "no-store" });
-      if (r.ok) return { data: await r.json(), live: true };
-    } catch (e) { /* fall back */ }
+    try { return { data: await fetchPinnedFixture(DATA_URL), live: true, rejected: false }; }
+    catch (e) { rejected = true; }
   }
-  const r = await fetch("./devices.json", { cache: "no-store" });
-  return { data: await r.json(), live: false };
+  return { data: await fetchPinnedFixture("./devices.json"), live: false, rejected };
 }
 
 if (typeof module !== "undefined") {
@@ -214,7 +224,7 @@ const PLATFORM_BROWSERS = {
   macos: ["all", "safari", "chrome", "firefox", "edge", "opera"]
 };
 
-function devices() { return flatten(DB); }
+function devices() { return DB ? flatten(DB) : []; }
 function isApplePlatform() { return state.platform === "iphone" || state.platform === "ipad" || state.platform === "macos"; }
 function isDesktop() { return state.platform === "windows" || state.platform === "macos"; }
 
@@ -293,6 +303,7 @@ function buildOne() {
 }
 
 function generate() {
+  if (!DB) { document.getElementById("metaLine").textContent = "Verified fixtures are not available."; return; }
   const qty = Number(document.getElementById("qty").value) || 10;
   const list = platformDevices();
   const results = [];
@@ -446,16 +457,27 @@ function syncAppVersion() {
 async function boot() {
   const toggle = document.getElementById("liveToggle");
   state.live = toggle.checked;
-  const { data, live } = await fetchData(state.live);
+  document.getElementById("getBtn").disabled = true;
+  let loaded;
+  try { loaded = await fetchData(state.live); }
+  catch (e) {
+    document.getElementById("metaLine").textContent = DB
+      ? "Catalog reload rejected. Retaining the last verified 59 fixtures."
+      : "Verified fixture catalog unavailable. Reload or try again.";
+    document.getElementById("getBtn").disabled = !DB;
+    return;
+  }
+  const { data, live, rejected } = loaded;
   DB = data;
+  document.getElementById("getBtn").disabled = false;
   const v = (DB.meta && DB.meta.versions) || {};
   document.getElementById("chrome").value = v.chrome || FALLBACK_CHROME;
   document.getElementById("metaLine").textContent =
     "Data version " + ((DB.meta && DB.meta.dataVersion) || "?") +
     " · Updated " + ((DB.meta && DB.meta.updatedAt) || "?") +
-    " · " + devices().length + " devices · " +
-    (live ? "Live database" : "Bundled copy") +
-    " · Same devices.json the NEXORA app uses";
+    " · " + devices().length + " verified fixtures · " +
+    (live ? "Verified remote copy" : rejected ? "Remote unavailable or rejected; verified bundled copy" : "Verified bundled copy") +
+    " · Research inventory not loaded in legacy view";
   syncDeviceSelect();
   syncAppVersion();
   renderControls();

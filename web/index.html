@@ -67,7 +67,7 @@
 <span class="studio-live"><i></i> <span id="uaStudioStatus">CHECKING…</span></span>
 
 </div>
-</div><div aria-live="polite" class="ua-catalog-notice hidden" id="uaCatalogNotice" role="status"></div><div class="ua-workspace" data-current-step="desktop" data-experience="desktop" id="uaGenerator"><nav aria-label="Workbench steps" class="ua-step-rail">
+</div><div id="uaResearchStatus" role="status" aria-live="polite" style="font-size:11px;line-height:1.4;margin:0 0 8px;color:var(--nexora-color-text,inherit)">Checking catalog…</div><div aria-live="polite" class="ua-catalog-notice hidden" id="uaCatalogNotice" role="status"></div><div class="ua-workspace" data-current-step="desktop" data-experience="desktop" id="uaGenerator"><nav aria-label="Workbench steps" class="ua-step-rail">
 <div class="step-rail-heading"><span class="step-rail-mark">NX</span><div><strong>Build a dataset</strong><small>Configuration flow</small></div></div>
 <div class="step-rail-list" role="list" aria-label="Workbench steps">
 <button aria-current="step" role="listitem" class="ua-step-link active" data-ua-nav-step="target" type="button"><span role="listitem" class="ua-step-link-number">01</span><span><strong>Target &amp; quantity</strong><small>Platforms and batch size</small></span><i aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8 3 3 7-7"/></svg></i></button>
@@ -477,8 +477,9 @@
 <div class="app-fatal-mark">!</div><div><h2 id="appFatalTitle">NEXORA could not load its catalog</h2><p id="appFatalMessage">The local device catalog could not be opened. Check your connection and try again.</p><button class="button button-primary" id="retryAppLoad" type="button">Try again</button></div>
 </section>
 <div aria-live="polite" class="toast-region" id="toastRegion"></div>
-<script src="./config.js"></script>
-<script src="./app.js?v=20261212-two-pass-karn"></script><script src="./slider-fill.js"></script>
+<script src="./config.js?v=20261215-d41"></script>
+<script src="./catalog-gate.js?v=20261215-d41"></script>
+<script src="./app.js?v=20261215-d41"></script><script src="./slider-fill.js"></script>
 <script defer="" src="./workbench-v3.js?v=20261206-p13-3"></script>
 </body>
 </html>
