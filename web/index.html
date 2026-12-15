@@ -24,7 +24,7 @@
 <link href="./atelier.css?v=20261206-p10-gray-1" rel="stylesheet"/>
 <link href="./design-tokens.css?v=20261206-p13-2" rel="stylesheet"/>
 <link href="./icons/nexora.svg" rel="icon" type="image/svg+xml"/>
-<link href="./workbench-v3.css?v=20261212-two-pass-karn" rel="stylesheet"/>
+<link href="./workbench-v3.css?v=gate8-632" rel="stylesheet"/>
 <link href="./card-minimal.css?v=20261212-two-pass-karn" rel="stylesheet"/></head>
 <body>
 <div class="app-shell">
@@ -144,6 +144,11 @@
 <div class="ua-device-picker hidden" id="uaDevicePicker">
 <div class="device-picker-head"><div><strong>Choose devices</strong><small id="uaSelectedCount">0 selected</small></div><div class="device-picker-actions"><button data-device-action="select-visible" type="button">Select visible</button><button data-device-action="clear-visible" type="button">Clear</button></div></div>
 <div class="device-search"><span aria-hidden="true"><svg viewbox="0 0 24 24"><circle cx="10.8" cy="10.8" fill="none" r="6.8" stroke="currentColor" stroke-width="1.8"></circle><path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"></path></svg></span><input autocomplete="off" id="uaDeviceSearch" placeholder="Find devices…"/></div>
+<div class="research-picker-legend" aria-label="Device eligibility legend">
+<span class="research-legend-item"><i class="research-dot verified"></i>Verified · 59 fixtures</span>
+<span class="research-legend-item"><i class="research-dot candidate"></i>Candidate · observed UA preview</span>
+<span class="research-legend-item"><i class="research-dot blocked"></i>Research-only · disabled</span>
+</div>
 <div class="device-platform-tabs">
 <button class="device-tab active" data-device-tab="android" type="button"><img alt="" src="./icons/android.svg"/> Android <span id="uaAndroidDeviceCount">0</span></button>
 <button class="device-tab" data-device-tab="ios" type="button"><img alt="" src="./icons/apple.svg"/> iOS <span id="uaIosDeviceCount">0</span></button>
@@ -479,7 +484,7 @@
 <div aria-live="polite" class="toast-region" id="toastRegion"></div>
 <script src="./config.js?v=20261215-d41"></script>
 <script src="./catalog-gate.js?v=20261215-d41"></script>
-<script src="./app.js?v=20261215-d41"></script><script src="./slider-fill.js"></script>
+<script src="./app.js?v=gate8-632"></script><script src="./slider-fill.js"></script>
 <script defer="" src="./workbench-v3.js?v=20261206-p13-3"></script>
 </body>
 </html>

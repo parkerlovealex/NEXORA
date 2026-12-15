@@ -3203,3 +3203,17 @@ body.theme-light #uaGenerator.mode-social #uaConfigColumn .drawer-app-toggles .o
 #uaGenerator .ua-results-column .ua-results-list.virtualized{display:block!important;max-height:72vh!important;min-height:220px!important;overflow-y:auto!important;overflow-x:hidden!important;flex:1 1 auto!important;overscroll-behavior:contain;scrollbar-gutter:stable}
 @media(max-width:767px){#uaGenerator .ua-results-column .ua-results-list.virtualized{max-height:65vh!important;min-height:180px!important;overflow-y:auto!important}}
 .workbench-help{background:var(--nx-panel,#18232e);color:var(--nx-text,#f1f5f9)}body.theme-light .workbench-help{background:#fff;color:#24313d}.workbench-help details p,.workbench-help .privacy-note,.workbench-footer{color:#aeb9c5}body.theme-light .workbench-help details p,body.theme-light .workbench-help .privacy-note,body.theme-light .workbench-footer{color:#526171}
+
+/* Gate 8: research-device picker states. Existing 59 fixture rows retain their styles. */
+.research-picker-legend{display:flex;flex-wrap:wrap;gap:8px 14px;padding:9px 2px 12px;color:var(--nx-muted,var(--text-muted,#777));font-size:10px}
+.research-legend-item{display:inline-flex;align-items:center;gap:6px}
+.research-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#16a34a}
+.research-dot.candidate{background:#d97706}.research-dot.blocked{background:#94a3b8}
+.research-brand-heading{grid-column:1/-1;padding:10px 2px 5px;margin-top:5px;border-top:1px solid var(--nx-border,var(--border,#ddd));font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--nx-muted,var(--text-muted,#777))}
+.research-brand-heading span{float:right;font-weight:600;letter-spacing:0;text-transform:none}
+.research-device-option{border-style:dashed!important}
+.research-device-option .device-option-copy small{display:block;line-height:1.35;white-space:normal}
+.research-candidate{border-color:rgba(217,119,6,.45)!important;background:rgba(217,119,6,.045)}
+.research-verified-review,.research-research-only{opacity:.68}
+.research-device-option input:disabled{cursor:not-allowed}
+.research-device-option label{cursor:default}

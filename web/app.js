@@ -4,7 +4,7 @@
 const API_BASE = String(window.NEXORA_CONFIG?.apiBase || "").replace(/\/$/, "");
 const state = {
   data: null, devices: [], desktopCatalog: null, desktopCatalogError: "", browserVersionCatalog: null, browserVersionCatalogError: "", apiOnline: false, apiError: "",
-  researchInventory: null, researchStatus: null, catalogLoading: true,
+  researchInventory: null, researchStatus: null, researchActivationRecords: [], researchActivationError: "", catalogLoading: true,
   dataset: [], uaTemplates: null, uaTemplateError: "",
   uaResults: [], modeResults: { browser: null, social: null }, resultsDisplayMode: "browser", _resultsMode: null, uaWarnings: [], selectedDevices: { android: [], ios: [] }, customQuantities: {}, appSelection: { android: [], ios: [] }, platformMode: "android", appMode: false, genMode: "browser", drawerOs: "android", focusedApp: "facebook", appVersionSettings: { android: { mode: "latest", picks: {} }, ios: { mode: "latest", picks: {} } }, resultFilter: "all", showAllResults: false, duplicatesBlocked: 0,
   deviceTab: "android", completedSteps: []
@@ -200,6 +200,46 @@ function candidateFormLabel(key) {
   return key;
 }
 
+// Gate 8 activation overlay: metadata is bound to the signed 1,000-device research inventory.
+const RESEARCH_ACTIVATION_SHA256 = "701e70f181c2899c6c764bfce0bc95491ea136c422ac304947b4feb48b947b14";
+async function loadResearchActivation(research) {
+  if (!research || !Array.isArray(research.records)) return [];
+  const response = await fetch("./research/activation-632.json", { cache: "no-store" });
+  if (!response.ok) throw new Error(`Research activation overlay unavailable (HTTP ${response.status}).`);
+  const raw = await response.arrayBuffer();
+  const digest = [...new Uint8Array(await crypto.subtle.digest("SHA-256", raw))]
+    .map(x => x.toString(16).padStart(2, "0")).join("");
+  if (digest !== RESEARCH_ACTIVATION_SHA256) throw new Error("Research activation overlay checksum mismatch.");
+  const overlay = JSON.parse(new TextDecoder().decode(raw));
+  if (overlay.schemaVersion !== "nexora-activation-overlay/1" || overlay.recordCount !== 632 ||
+      !Array.isArray(overlay.records) || overlay.records.length !== 632) throw new Error("Research activation overlay schema/count mismatch.");
+  const signed = new Map(research.records.map(r => [r.id, r]));
+  const seen = new Set();
+  return overlay.records.map(item => {
+    if (!item || typeof item.id !== "string" || seen.has(item.id)) throw new Error("Duplicate or invalid activation device ID.");
+    seen.add(item.id);
+    const base = signed.get(item.id);
+    if (!base || base.brand !== item.brand || base.model !== item.model ||
+        (base.platform === "ios" ? "ios" : "android") !== item.platform) throw new Error(`Activation record is not bound to signed research identity: ${item.id}.`);
+    if (!["A","B1","B2","B3","C"].includes(item.grade)) throw new Error(`Unknown provenance grade for ${item.id}.`);
+    if (item.selectable && (item.grade !== "B2" || item.status !== "candidate" || !item.fullUa || item.conflictUnresolved)) throw new Error(`Unauthorized candidate state: ${item.id}.`);
+    if (item.grade === "B1" || item.grade === "A") {
+      if (item.selectable || item.status !== "verified-review") throw new Error(`Verified-review record cannot generate before approval: ${item.id}.`);
+    }
+    if (["B3","C"].includes(item.grade) && item.selectable) throw new Error(`Insufficient provenance cannot be selectable: ${item.id}.`);
+    const rawUa = item.fullUa || "";
+    const androidMatch = rawUa.match(/Android\s+([0-9.]+)/i);
+    const iosMatch = rawUa.match(/(?:CPU (?:iPhone )?OS|iPhone OS)\s+([0-9_]+)/i);
+    const observedOs = androidMatch ? androidMatch[1] : iosMatch ? iosMatch[1].replace(/_/g, ".") : null;
+    return {
+      ...base, id: item.id, brand: item.brand, model: item.model,
+      uaModel: item.uaModelToken || base.uaModel || null,
+      platform: item.platform === "ios" ? "ios_emulation" : "android",
+      markets: base.markets ?? null, osVersions: observedOs ? [observedOs] : (base.osVersions || []),
+      builds: {}, _nexoraResearch: item
+    };
+  });
+}
 // The signed research inventory is not a source of UA fixture fields.
 async function loadData() {
   state.catalogLoading = true;
@@ -218,6 +258,9 @@ async function loadData() {
   state.apiOnline = loaded.apiOnline;
   state.apiError = loaded.apiError;
   state.researchInventory = loaded.research;
+  state.researchActivationError = "";
+  try { state.researchActivationRecords = await loadResearchActivation(loaded.research); }
+  catch (activationError) { state.researchActivationRecords = []; state.researchActivationError = activationError?.message || "Research activation overlay rejected."; }
   state.researchStatus = { source: loaded.source, rejection: loaded.rejection, fixtureWarning: loaded.fixtureWarning, enabled: loaded.researchEnabled };
   state.devices = [
     ...state.data.android.map(record => ({ platform: "android", record, sourceStatus: record.sourceStatus || "bundled" })),
@@ -458,18 +501,23 @@ function navigateUaFlow(target) {
   setUaFlowStep(target);
 }
 
+function thisResearchStatus(research, activation, gradeCounts, currentState, fixtures) {
+  if (currentState.researchActivationError) return `Research activation overlay rejected: ${currentState.researchActivationError}. Preserved ${fixtures} fixtures remain available; production activation OFF.`;
+  if (!research) return currentState.researchStatus?.rejection || currentState.researchStatus?.fixtureWarning || "Research staging disabled. Only the preserved fixture catalog is available.";
+  return `Signed read-only research inventory (${currentState.researchStatus.source}); ${activation.length} activation-review records. B2 candidate-selectable: ${activation.filter(x=>x._nexoraResearch?.selectable).length}; B1/A verified-review: ${(gradeCounts.B1||0)+(gradeCounts.A||0)}; B3/C/restricted: ${(gradeCounts.B3||0)+(gradeCounts.C||0)}. Production activation flag: OFF.`;
+}
 function updateResearchStatus() {
   if (state.catalogLoading || !state.data) return;
   const fixtures = state.devices.length;
   const research = state.researchInventory;
-  const summary = research ? `Research: ${research.counts.total.toLocaleString("en-US")} · Fixtures: ${fixtures}`
+  const activation = state.researchActivationRecords || [];
+  const gradeCounts = activation.reduce((acc, item) => { const g=item._nexoraResearch?.grade || "unknown"; acc[g]=(acc[g]||0)+1; return acc; }, {});
+  const summary = research ? `Research: ${activation.length.toLocaleString("en-US")} staged · Fixtures: ${fixtures}`
     : `Research: ${state.researchStatus?.enabled ? "unavailable" : "off"} · Fixtures: ${fixtures}`;
   setText("uaDeviceMeta", `${fixtures} verified fixtures`);
   setText("uaStudioStatus", "VERIFIED FIXTURES");
   setText("uaResearchStatus", summary);
-  const details = research
-    ? `Signed read-only research inventory (${state.researchStatus.source}); ${research.counts.reviewPending} review-pending. Only ${fixtures} preserved fixtures are selectable.`
-    : state.researchStatus?.rejection || state.researchStatus?.fixtureWarning || "Research staging disabled. Only the preserved fixture catalog is available.";
+  const details = thisResearchStatus(research, activation, gradeCounts, state, fixtures);
   $("uaResearchStatus")?.setAttribute("title", details);
   $("uaDeviceMeta")?.setAttribute("title", details);
 }
@@ -653,7 +701,9 @@ function fillUaTemplate(template, context, appId, platform) {
 function platformDevices(platform) {
   const expected = platform === "android" ? "android" : "ios_emulation";
   const country = $("uaCountry")?.value || "";
-  return allRecords().filter(d => d.platform === expected && (!country || !Array.isArray(d.markets) || d.markets.includes(country)));
+  const fixtures = allRecords().filter(d => d.platform === expected && (!country || !Array.isArray(d.markets) || d.markets.includes(country)));
+  const research = (state.researchActivationRecords || []).filter(d => d.platform === expected && (!country || !Array.isArray(d.markets) || d.markets.includes(country)));
+  return [...fixtures, ...research];
 }
 function numericVersionSort(values) {
   return [...new Set(values)].sort((a,b) => {
@@ -746,24 +796,37 @@ function renderUaDevicePicker() {
   const query = ($("uaDeviceSearch")?.value || "").trim().toLowerCase();
   const renderList = (platform) => {
     const target = $(platform === "android" ? "uaAndroidDeviceList" : "uaIosDeviceList");
-    const records = platformDevices(platform).filter(d => !query || [d.brand,d.model,d.id,d.uaModel].join(" ").toLowerCase().includes(query));
+    const visible = platformDevices(platform).filter(d => !query || [d.brand,d.model,d.id,d.uaModel,d._nexoraResearch?.grade].join(" ").toLowerCase().includes(query));
+    const records = [...visible.filter(d => !d._nexoraResearch), ...visible.filter(d => d._nexoraResearch).sort((a,b) => a.brand.localeCompare(b.brand) || a.model.localeCompare(b.model))];
     const selected = state.selectedDevices[platform] || [];
     target.setAttribute("aria-busy", "false");
     target.classList.remove("catalog-skeleton");
-    target.innerHTML = records.map(d => {
+    let lastResearchBrand = "";
+    const rows = records.map(d => {
+      const research = d._nexoraResearch || null;
       const checked = selected.includes(d.id);
       const checkId = `ua-device-${platform}-${d.id}`;
+      const disabled = Boolean(research && (!research.selectable || !window.NEXORA_CONFIG?.researchCandidatePreviewEnabled));
+      const status = research ? (research.selectable ? "CANDIDATE · B2" : research.status === "verified-review" ? "VERIFIED REVIEW · PENDING" : `RESEARCH ONLY · ${research.grade}`) : "VERIFIED";
+      const reason = research ? (research.selectable ? "Observed UA preview only. Exact source string; unverified." : research.reason || "Not eligible for generation.") : "";
       const custom = mode === "custom" && checked
         ? `<input class="device-quantity" type="number" min="0" max="500" value="${esc(state.customQuantities[d.id] ?? 1)}" data-custom-qty="${esc(d.id)}" aria-label="Quantity for ${esc(d.model)}">`
         : "";
-      return `<div class="device-option">
-        <input id="${esc(checkId)}" type="checkbox" data-device-id="${esc(d.id)}" data-device-platform="${platform}" ${checked ? "checked" : ""}>
+      let group = "";
+      if (research && research.brand !== lastResearchBrand) {
+        lastResearchBrand = research.brand;
+        group = `<div class="research-brand-heading">${esc(research.brand)} <span>${platform === "android" ? "Android" : "iOS"}</span></div>`;
+      }
+      const logo = brandLogo(brandKey(d.brand), d.brand, "device-logo");
+      return `${group}<div class="device-option ${research ? "research-device-option" : "fixture-device-option"} ${research ? `research-${research.selectable ? "candidate" : research.status}` : ""}" data-research-grade="${esc(research?.grade || "fixture")}">
+        <input id="${esc(checkId)}" type="checkbox" data-device-id="${esc(d.id)}" data-device-platform="${platform}" ${checked ? "checked" : ""} ${disabled ? "disabled" : ""}>
         <label for="${esc(checkId)}" class="device-option-label">
-          ${brandLogo(brandKey(d.brand), d.brand, "device-logo")}
-          <span class="device-option-copy"><b>${esc(d.brand)} ${esc(d.model)}</b><small>${esc(d.uaModel || d.id)} · ${(d.osVersions || []).length} OS versions</small></span>
+          ${logo}
+          <span class="device-option-copy"><b>${esc(d.brand)} ${esc(d.model)}</b><small>${research ? `${esc(status)} · ${esc(reason)}` : `${esc(d.uaModel || d.id)} · ${(d.osVersions || []).length} OS versions`}</small></span>
         </label>${custom}
       </div>`;
-    }).join("") || '<div class="device-list-empty">No matching devices.</div>';
+    });
+    target.innerHTML = rows.join("") || '<div class="device-list-empty">No matching devices.</div>';
   };
   renderList("android"); renderList("ios");
   $("uaAndroidDeviceList").classList.toggle("hidden", state.deviceTab !== "android");
@@ -777,10 +840,9 @@ function renderUaDevicePicker() {
   $("uaDistributionHint").textContent = mode === "custom"
     ? "Set quantities beside selected models. Their sum must equal that platform's batch quantity."
     : mode === "balanced"
-      ? "Selected models receive an even distribution. Any remainder starts from the first selected model."
-      : "Only selected models are used. Standard iPhone User-Agent strings do not expose the exact iPhone model.";
+      ? "Balanced distribution uses the 59 verified fixtures only."
+      : "Choose verified fixtures or B2 observed-UA candidates. Research-only records are disabled.";
 }
-
 function selectedAppsFor(platform) { return state.appSelection[platform] || []; }
 function versionSettings(platform) { return state.appVersionSettings[platform] || state.appVersionSettings.android; }
 function appVersionMode(platform, appId) {
@@ -1447,15 +1509,16 @@ function chooseDesktopOs(platform) {
 function deviceSchedule(platform, quantity, mode) {
   const all = platformDevices(platform);
   const chosenIds = state.selectedDevices[platform] || [];
-  let pool = ["random", "balanced"].includes(mode) ? all : all.filter(d => chosenIds.includes(d.id));
+  let pool = ["random", "balanced"].includes(mode) ? all.filter(d => !d._nexoraResearch) : all.filter(d => chosenIds.includes(d.id));
   const osSelect = $(platform === "android" ? "uaAndroidOs" : "uaIosOs");
   const requestedOs = osSelect?.value || "latest";
   if (requestedOs !== "latest" && requestedOs !== "random") {
+    // Exact-UA research candidates are not synthesized against the fixture OS selector.
     if (mode === "custom") {
-      const invalid = pool.filter(d => Number(state.customQuantities[d.id] || 0) > 0 && !(d.osVersions || []).includes(requestedOs));
+      const invalid = pool.filter(d => !d._nexoraResearch && Number(state.customQuantities[d.id] || 0) > 0 && !(d.osVersions || []).includes(requestedOs));
       if (invalid.length) throw new Error(`${invalid.map(d => d.model).join(", ")} do not support OS ${requestedOs}.`);
     } else {
-      pool = pool.filter(d => (d.osVersions || []).includes(requestedOs));
+      pool = pool.filter(d => d._nexoraResearch || (d.osVersions || []).includes(requestedOs));
     }
   }
   if (!pool.length && quantity) throw new Error(`No eligible ${platform} devices match this selection and OS version.`);
@@ -1552,11 +1615,34 @@ function generateUaBatchInner() {
         };
       } else {
         device = schedule[i];
-        osVersion = chooseOsVersion(device, platform);
+        // Research candidates reproduce a complete observed UA verbatim; OS selection is metadata-only.
+        // Do not block them on fixture OS support or a user-selected OS filter.
+        osVersion = device?._nexoraResearch ? (device.osVersions?.[0] || "observed") : chooseOsVersion(device, platform);
       }
       const useApp = !isDesktop && (appSequence ? i < appSequence.length : i < selectedAppIds.length);
       let ua, browser, selectedBrowserVersion = null, appId = null, appVersion = null, appBuild = null, templateId = null, templateEvidence = [], appSource = null;
-      if (useApp) {
+      const researchCandidate = Boolean(device?._nexoraResearch);
+      if (researchCandidate) {
+        const evidence = device._nexoraResearch;
+        if (social) {
+          warnings.push(`${device.brand} ${device.model} research records are Browser-only observed-UA previews; Social generation is blocked.`);
+          continue;
+        }
+        if (evidence.grade !== "B2" || !evidence.selectable || !evidence.fullUa ||
+            window.NEXORA_CONFIG?.researchActivationEnabled !== false ||
+            !window.NEXORA_CONFIG?.researchCandidatePreviewEnabled) {
+          warnings.push(`${device.brand} ${device.model} is ${evidence.status || "research-only"}; no generation output is authorized.`);
+          continue;
+        }
+        appSource = "research-observed-candidate";
+        ua = evidence.fullUa;
+        browser = "Observed UA";
+        templateId = `research-observed-${device.id}`;
+        templateEvidence = [{ sourceUrl: evidence.sourceUrl, evidenceGrade: evidence.grade, sourceBatch: evidence.sourceBatch, note: "Verbatim observed User-Agent; no synthesis or slot substitution." }];
+        if (!warnings.includes("B2 observed-UA candidates are unverified staging previews. Their source User-Agent strings are reproduced exactly.")) {
+          warnings.push("B2 observed-UA candidates are unverified staging previews. Their source User-Agent strings are reproduced exactly.");
+        }
+      } else if (useApp) {
         appId = appSequence ? appSequence[i] : selectedAppIds[i];
         applyPerUaRandomAppPair(platform, appId);
         if (verifiedTemplates(appId, platform).length > 0) {
@@ -1596,8 +1682,8 @@ function generateUaBatchInner() {
       if (social && !socialTokenValid(appId, ua)) { warnings.push("Social output blocked: missing eligible app token."); continue; }
       if (dedupe && seen.has(ua)) { duplicatesBlocked++; continue; }
       seen.add(ua);
-      const buildId = isDesktop ? null : (device.builds?.[osVersion] || device.buildsRecent?.find(x => String(x.version) === String(osVersion))?.build || null);
-      const resolvedBrowserVersion = appId ? null : selectedBrowserVersion;
+      const buildId = (isDesktop || researchCandidate) ? null : (device.builds?.[osVersion] || device.buildsRecent?.find(x => String(x.version) === String(osVersion))?.build || null);
+      const resolvedBrowserVersion = (appId || researchCandidate) ? null : selectedBrowserVersion;
       const yandexPair = !appId && browser === "yandex" ? activeYandexPairFor(platform, selectedBrowserVersion) : null;
       const desktopBrowser = isDesktop ? desktopBrowserEntry(platform, browser, resolvedBrowserVersion) : null;
       const browserVersionValue = appId ? null : (isDesktop ? (desktopBrowser?.releaseVersion || resolvedBrowserVersion) : (resolvedBrowserVersion || null));
@@ -1630,13 +1716,13 @@ function generateUaBatchInner() {
         browser,
         browserVersion: browserVersionValue,
         browserVersionToken: isDesktop ? resolvedBrowserVersion : null,
-        browserVersionSource: yandexPair ? "observed-pair-candidate" : appId ? (appSource === "candidate-app-template" ? "candidate-template" : "verified-template") : (isDesktop ? (desktopBrowser ? "desktop-catalog" : "manual") : (platform === "android" && ["chrome","webview"].includes(browser) && !$(versionInputId)?.dataset.manual ? "database" : "manual")),
-        appId, appVersion, appBuild, templateId: yandexPair ? `observed-yandex-${yandexPair.id}` : templateId, templateEvidence: yandexPair ? [{sourceUrl:yandexPair.sourceUrl,crawledAt:yandexPair.crawledAt,channel:yandexPair.channel || "stable",productVersion:yandexPair.productVersion,engineVersion:yandexPair.engineVersion}] : templateEvidence, templateStatus: appId ? (appSource === "candidate-app-template" ? "candidate" : "verified") : yandexPair ? "candidate" : null, userAgent: ua,
+        browserVersionSource: researchCandidate ? "observed-source" : yandexPair ? "observed-pair-candidate" : appId ? (appSource === "candidate-app-template" ? "candidate-template" : "verified-template") : (isDesktop ? (desktopBrowser ? "desktop-catalog" : "manual") : (platform === "android" && ["chrome","webview"].includes(browser) && !$(versionInputId)?.dataset.manual ? "database" : "manual")),
+        appId, appVersion, appBuild, templateId: yandexPair ? `observed-yandex-${yandexPair.id}` : templateId, templateEvidence: yandexPair ? [{sourceUrl:yandexPair.sourceUrl,crawledAt:yandexPair.crawledAt,channel:yandexPair.channel || "stable",productVersion:yandexPair.productVersion,engineVersion:yandexPair.engineVersion}] : templateEvidence, templateStatus: researchCandidate || (appId && appSource === "candidate-app-template") ? "candidate" : appId ? "verified" : yandexPair ? "candidate" : null, userAgent: ua,
         country: locale.country, language: locale.language, acceptLanguage: locale.acceptLanguage,
         catalogDataVersion: meta().dataVersion || null,
         desktopCatalogDate: isDesktop ? state.desktopCatalog?.collectedAt || null : null,
-        sourceType: yandexPair ? "observed-pair-candidate" : appId ? appSource : "browser-template",
-        note: platformNote
+        sourceType: researchCandidate ? "research-observed-candidate" : yandexPair ? "observed-pair-candidate" : appId ? appSource : "browser-template",
+        note: researchCandidate ? "Verbatim observed User-Agent candidate. No UA fields were synthesized." : platformNote
       });
     }
   }
