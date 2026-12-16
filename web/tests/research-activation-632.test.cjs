@@ -58,8 +58,8 @@ test("candidate source strings are preserved verbatim and never synthesized", ()
   assert.match(app, /ua = evidence\.fullUa/);
   assert.match(app, /research-observed-candidate/);
 });
-test("random and balanced pools exclude research records", () => {
-  assert.match(app, /all\.filter\(d => !d\._nexoraResearch\)/);
+test("random and balanced pools exclude research records and OS-token holds", () => {
+  assert.match(app, /all\.filter\(d => !d\._nexoraResearch && !d\.generationBlockReason\)/);
 });
 test("production activation defaults OFF and candidate preview is staging-only", () => {
   assert.match(config, /researchActivationEnabled \?\?= false/);
