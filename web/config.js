@@ -8,3 +8,6 @@ window.NEXORA_CONFIG.researchCatalogEnabled ??= true;
 /* Gate 8: candidate previews are staging-only; production activation remains OFF. */
 window.NEXORA_CONFIG.researchActivationEnabled ??= false;
 window.NEXORA_CONFIG.researchCandidatePreviewEnabled ??= true;
+
+/* Collect382 is an isolated research-only overlay; candidate preview still obeys the staging gate. */
+window.NEXORA_CONFIG.collect382ResearchEnabled ??= true;

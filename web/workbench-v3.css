@@ -3214,6 +3214,7 @@ body.theme-light #uaGenerator.mode-social #uaConfigColumn .drawer-app-toggles .o
 .research-device-option{border-style:dashed!important}
 .research-device-option .device-option-copy small{display:block;line-height:1.35;white-space:normal}
 .research-candidate{border-color:rgba(217,119,6,.45)!important;background:rgba(217,119,6,.045)}
-.research-verified-review,.research-research-only{opacity:.68}
+.research-verified-review,.research-research-only,.research-held{opacity:.68}
+.research-held{border-color:rgba(185,28,28,.35)!important;background:rgba(185,28,28,.035)}
 .research-device-option input:disabled{cursor:not-allowed}
 .research-device-option label{cursor:default}

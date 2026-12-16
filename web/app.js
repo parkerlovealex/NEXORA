@@ -4,7 +4,7 @@
 const API_BASE = String(window.NEXORA_CONFIG?.apiBase || "").replace(/\/$/, "");
 const state = {
   data: null, devices: [], desktopCatalog: null, desktopCatalogError: "", browserVersionCatalog: null, browserVersionCatalogError: "", apiOnline: false, apiError: "",
-  researchInventory: null, researchStatus: null, researchActivationRecords: [], researchActivationError: "", catalogLoading: true,
+  researchInventory: null, researchStatus: null, researchActivationRecords: [], researchActivationError: "", researchCollect382Records: [], researchCollect382Error: "", catalogLoading: true,
   dataset: [], uaTemplates: null, uaTemplateError: "",
   uaResults: [], modeResults: { browser: null, social: null }, resultsDisplayMode: "browser", _resultsMode: null, uaWarnings: [], selectedDevices: { android: [], ios: [] }, customQuantities: {}, appSelection: { android: [], ios: [] }, platformMode: "android", appMode: false, genMode: "browser", drawerOs: "android", focusedApp: "facebook", appVersionSettings: { android: { mode: "latest", picks: {} }, ios: { mode: "latest", picks: {} } }, resultFilter: "all", showAllResults: false, duplicatesBlocked: 0,
   deviceTab: "android", completedSteps: []
@@ -240,11 +240,64 @@ async function loadResearchActivation(research) {
     };
   });
 }
+// Collect382 is a separate, manifest-bound research layer. It never mutates the signed 632 layer or fixtures.
+const COLLECT382_OVERLAY_SHA256 = "0ee6393ba7371558eb4cd211941c659e25eadfec0c59c9fff4801da8af9286cf";
+function mapCollect382Overlay(overlay) {
+  if (!overlay || overlay.schemaVersion !== "nexora-collect382-overlay/1" || overlay.recordCount !== 312 || !Array.isArray(overlay.records) || overlay.records.length !== 312) {
+    throw new Error("Collect382 overlay schema/count mismatch.");
+  }
+  const expected = { total: 312, b2Candidate: 50, b1ReviewOnly: 1, dResearchOnly: 257, heldB2: 4, quarantineExcluded: 70 };
+  for (const [key, value] of Object.entries(expected)) if (overlay.counts?.[key] !== value) throw new Error(`Collect382 overlay count mismatch: ${key}.`);
+  const seenIds = new Set(), seenCanonical = new Set();
+  const counts = { b2Candidate: 0, b1ReviewOnly: 0, dResearchOnly: 0, heldB2: 0 };
+  return overlay.records.map(item => {
+    if (!item || typeof item.id !== "string" || !item.id.startsWith("collect382-") || seenIds.has(item.id)) throw new Error("Duplicate or invalid Collect382 manifest ID.");
+    if (typeof item.canonicalId !== "string" || !item.canonicalId || seenCanonical.has(item.canonicalId)) throw new Error(`Duplicate or invalid Collect382 canonical ID: ${item.canonicalId || "missing"}.`);
+    seenIds.add(item.id); seenCanonical.add(item.canonicalId);
+    if (item.platform !== "android" || item.manifestId !== item.id.slice("collect382-".length)) throw new Error(`Invalid Collect382 source identity: ${item.id}.`);
+    if (item.selectable) {
+      if (item.grade !== "B2" || item.status !== "candidate" || item.normalizedStatus !== "confirmed" || !item.fullUa || item.fullUa !== item.sourceObservedUa || !item.sourceUrl || item.fullUa.includes("...") || item.fullUa.includes("…")) throw new Error(`Unauthorized Collect382 B2 candidate: ${item.id}.`);
+      counts.b2Candidate++;
+    } else if (item.grade === "B1") {
+      if (item.status !== "verified-review" || item.fullUa !== null) throw new Error(`B1 must remain review-only: ${item.id}.`);
+      counts.b1ReviewOnly++;
+    } else if (item.grade === "D") {
+      if (item.status !== "research-only" || item.fullUa !== null) throw new Error(`D must remain research-only: ${item.id}.`);
+      counts.dResearchOnly++;
+    } else if (item.grade === "B2") {
+      if (item.status !== "held" || item.fullUa !== null) throw new Error(`Held B2 must remain disabled: ${item.id}.`);
+      counts.heldB2++;
+    } else throw new Error(`Unexpected Collect382 grade/status: ${item.id}.`);
+    const rawUa = item.fullUa || item.sourceObservedUa || "";
+    const androidMatch = rawUa.match(/Android\s+([0-9.]+)/i);
+    const observedOs = androidMatch ? androidMatch[1] : null;
+    return {
+      id: item.id, brand: item.brand, model: item.model, uaModel: item.uaModelToken || null,
+      platform: "android", markets: null, osVersions: observedOs ? [observedOs] : [], builds: {},
+      _nexoraResearch: {
+        layer: "collect382", brand: item.brand, manifestId: item.manifestId, canonicalId: item.canonicalId,
+        grade: item.grade, status: item.status, selectable: item.selectable, fullUa: item.fullUa,
+        sourceUrl: item.sourceUrl, sourceBatch: item.sourceBatch, conflictUnresolved: false, reason: item.reason
+      }
+    };
+  }).map(record => record);
+}
+async function loadCollect382Overlay() {
+  if (window.NEXORA_CONFIG?.researchCatalogEnabled !== true || window.NEXORA_CONFIG?.collect382ResearchEnabled === false) return [];
+  const response = await fetch("./research/activation-312.json", { cache: "no-store" });
+  if (!response.ok) throw new Error(`Collect382 overlay unavailable (HTTP ${response.status}).`);
+  const raw = await response.arrayBuffer();
+  const digest = [...new Uint8Array(await crypto.subtle.digest("SHA-256", raw))].map(x => x.toString(16).padStart(2, "0")).join("");
+  if (digest !== COLLECT382_OVERLAY_SHA256) throw new Error("Collect382 overlay checksum mismatch.");
+  return mapCollect382Overlay(JSON.parse(new TextDecoder().decode(raw)));
+}
 // The signed research inventory is not a source of UA fixture fields.
 async function loadData() {
   state.catalogLoading = true;
   state.researchInventory = null;
   state.researchStatus = null;
+  state.researchCollect382Records = [];
+  state.researchCollect382Error = "";
   setText("uaDeviceMeta", "Checking catalog…");
   setText("uaResearchStatus", "Checking catalog…");
   setText("uaStudioStatus", "CHECKING…");
@@ -261,6 +314,9 @@ async function loadData() {
   state.researchActivationError = "";
   try { state.researchActivationRecords = await loadResearchActivation(loaded.research); }
   catch (activationError) { state.researchActivationRecords = []; state.researchActivationError = activationError?.message || "Research activation overlay rejected."; }
+  state.researchCollect382Error = "";
+  try { state.researchCollect382Records = await loadCollect382Overlay(); }
+  catch (collect382Error) { state.researchCollect382Records = []; state.researchCollect382Error = collect382Error?.message || "Collect382 overlay rejected."; }
   state.researchStatus = { source: loaded.source, rejection: loaded.rejection, fixtureWarning: loaded.fixtureWarning, enabled: loaded.researchEnabled };
   state.devices = [
     ...state.data.android.map(record => ({ platform: "android", record, sourceStatus: record.sourceStatus || "bundled" })),
@@ -503,16 +559,25 @@ function navigateUaFlow(target) {
 
 function thisResearchStatus(research, activation, gradeCounts, currentState, fixtures) {
   if (currentState.researchActivationError) return `Research activation overlay rejected: ${currentState.researchActivationError}. Preserved ${fixtures} fixtures remain available; production activation OFF.`;
-  if (!research) return currentState.researchStatus?.rejection || currentState.researchStatus?.fixtureWarning || "Research staging disabled. Only the preserved fixture catalog is available.";
-  return `Signed read-only research inventory (${currentState.researchStatus.source}); ${activation.length} activation-review records. B2 candidate-selectable: ${activation.filter(x=>x._nexoraResearch?.selectable).length}; B1/A verified-review: ${(gradeCounts.B1||0)+(gradeCounts.A||0)}; B3/C/restricted: ${(gradeCounts.B3||0)+(gradeCounts.C||0)}. Production activation flag: OFF.`;
+  if (currentState.researchCollect382Error) return `Collect382 overlay rejected: ${currentState.researchCollect382Error}. Existing 632 layer and ${fixtures} fixtures remain separate; production activation OFF.`;
+  const collect = currentState.researchCollect382Records || [];
+  const collectCandidates = collect.filter(x => x._nexoraResearch?.selectable).length;
+  const collectB1 = collect.filter(x => x._nexoraResearch?.grade === "B1").length;
+  const collectD = collect.filter(x => x._nexoraResearch?.grade === "D").length;
+  const collectHeld = collect.filter(x => x._nexoraResearch?.status === "held").length;
+  const collectSummary = `Collect382: ${collect.length} staged; B2 candidate ${collectCandidates}; B1 review ${collectB1}; D disabled ${collectD}; held B2 ${collectHeld}`;
+  if (!research) return `${currentState.researchStatus?.rejection || currentState.researchStatus?.fixtureWarning || "Research staging disabled."} ${collectSummary}. Production activation OFF.`;
+  return `Signed read-only research inventory (${currentState.researchStatus.source}); ${activation.length} activation-review records. B2 candidate-selectable: ${activation.filter(x=>x._nexoraResearch?.selectable).length}; B1/A verified-review: ${(gradeCounts.B1||0)+(gradeCounts.A||0)}; B3/C/restricted: ${(gradeCounts.B3||0)+(gradeCounts.C||0)}. ${collectSummary}. Production activation flag: OFF.`;
 }
 function updateResearchStatus() {
   if (state.catalogLoading || !state.data) return;
   const fixtures = state.devices.length;
   const research = state.researchInventory;
   const activation = state.researchActivationRecords || [];
+  const collect = state.researchCollect382Records || [];
   const gradeCounts = activation.reduce((acc, item) => { const g=item._nexoraResearch?.grade || "unknown"; acc[g]=(acc[g]||0)+1; return acc; }, {});
-  const summary = research ? `Research: ${activation.length.toLocaleString("en-US")} staged · Fixtures: ${fixtures}`
+  const totalStaged = activation.length + collect.length;
+  const summary = research || collect.length ? `Research: ${totalStaged.toLocaleString("en-US")} staged · Fixtures: ${fixtures}`
     : `Research: ${state.researchStatus?.enabled ? "unavailable" : "off"} · Fixtures: ${fixtures}`;
   setText("uaDeviceMeta", `${fixtures} verified fixtures`);
   setText("uaStudioStatus", "VERIFIED FIXTURES");
@@ -702,7 +767,7 @@ function platformDevices(platform) {
   const expected = platform === "android" ? "android" : "ios_emulation";
   const country = $("uaCountry")?.value || "";
   const fixtures = allRecords().filter(d => d.platform === expected && (!country || !Array.isArray(d.markets) || d.markets.includes(country)));
-  const research = (state.researchActivationRecords || []).filter(d => d.platform === expected && (!country || !Array.isArray(d.markets) || d.markets.includes(country)));
+  const research = [...(state.researchActivationRecords || []), ...(state.researchCollect382Records || [])].filter(d => d.platform === expected && (!country || !Array.isArray(d.markets) || d.markets.includes(country)));
   return [...fixtures, ...research];
 }
 function numericVersionSort(values) {
@@ -807,7 +872,7 @@ function renderUaDevicePicker() {
       const checked = selected.includes(d.id);
       const checkId = `ua-device-${platform}-${d.id}`;
       const disabled = Boolean(research && (!research.selectable || !window.NEXORA_CONFIG?.researchCandidatePreviewEnabled));
-      const status = research ? (research.selectable ? "CANDIDATE · B2" : research.status === "verified-review" ? "VERIFIED REVIEW · PENDING" : `RESEARCH ONLY · ${research.grade}`) : "VERIFIED";
+      const status = research ? (research.selectable ? "CANDIDATE · B2" : research.status === "verified-review" ? "VERIFIED REVIEW · PENDING" : research.status === "held" ? "HELD · B2" : `RESEARCH ONLY · ${research.grade}`) : "VERIFIED";
       const reason = research ? (research.selectable ? "Observed UA preview only. Exact source string; unverified." : research.reason || "Not eligible for generation.") : "";
       const custom = mode === "custom" && checked
         ? `<input class="device-quantity" type="number" min="0" max="500" value="${esc(state.customQuantities[d.id] ?? 1)}" data-custom-qty="${esc(d.id)}" aria-label="Quantity for ${esc(d.model)}">`
@@ -818,7 +883,7 @@ function renderUaDevicePicker() {
         group = `<div class="research-brand-heading">${esc(research.brand)} <span>${platform === "android" ? "Android" : "iOS"}</span></div>`;
       }
       const logo = brandLogo(brandKey(d.brand), d.brand, "device-logo");
-      return `${group}<div class="device-option ${research ? "research-device-option" : "fixture-device-option"} ${research ? `research-${research.selectable ? "candidate" : research.status}` : ""}" data-research-grade="${esc(research?.grade || "fixture")}">
+      return `${group}<div class="device-option ${research ? "research-device-option" : "fixture-device-option"} ${research ? `research-${research.selectable ? "candidate" : research.status}` : ""}" data-research-grade="${esc(research?.grade || "fixture")}" data-research-layer="${esc(research?.layer || "632")}">
         <input id="${esc(checkId)}" type="checkbox" data-device-id="${esc(d.id)}" data-device-platform="${platform}" ${checked ? "checked" : ""} ${disabled ? "disabled" : ""}>
         <label for="${esc(checkId)}" class="device-option-label">
           ${logo}
