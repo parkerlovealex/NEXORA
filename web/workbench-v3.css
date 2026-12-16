@@ -3218,3 +3218,8 @@ body.theme-light #uaGenerator.mode-social #uaConfigColumn .drawer-app-toggles .o
 .research-held{border-color:rgba(185,28,28,.35)!important;background:rgba(185,28,28,.035)}
 .research-device-option input:disabled{cursor:not-allowed}
 .research-device-option label{cursor:default}
+
+
+.fixture-os-hold{border-color:rgba(217,119,6,.45)!important;background:rgba(217,119,6,.045)}
+.fixture-os-hold .device-option-copy small{display:block;line-height:1.35;white-space:normal;color:var(--nx-warning,var(--warning,#a16207))}
+.fixture-os-hold input:disabled{cursor:not-allowed}

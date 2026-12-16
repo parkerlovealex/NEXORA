@@ -2,7 +2,10 @@
    Leave empty when FastAPI serves the website and API from the same origin. */
 window.NEXORA_CONFIG = window.NEXORA_CONFIG || { apiBase: "" };
 
-/* D4.1 isolated staging switch. Set false to roll back to the pinned 59 fixtures. */
+/* Generation fixture extension. Set false to roll back to the pinned 59-fixture baseline. */
+window.NEXORA_CONFIG.generationFixtureOverlayEnabled ??= true;
+
+/* D4.1 isolated staging switch. */
 window.NEXORA_CONFIG.researchCatalogEnabled ??= true;
 
 /* Gate 8: candidate previews are staging-only; production activation remains OFF. */

@@ -83,7 +83,7 @@ function fillUaTemplate(template, context, appId, platform) {
 function platformDevices(platform) {
   const expected = platform === "android" ? "android" : "ios_emulation";
   const country = config.locale.country || "";
-  return allRecords().filter(d => d.platform === expected && (!country || !Array.isArray(d.markets) || d.markets.includes(country)));
+  return allRecords().filter(d => d.platform === expected && !d.generationBlockReason && (!country || !Array.isArray(d.markets) || d.markets.includes(country)));
 }
 function numericVersionSort(values) {
   return [...new Set(values)].sort((a,b) => {
@@ -281,6 +281,7 @@ function chooseOsVersion(device, platform) {
   const value = select.value;
   const supported = device.osVersions || [];
   if (!supported.length) throw new Error(`${device.model} has no supported OS versions in the catalog.`);
+  if (platform === "android" && supported.some(v => !/^\d+(?:\.\d+)*$/.test(String(v)))) throw new Error(`${device.model} has no verified Android UA OS-version token; its source OS label is not an Android version.`);
   if (value === "latest") return numericVersionSort(supported).at(-1);
   if (value === "random") return supported[Math.floor(rng() * supported.length)];
   if (!supported.includes(value)) throw new Error(`${device.model} does not support selected OS ${value}.`);

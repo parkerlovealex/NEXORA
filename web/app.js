@@ -2,9 +2,12 @@
 
 /* NEXORA UA Workbench. */
 const API_BASE = String(window.NEXORA_CONFIG?.apiBase || "").replace(/\/$/, "");
+const GENERATION_FIXTURE_OVERLAY_SHA256 = "0fa16b6522f4d25a8669c70bd1a0791b717c1a6de78aa92fe35ec58993331364";
+const GENERATION_FIXTURE_OVERLAY_COUNT = 638;
 const state = {
   data: null, devices: [], desktopCatalog: null, desktopCatalogError: "", browserVersionCatalog: null, browserVersionCatalogError: "", apiOnline: false, apiError: "",
   researchInventory: null, researchStatus: null, researchActivationRecords: [], researchActivationError: "", researchCollect382Records: [], researchCollect382Error: "", catalogLoading: true,
+  fixtureOverlayError: "", fixtureOverlayStats: { added: 0, held: 0, enabled: false }, expectedFixtureCount: 59, researchDedupStats: { activationRemoved: 0, collectRemoved: 0 },
   dataset: [], uaTemplates: null, uaTemplateError: "",
   uaResults: [], modeResults: { browser: null, social: null }, resultsDisplayMode: "browser", _resultsMode: null, uaWarnings: [], selectedDevices: { android: [], ios: [] }, customQuantities: {}, appSelection: { android: [], ios: [] }, platformMode: "android", appMode: false, genMode: "browser", drawerOs: "android", focusedApp: "facebook", appVersionSettings: { android: { mode: "latest", picks: {} }, ios: { mode: "latest", picks: {} } }, resultFilter: "all", showAllResults: false, duplicatesBlocked: 0,
   deviceTab: "android", completedSteps: []
@@ -292,6 +295,106 @@ async function loadCollect382Overlay() {
   return mapCollect382Overlay(JSON.parse(new TextDecoder().decode(raw)));
 }
 // The signed research inventory is not a source of UA fixture fields.
+// Generation fixtures are a separate, checksum-pinned extension. The signed 59-row
+// baseline remains untouched so the existing research manifest trust chain stays valid.
+function normalizedDeviceIdentityPart(value) {
+  return String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+function deviceModelIdentity(record) {
+  const brand = normalizedDeviceIdentityPart(record?.brand);
+  const model = normalizedDeviceIdentityPart(record?.uaModel || record?._nexoraResearch?.uaModelToken);
+  return brand && model ? `${brand}|${model}` : "";
+}
+async function loadGenerationFixtureOverlay(baseFixtures) {
+  if (window.NEXORA_CONFIG?.generationFixtureOverlayEnabled === false) {
+    return { android: [], ios_emulation: [], count: 0, held: 0, enabled: false };
+  }
+  const response = await fetch("./generation-fixtures-638.json", { cache: "no-store" });
+  if (!response.ok) throw new Error(`Generation fixture overlay unavailable (HTTP ${response.status}).`);
+  const raw = await response.arrayBuffer();
+  if (raw.byteLength > 2 * 1024 * 1024) throw new Error("Generation fixture overlay exceeds the 2 MiB size limit.");
+  const digest = [...new Uint8Array(await crypto.subtle.digest("SHA-256", raw))]
+    .map(x => x.toString(16).padStart(2, "0")).join("");
+  if (digest !== GENERATION_FIXTURE_OVERLAY_SHA256) throw new Error("Generation fixture overlay checksum mismatch.");
+  const overlay = JSON.parse(new TextDecoder().decode(raw));
+  if (!overlay || overlay.schemaVersion !== "nexora-generation-fixtures/1" ||
+      overlay.sourcePackSha256 !== "b7e4023bd6256a431e77b95c6f547c63196d56cece42e25a6420ee82b3163e42" ||
+      overlay.recordCount !== GENERATION_FIXTURE_OVERLAY_COUNT ||
+      !Array.isArray(overlay.records) || overlay.records.length !== GENERATION_FIXTURE_OVERLAY_COUNT) {
+    throw new Error("Generation fixture overlay schema/count/source mismatch.");
+  }
+  if (overlay.counts?.android !== 626 || overlay.counts?.ios !== 12 ||
+      overlay.counts?.generationReady !== 638 || overlay.counts?.osTokenHold !== 0) {
+    throw new Error("Generation fixture overlay platform/readiness counts mismatch.");
+  }
+  const seenIds = new Set();
+  const seenModels = new Set();
+  for (const record of [...(baseFixtures.android || []), ...(baseFixtures.ios_emulation || [])]) {
+    seenIds.add(normalizedDeviceIdentityPart(record.id));
+    const key = deviceModelIdentity(record);
+    if (key) seenModels.add(key);
+  }
+  const android = [], ios_emulation = [];
+  let held = 0;
+  for (const record of overlay.records) {
+    if (!record || typeof record.id !== "string" || !record.id.trim() ||
+        typeof record.brand !== "string" || !record.brand.trim() ||
+        typeof record.model !== "string" || !record.model.trim() ||
+        typeof record.uaModel !== "string" || !record.uaModel.trim() ||
+        record.fixtureReady !== true || !Array.isArray(record.osVersions) || !record.osVersions.length ||
+        !record.builds || typeof record.builds !== "object" || Array.isArray(record.builds) ||
+        !Array.isArray(record.buildsRecent) || record.buildsRecent.length < 1 || record.buildsRecent.length > 5 ||
+        !record.buildsRecent.every(item => item && typeof item.build === "string" && item.build.trim())) {
+      throw new Error(`Invalid or incomplete generation fixture record: ${record?.id || "unknown"}.`);
+    }
+    const idKey = normalizedDeviceIdentityPart(record.id);
+    const modelKey = deviceModelIdentity(record);
+    if (seenIds.has(idKey) || (modelKey && seenModels.has(modelKey))) {
+      throw new Error(`Duplicate generation fixture identity: ${record.id}.`);
+    }
+    seenIds.add(idKey);
+    if (modelKey) seenModels.add(modelKey);
+    if (record.platform === "ios") {
+      if (record.brand !== "Apple" || !record.osVersions.every(v => /^\d+(?:\.\d+)*$/.test(String(v)))) {
+        throw new Error(`Invalid iOS fixture OS token: ${record.id}.`);
+      }
+      ios_emulation.push(record);
+    } else if (record.platform === "android") {
+      const numericOs = record.osVersions.every(v => /^\d+(?:\.\d+)*$/.test(String(v)));
+      if (!numericOs && !record.generationBlockReason) {
+        throw new Error(`Android fixture has an unverified OS token without a hold: ${record.id}.`);
+      }
+      if (record.generationBlockReason) held++;
+      android.push(record);
+    } else {
+      throw new Error(`Unknown generation fixture platform: ${record.id}.`);
+    }
+  }
+  if (android.length !== 626 || ios_emulation.length !== 12 || held !== 0) {
+    throw new Error("Generation fixture overlay platform reconciliation failed.");
+  }
+  return { android, ios_emulation, count: android.length + ios_emulation.length, held, enabled: true };
+}
+function filterResearchDuplicates(records, priorRecords) {
+  const seenIds = new Set();
+  const seenModels = new Set();
+  for (const record of priorRecords || []) {
+    const id = normalizedDeviceIdentityPart(record?.id);
+    if (id) seenIds.add(id);
+    const key = deviceModelIdentity(record);
+    if (key) seenModels.add(key);
+  }
+  const kept = [];
+  for (const record of records || []) {
+    const id = normalizedDeviceIdentityPart(record?.id);
+    const key = deviceModelIdentity(record);
+    if ((id && seenIds.has(id)) || (key && seenModels.has(key))) continue;
+    kept.push(record);
+    if (id) seenIds.add(id);
+    if (key) seenModels.add(key);
+  }
+  return kept;
+}
 async function loadData() {
   state.catalogLoading = true;
   state.researchInventory = null;
@@ -310,13 +413,50 @@ async function loadData() {
   state.data = loaded.fixtures;
   state.apiOnline = loaded.apiOnline;
   state.apiError = loaded.apiError;
+  state.fixtureOverlayError = "";
+  state.fixtureOverlayStats = { added: 0, held: 0, enabled: false };
+  try {
+    const fixtureOverlay = await loadGenerationFixtureOverlay(loaded.fixtures);
+    state.data.android.push(...fixtureOverlay.android);
+    state.data.ios_emulation.push(...fixtureOverlay.ios_emulation);
+    state.fixtureOverlayStats = { added: fixtureOverlay.count, held: fixtureOverlay.held, enabled: fixtureOverlay.enabled };
+  } catch (fixtureOverlayError) {
+    state.fixtureOverlayError = fixtureOverlayError?.message || "Generation fixture overlay rejected.";
+  }
+  state.expectedFixtureCount = state.data.android.length + state.data.ios_emulation.length;
+  const fixtureRecords = [...state.data.android, ...state.data.ios_emulation];
   state.researchInventory = loaded.research;
   state.researchActivationError = "";
-  try { state.researchActivationRecords = await loadResearchActivation(loaded.research); }
-  catch (activationError) { state.researchActivationRecords = []; state.researchActivationError = activationError?.message || "Research activation overlay rejected."; }
+  state.researchDedupStats = { activationRemoved: 0, collectRemoved: 0 };
+  // Research deduplication belongs to the enabled 697-fixture overlay only.
+  // During rollback, preserve both original research layers and their picker counts.
+  const generationFixtureOverlayEnabled = window.NEXORA_CONFIG?.generationFixtureOverlayEnabled === true;
+  const deduplicateResearchAgainstFixtures = generationFixtureOverlayEnabled && state.fixtureOverlayStats.enabled === true;
+  try {
+    const activationRows = await loadResearchActivation(loaded.research);
+    state.researchActivationRecords = deduplicateResearchAgainstFixtures
+      ? filterResearchDuplicates(activationRows, fixtureRecords)
+      : activationRows;
+    state.researchDedupStats.activationRemoved = deduplicateResearchAgainstFixtures
+      ? activationRows.length - state.researchActivationRecords.length
+      : 0;
+  } catch (activationError) {
+    state.researchActivationRecords = [];
+    state.researchActivationError = activationError?.message || "Research activation overlay rejected.";
+  }
   state.researchCollect382Error = "";
-  try { state.researchCollect382Records = await loadCollect382Overlay(); }
-  catch (collect382Error) { state.researchCollect382Records = []; state.researchCollect382Error = collect382Error?.message || "Collect382 overlay rejected."; }
+  try {
+    const collectRows = await loadCollect382Overlay();
+    state.researchCollect382Records = deduplicateResearchAgainstFixtures
+      ? filterResearchDuplicates(collectRows, fixtureRecords.concat(state.researchActivationRecords))
+      : collectRows;
+    state.researchDedupStats.collectRemoved = deduplicateResearchAgainstFixtures
+      ? collectRows.length - state.researchCollect382Records.length
+      : 0;
+  } catch (collect382Error) {
+    state.researchCollect382Records = [];
+    state.researchCollect382Error = collect382Error?.message || "Collect382 overlay rejected.";
+  }
   state.researchStatus = { source: loaded.source, rejection: loaded.rejection, fixtureWarning: loaded.fixtureWarning, enabled: loaded.researchEnabled };
   state.devices = [
     ...state.data.android.map(record => ({ platform: "android", record, sourceStatus: record.sourceStatus || "bundled" })),
@@ -557,32 +697,53 @@ function navigateUaFlow(target) {
   setUaFlowStep(target);
 }
 
-function thisResearchStatus(research, activation, gradeCounts, currentState, fixtures) {
-  if (currentState.researchActivationError) return `Research activation overlay rejected: ${currentState.researchActivationError}. Preserved ${fixtures} fixtures remain available; production activation OFF.`;
-  if (currentState.researchCollect382Error) return `Collect382 overlay rejected: ${currentState.researchCollect382Error}. Existing 632 layer and ${fixtures} fixtures remain separate; production activation OFF.`;
+function thisResearchStatus(research, activation, currentState, fixtures, generationReadyFixtures, fixtureHolds) {
+  if (currentState.fixtureOverlayError) {
+    return `Generation fixture overlay rejected: ${currentState.fixtureOverlayError}. Preserved ${fixtures} base fixtures remain available; production activation OFF.`;
+  }
+  if (currentState.researchActivationError) {
+    return `Research activation overlay rejected: ${currentState.researchActivationError}. ${fixtures} fixtures remain available; production activation OFF.`;
+  }
+  if (currentState.researchCollect382Error) {
+    return `Collect382 overlay rejected: ${currentState.researchCollect382Error}. The filtered 632 layer and ${fixtures} fixtures remain separate; production activation OFF.`;
+  }
   const collect = currentState.researchCollect382Records || [];
+  const candidates = activation.filter(x => x._nexoraResearch?.selectable).length +
+    collect.filter(x => x._nexoraResearch?.selectable).length;
+  const totalRemaining = activation.length + collect.length;
+  const disabled = totalRemaining - candidates;
+  const activationCandidates = activation.filter(x => x._nexoraResearch?.selectable).length;
   const collectCandidates = collect.filter(x => x._nexoraResearch?.selectable).length;
-  const collectB1 = collect.filter(x => x._nexoraResearch?.grade === "B1").length;
-  const collectD = collect.filter(x => x._nexoraResearch?.grade === "D").length;
-  const collectHeld = collect.filter(x => x._nexoraResearch?.status === "held").length;
-  const collectSummary = `Collect382: ${collect.length} staged; B2 candidate ${collectCandidates}; B1 review ${collectB1}; D disabled ${collectD}; held B2 ${collectHeld}`;
-  if (!research) return `${currentState.researchStatus?.rejection || currentState.researchStatus?.fixtureWarning || "Research staging disabled."} ${collectSummary}. Production activation OFF.`;
-  return `Signed read-only research inventory (${currentState.researchStatus.source}); ${activation.length} activation-review records. B2 candidate-selectable: ${activation.filter(x=>x._nexoraResearch?.selectable).length}; B1/A verified-review: ${(gradeCounts.B1||0)+(gradeCounts.A||0)}; B3/C/restricted: ${(gradeCounts.B3||0)+(gradeCounts.C||0)}. ${collectSummary}. Production activation flag: OFF.`;
+  const collectGrades = collect.reduce((acc, item) => {
+    const grade = item._nexoraResearch?.grade || "unknown";
+    acc[grade] = (acc[grade] || 0) + 1;
+    return acc;
+  }, {});
+  const dedup = currentState.researchDedupStats || {};
+  const inventory = research ? `Signed read-only inventory ${research.records?.length || 0}` : "Signed read-only inventory unavailable";
+  const fixtureText = `${fixtures} fixtures (${generationReadyFixtures} generation-ready, ${fixtureHolds} OS-token hold)`;
+  const activationText = `632 layer remaining ${activation.length} (candidate ${activationCandidates}; disabled/review ${activation.length - activationCandidates})`;
+  const collectText = `Collect382 remaining ${collect.length} (candidate ${collectCandidates}; D/restricted ${collectGrades.D || 0}, other ${collect.length - (collectGrades.D || 0) - collectCandidates})`;
+  return `${inventory}; ${fixtureText}; non-duplicate research remaining ${totalRemaining} (candidate-selectable ${candidates}, disabled/research-only ${disabled}). ${activationText}; ${collectText}. Duplicate research rows removed: 632 layer ${dedup.activationRemoved || 0}, Collect382 ${dedup.collectRemoved || 0}. Production activation OFF.`;
 }
 function updateResearchStatus() {
   if (state.catalogLoading || !state.data) return;
   const fixtures = state.devices.length;
+  const fixtureHolds = state.devices.filter(item => Boolean(item.record?.generationBlockReason)).length;
+  const generationReadyFixtures = fixtures - fixtureHolds;
   const research = state.researchInventory;
   const activation = state.researchActivationRecords || [];
   const collect = state.researchCollect382Records || [];
-  const gradeCounts = activation.reduce((acc, item) => { const g=item._nexoraResearch?.grade || "unknown"; acc[g]=(acc[g]||0)+1; return acc; }, {});
   const totalStaged = activation.length + collect.length;
-  const summary = research || collect.length ? `Research: ${totalStaged.toLocaleString("en-US")} staged · Fixtures: ${fixtures}`
+  const candidates = activation.filter(x => x._nexoraResearch?.selectable).length +
+    collect.filter(x => x._nexoraResearch?.selectable).length;
+  const summary = research || totalStaged
+    ? `Research: ${totalStaged.toLocaleString("en-US")} remaining · Candidates: ${candidates} · Disabled: ${totalStaged - candidates} · Fixtures: ${fixtures}`
     : `Research: ${state.researchStatus?.enabled ? "unavailable" : "off"} · Fixtures: ${fixtures}`;
-  setText("uaDeviceMeta", `${fixtures} verified fixtures`);
+  setText("uaDeviceMeta", `${fixtures} fixtures · ${generationReadyFixtures} generation-ready`);
   setText("uaStudioStatus", "VERIFIED FIXTURES");
   setText("uaResearchStatus", summary);
-  const details = thisResearchStatus(research, activation, gradeCounts, state, fixtures);
+  const details = thisResearchStatus(research, activation, state, fixtures, generationReadyFixtures, fixtureHolds);
   $("uaResearchStatus")?.setAttribute("title", details);
   $("uaDeviceMeta")?.setAttribute("title", details);
 }
@@ -778,8 +939,8 @@ function numericVersionSort(values) {
   });
 }
 function setupUaGenerator() {
-  const androidVersions = numericVersionSort(platformDevices("android").flatMap(d => d.osVersions || []));
-  const iosVersions = numericVersionSort(platformDevices("ios").flatMap(d => d.osVersions || []));
+  const androidVersions = numericVersionSort(platformDevices("android").filter(d => !d._nexoraResearch && !d.generationBlockReason).flatMap(d => d.osVersions || []).filter(v => /^\d+(?:\.\d+)*$/.test(String(v))));
+  const iosVersions = numericVersionSort(platformDevices("ios").filter(d => !d._nexoraResearch && !d.generationBlockReason).flatMap(d => d.osVersions || []).filter(v => /^\d+(?:\.\d+)*$/.test(String(v))));
   const fillOs = (id, values) => {
     const el = $(id); if (!el) return;
     const previous = el.value;
@@ -871,10 +1032,11 @@ function renderUaDevicePicker() {
       const research = d._nexoraResearch || null;
       const checked = selected.includes(d.id);
       const checkId = `ua-device-${platform}-${d.id}`;
-      const disabled = Boolean(research && (!research.selectable || !window.NEXORA_CONFIG?.researchCandidatePreviewEnabled));
-      const status = research ? (research.selectable ? "CANDIDATE · B2" : research.status === "verified-review" ? "VERIFIED REVIEW · PENDING" : research.status === "held" ? "HELD · B2" : `RESEARCH ONLY · ${research.grade}`) : "VERIFIED";
-      const reason = research ? (research.selectable ? "Observed UA preview only. Exact source string; unverified." : research.reason || "Not eligible for generation.") : "";
-      const custom = mode === "custom" && checked
+      const fixtureHold = d.generationBlockReason || "";
+      const disabled = Boolean(fixtureHold || (research && (!research.selectable || !window.NEXORA_CONFIG?.researchCandidatePreviewEnabled)));
+      const status = fixtureHold ? "OS TOKEN HOLD" : research ? (research.selectable ? "CANDIDATE · B2" : research.status === "verified-review" ? "VERIFIED REVIEW · PENDING" : research.status === "held" ? "HELD · B2" : `RESEARCH ONLY · ${research.grade}`) : "VERIFIED";
+      const reason = fixtureHold || (research ? (research.selectable ? "Observed UA preview only. Exact source string; unverified." : research.reason || "Not eligible for generation.") : "");
+      const custom = mode === "custom" && checked && !disabled
         ? `<input class="device-quantity" type="number" min="0" max="500" value="${esc(state.customQuantities[d.id] ?? 1)}" data-custom-qty="${esc(d.id)}" aria-label="Quantity for ${esc(d.model)}">`
         : "";
       let group = "";
@@ -883,11 +1045,11 @@ function renderUaDevicePicker() {
         group = `<div class="research-brand-heading">${esc(research.brand)} <span>${platform === "android" ? "Android" : "iOS"}</span></div>`;
       }
       const logo = brandLogo(brandKey(d.brand), d.brand, "device-logo");
-      return `${group}<div class="device-option ${research ? "research-device-option" : "fixture-device-option"} ${research ? `research-${research.selectable ? "candidate" : research.status}` : ""}" data-research-grade="${esc(research?.grade || "fixture")}" data-research-layer="${esc(research?.layer || "632")}">
+      return `${group}<div class="device-option ${research ? "research-device-option" : "fixture-device-option"} ${fixtureHold ? "fixture-os-hold" : ""} ${research ? `research-${research.selectable ? "candidate" : research.status}` : ""}" data-research-grade="${esc(research?.grade || "fixture")}" data-research-layer="${esc(research?.layer || "632")}">
         <input id="${esc(checkId)}" type="checkbox" data-device-id="${esc(d.id)}" data-device-platform="${platform}" ${checked ? "checked" : ""} ${disabled ? "disabled" : ""}>
         <label for="${esc(checkId)}" class="device-option-label">
           ${logo}
-          <span class="device-option-copy"><b>${esc(d.brand)} ${esc(d.model)}</b><small>${research ? `${esc(status)} · ${esc(reason)}` : `${esc(d.uaModel || d.id)} · ${(d.osVersions || []).length} OS versions`}</small></span>
+          <span class="device-option-copy"><b>${esc(d.brand)} ${esc(d.model)}</b><small>${fixtureHold ? `${esc(status)} · ${esc(reason)}` : research ? `${esc(status)} · ${esc(reason)}` : `${esc(d.uaModel || d.id)} · ${(d.osVersions || []).length} OS versions`}</small></span>
         </label>${custom}
       </div>`;
     });
@@ -1543,6 +1705,7 @@ function chooseOsVersion(device, platform) {
   const value = select.value;
   const supported = device.osVersions || [];
   if (!supported.length) throw new Error(`${device.model} has no supported OS versions in the catalog.`);
+  if (platform === "android" && supported.some(v => !/^\d+(?:\.\d+)*$/.test(String(v)))) throw new Error(`${device.model} has no verified Android UA OS-version token; its source OS label is not an Android version.`);
   if (value === "latest") return numericVersionSort(supported).at(-1);
   if (value === "random") return supported[Math.floor(Math.random() * supported.length)];
   if (!supported.includes(value)) throw new Error(`${device.model} does not support selected OS ${value}.`);
@@ -1574,7 +1737,10 @@ function chooseDesktopOs(platform) {
 function deviceSchedule(platform, quantity, mode) {
   const all = platformDevices(platform);
   const chosenIds = state.selectedDevices[platform] || [];
-  let pool = ["random", "balanced"].includes(mode) ? all.filter(d => !d._nexoraResearch) : all.filter(d => chosenIds.includes(d.id));
+  let pool = ["random", "balanced"].includes(mode) ? all.filter(d => !d._nexoraResearch && !d.generationBlockReason) : all.filter(d => chosenIds.includes(d.id));
+  const held = pool.filter(d => d.generationBlockReason && Number(state.customQuantities[d.id] || 0) > 0);
+  if (held.length) throw new Error(`${held.map(d => d.model).join(", ")}: ${held[0].generationBlockReason}`);
+  pool = pool.filter(d => !d.generationBlockReason);
   const osSelect = $(platform === "android" ? "uaAndroidOs" : "uaIosOs");
   const requestedOs = osSelect?.value || "latest";
   if (requestedOs !== "latest" && requestedOs !== "random") {
@@ -1601,7 +1767,7 @@ function deviceSchedule(platform, quantity, mode) {
 }
 
 function generateUaBatch() {
-  if (state.catalogLoading || !state.data || state.devices.length !== 59) throw new Error("Verified fixture catalog is not ready.");
+  if (state.catalogLoading || !state.data || state.devices.length !== state.expectedFixtureCount) throw new Error("Verified fixture catalog is not ready.");
   activeYandexPairs = {};
   activeAppPairs = { android: computeActiveAppPairs("android"), ios: computeActiveAppPairs("ios") };
   try { return generateUaBatchInner(); } finally { activeAppPairs = null; activeYandexPairs = {}; }
@@ -2244,7 +2410,11 @@ function bindEvents() {
       const deviceAction = event.target.closest("[data-device-action]");
       if (deviceAction) {
         const platform = state.deviceTab, query = ($("uaDeviceSearch").value || "").trim().toLowerCase();
-        const visible = platformDevices(platform).filter(d => !query || [d.brand,d.model,d.id,d.uaModel].join(" ").toLowerCase().includes(query)).map(d => d.id);
+        const visible = platformDevices(platform).filter(d =>
+          !d.generationBlockReason &&
+          (!d._nexoraResearch || (d._nexoraResearch.selectable && window.NEXORA_CONFIG?.researchCandidatePreviewEnabled)) &&
+          (!query || [d.brand,d.model,d.id,d.uaModel].join(" ").toLowerCase().includes(query))
+        ).map(d => d.id);
         const selected = new Set(state.selectedDevices[platform] || []);
         if (deviceAction.dataset.deviceAction === "select-visible") visible.forEach(id => selected.add(id));
         else visible.forEach(id => selected.delete(id));
