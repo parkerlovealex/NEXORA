@@ -731,6 +731,7 @@ function updateResearchStatus() {
   const fixtures = state.devices.length;
   const fixtureHolds = state.devices.filter(item => Boolean(item.record?.generationBlockReason)).length;
   const generationReadyFixtures = fixtures - fixtureHolds;
+  setText("uaVerifiedFixtureCount", `Verified · ${fixtures} fixtures`);
   const research = state.researchInventory;
   const activation = state.researchActivationRecords || [];
   const collect = state.researchCollect382Records || [];

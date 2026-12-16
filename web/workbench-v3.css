@@ -3223,3 +3223,109 @@ body.theme-light #uaGenerator.mode-social #uaConfigColumn .drawer-app-toggles .o
 .fixture-os-hold{border-color:rgba(217,119,6,.45)!important;background:rgba(217,119,6,.045)}
 .fixture-os-hold .device-option-copy small{display:block;line-height:1.35;white-space:normal;color:var(--nx-warning,var(--warning,#a16207))}
 .fixture-os-hold input:disabled{cursor:not-allowed}
+
+
+/* 697 picker polish: one flex search control prevents the icon/input from
+   overlapping on narrow phones. The wrapper owns the border; the input
+   occupies only the remaining space. Shared by dark and light themes. */
+#uaGenerator .device-search {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 46px !important;
+  margin: 10px 0 !important;
+  padding: 0 12px !important;
+  border: 1px solid var(--nexora-color-border-strong) !important;
+  border-radius: 9px !important;
+  background: var(--nexora-color-field) !important;
+  color: var(--nexora-color-text-muted) !important;
+}
+#uaGenerator .device-search > span {
+  display: grid !important;
+  flex: 0 0 20px !important;
+  place-items: center !important;
+  width: 20px !important;
+  min-width: 20px !important;
+  height: 20px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 0 !important;
+  pointer-events: none !important;
+}
+#uaGenerator .device-search > span svg {
+  display: block !important;
+  width: 20px !important;
+  min-width: 20px !important;
+  height: 20px !important;
+  margin: 0 !important;
+}
+#uaGenerator .device-search > input#uaDeviceSearch {
+  display: block !important;
+  flex: 1 1 0% !important;
+  box-sizing: border-box !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  background: transparent !important;
+  color: var(--nexora-color-text) !important;
+  box-shadow: none !important;
+  font: inherit !important;
+  line-height: 1.35 !important;
+}
+#uaGenerator .device-search > input#uaDeviceSearch::placeholder {
+  color: var(--nexora-color-text-muted) !important;
+  opacity: .72 !important;
+}
+#uaGenerator .device-search:focus-within {
+  border-color: var(--nexora-color-focus) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--nexora-color-focus) 16%, transparent) !important;
+}
+
+
+/* Karn phone search alignment: single bordered flex control in both themes. */
+#uaGenerator .device-search {
+  display: flex !important; align-items: center !important; justify-content: flex-start !important;
+  width: 100% !important; max-width: 100% !important; min-width: 0 !important;
+  box-sizing: border-box !important; overflow: hidden !important;
+  gap: 10px !important; padding: 0 12px !important;
+  border: 1px solid var(--nexora-color-border-strong) !important;
+  background: var(--nexora-color-field) !important;
+}
+#uaGenerator .device-search > span {
+  position: static !important; inset: auto !important; flex: 0 0 20px !important;
+  width: 20px !important; min-width: 20px !important; max-width: 20px !important;
+  margin: 0 !important; padding: 0 !important; transform: none !important;
+}
+#uaGenerator .device-search > input#uaDeviceSearch {
+  position: static !important; inset: auto !important; display: block !important;
+  flex: 1 1 auto !important; width: 0 !important; min-width: 0 !important; max-width: none !important;
+  margin: 0 !important; padding: 0 !important; border: 0 !important;
+  transform: none !important; background: transparent !important;
+}
+
+
+/* Device picker: keep the panel fully expanded; scroll only the device results. */
+#uaGenerator #uaDevicePicker.ua-device-picker {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+#uaGenerator #uaDevicePicker .ua-device-list {
+  min-height: 0 !important;
+  max-height: min(45vh, 360px) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-gutter: stable;
+}
